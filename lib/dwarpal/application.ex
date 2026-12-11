@@ -7,7 +7,8 @@ defmodule Dwarpal.Application do
     # CF-02: a wrong key or value stops startup with a clear message.
     Dwarpal.Config.load!()
 
-    Supervisor.start_link([Dwarpal.RateLimit.ETS],
+    Supervisor.start_link(
+      [Dwarpal.RateLimit.ETS, {Task.Supervisor, name: Dwarpal.TaskSupervisor}],
       strategy: :one_for_one,
       name: Dwarpal.Supervisor
     )

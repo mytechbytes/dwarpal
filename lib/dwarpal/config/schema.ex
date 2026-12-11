@@ -234,6 +234,14 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "A module implementing `Dwarpal.Email.Hook`, called with every email before it is " <>
                 "delivered, to add headers or wrap the body."
+          ],
+          async: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Send the emails of `request_login_link/3`, `request_password_reset/3` and " <>
+                "`sign_up/3` in the background, so the answer does not wait for the mail server. " <>
+                "Each call can override it with `async: true | false`."
           ]
         ]
       ],

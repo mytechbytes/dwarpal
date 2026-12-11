@@ -11,8 +11,20 @@ defmodule Dwarpal.Accounts do
   builds the URL:
 
       Accounts.deliver_user_confirmation_instructions(user, &url(~p"/users/confirm/\#{&1}"))
+
+  ## Sending in the background
+
+  `request_login_link/3`, `request_password_reset/3` and `sign_up/3` answer the
+  same way whether or not the address has an account, but sending the email
+  takes as long as the mail server does, and only an address with an account
+  gets one. A visitor timing the answer could tell the two apart. Set
+  `email: [async: true]` in the config, or pass `async: true` to one call, and
+  the email (and the token behind it) is made in a background task, so the
+  answer comes back at once for every address. A failure is then only logged,
+  and tests that look at the mailbox call `await_deliveries/1` first.
   """
 
+  require Logger
   import Ecto.Query, warn: false
 
   alias Dwarpal.{Audit, RateLimit, Telemetry}
@@ -191,7 +203,8 @@ defmodule Dwarpal.Accounts do
   `magic_link` rate limit (per IP and per email). Always `:ok` when allowed, so
   the answer does not reveal who has an account.
 
-  Options: `:ip`, and `:captcha` (see `Dwarpal.Captcha`). Returns
+  Options: `:ip`, `:captcha` (see `Dwarpal.Captcha`) and `:async` (see
+  "Sending in the background" in the module documentation). Returns
   `{:error, {:rate_limited, seconds}}` when over the limit and `{:error,
   :captcha}` when the check is needed and fails.
   """
@@ -202,7 +215,7 @@ defmodule Dwarpal.Accounts do
 
     with :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email),
          :ok <- check_captcha(:login_link, opts, email, user) do
-      if user, do: deliver_login_instructions(user, url_fun)
+      if user, do: deliver(opts, fn -> deliver_login_instructions(user, url_fun) end)
       :ok
     end
   end
@@ -215,8 +228,63 @@ defmodule Dwarpal.Accounts do
 
     with :ok <- RateLimit.check(:reset_password, ip: opts[:ip], email: email),
          :ok <- check_captcha(:password_reset, opts, email, user) do
-      if user, do: deliver_user_reset_password_instructions(user, url_fun)
+      if user,
+        do: deliver(opts, fn -> deliver_user_reset_password_instructions(user, url_fun) end)
+
       :ok
+    end
+  end
+
+  # Runs `fun`, which sends an email, now or in the background. In the
+  # background the caller gets its answer at once, so how long the mail server
+  # takes does not show whether an account exists; a failure is logged.
+  defp deliver(opts, fun) do
+    async? = Keyword.get(opts, :async, Dwarpal.Config.get([:email, :async]))
+
+    if async? do
+      Task.Supervisor.start_child(Dwarpal.TaskSupervisor, fn ->
+        try do
+          case fun.() do
+            {:error, reason} ->
+              Logger.error("Dwarpal could not send an email: #{inspect(reason)}")
+
+            _ ->
+              :ok
+          end
+        rescue
+          error ->
+            Logger.error("Dwarpal could not send an email: " <> Exception.message(error))
+        end
+      end)
+
+      :ok
+    else
+      fun.()
+    end
+  end
+
+  @doc """
+  Waits until the emails sent in the background (the `:async` option) have gone
+  out. For tests, which would otherwise look at the mailbox too early. Returns
+  `:ok`, or `:timeout`.
+  """
+  @spec await_deliveries(timeout()) :: :ok | :timeout
+  def await_deliveries(timeout \\ 5_000) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+    await_until(deadline)
+  end
+
+  defp await_until(deadline) do
+    cond do
+      Task.Supervisor.children(Dwarpal.TaskSupervisor) == [] ->
+        :ok
+
+      System.monotonic_time(:millisecond) >= deadline ->
+        :timeout
+
+      true ->
+        Process.sleep(5)
+        await_until(deadline)
     end
   end
 
@@ -267,7 +335,8 @@ defmodule Dwarpal.Accounts do
   option `:login_url_fun` is required too, for the sign-in link sent to an
   existing account.
 
-  Other options: `:ip` and `:captcha`. The errors are `{:error, changeset}`,
+  Other options: `:ip`, `:captcha` and `:async` (see "Sending in the
+  background" in the module documentation). The errors are `{:error, changeset}`,
   `{:error, {:rate_limited, seconds}}` and `{:error, :captcha}`.
   """
   @spec sign_up(map(), (String.t() -> String.t()), keyword()) ::
@@ -279,21 +348,31 @@ defmodule Dwarpal.Accounts do
     with :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email),
          :ok <- check_captcha(:registration, opts, email, nil) do
       if Dwarpal.Config.get([:sign_in, :registration, :quiet]),
-        do: sign_up_quietly(attrs, url_fun, Keyword.fetch!(opts, :login_url_fun)),
-        else: sign_up_openly(attrs, url_fun)
+        do: sign_up_quietly(attrs, url_fun, Keyword.fetch!(opts, :login_url_fun), opts),
+        else: sign_up_openly(attrs, url_fun, opts)
     end
   end
 
   defp fetch_attr(attrs, key), do: Map.get(attrs, key) || Map.get(attrs, to_string(key))
 
-  defp sign_up_openly(attrs, url_fun) do
+  defp sign_up_openly(attrs, url_fun, opts) do
     with {:ok, user} <- register_user(attrs),
-         {:ok, _email} <- deliver_user_confirmation_instructions(user, url_fun) do
+         :ok <- send_confirmation(user, url_fun, opts) do
       {:ok, user.email}
     end
   end
 
-  defp sign_up_quietly(attrs, url_fun, login_url_fun) do
+  # `{:error, reason}` only when the mail went out now and failed; in the
+  # background a failure is logged.
+  defp send_confirmation(user, url_fun, opts) do
+    case deliver(opts, fn -> deliver_user_confirmation_instructions(user, url_fun) end) do
+      {:ok, _email} -> :ok
+      :ok -> :ok
+      {:error, _} = error -> error
+    end
+  end
+
+  defp sign_up_quietly(attrs, url_fun, login_url_fun, opts) do
     changeset = User.registration_changeset(%User{}, attrs, validate_unique: false)
 
     cond do
@@ -303,20 +382,20 @@ defmodule Dwarpal.Accounts do
       existing = get_user_by_email(Ecto.Changeset.get_field(changeset, :email)) ->
         # Hash a password as a new account would, so this takes as long.
         Argon2.hash_pwd_salt(Ecto.Changeset.get_field(changeset, :password) || "x")
-        notify_existing(existing, login_url_fun, url_fun)
+        notify_existing(existing, login_url_fun, url_fun, opts)
         {:ok, existing.email}
 
       true ->
         case repo().insert(changeset) do
           {:ok, user} ->
-            deliver_user_confirmation_instructions(user, url_fun)
+            send_confirmation(user, url_fun, opts)
             {:ok, user.email}
 
           {:error, %{errors: errors} = failed} ->
             # Someone registered the same address a moment ago.
             if Keyword.has_key?(errors, :email) and get_user_by_email(changeset.changes.email) do
               user = get_user_by_email(changeset.changes.email)
-              notify_existing(user, login_url_fun, url_fun)
+              notify_existing(user, login_url_fun, url_fun, opts)
               {:ok, user.email}
             else
               {:error, failed}
@@ -326,10 +405,12 @@ defmodule Dwarpal.Accounts do
   end
 
   # What the owner of the address gets when someone signs up with it.
-  defp notify_existing(%User{} = user, login_url_fun, confirm_url_fun) do
-    if confirmed?(user),
-      do: deliver_login_instructions(user, login_url_fun),
-      else: deliver_user_confirmation_instructions(user, confirm_url_fun)
+  defp notify_existing(%User{} = user, login_url_fun, confirm_url_fun, opts) do
+    deliver(opts, fn ->
+      if confirmed?(user),
+        do: deliver_login_instructions(user, login_url_fun),
+        else: deliver_user_confirmation_instructions(user, confirm_url_fun)
+    end)
   end
 
   @doc """
