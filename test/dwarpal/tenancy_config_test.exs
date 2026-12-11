@@ -202,6 +202,22 @@ defmodule Dwarpal.TenancyConfigTest do
       assert diff(asked, only: "config/config.exs") =~ "tenancy: :workspaces"
     end
 
+    test "the installer will not take workspaces away" do
+      import Igniter.Test
+
+      project = phx_test_project()
+
+      Application.put_env(:dwarpal, :tenancy, :workspaces)
+      igniter = Igniter.compose_task(project, "dwarpal.install", ["--tenancy", "none"])
+      assert [issue | _] = igniter.issues
+      assert issue =~ "only adds workspaces"
+
+      # A first install, with nothing configured yet, is fine.
+      Application.delete_env(:dwarpal, :tenancy)
+      igniter = Igniter.compose_task(project, "dwarpal.install", ["--tenancy", "none"])
+      assert igniter.issues == []
+    end
+
     @tag :tmp_dir
     test "gen.ui leaves out the workspace screens when the config says none", %{tmp_dir: dir} do
       Application.put_env(:dwarpal, :tenancy, :none)

@@ -7,7 +7,9 @@ defmodule HostAppWeb.UserLive.ResetPassword do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">{gettext("Reset password")}</.header>
+        <div class="text-center">
+          <.header>{gettext("Reset password")}</.header>
+        </div>
 
         <.form
           for={@form}

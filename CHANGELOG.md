@@ -58,6 +58,29 @@ is under **Upgrade notes**.
   screens, and `dwarpal_routes(:personal)` has no workspace routes: a personal
   workspace has no members to manage. Your own pages use `fetch_current_workspace`.
 
+### Adding workspaces later (fifth part)
+
+- `mix dwarpal.install --tenancy workspaces` (or `personal`) on an app that was
+  installed with `none` copies the missing migrations after the existing ones,
+  changes the `dwarpal_routes(...)` call, adds the screens and updates the
+  config. Going back to `none` is refused: it is done by hand.
+- `mix dwarpal.tenancy.backfill [--dry-run]` and
+  `Dwarpal.Workspaces.backfill_personal_workspaces/1` give every existing user
+  with a verified email a personal workspace. Safe to run again.
+- `Dwarpal.Migration.adopt_table/2` and `unadopt_table/2` move a table of the
+  app's own from `user_id` to `workspace_id` with row-level security.
+- The installer now imports `MyAppWeb.UIComponents` and `Dwarpal.Components` in
+  the web module's `html_helpers`; without it the generated screens did not
+  compile in an app made from scratch. Apps that already have the imports are
+  left as they are.
+- The generated screens no longer pass `class` to `<.header>`, which Phoenix's
+  own `CoreComponents` does not accept; they wrap it in a `<div>` instead.
+- Fixed: creating or renaming a workspace failed with "transaction is not
+  started" when row-level security was off and nothing else had opened a
+  transaction (it only showed outside tests).
+- CI installs Dwarpal into a new Phoenix app with `none`, upgrades it to
+  `workspaces`, and tests both, on the same database.
+
 **Upgrade notes**
 
 - Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`. If you copied the

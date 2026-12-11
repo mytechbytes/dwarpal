@@ -7,7 +7,9 @@ defmodule HostAppWeb.UserLive.MagicLink do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">{gettext("Welcome %{email}", email: @email)}</.header>
+        <div class="text-center">
+          <.header>{gettext("Welcome %{email}", email: @email)}</.header>
+        </div>
 
         <%!-- A button, not an automatic sign-in: mail scanners that open links
               would otherwise use up the single-use link. --%>

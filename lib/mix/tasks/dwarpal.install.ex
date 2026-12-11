@@ -27,7 +27,22 @@ if Code.ensure_loaded?(Igniter) do
         the call is `dwarpal_routes(:none)`, and with `personal` it is
         `dwarpal_routes(:personal)`;
       * runs `mix dwarpal.gen.ui` to copy the screens, components,
-        translations and emails.
+        translations and emails, and imports `MyAppWeb.UIComponents` and
+        `Dwarpal.Components` in your web module's `html_helpers`.
+
+    ## Adding workspaces later
+
+    Start with `--tenancy none` and, when you need workspaces, run it again:
+
+        mix dwarpal.install --tenancy workspaces
+
+    It copies the migrations that are missing (after the ones you have), changes
+    the routes call to `dwarpal_routes()`, adds the workspace screens, and sets
+    `tenancy: :workspaces` in the config. Your own files are not overwritten.
+    Then run `mix ecto.migrate`. If you already have users, give each a
+    personal workspace with `mix dwarpal.tenancy.backfill`, and move your own
+    tables from users to workspaces with `Dwarpal.Migration.adopt_table/2`.
+    Going back to `none` is done by hand; the installer refuses.
 
     ## Options
 
@@ -69,11 +84,13 @@ if Code.ensure_loaded?(Igniter) do
       tenancy = tenancy(igniter)
 
       igniter
+      |> check_not_going_down(tenancy)
       |> configure(app_module, web_module, repo)
       |> configure_tenancy(tenancy)
       |> add_migrations(repo, tenancy)
       |> patch_router(web_module, tenancy)
       |> maybe_generate_ui(app_module, web_module, tenancy)
+      |> maybe_import_components(web_module)
       |> notices(app, app_module)
     end
 
@@ -107,6 +124,28 @@ if Code.ensure_loaded?(Igniter) do
       end)
     end
 
+    # Dropping workspaces from an app that has them would leave tables, screens
+    # and routes that nothing reads. That is done by hand, so say so instead of
+    # half doing it.
+    defp check_not_going_down(igniter, :none) do
+      case Application.get_env(:dwarpal, :tenancy) do
+        nil ->
+          igniter
+
+        current ->
+          if Dwarpal.Tenancy.workspaces?(Dwarpal.Tenancy.parse!(current)) do
+            Igniter.add_issue(igniter, """
+            This app is set up with `tenancy: #{inspect(Dwarpal.Tenancy.parse!(current))}`; the installer only adds workspaces, it does not remove them.
+            To go back to `:none`, remove the workspace routes, screens and tables yourself, then set `tenancy: :none`.
+            """)
+          else
+            igniter
+          end
+      end
+    end
+
+    defp check_not_going_down(igniter, _tenancy), do: igniter
+
     # Always written, and changed when `--tenancy` names another mode, so the
     # config and the files copied here agree.
     defp configure_tenancy(igniter, tenancy) do
@@ -136,7 +175,7 @@ if Code.ensure_loaded?(Igniter) do
         |> Enum.map(&Path.basename/1)
 
       existing = on_disk ++ in_session
-      base = :calendar.datetime_to_gregorian_seconds(:calendar.universal_time())
+      base = Dwarpal.Migrations.base_seconds(existing)
 
       Dwarpal.Migrations.files(tenancy)
       |> Enum.reject(fn source ->
@@ -251,15 +290,23 @@ if Code.ensure_loaded?(Igniter) do
       Rewrite.Source.get(source, :content)
     end
 
+    # Adds the call, or changes the one that is there when the mode changed
+    # (`dwarpal_routes(:none)` becomes `dwarpal_routes()` when workspaces are
+    # added). A call that already says the right thing is left alone.
     defp add_routes_call(igniter, router, tenancy) do
+      call = routes_call(tenancy)
+
       Module.find_and_update_module!(igniter, router, fn zipper ->
-        if match?(
-             {:ok, _},
-             Function.move_to_function_call_in_current_scope(zipper, :dwarpal_routes, [0, 1])
-           ) do
-          {:ok, zipper}
-        else
-          place_routes_call(zipper, routes_call(tenancy))
+        case Function.move_to_function_call_in_current_scope(zipper, :dwarpal_routes, [0, 1]) do
+          {:ok, existing} ->
+            if Sourceror.to_string(existing.node) == call do
+              {:ok, zipper}
+            else
+              {:ok, existing |> Common.replace_code(call) |> Sourceror.Zipper.topmost()}
+            end
+
+          _ ->
+            place_routes_call(zipper, call)
         end
       end)
     end
@@ -300,6 +347,65 @@ if Code.ensure_loaded?(Igniter) do
       else
         igniter
       end
+    end
+
+    # The screens use `<.badge>`, `<.can>` and the like, so the web module's
+    # `html_helpers` must import them, beside Phoenix's own core components.
+    defp maybe_import_components(igniter, web_module) do
+      if igniter.args.options[:ui] do
+        add_component_imports(igniter, web_module)
+      else
+        igniter
+      end
+    end
+
+    defp add_component_imports(igniter, web_module) do
+      web = inspect(web_module)
+      wanted = ["import #{web}.UIComponents", "import Dwarpal.Components"]
+
+      case Module.find_module(igniter, web_module) do
+        {:ok, {igniter, source, _zipper}} ->
+          path = Rewrite.Source.get(source, :path)
+
+          igniter =
+            Igniter.update_file(igniter, path, fn source ->
+              Rewrite.Source.update(source, :content, &insert_imports(&1, web, wanted))
+            end)
+
+          missing = Enum.reject(wanted, &String.contains?(read_content(igniter, path), &1))
+          warn_about_imports(igniter, path, missing)
+
+        _ ->
+          warn_about_imports(igniter, "#{Macro.underscore(web)}.ex", wanted)
+      end
+    end
+
+    defp read_content(igniter, path),
+      do: igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)
+
+    # After the `import MyAppWeb.CoreComponents` line that Phoenix generates,
+    # with its indentation, skipping any line already there.
+    defp insert_imports(content, web, wanted) do
+      lines = Enum.reject(wanted, &String.contains?(content, &1))
+      core = Regex.compile!("^([ \\t]*)import #{Regex.escape(web)}\\.CoreComponents[ \\t]*$", "m")
+
+      with [_ | _] <- lines,
+           [[line, indent]] <- Regex.scan(core, content) do
+        added = Enum.map_join(lines, "", &"\n#{indent}#{&1}")
+        String.replace(content, line, line <> added, global: false)
+      else
+        _ -> content
+      end
+    end
+
+    defp warn_about_imports(igniter, _path, []), do: igniter
+
+    defp warn_about_imports(igniter, path, missing) do
+      Igniter.add_warning(igniter, """
+      Dwarpal could not find `import ...CoreComponents` in #{path}. Add these to the `html_helpers` function there, or the screens will not compile:
+
+      #{Enum.map_join(missing, "\n", &"    #{&1}")}
+      """)
     end
 
     defp notices(igniter, app, app_module) do

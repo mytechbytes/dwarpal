@@ -7,7 +7,9 @@ defmodule HostAppWeb.UserLive.Confirmation do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">{gettext("Confirm your account")}</.header>
+        <div class="text-center">
+          <.header>{gettext("Confirm your account")}</.header>
+        </div>
 
         <%!-- Confirming needs a click, so mail scanners cannot use up the link. --%>
         <.button id="confirm_button" phx-click="confirm" class="btn btn-primary w-full">

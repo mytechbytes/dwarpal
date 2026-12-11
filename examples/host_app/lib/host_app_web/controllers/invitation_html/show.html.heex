@@ -2,27 +2,33 @@
   <div class="mx-auto max-w-sm" id="invitation">
     <%= case @state do %>
       <% :not_found -> %>
-        <.header class="text-center">
-          {gettext("Invitation not found")}
-          <:subtitle>{gettext("The link is wrong or no longer works.")}</:subtitle>
-        </.header>
+        <div class="text-center">
+          <.header>
+            {gettext("Invitation not found")}
+            <:subtitle>{gettext("The link is wrong or no longer works.")}</:subtitle>
+          </.header>
+        </div>
       <% closed when closed in [:expired, :revoked, :accepted] -> %>
-        <.header class="text-center">
-          {gettext("This invitation is no longer open")}
-          <:subtitle>
-            <span id="invitation_closed">{closed_text(closed)}</span>
-          </:subtitle>
-        </.header>
+        <div class="text-center">
+          <.header>
+            {gettext("This invitation is no longer open")}
+            <:subtitle>
+              <span id="invitation_closed">{closed_text(closed)}</span>
+            </:subtitle>
+          </.header>
+        </div>
       <% open -> %>
-        <.header class="text-center">
-          {gettext("Join %{workspace}", workspace: @invitation.workspace.name)}
-          <:subtitle>
-            {gettext("Invitation for")} <strong>{@invitation.email}</strong>, {gettext(
-              "as %{roles}.",
-              roles: Enum.join(@invitation.roles, ", ")
-            )}
-          </:subtitle>
-        </.header>
+        <div class="text-center">
+          <.header>
+            {gettext("Join %{workspace}", workspace: @invitation.workspace.name)}
+            <:subtitle>
+              {gettext("Invitation for")} <strong>{@invitation.email}</strong>, {gettext(
+                "as %{roles}.",
+                roles: Enum.join(@invitation.roles, ", ")
+              )}
+            </:subtitle>
+          </.header>
+        </div>
 
         <%= case open do %>
           <% :can_accept -> %>

@@ -25,6 +25,16 @@ defmodule Dwarpal.Migration do
         end
       end
 
+  ## Moving a table you already have
+
+  An app that had tables of its own, one row per user, and turned workspaces on
+  later, moves them with `adopt_table/2`: it adds `workspace_id`, fills it with
+  the owner's personal workspace, makes it required, and turns on row-level
+  security. Run `mix dwarpal.tenancy.backfill` first, so every owner has one.
+
+      def up, do: Dwarpal.Migration.adopt_table(:notes)
+      def down, do: Dwarpal.Migration.unadopt_table(:notes)
+
   ## The database role
 
   Postgres does not apply row-level security to superusers or to the role that
@@ -104,6 +114,78 @@ defmodule Dwarpal.Migration do
     execute("DROP POLICY IF EXISTS #{@policy} ON #{table}")
     execute("ALTER TABLE #{table} NO FORCE ROW LEVEL SECURITY")
     execute("ALTER TABLE #{table} DISABLE ROW LEVEL SECURITY")
+  end
+
+  @doc """
+  Moves a table whose rows belong to a user (`user_id`) to workspaces: adds a
+  `workspace_id`, fills it with the owner's personal workspace
+  (`Dwarpal.Workspaces`), makes it required, indexes it and turns on
+  row-level security. For a migration's `up`.
+
+  Run `mix dwarpal.tenancy.backfill` first. A row whose owner has no personal
+  workspace stops the migration, naming how many there are; nothing is changed.
+  The `user_id` column is kept, so you can drop it in a later migration once the
+  app no longer reads it.
+
+  On a big table, do the steps in separate migrations so the lock is short:
+  the column and backfill first, `NOT NULL` and the index after.
+
+  Options:
+
+    * `:owner` - the column that holds the user. Default `:user_id`.
+    * `:required` - make `workspace_id` `NOT NULL`. Default `true`. With
+      `false`, rows with no personal workspace keep a null one, which row-level
+      security hides from every workspace.
+    * `:index` - index `workspace_id`. Default `true`.
+    * `:rls` - turn on row-level security. Default `true`.
+  """
+  def adopt_table(table, opts \\ []) do
+    name = identifier!(table)
+    owner = opts |> Keyword.get(:owner, :user_id) |> identifier!()
+    required? = Keyword.get(opts, :required, true)
+
+    alter table(table) do
+      add :workspace_id, workspace_reference(), null: true
+    end
+
+    execute("""
+    UPDATE #{name} SET workspace_id = w.id
+    FROM dwarpal_workspaces w
+    WHERE w.personal_user_id = #{name}.#{owner}
+    """)
+
+    if required? do
+      execute("""
+      DO $$
+      DECLARE missing integer;
+      BEGIN
+        SELECT count(*) INTO missing FROM #{name} WHERE workspace_id IS NULL;
+        IF missing > 0 THEN
+          RAISE EXCEPTION 'dwarpal: % row(s) of #{name} belong to a user with no personal workspace; run `mix dwarpal.tenancy.backfill` first', missing;
+        END IF;
+      END
+      $$
+      """)
+
+      execute("ALTER TABLE #{name} ALTER COLUMN workspace_id SET NOT NULL")
+    end
+
+    if Keyword.get(opts, :index, true), do: create(index(table, [:workspace_id]))
+    if Keyword.get(opts, :rls, true), do: enable_rls(table)
+  end
+
+  @doc """
+  Undoes `adopt_table/2`: turns row-level security off, drops the index and
+  removes `workspace_id`. For a migration's `down`. Takes the same `:index` and
+  `:rls` options.
+  """
+  def unadopt_table(table, opts \\ []) do
+    if Keyword.get(opts, :rls, true), do: disable_rls(table)
+    if Keyword.get(opts, :index, true), do: drop_if_exists(index(table, [:workspace_id]))
+
+    alter table(table) do
+      remove :workspace_id
+    end
   end
 
   @doc "Creates the runtime database role, if it is not there yet."

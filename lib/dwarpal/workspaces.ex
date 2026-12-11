@@ -76,13 +76,18 @@ defmodule Dwarpal.Workspaces do
     |> Ecto.Multi.insert(:membership, fn %{workspace: workspace} ->
       %Membership{workspace_id: workspace.id, user_id: user.id, roles: [@owner_role]}
     end)
-    |> repo().transaction(mode: :savepoint)
+    |> repo().transaction(transaction_mode())
     |> case do
       {:ok, %{workspace: workspace}} -> {:ok, workspace}
       {:error, :workspace, changeset, _} -> {:error, changeset}
       {:error, :slug_free, changeset, _} -> {:error, %{changeset | action: :insert}}
     end
   end
+
+  # A savepoint needs a transaction to be inside. There is one when row-level
+  # security is on (the system context opens it) and in tests; without either,
+  # the insert is its own transaction.
+  defp transaction_mode, do: if(repo().in_transaction?(), do: [mode: :savepoint], else: [])
 
   defp with_profile_defaults(attrs, user) do
     attrs = stringify(attrs)
@@ -132,6 +137,71 @@ defmodule Dwarpal.Workspaces do
       {:error, :unconfirmed}
     end
   end
+
+  @doc """
+  Gives every user a personal workspace, for an app that has turned workspaces
+  on after it already had users (`tenancy: :personal`, or `:workspaces` with
+  `workspace.personal_workspace`). It goes through the users in batches and can
+  be run again: users who have one are left alone.
+
+  Only users with a verified email get one, as when they verify it. The
+  `workspace_created` callback runs for each workspace made.
+
+  Options: `:dry_run` (count what would be made, make nothing) and `:batch_size`
+  (default 200). Returns `%{created: n, existing: n, unconfirmed: n, failed: n}`;
+  with `dry_run`, `created` is how many would be made. `mix dwarpal.tenancy.backfill`
+  runs it.
+  """
+  @spec backfill_personal_workspaces(keyword()) :: %{
+          created: non_neg_integer(),
+          existing: non_neg_integer(),
+          unconfirmed: non_neg_integer(),
+          failed: non_neg_integer()
+        }
+  def backfill_personal_workspaces(opts \\ []) do
+    Dwarpal.Tenancy.require_workspaces!()
+    size = Keyword.get(opts, :batch_size, 200)
+    totals = %{created: 0, existing: 0, unconfirmed: 0, failed: 0}
+    backfill_batch(nil, size, Keyword.get(opts, :dry_run, false), totals)
+  end
+
+  defp backfill_batch(after_id, size, dry_run?, totals) do
+    query = from(u in User, order_by: [asc: u.id], limit: ^size)
+    query = if after_id, do: where(query, [u], u.id > ^after_id), else: query
+
+    case repo().all(query) do
+      [] ->
+        totals
+
+      users ->
+        totals = Enum.reduce(users, totals, &backfill_user(&1, dry_run?, &2))
+        backfill_batch(List.last(users).id, size, dry_run?, totals)
+    end
+  end
+
+  defp backfill_user(user, dry_run?, totals) do
+    cond do
+      not Accounts.confirmed?(user) -> bump(totals, :unconfirmed)
+      has_personal_workspace?(user) -> bump(totals, :existing)
+      dry_run? -> bump(totals, :created)
+      true -> backfill_create(user, totals)
+    end
+  end
+
+  defp backfill_create(user, totals) do
+    case ensure_personal_workspace(user) do
+      {:ok, _workspace} -> bump(totals, :created)
+      {:error, _reason} -> bump(totals, :failed)
+    end
+  end
+
+  defp has_personal_workspace?(user),
+    do:
+      sys(fn ->
+        repo().exists?(from w in Workspace, where: w.personal_user_id == ^user.id)
+      end)
+
+  defp bump(totals, key), do: Map.update!(totals, key, &(&1 + 1))
 
   defp find_or_create_personal(user) do
     case repo().get_by(Workspace, personal_user_id: user.id) do
@@ -444,7 +514,7 @@ defmodule Dwarpal.Workspaces do
           {:ok, :redirect_added}
       end
     end)
-    |> repo().transaction(mode: :savepoint)
+    |> repo().transaction(transaction_mode())
     |> case do
       {:ok, %{workspace: updated}} -> {:ok, updated}
       {:error, :workspace, changeset, _} -> {:error, changeset}

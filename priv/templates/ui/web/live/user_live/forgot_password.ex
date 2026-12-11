@@ -7,10 +7,12 @@ defmodule @@WEB_MODULE@@.UserLive.ForgotPassword do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">
-          {gettext("Forgot your password?")}
-          <:subtitle>{gettext("We will send a password reset link to your inbox.")}</:subtitle>
-        </.header>
+        <div class="text-center">
+          <.header>
+            {gettext("Forgot your password?")}
+            <:subtitle>{gettext("We will send a password reset link to your inbox.")}</:subtitle>
+          </.header>
+        </div>
 
         <.form for={@form} id="reset_password_form" phx-submit="send_email">
           <.input

@@ -7,15 +7,17 @@ defmodule HostAppWeb.UserLive.Login do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm space-y-4">
-        <.header class="text-center">
-          {gettext("Log in")}
-          <:subtitle>
-            {gettext("Don't have an account?")}
-            <.link navigate={~p"/users/register"} class="font-semibold text-brand hover:underline">
-              {gettext("Sign up")}
-            </.link>
-          </:subtitle>
-        </.header>
+        <div class="text-center">
+          <.header>
+            {gettext("Log in")}
+            <:subtitle>
+              {gettext("Don't have an account?")}
+              <.link navigate={~p"/users/register"} class="font-semibold text-brand hover:underline">
+                {gettext("Sign up")}
+              </.link>
+            </:subtitle>
+          </.header>
+        </div>
 
         <.form :let={f} for={@form} id="login_form_password" action={~p"/users/log-in"}>
           <.input

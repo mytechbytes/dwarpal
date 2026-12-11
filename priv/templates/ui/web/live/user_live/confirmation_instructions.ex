@@ -7,10 +7,12 @@ defmodule @@WEB_MODULE@@.UserLive.ConfirmationInstructions do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">
-          {gettext("Resend confirmation instructions")}
-          <:subtitle>{gettext("We will email you a new link.")}</:subtitle>
-        </.header>
+        <div class="text-center">
+          <.header>
+            {gettext("Resend confirmation instructions")}
+            <:subtitle>{gettext("We will email you a new link.")}</:subtitle>
+          </.header>
+        </div>
 
         <.form for={@form} id="resend_confirmation_form" phx-submit="send_instructions">
           <.input

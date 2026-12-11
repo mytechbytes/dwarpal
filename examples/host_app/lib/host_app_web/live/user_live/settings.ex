@@ -6,10 +6,12 @@ defmodule HostAppWeb.UserLive.Settings do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <.header class="text-center">
-        {gettext("Account settings")}
-        <:subtitle>{gettext("Manage your profile, email address and password")}</:subtitle>
-      </.header>
+      <div class="text-center">
+        <.header>
+          {gettext("Account settings")}
+          <:subtitle>{gettext("Manage your profile, email address and password")}</:subtitle>
+        </.header>
+      </div>
 
       <div :if={!@confirmed?} class="alert alert-warning" id="unconfirmed_notice">
         {gettext("Your email address is not confirmed yet.")}

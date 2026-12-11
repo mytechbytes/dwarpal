@@ -37,7 +37,9 @@ Running it again changes nothing that is already in place.
 If your app has no workspaces, only people who sign in, add `--tenancy none`
 (`mix igniter.install dwarpal --tenancy none`). You get the identity tables
 and screens, `dwarpal_routes(:none)` and `config :dwarpal, tenancy: :none`.
-Run the installer again with `--tenancy workspaces` when you need workspaces.
+Run the installer again with `--tenancy workspaces` when you need workspaces
+(see [Upgrading](upgrading.md#adding-workspaces-to-an-app-that-has-none) for
+the backfill and moving your own tables).
 The mode is kept in config, so the generators use it when you do not pass
 `--tenancy`. See `Dwarpal.Tenancy` for what each mode changes.
 

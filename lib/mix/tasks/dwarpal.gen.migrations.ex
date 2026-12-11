@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
     tenancy = tenancy(opts)
 
     File.mkdir_p!(path)
-    base = base_seconds(path)
+    base = Dwarpal.Migrations.base_seconds(File.ls!(path))
 
     created =
       Enum.reduce(Dwarpal.Migrations.files(tenancy), 0, fn source, count ->
@@ -64,24 +64,6 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
   rescue
     error in ArgumentError -> Mix.raise(error.message)
   end
-
-  # Now, or one second after the newest migration already in the folder, so
-  # migrations copied by a later run (for example when workspaces are added)
-  # always sort after the ones copied before.
-  defp base_seconds(path) do
-    now = :calendar.datetime_to_gregorian_seconds(:calendar.universal_time())
-
-    newest =
-      for file <- File.ls!(path),
-          [stamp] <- [Regex.run(~r/\A\d{14}(?=_)/, file)],
-          {:ok, naive} <- [NaiveDateTime.from_iso8601(iso(stamp))],
-          do: naive |> NaiveDateTime.to_erl() |> :calendar.datetime_to_gregorian_seconds()
-
-    Enum.max([now | Enum.map(newest, &(&1 + 1))])
-  end
-
-  defp iso(<<y::binary-4, m::binary-2, d::binary-2, hh::binary-2, mm::binary-2, ss::binary-2>>),
-    do: "#{y}-#{m}-#{d}T#{hh}:#{mm}:#{ss}Z"
 
   defp timestamp(seconds) do
     {{y, m, d}, {hh, mm, ss}} = :calendar.gregorian_seconds_to_datetime(seconds)

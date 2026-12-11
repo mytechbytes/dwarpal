@@ -45,6 +45,28 @@ defmodule Dwarpal.Migrations do
     end
   end
 
+  @doc """
+  The timestamp, in Gregorian seconds, for the first migration to copy: now, or
+  one second after the newest of `file_names` (migration files already in the
+  folder), so migrations copied by a later run always sort after the ones
+  copied before. Names that do not start with a 14-digit timestamp are ignored.
+  """
+  @spec base_seconds([String.t()]) :: non_neg_integer()
+  def base_seconds(file_names) do
+    now = :calendar.datetime_to_gregorian_seconds(:calendar.universal_time())
+
+    newest =
+      for file <- file_names,
+          [stamp] <- [Regex.run(~r/\A\d{14}(?=_)/, file)],
+          {:ok, naive} <- [NaiveDateTime.from_iso8601(iso(stamp))],
+          do: naive |> NaiveDateTime.to_erl() |> :calendar.datetime_to_gregorian_seconds()
+
+    Enum.max([now | Enum.map(newest, &(&1 + 1))])
+  end
+
+  defp iso(<<y::binary-4, m::binary-2, d::binary-2, hh::binary-2, mm::binary-2, ss::binary-2>>),
+    do: "#{y}-#{m}-#{d}T#{hh}:#{mm}:#{ss}Z"
+
   @doc "The migration's short name, such as `create_accounts`."
   @spec name(Path.t()) :: String.t()
   def name(file), do: file |> Path.basename() |> Path.rootname()

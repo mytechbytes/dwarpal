@@ -161,6 +161,71 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     assert_has_notice(igniter, &(&1 =~ "mix ecto.migrate"))
   end
 
+  describe "changing the mode later" do
+    defp migrations(igniter) do
+      igniter.rewrite
+      |> Rewrite.sources()
+      |> Enum.map(& &1.path)
+      |> Enum.filter(&String.contains?(&1, "priv/repo/migrations/"))
+      |> Enum.sort()
+    end
+
+    defp router(igniter) do
+      igniter.rewrite |> Rewrite.source!("lib/test_web/router.ex") |> Rewrite.Source.get(:content)
+    end
+
+    test "from none to workspaces adds the rest and changes the routes call", %{project: project} do
+      none = project |> install(["--tenancy", "none"]) |> apply_igniter!()
+      assert router(none) =~ "dwarpal_routes(:none)"
+      refute router(none) =~ "Dwarpal.Workspaces.Plugs"
+
+      upgraded = install(none, ["--tenancy", "workspaces"])
+
+      # The identity migrations are already there; only the six others are new.
+      added = migrations(upgraded) -- migrations(none)
+
+      assert length(added) ==
+               length(Dwarpal.Migrations.files(:workspaces)) -
+                 length(Dwarpal.Migrations.files(:none))
+
+      assert Enum.any?(added, &String.ends_with?(&1, "_dwarpal_v1_create_workspaces.exs"))
+      refute Enum.any?(added, &String.ends_with?(&1, "_dwarpal_v1_create_accounts.exs"))
+
+      assert router(upgraded) =~ "dwarpal_routes()"
+      refute router(upgraded) =~ "dwarpal_routes(:none)"
+      assert router(upgraded) =~ "import Dwarpal.Workspaces.Plugs"
+      assert diff(upgraded, only: "config/config.exs") =~ "tenancy: :workspaces"
+
+      # The new migrations sort after the old ones.
+      assert Enum.min(Enum.map(added, &(&1 |> Path.basename() |> String.slice(0, 14)))) >
+               Enum.max(
+                 Enum.map(migrations(none), &(&1 |> Path.basename() |> String.slice(0, 14)))
+               )
+    end
+
+    test "from none to personal calls the personal routes", %{project: project} do
+      none = project |> install(["--tenancy", "none"]) |> apply_igniter!()
+      upgraded = install(none, ["--tenancy", "personal"])
+
+      assert router(upgraded) =~ "dwarpal_routes(:personal)"
+      refute router(upgraded) =~ "dwarpal_routes(:none)"
+      assert router(upgraded) =~ "import Dwarpal.Workspaces.Plugs"
+    end
+
+    test "running the upgrade twice changes nothing more", %{project: project} do
+      applied =
+        project
+        |> install(["--tenancy", "none"])
+        |> apply_igniter!()
+        |> install(["--tenancy", "workspaces"])
+        |> apply_igniter!()
+
+      again = install(applied, ["--tenancy", "workspaces"])
+      assert_unchanged(again, ["config/config.exs", "lib/test_web/router.ex"])
+      assert migrations(again) == migrations(applied)
+    end
+  end
+
   test "changes nothing when run again", %{project: project} do
     applied = project |> install() |> apply_igniter!()
     again = install(applied)
