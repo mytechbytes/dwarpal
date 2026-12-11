@@ -19,6 +19,9 @@ migrations =
     {version, module}
   end)
 
+# A tenant table of the kind a host app would add, to test isolation on.
+migrations = migrations ++ [{1_000, Dwarpal.TestMigrations.CreateInvoices}]
+
 Ecto.Migrator.run(TestRepo, migrations, :up, all: true, log: false)
 
 Ecto.Adapters.SQL.Sandbox.mode(TestRepo, :manual)

@@ -11,11 +11,17 @@ defmodule Dwarpal.Workspaces do
 
   import Ecto.Query, warn: false
 
-  alias Dwarpal.{Accounts, Callbacks, Scope}
+  alias Dwarpal.{Accounts, Callbacks, Scope, Tenant}
   alias Dwarpal.Accounts.User
   alias Dwarpal.Workspaces.{Membership, SlugRedirect, Workspace}
 
   defp repo, do: Dwarpal.Config.get(:repo)
+
+  # Dwarpal's own tables are under row-level security (see `Dwarpal.Tenant`).
+  # Resolving which workspaces a user may enter happens before any workspace is
+  # chosen, so these queries run in the system context. They always filter by
+  # user or slug themselves. Host callbacks run outside it.
+  defp sys(fun), do: Tenant.system(fun)
 
   # The owner role is required in config, and it is the creator's role.
   @owner_role "owner"
@@ -34,7 +40,7 @@ defmodule Dwarpal.Workspaces do
     if Accounts.confirmed?(user) do
       attrs = attrs |> with_profile_defaults(user) |> stringify()
 
-      case insert_workspace(user, Workspace.create_changeset(%Workspace{}, attrs)) do
+      case sys(fn -> insert_workspace(user, Workspace.create_changeset(%Workspace{}, attrs)) end) do
         {:ok, workspace} ->
           Callbacks.notify(:workspace_created, [workspace])
           {:ok, workspace}
@@ -65,7 +71,7 @@ defmodule Dwarpal.Workspaces do
     |> Ecto.Multi.insert(:membership, fn %{workspace: workspace} ->
       %Membership{workspace_id: workspace.id, user_id: user.id, roles: [@owner_role]}
     end)
-    |> repo().transaction()
+    |> repo().transaction(mode: :savepoint)
     |> case do
       {:ok, %{workspace: workspace}} -> {:ok, workspace}
       {:error, :workspace, changeset, _} -> {:error, changeset}
@@ -102,15 +108,27 @@ defmodule Dwarpal.Workspaces do
   @spec ensure_personal_workspace(User.t()) ::
           {:ok, Workspace.t()} | {:error, :unconfirmed | Ecto.Changeset.t()}
   def ensure_personal_workspace(%User{} = user) do
-    cond do
-      not Accounts.confirmed?(user) ->
-        {:error, :unconfirmed}
+    if Accounts.confirmed?(user) do
+      case sys(fn -> find_or_create_personal(user) end) do
+        {:created, workspace} ->
+          Callbacks.notify(:workspace_created, [workspace])
+          {:ok, workspace}
 
-      workspace = repo().get_by(Workspace, personal_user_id: user.id) ->
-        {:ok, workspace}
+        {:existing, workspace} ->
+          {:ok, workspace}
 
-      true ->
-        create_personal_workspace(user)
+        {:error, reason} ->
+          {:error, reason}
+      end
+    else
+      {:error, :unconfirmed}
+    end
+  end
+
+  defp find_or_create_personal(user) do
+    case repo().get_by(Workspace, personal_user_id: user.id) do
+      nil -> create_personal_workspace(user)
+      workspace -> {:existing, workspace}
     end
   end
 
@@ -131,14 +149,13 @@ defmodule Dwarpal.Workspaces do
 
     case insert_workspace(user, changeset) do
       {:ok, workspace} ->
-        Callbacks.notify(:workspace_created, [workspace])
-        {:ok, workspace}
+        {:created, workspace}
 
       {:error, _changeset} ->
         # Two requests raced to create it; the other one won.
         case repo().get_by(Workspace, personal_user_id: user.id) do
           nil -> {:error, :could_not_create}
-          workspace -> {:ok, workspace}
+          workspace -> {:existing, workspace}
         end
     end
   end
@@ -185,8 +202,10 @@ defmodule Dwarpal.Workspaces do
 
   @doc "True when a workspace uses `slug`, or one used it before and still redirects."
   def slug_in_use?(slug) when is_binary(slug) do
-    repo().exists?(from w in Workspace, where: w.slug == ^slug) or
-      repo().exists?(from r in SlugRedirect, where: r.slug == ^slug)
+    sys(fn ->
+      repo().exists?(from w in Workspace, where: w.slug == ^slug) or
+        repo().exists?(from r in SlugRedirect, where: r.slug == ^slug)
+    end)
   end
 
   defp redirect_taken?(repo, slug, workspace_id) do
@@ -201,15 +220,15 @@ defmodule Dwarpal.Workspaces do
   ## Finding
 
   @doc "Gets a workspace by id, or `nil`."
-  def get_workspace(id), do: repo().get(Workspace, id)
+  def get_workspace(id), do: sys(fn -> repo().get(Workspace, id) end)
 
   @doc "Gets a workspace by its current slug, or `nil`."
   def get_workspace_by_slug(slug) when is_binary(slug),
-    do: repo().get_by(Workspace, slug: String.downcase(slug))
+    do: sys(fn -> repo().get_by(Workspace, slug: String.downcase(slug)) end)
 
   @doc "The membership of `user` in `workspace`, or `nil`."
   def get_membership(%User{id: user_id}, %Workspace{id: workspace_id}),
-    do: repo().get_by(Membership, user_id: user_id, workspace_id: workspace_id)
+    do: sys(fn -> repo().get_by(Membership, user_id: user_id, workspace_id: workspace_id) end)
 
   @doc """
   The workspaces a user belongs to, as `{workspace, membership}` pairs. The
@@ -228,7 +247,7 @@ defmodule Dwarpal.Workspaces do
         do: from([w, m] in query, order_by: [desc: w.id == ^last_id, asc: w.name]),
         else: from([w, m] in query, order_by: [asc: w.name])
 
-    repo().all(query)
+    sys(fn -> repo().all(query) end)
   end
 
   @doc """
@@ -254,10 +273,12 @@ defmodule Dwarpal.Workspaces do
         where: w.slug == ^slug,
         select: {w, m}
 
-    case repo().one(query) do
-      {workspace, membership} -> {:ok, Scope.for_membership(user, workspace, membership)}
-      nil -> find_redirect(user_id, slug)
-    end
+    sys(fn ->
+      case repo().one(query) do
+        {workspace, membership} -> {:ok, Scope.for_membership(user, workspace, membership)}
+        nil -> find_redirect(user_id, slug)
+      end
+    end)
   end
 
   defp find_redirect(user_id, slug) do
@@ -308,7 +329,7 @@ defmodule Dwarpal.Workspaces do
         where: w.id == ^workspace_id,
         select: w.slug
 
-    case repo().one(query) do
+    case sys(fn -> repo().one(query) end) do
       nil -> nil
       slug -> path(slug)
     end
@@ -346,7 +367,7 @@ defmodule Dwarpal.Workspaces do
   def update_workspace(%Scope{workspace: %Workspace{} = workspace} = scope, attrs) do
     if Scope.permitted?(scope, "settings:edit") do
       changeset = Workspace.settings_changeset(workspace, stringify(attrs))
-      update_settings(workspace, changeset)
+      sys(fn -> update_settings(workspace, changeset) end)
     else
       {:error, :forbidden}
     end
@@ -378,7 +399,7 @@ defmodule Dwarpal.Workspaces do
           {:ok, :redirect_added}
       end
     end)
-    |> repo().transaction()
+    |> repo().transaction(mode: :savepoint)
     |> case do
       {:ok, %{workspace: updated}} -> {:ok, updated}
       {:error, :workspace, changeset, _} -> {:error, changeset}
