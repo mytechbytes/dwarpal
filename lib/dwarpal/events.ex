@@ -1,0 +1,46 @@
+defmodule Dwarpal.Events do
+  @moduledoc """
+  Tells open pages when a membership changes, so a demoted or removed user
+  loses access at once instead of at the next page load.
+
+  It uses the host's `Phoenix.PubSub`, named in `config :dwarpal, pubsub: ...`.
+  With no `pubsub` set, nothing is sent and permissions are re-read on the next
+  request or reconnect.
+
+  Messages are `{:dwarpal, :membership_changed, %{workspace_id: id, user_id: id, change: change}}`
+  where `change` is `:roles`, `:removed` or `:left`.
+  """
+
+  @type change :: :roles | :removed | :left
+
+  @doc "The topic for a workspace's membership events."
+  @spec topic(Ecto.UUID.t()) :: String.t()
+  def topic(workspace_id), do: "dwarpal:workspace:#{workspace_id}"
+
+  @doc "Listens for membership events of a workspace. No-op without `pubsub`."
+  @spec subscribe(Ecto.UUID.t()) :: :ok
+  def subscribe(workspace_id) do
+    case pubsub() do
+      nil -> :ok
+      server -> Phoenix.PubSub.subscribe(server, topic(workspace_id))
+    end
+  end
+
+  @doc "Announces a change. No-op without `pubsub`."
+  @spec membership_changed(Ecto.UUID.t(), Ecto.UUID.t(), change()) :: :ok
+  def membership_changed(workspace_id, user_id, change) do
+    case pubsub() do
+      nil ->
+        :ok
+
+      server ->
+        message =
+          {:dwarpal, :membership_changed,
+           %{workspace_id: workspace_id, user_id: user_id, change: change}}
+
+        Phoenix.PubSub.broadcast(server, topic(workspace_id), message)
+    end
+  end
+
+  defp pubsub, do: Dwarpal.Config.get(:pubsub)
+end

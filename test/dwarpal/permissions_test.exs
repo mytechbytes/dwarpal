@@ -27,4 +27,26 @@ defmodule Dwarpal.PermissionsTest do
   test "role_names/0 lists the configured roles" do
     assert Permissions.role_names() == ["owner", "admin", "manager", "member", "viewer"]
   end
+
+  test "platform roles resolve the same way" do
+    assert Permissions.for_platform_roles(["platform_admin"]) == :all
+
+    assert Permissions.for_platform_roles(["support"]) ==
+             MapSet.new(["platform_workspaces:read", "platform_users:read"])
+
+    assert Permissions.for_platform_roles(["nope"]) == MapSet.new()
+    assert Permissions.platform_role_names() == ["platform_admin", "support"]
+  end
+
+  test "subset?/2 compares what two sets of permissions allow" do
+    a = MapSet.new(["x:read"])
+    b = MapSet.new(["x:read", "x:write"])
+
+    assert Permissions.subset?(a, b)
+    refute Permissions.subset?(b, a)
+    assert Permissions.subset?(MapSet.new(), a)
+    assert Permissions.subset?(a, :all)
+    assert Permissions.subset?(:all, :all)
+    refute Permissions.subset?(:all, b)
+  end
 end

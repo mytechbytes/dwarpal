@@ -92,4 +92,71 @@ defmodule Dwarpal.Workspaces.PlugsTest do
     assert conn.halted
     assert get_resp_header(conn, "location") == ["/users/log-in"]
   end
+
+  describe "require_permission/2" do
+    setup %{workspace: workspace} do
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      viewer = confirmed_user_fixture()
+      membership_fixture(workspace, viewer, ["viewer"])
+      %{admin: admin, viewer: viewer}
+    end
+
+    defp in_workspace(user), do: Plugs.fetch_current_workspace(conn_for("/w/plug-co", user), [])
+
+    test "lets through a user who holds the permission", %{admin: admin} do
+      conn = admin |> in_workspace() |> Plugs.require_permission("settings:edit")
+      refute conn.halted
+    end
+
+    test "gives a 403 to one who does not", %{viewer: viewer} do
+      conn = in_workspace(viewer)
+
+      error =
+        assert_raise Dwarpal.ForbiddenError, fn ->
+          Plugs.require_permission(conn, "settings:edit")
+        end
+
+      assert error.permission == "settings:edit"
+      assert Plug.Exception.status(error) == 403
+    end
+
+    test "an owner passes everything", %{owner: owner} do
+      conn = owner |> in_workspace() |> Plugs.require_permission("anything:at_all")
+      refute conn.halted
+    end
+
+    test "a visitor is sent to sign in" do
+      conn = Plugs.require_permission(conn_for("/w/plug-co", nil), "settings:edit")
+      assert conn.halted
+      assert get_resp_header(conn, "location") == ["/users/log-in"]
+    end
+
+    test "outside a workspace nothing is permitted", %{owner: owner} do
+      conn = conn_for("/w/plug-co", owner)
+
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        Plugs.require_permission(conn, "settings:edit")
+      end
+    end
+  end
+
+  describe "require_platform_permission/2" do
+    test "needs a platform role, not a workspace role", %{owner: owner} do
+      conn = in_workspace(owner)
+
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        Plugs.require_platform_permission(conn, "platform_users:read")
+      end
+
+      {:ok, support} = Dwarpal.Platform.grant(confirmed_user_fixture(), "support")
+      conn = Plugs.require_platform_permission(conn_for("/w/x", support), "platform_users:read")
+      refute conn.halted
+    end
+
+    test "a visitor is sent to sign in" do
+      conn = Plugs.require_platform_permission(conn_for("/w/x", nil), "platform_users:read")
+      assert conn.halted
+    end
+  end
 end

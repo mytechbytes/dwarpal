@@ -86,6 +86,7 @@ defmodule HostAppWeb do
       import Phoenix.HTML
       # Core UI components
       import HostAppWeb.CoreComponents
+      import Dwarpal.Components
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

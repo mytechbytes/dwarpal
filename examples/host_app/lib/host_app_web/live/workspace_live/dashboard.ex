@@ -1,7 +1,7 @@
 defmodule HostAppWeb.WorkspaceLive.Dashboard do
   use HostAppWeb, :live_view
 
-  alias Dwarpal.{Scope, Workspaces}
+  alias Dwarpal.Workspaces
 
   def render(assigns) do
     ~H"""
@@ -12,14 +12,15 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
           You are {Enum.join(@current_scope.membership.roles, ", ")} here.
         </:subtitle>
         <:actions>
-          <.link
-            :if={Scope.permitted?(@current_scope, "settings:edit")}
-            navigate={Workspaces.path(@current_scope.workspace, "/settings")}
-            id="workspace_settings_link"
-            class="btn btn-soft"
-          >
-            Settings
-          </.link>
+          <.can scope={@current_scope} permission="settings:edit">
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/settings")}
+              id="workspace_settings_link"
+              class="btn btn-soft"
+            >
+              Settings
+            </.link>
+          </.can>
         </:actions>
       </.header>
 

@@ -8,14 +8,43 @@ defmodule Dwarpal.Permissions do
   Roles that are no longer in the config grant nothing.
   """
 
+  @type t :: MapSet.t(String.t()) | :all
+
   @doc """
-  The permissions of a list of role names: `:all` when any role is `:all`,
-  otherwise a `MapSet` of permission strings.
+  The permissions of a list of workspace role names: `:all` when any role is
+  `:all`, otherwise a `MapSet` of permission strings.
   """
-  @spec for_roles([String.t()]) :: MapSet.t(String.t()) | :all
-  def for_roles(roles) when is_list(roles) do
+  @spec for_roles([String.t()]) :: t()
+  def for_roles(roles) when is_list(roles), do: resolve(roles, :roles)
+
+  @doc "Like `for_roles/1`, for platform roles (`config :dwarpal, :platform_roles`)."
+  @spec for_platform_roles([String.t()]) :: t()
+  def for_platform_roles(roles) when is_list(roles), do: resolve(roles, :platform_roles)
+
+  @doc """
+  True when `permissions` grants nothing beyond `allowed`. `:all` is only a
+  subset of `:all`. Used so nobody can hand out more than they hold.
+  """
+  @spec subset?(t(), t()) :: boolean()
+  def subset?(_permissions, :all), do: true
+  def subset?(:all, _allowed), do: false
+  def subset?(permissions, allowed), do: MapSet.subset?(permissions, allowed)
+
+  @doc "The workspace role names defined in config."
+  @spec role_names() :: [String.t()]
+  def role_names, do: names(:roles)
+
+  @doc "The platform role names defined in config."
+  @spec platform_role_names() :: [String.t()]
+  def platform_role_names, do: names(:platform_roles)
+
+  defp names(key), do: Dwarpal.Config.get(key) |> Keyword.keys() |> Enum.map(&Atom.to_string/1)
+
+  defp resolve(roles, config_key) do
     table =
-      Map.new(Dwarpal.Config.get(:roles), fn {name, perms} -> {Atom.to_string(name), perms} end)
+      Map.new(Dwarpal.Config.get(config_key), fn {name, perms} ->
+        {Atom.to_string(name), perms}
+      end)
 
     roles
     |> Enum.map(&Map.get(table, &1, []))
@@ -24,8 +53,4 @@ defmodule Dwarpal.Permissions do
       permissions, acc -> {:cont, MapSet.union(acc, MapSet.new(permissions))}
     end)
   end
-
-  @doc "The role names defined in config."
-  @spec role_names() :: [String.t()]
-  def role_names, do: Dwarpal.Config.get(:roles) |> Keyword.keys() |> Enum.map(&Atom.to_string/1)
 end

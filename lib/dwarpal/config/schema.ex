@@ -238,6 +238,22 @@ defmodule Dwarpal.Config.Schema do
             "A role named `:owner` is required.",
         keys: [*: [type: {:custom, __MODULE__, :validate_role_permissions, []}]]
       ],
+      platform_roles: [
+        type: :keyword_list,
+        default: [
+          platform_admin: :all,
+          support: ["platform_workspaces:read", "platform_users:read"]
+        ],
+        doc:
+          "Roles for the people who run the platform, kept apart from workspace roles (RP-06). " <>
+            "Holding one gives no access to any workspace's data. Grant them with `Dwarpal.Platform`.",
+        keys: [*: [type: {:custom, __MODULE__, :validate_role_permissions, []}]]
+      ],
+      pubsub: [
+        type: :atom,
+        doc:
+          "The host's `Phoenix.PubSub` name. When set, open LiveViews pick up role changes and removals right away."
+      ],
       rate_limits: [
         type: :keyword_list,
         default: [sign_in: {5, :minute}, magic_link: {3, :minute}],

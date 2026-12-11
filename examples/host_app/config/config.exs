@@ -17,6 +17,7 @@ config :dwarpal,
   repo: HostApp.Repo,
   endpoint: HostAppWeb.Endpoint,
   mailer: HostApp.Mailer,
+  pubsub: HostApp.PubSub,
   email: [from: {"HostApp", "no-reply@example.com"}]
 
 # Configure the endpoint

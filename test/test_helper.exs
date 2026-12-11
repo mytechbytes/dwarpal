@@ -24,6 +24,9 @@ migrations = migrations ++ [{1_000, Dwarpal.TestMigrations.CreateInvoices}]
 
 Ecto.Migrator.run(TestRepo, migrations, :up, all: true, log: false)
 
+# A PubSub for the tests that turn on live role updates.
+{:ok, _} = Phoenix.PubSub.Supervisor.start_link(name: Dwarpal.TestPubSub)
+
 Dwarpal.TestStorage.init()
 
 Ecto.Adapters.SQL.Sandbox.mode(TestRepo, :manual)

@@ -139,4 +139,91 @@ defmodule Dwarpal.Auth.LiveHooksTest do
       assert {:redirect, %{to: "/users/log-in"}} = socket.redirected
     end
   end
+
+  describe "permission guards" do
+    setup do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "guard-co"})
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      viewer = confirmed_user_fixture()
+      membership_fixture(workspace, viewer, ["viewer"])
+      %{workspace: workspace, admin: admin, viewer: viewer}
+    end
+
+    defp socket_for(user, workspace),
+      do: Phoenix.Component.assign(socket(), :current_scope, workspace_scope(user, workspace))
+
+    test ":require_permission lets through a user who has it and remembers the guard", %{
+      admin: admin,
+      workspace: workspace
+    } do
+      socket = socket_for(admin, workspace)
+
+      assert {:cont, socket} =
+               LiveHooks.on_mount({:require_permission, "settings:edit"}, %{}, %{}, socket)
+
+      assert socket.assigns.dwarpal_guards == [{:workspace, "settings:edit"}]
+
+      assert {:cont, socket} =
+               LiveHooks.on_mount({:require_permission, "apps:manage"}, %{}, %{}, socket)
+
+      assert length(socket.assigns.dwarpal_guards) == 2
+    end
+
+    test ":require_permission gives a 403 to a user who lacks it", %{
+      viewer: viewer,
+      workspace: workspace
+    } do
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        LiveHooks.on_mount(
+          {:require_permission, "settings:edit"},
+          %{},
+          %{},
+          socket_for(viewer, workspace)
+        )
+      end
+    end
+
+    test ":require_permission sends a visitor to sign in" do
+      assert {:halt, socket} =
+               LiveHooks.on_mount({:require_permission, "settings:edit"}, %{}, %{}, socket())
+
+      assert {:redirect, %{to: "/users/log-in"}} = socket.redirected
+    end
+
+    test ":require_platform_permission checks platform roles", %{
+      viewer: viewer,
+      workspace: workspace
+    } do
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        LiveHooks.on_mount(
+          {:require_platform_permission, "platform_users:read"},
+          %{},
+          %{},
+          socket_for(viewer, workspace)
+        )
+      end
+
+      {:ok, support} = Dwarpal.Platform.grant(viewer, "support")
+
+      assert {:cont, socket} =
+               LiveHooks.on_mount(
+                 {:require_platform_permission, "platform_users:read"},
+                 %{},
+                 %{},
+                 socket_for(support, workspace)
+               )
+
+      assert socket.assigns.dwarpal_guards == [{:platform, "platform_users:read"}]
+
+      assert {:halt, _} =
+               LiveHooks.on_mount(
+                 {:require_platform_permission, "platform_users:read"},
+                 %{},
+                 %{},
+                 socket()
+               )
+    end
+  end
 end

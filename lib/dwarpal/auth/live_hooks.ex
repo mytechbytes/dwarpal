@@ -18,12 +18,27 @@ defmodule Dwarpal.Auth.LiveHooks do
       user (use it after `:require_authenticated`). Replaces `:current_scope`
       with one that has the workspace, membership and permissions. A workspace
       that does not exist, or that the user does not belong to, gives a 404.
+      When `config :dwarpal, pubsub: MyApp.PubSub` is set, an open page also
+      follows role changes: the scope is reloaded, and a user who is removed,
+      or who no longer passes a `:require_permission` guard, is sent away.
+    * `{:require_permission, "invoice:create"}` - the user needs this workspace
+      permission, or the page gives a 403. Use it after `:require_workspace`.
+    * `{:require_platform_permission, "platform_users:read"}` - the same for a
+      platform permission (RP-06).
+
+  The permission hooks are written as a tuple:
+
+      on_mount: [
+        {Dwarpal.Auth.LiveHooks, :require_authenticated},
+        {Dwarpal.Auth.LiveHooks, :require_workspace},
+        {Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}}
+      ]
   """
 
   import Phoenix.Component
   import Phoenix.LiveView
 
-  alias Dwarpal.{Accounts, Scope, Workspaces}
+  alias Dwarpal.{Accounts, Events, ForbiddenError, Scope, Workspaces}
   alias Dwarpal.Workspaces.NotFoundError
 
   def on_mount(:mount_current_scope, _params, session, socket) do
@@ -68,18 +83,97 @@ defmodule Dwarpal.Auth.LiveHooks do
 
       # The plug already loaded this workspace for the first, dead render.
       scope.workspace && scope.workspace.slug == slug ->
-        {:cont, socket}
+        {:cont, watch_membership(socket)}
 
       true ->
         load_workspace(socket, scope.user, slug)
     end
   end
 
+  def on_mount({:require_permission, permission}, _params, _session, socket),
+    do: guard(socket, {:workspace, permission})
+
+  def on_mount({:require_platform_permission, permission}, _params, _session, socket),
+    do: guard(socket, {:platform, permission})
+
+  # Raises a 403 when the permission is missing. The guard is remembered, so it
+  # can be checked again if the user's roles change while the page is open.
+  defp guard(socket, {_kind, permission} = guard) do
+    scope = socket.assigns[:current_scope] || Scope.new()
+
+    cond do
+      not Scope.signed_in?(scope) ->
+        {:halt, redirect(socket, to: Dwarpal.Config.get([:auth, :sign_in_path]))}
+
+      allowed?(scope, guard) ->
+        {:cont, assign(socket, :dwarpal_guards, [guard | socket.assigns[:dwarpal_guards] || []])}
+
+      true ->
+        raise ForbiddenError, permission: permission
+    end
+  end
+
+  defp allowed?(scope, {:workspace, permission}), do: Dwarpal.can?(scope, permission)
+  defp allowed?(scope, {:platform, permission}), do: Dwarpal.platform_can?(scope, permission)
+
+  # Follows changes to this user's membership while the page is open.
+  defp watch_membership(socket) do
+    workspace = socket.assigns.current_scope.workspace
+
+    if connected?(socket) and Dwarpal.Config.get(:pubsub) do
+      Events.subscribe(workspace.id)
+      attach_hook(socket, :dwarpal_membership, :handle_info, &handle_membership/2)
+    else
+      socket
+    end
+  end
+
+  defp handle_membership({:dwarpal, :membership_changed, event}, socket) do
+    %{user: user, workspace: workspace} = scope = socket.assigns.current_scope
+
+    if event.user_id == user.id and event.workspace_id == workspace.id do
+      {:halt, refresh_membership(socket, scope, event.change)}
+    else
+      {:cont, socket}
+    end
+  end
+
+  defp handle_membership(_message, socket), do: {:cont, socket}
+
+  defp refresh_membership(socket, _scope, change) when change in [:removed, :left] do
+    away(socket, "You are no longer a member of this workspace.")
+  end
+
+  defp refresh_membership(socket, %{user: user, workspace: workspace}, :roles) do
+    case Workspaces.load_scope(user, workspace.slug) do
+      {:ok, %Scope{} = scope} ->
+        socket = assign(socket, :current_scope, scope)
+        guards = socket.assigns[:dwarpal_guards] || []
+
+        if Enum.all?(guards, &allowed?(scope, &1)) do
+          socket
+        else
+          socket
+          |> put_flash(:error, "You no longer have access to that page.")
+          |> push_navigate(to: Workspaces.path(scope.workspace))
+        end
+
+      _gone ->
+        away(socket, "You are no longer a member of this workspace.")
+    end
+  end
+
+  defp away(socket, message) do
+    socket
+    |> put_flash(:error, message)
+    |> push_navigate(to: Dwarpal.Config.get([:auth, :signed_in_path]))
+  end
+
   defp load_workspace(socket, user, slug) do
     case Workspaces.load_scope(user, slug) do
       {:ok, %Scope{} = scope} ->
         user = Workspaces.touch_last_used(user, scope.workspace)
-        {:cont, assign(socket, :current_scope, %{scope | user: user})}
+        {:cont, socket |> assign(:current_scope, %{scope | user: user}) |> watch_membership()}
 
       {:redirect, new_slug} ->
         {:halt, redirect(socket, to: Workspaces.path(new_slug))}

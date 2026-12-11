@@ -27,6 +27,38 @@ defmodule Dwarpal.Workspaces.Plugs do
   alias Dwarpal.{Auth, Scope, Workspaces}
   alias Dwarpal.Workspaces.NotFoundError
 
+  @doc """
+  Requires a workspace permission, or raises `Dwarpal.ForbiddenError` (a 403).
+  Use it after `fetch_current_workspace`:
+
+      pipe_through [:browser, :require_authenticated_user, :fetch_current_workspace]
+
+      scope "/settings" do
+        plug :require_permission, "settings:edit"
+      end
+
+  A visitor who is not signed in is sent to the sign-in page instead.
+  """
+  def require_permission(conn, permission) when is_binary(permission) do
+    guard(conn, permission, &Dwarpal.authorize!/2)
+  end
+
+  @doc "Like `require_permission/2`, for a platform permission (RP-06)."
+  def require_platform_permission(conn, permission) when is_binary(permission) do
+    guard(conn, permission, &Dwarpal.platform_authorize!/2)
+  end
+
+  defp guard(conn, permission, check) do
+    scope = conn.assigns[:current_scope] || Scope.new()
+
+    if Scope.signed_in?(scope) do
+      check.(scope, permission)
+      conn
+    else
+      Auth.require_authenticated_user(conn, [])
+    end
+  end
+
   @doc "Assigns the workspace scope for the `:slug` path parameter."
   def fetch_current_workspace(conn, opts) do
     scope = conn.assigns[:current_scope] || Scope.new()

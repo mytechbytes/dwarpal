@@ -187,7 +187,9 @@ defmodule HostAppWeb.WorkspaceLiveTest do
                "can&#39;t be blank"
     end
 
-    test "settings: a member without settings:edit is turned away", %{workspace: workspace} do
+    test "settings: a member without settings:edit gets a 403 and no link", %{
+      workspace: workspace
+    } do
       viewer = confirmed_user_fixture()
       membership_fixture(workspace, viewer, ["viewer"])
       conn = log_in_user(build_conn(), viewer)
@@ -195,10 +197,63 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       {:ok, dash, _} = live(conn, ~p"/w/team-co")
       refute has_element?(dash, "#workspace_settings_link")
 
-      assert {:error, {:live_redirect, %{to: "/w/team-co", flash: flash}}} =
-               live(conn, ~p"/w/team-co/settings")
+      assert_error_sent 403, fn -> get(conn, ~p"/w/team-co/settings") end
+    end
 
-      assert flash["error"] =~ "do not have access"
+    test "settings: an admin has the link and the page", %{workspace: workspace} do
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      conn = log_in_user(build_conn(), admin)
+
+      {:ok, dash, _} = live(conn, ~p"/w/team-co")
+      assert has_element?(dash, "#workspace_settings_link")
+      assert {:ok, _, _} = live(conn, ~p"/w/team-co/settings")
+    end
+
+    test "settings: an open page closes when the user is demoted", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      {:ok, lv, _} = live(log_in_user(build_conn(), admin), ~p"/w/team-co/settings")
+
+      {:ok, _} =
+        Dwarpal.Members.change_roles(workspace_scope(owner, workspace), admin.id, ["viewer"])
+
+      {path, flash} = assert_redirect(lv)
+      assert path == "/w/team-co"
+      assert flash["error"] =~ "no longer have access"
+    end
+
+    test "dashboard: the settings link disappears when the user is demoted", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      {:ok, lv, _} = live(log_in_user(build_conn(), admin), ~p"/w/team-co")
+      assert has_element?(lv, "#workspace_settings_link")
+
+      {:ok, _} =
+        Dwarpal.Members.change_roles(workspace_scope(owner, workspace), admin.id, ["viewer"])
+
+      # The page is still open, with the new permissions.
+      refute render(lv) =~ "workspace_settings_link"
+    end
+
+    test "an open page closes when the user is removed", %{owner: owner, workspace: workspace} do
+      member = confirmed_user_fixture()
+      membership_fixture(workspace, member, ["member"])
+      {:ok, lv, _} = live(log_in_user(build_conn(), member), ~p"/w/team-co")
+
+      {:ok, _} = Dwarpal.Members.remove(workspace_scope(owner, workspace), member.id)
+
+      {path, flash} = assert_redirect(lv)
+      assert path == "/"
+      assert flash["error"] =~ "no longer a member"
+
+      assert_error_sent 404, fn -> get(log_in_user(build_conn(), member), ~p"/w/team-co") end
     end
   end
 end

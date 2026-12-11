@@ -1,0 +1,257 @@
+defmodule Dwarpal.Members do
+  @moduledoc """
+  Who is in a workspace and with which roles: list, change roles, remove, and
+  leave. Inviting people is in a later phase; this is the part that keeps
+  access safe.
+
+  Rules enforced here:
+
+    * Changing roles and removing others needs the `members:manage` permission,
+      read again from the database for each change, so a stale scope cannot
+      be used after the user was demoted.
+    * Nobody can give a role, or change or remove a member, beyond what their
+      own roles allow. An admin cannot make anyone an owner, or touch an owner,
+      because that would be more access than the admin holds.
+    * The last owner cannot be demoted, removed or leave (RP-07), even when two
+      people try at the same time: the owners are locked while the check runs.
+    * A personal workspace cannot be left.
+
+  When something changes, open pages of that user are told (see
+  `Dwarpal.Events`) and `member_removed` is sent to the callbacks module.
+
+  Members are named by user id. Every function takes the acting
+  `Dwarpal.Scope`, which must be inside a workspace.
+  """
+
+  import Ecto.Query, warn: false
+
+  alias Dwarpal.{Callbacks, Events, Permissions, Query, Scope, Tenant}
+  alias Dwarpal.Workspaces.Membership
+
+  @owner "owner"
+
+  @type error ::
+          :forbidden
+          | :not_found
+          | :unknown_role
+          | :roles_required
+          | :last_owner
+          | :cannot_remove_self
+          | :personal_workspace
+
+  defp repo, do: Dwarpal.Config.get(:repo)
+
+  @doc "The workspace's members with their users, oldest first. Any member may list them."
+  @spec list(Scope.t()) :: [Membership.t()]
+  def list(%Scope{} = scope) do
+    {:ok, members} =
+      Tenant.transaction(scope, fn ->
+        Membership
+        |> Query.scoped(scope)
+        |> order_by([m], asc: m.inserted_at, asc: m.id)
+        |> preload(:user)
+        |> repo().all()
+      end)
+
+    members
+  end
+
+  @doc "The membership of a user in the scope's workspace."
+  @spec get(Scope.t(), Ecto.UUID.t()) :: {:ok, Membership.t()} | {:error, :not_found}
+  def get(%Scope{} = scope, user_id) do
+    Query.workspace_id!(scope)
+
+    with {:ok, user_id} <- Ecto.UUID.cast(user_id),
+         {:ok, %Membership{} = member} <-
+           Tenant.transaction(scope, fn ->
+             Membership
+             |> Query.scoped(scope)
+             |> where([m], m.user_id == ^user_id)
+             |> repo().one()
+           end) do
+      {:ok, member}
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Sets a member's roles. `roles` are role names from config, with at least one.
+  """
+  @spec change_roles(Scope.t(), Ecto.UUID.t(), [String.t()]) ::
+          {:ok, Membership.t()} | {:error, error()}
+  def change_roles(%Scope{} = scope, user_id, roles) when is_list(roles) do
+    workspace_id = Query.workspace_id!(scope)
+
+    with :ok <- require_manage(scope),
+         {:ok, roles} <- validate_roles(roles),
+         {:ok, user_id} <- cast_id(user_id) do
+      result =
+        Tenant.transaction(scope, fn ->
+          {member, owners} = lock_member(workspace_id, user_id)
+          actor = actor_permissions(scope)
+
+          cond do
+            not manager?(actor) -> repo().rollback(:forbidden)
+            is_nil(member) -> repo().rollback(:not_found)
+            not within_reach?(actor, member.roles, roles) -> repo().rollback(:forbidden)
+            drops_last_owner?(member, roles, owners) -> repo().rollback(:last_owner)
+            true -> member |> Ecto.Changeset.change(roles: roles) |> repo().update!()
+          end
+        end)
+
+      with {:ok, member} <- result do
+        Events.membership_changed(workspace_id, user_id, :roles)
+        {:ok, member}
+      end
+    end
+  end
+
+  @doc "Removes another member from the workspace."
+  @spec remove(Scope.t(), Ecto.UUID.t()) :: {:ok, Membership.t()} | {:error, error()}
+  def remove(%Scope{} = scope, user_id) do
+    workspace_id = Query.workspace_id!(scope)
+
+    with :ok <- require_manage(scope),
+         {:ok, user_id} <- cast_id(user_id),
+         :ok <- not_self(scope, user_id) do
+      result =
+        Tenant.transaction(scope, fn ->
+          {member, owners} = lock_member(workspace_id, user_id)
+          actor = actor_permissions(scope)
+
+          cond do
+            not manager?(actor) -> repo().rollback(:forbidden)
+            is_nil(member) -> repo().rollback(:not_found)
+            not within_reach?(actor, member.roles, []) -> repo().rollback(:forbidden)
+            drops_last_owner?(member, [], owners) -> repo().rollback(:last_owner)
+            true -> repo().delete!(member)
+          end
+        end)
+
+      finish_removal(result, scope, :removed)
+    end
+  end
+
+  @doc """
+  The signed-in user leaves the scope's workspace. No permission is needed. The
+  last owner has to hand over ownership first.
+  """
+  @spec leave(Scope.t()) :: {:ok, Membership.t()} | {:error, error()}
+  def leave(%Scope{user: nil} = scope) do
+    Query.workspace_id!(scope)
+    {:error, :not_found}
+  end
+
+  def leave(%Scope{user: user, workspace: workspace} = scope) do
+    workspace_id = Query.workspace_id!(scope)
+
+    if workspace.personal_user_id == user.id do
+      {:error, :personal_workspace}
+    else
+      result =
+        Tenant.transaction(scope, fn ->
+          {member, owners} = lock_member(workspace_id, user.id)
+
+          cond do
+            is_nil(member) -> repo().rollback(:not_found)
+            drops_last_owner?(member, [], owners) -> repo().rollback(:last_owner)
+            true -> repo().delete!(member)
+          end
+        end)
+
+      finish_removal(result, scope, :left)
+    end
+  end
+
+  defp finish_removal({:ok, member}, scope, change) do
+    workspace = scope.workspace
+    user = Dwarpal.Accounts.get_user!(member.user_id)
+
+    Events.membership_changed(workspace.id, member.user_id, change)
+    Callbacks.notify(:member_removed, [workspace, user])
+    {:ok, member}
+  end
+
+  defp finish_removal({:error, reason}, _scope, _change), do: {:error, reason}
+
+  ## Rules
+
+  defp require_manage(scope),
+    do: if(Dwarpal.can?(scope, "members:manage"), do: :ok, else: {:error, :forbidden})
+
+  defp not_self(%Scope{user: %{id: id}}, id), do: {:error, :cannot_remove_self}
+  defp not_self(_scope, _user_id), do: :ok
+
+  defp cast_id(id) do
+    case Ecto.UUID.cast(id) do
+      {:ok, id} -> {:ok, id}
+      :error -> {:error, :not_found}
+    end
+  end
+
+  defp validate_roles(roles) do
+    roles = Enum.uniq(roles)
+    known = Permissions.role_names()
+
+    cond do
+      roles == [] -> {:error, :roles_required}
+      not Enum.all?(roles, &(&1 in known)) -> {:error, :unknown_role}
+      true -> {:ok, roles}
+    end
+  end
+
+  # The acting user's permissions as saved now, not as they were when the scope
+  # was built, so someone demoted a moment ago cannot still act as before.
+  defp actor_permissions(%Scope{user: %{id: user_id}, workspace: %{id: workspace_id}}) do
+    from(m in Membership,
+      where: m.workspace_id == ^workspace_id and m.user_id == ^user_id,
+      select: m.roles
+    )
+    |> repo().one()
+    |> case do
+      nil -> nil
+      roles -> Permissions.for_roles(roles)
+    end
+  end
+
+  defp actor_permissions(_scope), do: nil
+
+  defp manager?(nil), do: false
+  defp manager?(:all), do: true
+  defp manager?(permissions), do: MapSet.member?(permissions, "members:manage")
+
+  # The actor may only touch a member whose current roles, and the roles being
+  # given, both fit inside the actor's own permissions.
+  defp within_reach?(actor, current_roles, new_roles) do
+    Permissions.subset?(Permissions.for_roles(current_roles), actor) and
+      Permissions.subset?(Permissions.for_roles(new_roles), actor)
+  end
+
+  defp drops_last_owner?(member, new_roles, owners) do
+    @owner in member.roles and @owner not in new_roles and
+      Enum.all?(owners, &(&1.id == member.id))
+  end
+
+  # Locks the target and every owner of the workspace until the transaction
+  # ends, so two people cannot each remove "the other" last owner.
+  defp lock_member(workspace_id, user_id) do
+    owners =
+      from(m in Membership,
+        where: m.workspace_id == ^workspace_id and fragment("? = ANY(?)", @owner, m.roles),
+        order_by: m.id,
+        lock: "FOR UPDATE"
+      )
+      |> repo().all()
+
+    member =
+      Enum.find(owners, &(&1.user_id == user_id)) ||
+        from(m in Membership,
+          where: m.workspace_id == ^workspace_id and m.user_id == ^user_id,
+          lock: "FOR UPDATE"
+        )
+        |> repo().one()
+
+    {member, owners}
+  end
+end

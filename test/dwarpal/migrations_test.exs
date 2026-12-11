@@ -18,7 +18,8 @@ defmodule Dwarpal.MigrationsTest do
              "v1_create_workspaces",
              "v1_enable_workspace_rls",
              "v1_link_last_workspace",
-             "v1_storage_files"
+             "v1_storage_files",
+             "v1_users_platform_roles"
            ]
   end
 
@@ -50,7 +51,8 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_create_workspaces.exs",
                "dwarpal_v1_enable_workspace_rls.exs",
                "dwarpal_v1_link_last_workspace.exs",
-               "dwarpal_v1_storage_files.exs"
+               "dwarpal_v1_storage_files.exs",
+               "dwarpal_v1_users_platform_roles.exs"
              ]
 
       # Timestamps follow the order the files must run in.
@@ -63,7 +65,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["6 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["7 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied

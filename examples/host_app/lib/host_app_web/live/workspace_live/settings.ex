@@ -1,7 +1,11 @@
 defmodule HostAppWeb.WorkspaceLive.Settings do
   use HostAppWeb, :live_view
 
-  alias Dwarpal.{Scope, Workspaces}
+  # Anyone without this permission gets a 403, and an open page is closed if
+  # the user's role changes.
+  on_mount {Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}}
+
+  alias Dwarpal.Workspaces
 
   def render(assigns) do
     ~H"""
@@ -24,19 +28,10 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
   end
 
   def mount(_params, _session, socket) do
-    scope = socket.assigns.current_scope
-
-    if Scope.permitted?(scope, "settings:edit") do
-      {:ok,
-       socket
-       |> assign(locales: Dwarpal.Config.get([:profile, :locales]))
-       |> assign_form(Workspaces.change_workspace(scope.workspace))}
-    else
-      {:ok,
-       socket
-       |> put_flash(:error, "You do not have access to the workspace settings.")
-       |> push_navigate(to: Workspaces.path(scope.workspace))}
-    end
+    {:ok,
+     socket
+     |> assign(locales: Dwarpal.Config.get([:profile, :locales]))
+     |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
   end
 
   def handle_event("validate", %{"workspace" => params}, socket) do
