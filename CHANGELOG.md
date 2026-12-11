@@ -4,7 +4,7 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
-## Unreleased
+## 0.2.0 (2026-12-11)
 
 Highlights: workspaces are now optional. Choose `tenancy: :none` (accounts and
 sign-in only), `:personal` (a workspace per user) or `:workspaces` (the default,
