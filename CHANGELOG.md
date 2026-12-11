@@ -4,8 +4,7 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
-## Unreleased
-
+## 0.2.1 (2026-12-11)
 Fixes and small additions found while moving a real app onto `tenancy: :none`.
 
 ### Added
