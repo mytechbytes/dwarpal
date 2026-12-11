@@ -74,5 +74,31 @@ defmodule Dwarpal.TestHelpers do
     |> Plug.Conn.put_session(:user_token, token)
   end
 
+  @doc """
+  Sets the claims the fake provider (`Dwarpal.Test.FakeStrategy`) returns on
+  callback. Pass `{:error, reason}` to simulate a failure, such as the user
+  denying access.
+  """
+  def stub_oauth_user({:error, _} = error), do: Process.put(:dwarpal_fake_oauth_user, error)
+
+  def stub_oauth_user(claims) when is_map(claims),
+    do: Process.put(:dwarpal_fake_oauth_user, {:ok, claims})
+
+  @doc "Provider claims for a new user, with a unique subject and email."
+  def oauth_claims(attrs \\ %{}) do
+    n = System.unique_integer([:positive])
+
+    Map.merge(
+      %{
+        "sub" => "provider-#{n}",
+        "email" => "oauth#{n}@example.com",
+        "email_verified" => true,
+        "name" => "Provider User #{n}",
+        "picture" => "https://example.com/p#{n}.png"
+      },
+      Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+    )
+  end
+
   defp repo, do: Dwarpal.Config.get(:repo)
 end

@@ -48,8 +48,13 @@ defmodule Dwarpal.Auth do
   session of a previous user on this connection is ended.
   """
   def create_session(conn, user, remember_me? \\ false) do
+    pending = get_session(conn, Dwarpal.OAuth.pending_session_key())
     delete_current_session_token(conn)
     token = Accounts.generate_user_session_token(user, remember_me: remember_me?)
+
+    # A provider sign-in that matched this account is linked now that the
+    # user has proved they own it. A mismatch or expiry just leaves it unlinked.
+    if pending, do: Dwarpal.Identities.link_pending(user, pending)
 
     conn
     |> renew_session()

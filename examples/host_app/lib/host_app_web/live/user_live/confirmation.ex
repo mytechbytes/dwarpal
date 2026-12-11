@@ -23,7 +23,11 @@ defmodule HostAppWeb.UserLive.Confirmation do
   end
 
   def handle_event("confirm", _params, socket) do
-    case Accounts.confirm_user(socket.assigns.token) do
+    # Being signed in as the account keeps its provider identities; see
+    # Dwarpal.Accounts.confirm_user/2.
+    signed_in_user = socket.assigns.current_scope.user
+
+    case Accounts.confirm_user(socket.assigns.token, signed_in_user: signed_in_user) do
       {:ok, _user} ->
         {:noreply,
          socket

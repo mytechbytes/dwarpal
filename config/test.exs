@@ -8,7 +8,13 @@ config :dwarpal,
   mailer: Dwarpal.TestMailer,
   email: [from: {"Dwarpal Test", "no-reply@example.com"}],
   # Cheap hashing keeps the suite fast.
-  sign_in: [password: [min_length: 12]]
+  sign_in: [
+    password: [min_length: 12],
+    google: [enabled: true, strategy: Dwarpal.Test.FakeStrategy],
+    microsoft: [enabled: true, strategy: Dwarpal.Test.FakeStrategy]
+  ],
+  google: [client_id: "test-google-id", client_secret: "test-google-secret"],
+  microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"]
 
 config :argon2_elixir, t_cost: 1, m_cost: 8
 

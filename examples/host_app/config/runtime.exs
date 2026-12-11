@@ -16,6 +16,24 @@ import Config
 #
 # Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
 # script that automatically sets the env var above.
+# Sign in with Google and Microsoft. Each is switched on only when its client
+# id is set, and the secrets come from the environment, never from compiled
+# config.
+if client_id = System.get_env("GOOGLE_CLIENT_ID") do
+  config :dwarpal,
+    sign_in: [google: [enabled: true]],
+    google: [client_id: client_id, client_secret: System.fetch_env!("GOOGLE_CLIENT_SECRET")]
+end
+
+if client_id = System.get_env("MICROSOFT_CLIENT_ID") do
+  config :dwarpal,
+    sign_in: [microsoft: [enabled: true, tenant: System.get_env("MICROSOFT_TENANT", "common")]],
+    microsoft: [
+      client_id: client_id,
+      client_secret: System.fetch_env!("MICROSOFT_CLIENT_SECRET")
+    ]
+end
+
 if System.get_env("PHX_SERVER") do
   config :host_app, HostAppWeb.Endpoint, server: true
 end

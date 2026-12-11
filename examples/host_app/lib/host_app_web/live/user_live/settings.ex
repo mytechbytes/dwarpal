@@ -92,6 +92,39 @@ defmodule HostAppWeb.UserLive.Settings do
         <.button phx-disable-with="Saving..." class="btn btn-primary">Save password</.button>
       </.form>
 
+      <div :if={@providers != []} id="sign_in_methods">
+        <div class="divider" />
+        <h2 class="text-lg font-semibold">Sign-in methods</h2>
+        <ul class="mt-2 space-y-2">
+          <li
+            :for={provider <- @providers}
+            id={"provider_#{provider}"}
+            class="flex items-center justify-between"
+          >
+            <span>{provider_name(provider)}</span>
+            <%= if linked?(@identities, provider) do %>
+              <button
+                id={"unlink_#{provider}"}
+                phx-click="unlink"
+                phx-value-provider={provider}
+                disabled={!can_unlink?(@user, provider)}
+                class="btn btn-sm btn-soft"
+              >
+                Unlink
+              </button>
+            <% else %>
+              <.link
+                id={"link_#{provider}"}
+                href={~p"/auth/#{provider}?intent=link"}
+                class="btn btn-sm btn-primary btn-soft"
+              >
+                Link
+              </.link>
+            <% end %>
+          </li>
+        </ul>
+      </div>
+
       <div class="divider" />
 
       <p class="text-sm">
@@ -120,11 +153,34 @@ defmodule HostAppWeb.UserLive.Settings do
        current_password: nil,
        email_form_current_password: nil,
        email_form_password_errors: [],
-       trigger_submit: false
+       trigger_submit: false,
+       providers: Dwarpal.OAuth.enabled_providers(),
+       identities: Dwarpal.Identities.list_identities(user)
      )
      |> assign_profile_form(Accounts.change_user_profile(user))
      |> assign_email_form(Accounts.change_user_email(user))
      |> assign_password_form(Accounts.change_user_password(user))}
+  end
+
+  ## Sign-in methods
+
+  def handle_event("unlink", %{"provider" => provider}, socket) do
+    user = socket.assigns.user
+
+    with {:ok, provider} <- Dwarpal.OAuth.parse_provider(provider),
+         :ok <- Dwarpal.Identities.unlink_identity(user, provider) do
+      {:noreply,
+       socket
+       |> put_flash(:info, "#{provider_name(provider)} account unlinked.")
+       |> assign(identities: Dwarpal.Identities.list_identities(user))}
+    else
+      {:error, :last_sign_in_method} ->
+        {:noreply,
+         put_flash(socket, :error, "That is your only way to sign in, so it cannot be removed.")}
+
+      _ ->
+        {:noreply, put_flash(socket, :error, "That account is not linked.")}
+    end
   end
 
   ## Profile
@@ -225,4 +281,12 @@ defmodule HostAppWeb.UserLive.Settings do
   defp field_errors(changeset, field) do
     for {^field, {message, _opts}} <- changeset.errors, do: message
   end
+
+  defp provider_name(:google), do: "Google"
+  defp provider_name(:microsoft), do: "Microsoft"
+
+  defp linked?(identities, provider),
+    do: Enum.any?(identities, &(&1.provider == Atom.to_string(provider)))
+
+  defp can_unlink?(user, provider), do: Dwarpal.Identities.can_unlink?(user, provider)
 end

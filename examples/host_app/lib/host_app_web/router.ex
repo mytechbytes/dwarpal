@@ -53,6 +53,9 @@ defmodule HostAppWeb.Router do
   scope "/", HostAppWeb do
     pipe_through [:browser]
 
+    get "/auth/:provider", UserOAuthController, :request
+    get "/auth/:provider/callback", UserOAuthController, :callback
+
     post "/users/log-in", UserSessionController, :create
     delete "/users/log-out", UserSessionController, :delete
 

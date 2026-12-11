@@ -58,6 +58,8 @@ defmodule HostAppWeb.UserLive.Login do
           />
           <.button class="btn btn-primary btn-soft w-full">Email me a login link</.button>
         </.form>
+
+        <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
       </div>
     </Layouts.app>
     """
@@ -65,7 +67,12 @@ defmodule HostAppWeb.UserLive.Login do
 
   def mount(_params, _session, socket) do
     email = Phoenix.Flash.get(socket.assigns.flash, :email)
-    {:ok, assign(socket, form: to_form(%{"email" => email}, as: "user"))}
+
+    {:ok,
+     assign(socket,
+       form: to_form(%{"email" => email}, as: "user"),
+       providers: Dwarpal.OAuth.enabled_providers()
+     )}
   end
 
   def handle_event("submit_magic", %{"user" => %{"email" => email}}, socket) do

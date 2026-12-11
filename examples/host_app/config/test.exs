@@ -43,3 +43,12 @@ config :phoenix,
 
 # Cheap hashing keeps the suite fast.
 config :argon2_elixir, t_cost: 1, m_cost: 8
+
+# Sign in with Google and Microsoft runs against a fake provider in tests.
+config :dwarpal,
+  sign_in: [
+    google: [enabled: true, strategy: Dwarpal.Test.FakeStrategy],
+    microsoft: [enabled: true, strategy: Dwarpal.Test.FakeStrategy]
+  ],
+  google: [client_id: "test-google-id", client_secret: "test-google-secret"],
+  microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"]

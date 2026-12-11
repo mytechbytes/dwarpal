@@ -15,7 +15,7 @@ defmodule Dwarpal.Accounts do
 
   import Ecto.Query, warn: false
 
-  alias Dwarpal.Accounts.{User, UserNotifier, UserToken}
+  alias Dwarpal.Accounts.{Identity, User, UserNotifier, UserToken}
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
@@ -82,21 +82,47 @@ defmodule Dwarpal.Accounts do
     end
   end
 
-  @doc "Verifies the email behind `token`. The token is single-use."
-  def confirm_user(token) do
+  @doc """
+  Verifies the email behind `token`. The token is single-use.
+
+  Provider identities with an unverified email (Microsoft) that were attached
+  before the email was verified are removed, unless the person confirming is
+  signed in as this very user. Without that, someone could create an account
+  with another person's email through a provider, wait for the real owner to
+  verify it, and keep access. Signed in as the user means the same person holds
+  both the identity and the mailbox.
+
+  ## Options
+
+    * `:signed_in_user` - the user signed in on this browser, if any.
+  """
+  def confirm_user(token, opts \\ []) do
+    signed_in = Keyword.get(opts, :signed_in_user)
+
     with {:ok, query} <- UserToken.verify_email_token_query(token, "confirm"),
          {%User{} = user, _token} <- repo().one(query),
-         {:ok, %{user: user}} <- repo().transaction(confirm_user_multi(user)) do
+         keep? = match?(%User{id: id} when id == user.id, signed_in),
+         {:ok, %{user: user}} <- repo().transaction(confirm_user_multi(user, keep?)) do
       {:ok, user}
     else
       _ -> :error
     end
   end
 
-  defp confirm_user_multi(user) do
-    Ecto.Multi.new()
-    |> Ecto.Multi.update(:user, User.confirm_changeset(user))
-    |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, ["confirm"]))
+  defp confirm_user_multi(user, keep_identities?) do
+    multi =
+      Ecto.Multi.new()
+      |> Ecto.Multi.update(:user, User.confirm_changeset(user))
+      |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, ["confirm"]))
+
+    if keep_identities?,
+      do: multi,
+      else: Ecto.Multi.delete_all(multi, :identities, unverified_identities_query(user))
+  end
+
+  # Identities whose email the provider did not vouch for.
+  defp unverified_identities_query(user) do
+    from i in Identity, where: i.user_id == ^user.id and not i.email_verified
   end
 
   ## Magic link (ID-02)
@@ -150,6 +176,7 @@ defmodule Dwarpal.Accounts do
     # An unverified account may be held by someone else, so every earlier
     # token is revoked before the address is marked as verified.
     user = repo().update!(User.confirm_changeset(user))
+    repo().delete_all(unverified_identities_query(user))
     expired = repo().all(UserToken.by_user_and_contexts_query(user, :all))
     repo().delete_all(UserToken.by_user_and_contexts_query(user, :all))
     {:ok, {user, expired}}
@@ -222,12 +249,20 @@ defmodule Dwarpal.Accounts do
     Ecto.Multi.new()
     |> Ecto.Multi.update(:user, User.password_changeset(user, attrs))
     |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, :all))
+    |> maybe_drop_unverified_identities(user)
     |> repo().transaction()
     |> case do
       {:ok, %{user: user}} -> {:ok, user}
       {:error, :user, changeset, _} -> {:error, changeset}
     end
   end
+
+  # A reset link proves the mailbox, so identities attached to an unverified
+  # account are dropped, as when the account is confirmed.
+  defp maybe_drop_unverified_identities(multi, %User{confirmed_at: nil} = user),
+    do: Ecto.Multi.delete_all(multi, :identities, unverified_identities_query(user))
+
+  defp maybe_drop_unverified_identities(multi, _user), do: multi
 
   ## Changing the email (ID-08)
 

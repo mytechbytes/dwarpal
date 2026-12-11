@@ -5,11 +5,12 @@ defmodule Dwarpal.MigrationsTest do
   alias Mix.Tasks.Dwarpal.Gen.Migrations, as: GenTask
 
   @tag :tmp_dir
-  test "files/0 lists the shipped migrations in order" do
-    assert [first | _] = Migrations.files()
+  test "files/0 lists the shipped migrations in the order they must run" do
+    assert [first, second] = Migrations.files()
     assert Path.basename(Path.dirname(first)) == "v1"
     assert Migrations.name(first) == "create_accounts"
     assert Migrations.slug(first) == "v1_create_accounts"
+    assert Migrations.slug(second) == "v1_create_identities"
   end
 
   test "render/2 renames the module under the host repo" do
@@ -31,17 +32,24 @@ defmodule Dwarpal.MigrationsTest do
     test "copies migrations once, so it is safe to run again", %{tmp_dir: dir} do
       GenTask.run(["--migrations-path", dir])
 
-      assert [file] = File.ls!(dir)
-      assert file =~ ~r/^\d{14}_dwarpal_v1_create_accounts\.exs$/
+      assert [accounts, identities] = Enum.sort(File.ls!(dir))
+      assert accounts =~ ~r/^\d{14}_dwarpal_v1_create_accounts\.exs$/
+      assert identities =~ ~r/^\d{14}_dwarpal_v1_create_identities\.exs$/
 
-      assert File.read!(Path.join(dir, file)) =~
+      # They run in file-name order, and identities reference users.
+      assert accounts < identities
+
+      assert File.read!(Path.join(dir, accounts)) =~
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
+      assert File.read!(Path.join(dir, identities)) =~
+               "Dwarpal.TestRepo.Migrations.DwarpalV1CreateIdentities"
+
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["1 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["2 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
-      assert File.ls!(dir) == [file]
+      assert Enum.sort(File.ls!(dir)) == [accounts, identities]
       assert_received {:mix_shell, :info, ["* skipping dwarpal_v1_create_accounts" <> _]}
       assert_received {:mix_shell, :info, ["0 migration(s) copied" <> _]}
     end

@@ -64,6 +64,37 @@ defmodule Dwarpal.Accounts.User do
     if get_field(changeset, field), do: changeset, else: put_change(changeset, field, value)
   end
 
+  @doc """
+  Changeset for an account created by signing in with a provider. There is no
+  password. The email counts as verified only when the provider's claim is
+  trusted (`:email_verified`).
+  """
+  def provider_registration_changeset(user, attrs, opts \\ []) do
+    profile = Dwarpal.Config.get(:profile)
+
+    user
+    |> cast(attrs, [:email, :name, :avatar_url])
+    |> put_defaults(profile)
+    |> validate_email(opts)
+    |> validate_length(:name, max: 100)
+    |> drop_invalid_avatar()
+    |> then(fn changeset ->
+      if Keyword.get(opts, :email_verified, false),
+        do: put_change(changeset, :confirmed_at, DateTime.utc_now(:second)),
+        else: changeset
+    end)
+  end
+
+  # A provider's picture is a convenience: an odd value is dropped, not an error.
+  defp drop_invalid_avatar(changeset) do
+    case get_change(changeset, :avatar_url) do
+      nil -> changeset
+      url -> if valid_avatar?(url), do: changeset, else: delete_change(changeset, :avatar_url)
+    end
+  end
+
+  defp valid_avatar?(url), do: Regex.match?(~r{^https?://}, url) and byte_size(url) <= 2048
+
   @doc "Changeset for changing the email address."
   def email_changeset(user, attrs, opts \\ []) do
     user

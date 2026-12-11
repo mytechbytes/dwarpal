@@ -48,6 +48,8 @@ defmodule Dwarpal.MixProject do
       {:nimble_options, "~> 1.1"},
       {:argon2_elixir, "~> 4.1"},
       {:swoosh, "~> 1.17"},
+      {:assent, "~> 0.3"},
+      {:req, "~> 0.5"},
       {:phoenix, "~> 1.8"},
       {:phoenix_live_view, "~> 1.1"},
       {:excoveralls, "~> 0.18", only: :test},

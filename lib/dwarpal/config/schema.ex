@@ -137,14 +137,27 @@ defmodule Dwarpal.Config.Schema do
           google: [
             type: :keyword_list,
             default: [],
-            keys: [enabled: [type: :boolean, default: false]]
+            keys: [
+              enabled: [type: :boolean, default: false],
+              strategy: [
+                type: :atom,
+                default: Assent.Strategy.Google,
+                doc:
+                  "An `Assent` strategy module. Replace it only to plug in another implementation."
+              ]
+            ]
           ],
           microsoft: [
             type: :keyword_list,
             default: [],
             keys: [
               enabled: [type: :boolean, default: false],
-              tenant: [type: :string, default: "common"]
+              tenant: [
+                type: :string,
+                default: "common",
+                doc: "`common`, `organizations`, `consumers` or a tenant id."
+              ],
+              strategy: [type: :atom, default: Assent.Strategy.AzureAD]
             ]
           ]
         ]

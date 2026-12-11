@@ -40,13 +40,18 @@ defmodule HostAppWeb.UserLive.Registration do
             Create an account
           </.button>
         </.form>
+
+        <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
       </div>
     </Layouts.app>
     """
   end
 
   def mount(_params, _session, socket) do
-    {:ok, assign_form(socket, Accounts.change_user_registration(%User{}, %{}))}
+    {:ok,
+     socket
+     |> assign(providers: Dwarpal.OAuth.enabled_providers())
+     |> assign_form(Accounts.change_user_registration(%User{}, %{}))}
   end
 
   def handle_event("save", %{"user" => user_params}, socket) do

@@ -21,6 +21,8 @@ defmodule Dwarpal.ConfigTest do
       assert config[:sign_in][:magic_link][:ttl_minutes] == 15
       assert config[:sign_in][:google][:enabled] == false
       assert config[:sign_in][:microsoft][:tenant] == "common"
+      assert config[:sign_in][:google][:strategy] == Assent.Strategy.Google
+      assert config[:sign_in][:microsoft][:strategy] == Assent.Strategy.AzureAD
       assert config[:session][:ttl_days] == 14
       assert config[:session][:remember_me_days] == 60
       assert config[:invitations][:ttl_days] == 7
