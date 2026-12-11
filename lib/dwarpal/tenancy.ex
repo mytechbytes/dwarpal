@@ -9,8 +9,21 @@ defmodule Dwarpal.Tenancy do
       with members, invitations and apps. This is the default, and what
       version 0.1 always did.
 
-  The generators (`mix dwarpal.gen.migrations`, `mix dwarpal.gen.ui` and
-  `mix dwarpal.install`) take `--tenancy` and copy only what the mode needs.
+  Set it with `config :dwarpal, tenancy: :none`. The generators
+  (`mix dwarpal.gen.migrations`, `mix dwarpal.gen.ui` and
+  `mix dwarpal.install`) copy only what the mode needs: they take `--tenancy`,
+  and otherwise use the mode in config.
+
+  ## What each mode changes
+
+    * `:none` - `Dwarpal.Workspaces` and everything built on it raise
+      `Dwarpal.TenancyError`. Row-level security is off, since there are no
+      tenant tables. Config that needs workspaces (`apps`, `personal_workspace`,
+      an explicit `rls: [enabled: true]`) is refused at boot.
+    * `:personal` - a personal workspace is created for every user when their
+      email is verified, whatever `workspace.personal_workspace` says.
+    * `:workspaces` - as before. `workspace.personal_workspace` decides whether
+      users also get a personal workspace.
   """
 
   @modes [:none, :personal, :workspaces]
@@ -24,6 +37,45 @@ defmodule Dwarpal.Tenancy do
   @doc "The mode used when none is given."
   @spec default() :: t()
   def default, do: :workspaces
+
+  @doc "The mode set in config (`config :dwarpal, tenancy: ...`)."
+  @spec current() :: t()
+  def current, do: Dwarpal.Config.get(:tenancy)
+
+  @doc """
+  The mode named in the host app's config, read straight from the application
+  environment without starting Dwarpal. For the generators. Falls back to the
+  default.
+  """
+  @spec configured() :: t()
+  def configured do
+    case Application.get_env(:dwarpal, :tenancy) do
+      nil -> default()
+      mode -> parse!(mode)
+    end
+  end
+
+  @doc """
+  Whether new users get a personal workspace: always with `:personal`, never
+  with `:none`, and with `:workspaces` when `workspace.personal_workspace` is on.
+  """
+  @spec personal_workspace?() :: boolean()
+  def personal_workspace? do
+    case current() do
+      :personal -> true
+      :none -> false
+      :workspaces -> Dwarpal.Config.get([:workspace, :personal_workspace])
+    end
+  end
+
+  @doc """
+  Raises `Dwarpal.TenancyError` unless the app uses workspaces. Call it before
+  anything that reads a workspace table.
+  """
+  @spec require_workspaces!() :: :ok
+  def require_workspaces! do
+    if workspaces?(current()), do: :ok, else: raise(Dwarpal.TenancyError)
+  end
 
   @doc """
   Whether the mode uses workspaces at all (every mode but `:none`).

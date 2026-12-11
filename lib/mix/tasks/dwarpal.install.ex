@@ -30,9 +30,10 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Options
 
-      * `--tenancy` - `none`, `personal` or `workspaces` (default). With `none`
-        you get sign-in and the account only: no workspace tables, screens or
-        routes. See `Dwarpal.Tenancy`.
+      * `--tenancy` - `none`, `personal` or `workspaces`. Defaults to `tenancy`
+        in your `config :dwarpal` when it is set, and to `workspaces`. It is
+        written to the config. With `none` you get sign-in and the account
+        only: no workspace tables, screens or routes. See `Dwarpal.Tenancy`.
       * `--no-ui` - skip `mix dwarpal.gen.ui`; copy the screens later.
       * `--yes` - do not ask before writing.
 
@@ -53,7 +54,7 @@ if Code.ensure_loaded?(Igniter) do
         group: :dwarpal,
         example: "mix igniter.install dwarpal",
         schema: [ui: :boolean, tenancy: :string],
-        defaults: [ui: true, tenancy: "workspaces"],
+        defaults: [ui: true],
         composes: ["dwarpal.gen.ui"]
       }
     end
@@ -68,14 +69,19 @@ if Code.ensure_loaded?(Igniter) do
 
       igniter
       |> configure(app_module, web_module, repo)
+      |> configure_tenancy(tenancy)
       |> add_migrations(repo, tenancy)
       |> patch_router(web_module, tenancy)
       |> maybe_generate_ui(app_module, web_module, tenancy)
       |> notices(app, app_module)
     end
 
+    # What was asked for, else what the config says, else the default.
     defp tenancy(igniter) do
-      Dwarpal.Tenancy.parse!(igniter.args.options[:tenancy] || "workspaces")
+      case igniter.args.options[:tenancy] do
+        nil -> Dwarpal.Tenancy.configured()
+        value -> Dwarpal.Tenancy.parse!(value)
+      end
     end
 
     ## Config
@@ -98,6 +104,18 @@ if Code.ensure_loaded?(Igniter) do
           {:code, Sourceror.parse_string!(code)}
         )
       end)
+    end
+
+    # Always written, and changed when `--tenancy` names another mode, so the
+    # config and the files copied here agree.
+    defp configure_tenancy(igniter, tenancy) do
+      Config.configure(
+        igniter,
+        "config.exs",
+        :dwarpal,
+        [:tenancy],
+        tenancy
+      )
     end
 
     ## Migrations

@@ -87,9 +87,15 @@ defmodule Dwarpal.Tenant do
     end
   end
 
-  @doc "True when row-level security is on in config."
+  @doc """
+  True when row-level security is on in config. It is always off when the app
+  has no workspaces (`Dwarpal.Tenancy` `:none`): there are no tenant tables.
+  """
   @spec enabled?() :: boolean()
-  def enabled?, do: Dwarpal.Config.get([:rls, :enabled])
+  def enabled?,
+    do:
+      Dwarpal.Config.get([:rls, :enabled]) and
+        Dwarpal.Tenancy.workspaces?(Dwarpal.Tenancy.current())
 
   # Sets `name` for the rest of the transaction, runs `fun`, then puts the
   # previous value back, so nested calls do not undo each other.

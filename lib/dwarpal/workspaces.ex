@@ -21,7 +21,10 @@ defmodule Dwarpal.Workspaces do
   # Resolving which workspaces a user may enter happens before any workspace is
   # chosen, so these queries run in the system context. They always filter by
   # user or slug themselves. Host callbacks run outside it.
-  defp sys(fun), do: Tenant.system(fun)
+  defp sys(fun) do
+    Dwarpal.Tenancy.require_workspaces!()
+    Tenant.system(fun)
+  end
 
   # The owner role is required in config, and it is the creator's role.
   @owner_role "owner"
@@ -37,6 +40,8 @@ defmodule Dwarpal.Workspaces do
   @spec create_workspace(User.t(), map()) ::
           {:ok, Workspace.t()} | {:error, :unconfirmed | Ecto.Changeset.t()}
   def create_workspace(%User{} = user, attrs) do
+    Dwarpal.Tenancy.require_workspaces!()
+
     if Accounts.confirmed?(user) do
       attrs = attrs |> with_profile_defaults(user) |> stringify()
 
@@ -93,11 +98,12 @@ defmodule Dwarpal.Workspaces do
 
   @doc """
   Called when a user's email becomes verified. Creates their personal workspace
-  when `workspace.personal_workspace` is on; does nothing otherwise.
+  when the app is set up for it (`tenancy: :personal`, or `:workspaces` with
+  `workspace.personal_workspace` on); does nothing otherwise.
   """
   @spec after_user_verified(User.t()) :: :ok
   def after_user_verified(%User{} = user) do
-    if Dwarpal.Config.get([:workspace, :personal_workspace]), do: ensure_personal_workspace(user)
+    if Dwarpal.Tenancy.personal_workspace?(), do: ensure_personal_workspace(user)
     :ok
   end
 
@@ -108,6 +114,8 @@ defmodule Dwarpal.Workspaces do
   @spec ensure_personal_workspace(User.t()) ::
           {:ok, Workspace.t()} | {:error, :unconfirmed | Ecto.Changeset.t()}
   def ensure_personal_workspace(%User{} = user) do
+    Dwarpal.Tenancy.require_workspaces!()
+
     if Accounts.confirmed?(user) do
       case sys(fn -> find_or_create_personal(user) end) do
         {:created, workspace} ->

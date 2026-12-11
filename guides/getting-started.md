@@ -36,10 +36,10 @@ Running it again changes nothing that is already in place.
 
 If your app has no workspaces, only people who sign in, add `--tenancy none`
 (`mix igniter.install dwarpal --tenancy none`). You get the identity tables
-and screens, and `dwarpal_routes(:none)`. Run the installer again with
-`--tenancy workspaces` when you need workspaces. The identity-only mode is
-being completed step by step: the generators split in this release, and the
-rest of the library follows (see the changelog).
+and screens, `dwarpal_routes(:none)` and `config :dwarpal, tenancy: :none`.
+Run the installer again with `--tenancy workspaces` when you need workspaces.
+The mode is kept in config, so the generators use it when you do not pass
+`--tenancy`. See `Dwarpal.Tenancy` for what each mode changes.
 
 Dwarpal replaces `mix phx.gen.auth`. If your app already has the code that
 generator writes, remove it first: both define `fetch_current_scope_for_user`

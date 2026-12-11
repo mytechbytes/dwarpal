@@ -22,6 +22,13 @@ defmodule Dwarpal.Config.Schema do
         type: :atom,
         doc: "The host app's Swoosh mailer. Dwarpal builds messages and hands them to it."
       ],
+      tenancy: [
+        type: {:in, Dwarpal.Tenancy.modes()},
+        default: :workspaces,
+        doc:
+          "Whether the app uses workspaces: `:none` (identity only), `:personal` (one workspace " <>
+            "per user) or `:workspaces` (workspaces people create and share). See `Dwarpal.Tenancy`."
+      ],
       identity: [
         type: :keyword_list,
         default: [],
@@ -428,8 +435,9 @@ defmodule Dwarpal.Config.Schema do
   end
 
   @doc "Checks that span several keys."
-  def cross_validate(config) do
-    with :ok <- check_shared_host(config),
+  def cross_validate(config, raw \\ []) do
+    with :ok <- check_tenancy(config, raw),
+         :ok <- check_shared_host(config),
          :ok <- check_owner_role(config),
          :ok <- check_email_from(config),
          :ok <- check_profile(config),
@@ -438,6 +446,47 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_storage(config),
          :ok <- check_apps(config) do
       :ok
+    end
+  end
+
+  # Settings that need workspaces, in an app set up without them. Only what the
+  # app set itself is checked in `raw`: a default is not a conflict.
+  defp check_tenancy(config, raw) do
+    tenancy = Keyword.fetch!(config, :tenancy)
+    workspace = Keyword.fetch!(config, :workspace)
+    explicit_personal = get_in(raw, [:workspace, :personal_workspace])
+
+    cond do
+      tenancy == :none and workspace[:personal_workspace] ->
+        error(
+          "workspace.personal_workspace is on but tenancy is :none, so there are no workspaces; " <>
+            "turn it off or set tenancy: :personal",
+          [:workspace, :personal_workspace]
+        )
+
+      tenancy == :none and Keyword.fetch!(config, :apps) != [] ->
+        error(
+          "apps are switched on per workspace, but tenancy is :none; " <>
+            "remove :apps or set tenancy: :workspaces",
+          [:apps]
+        )
+
+      tenancy == :none and get_in(raw, [:rls, :enabled]) == true ->
+        error(
+          "rls.enabled is on but tenancy is :none, so there are no tenant tables to protect; " <>
+            "remove it (row-level security is off without workspaces) or set tenancy: :workspaces",
+          [:rls, :enabled]
+        )
+
+      tenancy == :personal and explicit_personal == false ->
+        error(
+          "workspace.personal_workspace is off but tenancy is :personal, which gives every user " <>
+            "a personal workspace; remove it or set tenancy: :workspaces",
+          [:workspace, :personal_workspace]
+        )
+
+      true ->
+        :ok
     end
   end
 

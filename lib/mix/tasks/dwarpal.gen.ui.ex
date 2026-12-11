@@ -16,7 +16,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
     * `--only` - what to copy: `screens`, `components`, `gettext`, `emails`.
       Repeat it or separate with commas: `--only screens,components`.
-    * `--tenancy` - `none`, `personal` or `workspaces` (default). With `none`
+    * `--tenancy` - `none`, `personal` or `workspaces`. Defaults to `tenancy` in
+      your `config :dwarpal`, or `workspaces`. With `none`
       the workspace, member, invitation and app screens are left out, and the
       router macro is called as `dwarpal_routes(:none)`. See `Dwarpal.Tenancy`.
     * `--force` - overwrite files that already exist.
@@ -57,7 +58,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
   defp tenancy(opts) do
     case opts[:tenancy] do
-      nil -> Dwarpal.Tenancy.default()
+      nil -> Dwarpal.Tenancy.configured()
       value -> Dwarpal.Tenancy.parse!(value)
     end
   rescue

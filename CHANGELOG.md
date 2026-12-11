@@ -32,6 +32,18 @@ is under **Upgrade notes**.
   lockout and audit flows against a database that has only the identity
   tables.
 
+### The `tenancy` option (third part)
+
+- `config :dwarpal, tenancy: :none | :personal | :workspaces` (default
+  `:workspaces`). The generators and the installer use it when `--tenancy` is
+  not given, and the installer writes it.
+- With `:none`, row-level security is off, `Dwarpal.Workspaces` raises
+  `Dwarpal.TenancyError` with a message that says what to do, and a config that
+  needs workspaces is refused at boot: `workspace.personal_workspace: true`,
+  `apps`, or an `rls: [enabled: true]` that was written down.
+- With `:personal`, every user gets a personal workspace when their email is
+  verified, and turning `workspace.personal_workspace` off is refused.
+
 **Upgrade notes**
 
 - Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`. If you copied the

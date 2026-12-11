@@ -21,6 +21,13 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     assert diff =~ "mailer: Test.Mailer"
     assert diff =~ "pubsub: Test.PubSub"
     assert diff =~ ~s(from: {"Test", "no-reply@example.com"})
+    assert diff =~ "tenancy: :workspaces"
+  end
+
+  test "writes the mode that was asked for", %{project: project} do
+    diff = project |> install(["--tenancy", "none"]) |> diff(only: "config/config.exs")
+    assert diff =~ "tenancy: :none"
+    refute diff =~ "tenancy: :workspaces"
   end
 
   test "copies every migration under the app's repo", %{project: project} do

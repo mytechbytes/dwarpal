@@ -15,7 +15,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
   ## Options
 
     * `--migrations-path` - destination folder (default `priv/repo/migrations`)
-    * `--tenancy` - `none`, `personal` or `workspaces` (default). With `none`
+    * `--tenancy` - `none`, `personal` or `workspaces`. Defaults to `tenancy` in
+      your `config :dwarpal`, or `workspaces`. With `none`
       only the identity tables are copied: no workspaces, members,
       invitations, apps or files. Run the task again with another mode later
       to copy the rest. See `Dwarpal.Tenancy`.
@@ -57,7 +58,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
 
   defp tenancy(opts) do
     case opts[:tenancy] do
-      nil -> Dwarpal.Tenancy.default()
+      nil -> Dwarpal.Tenancy.configured()
       value -> Dwarpal.Tenancy.parse!(value)
     end
   rescue

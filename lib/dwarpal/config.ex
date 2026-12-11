@@ -33,7 +33,7 @@ defmodule Dwarpal.Config do
   @spec validate(keyword()) :: {:ok, keyword()} | {:error, NimbleOptions.ValidationError.t()}
   def validate(opts) when is_list(opts) do
     with {:ok, validated} <- NimbleOptions.validate(opts, Schema.definition()),
-         :ok <- Schema.cross_validate(validated) do
+         :ok <- Schema.cross_validate(validated, opts) do
       {:ok, validated}
     end
   end
