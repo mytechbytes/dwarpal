@@ -4,7 +4,7 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-11)
 
 First version, built in phases.
 
