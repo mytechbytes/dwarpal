@@ -52,3 +52,13 @@ config :dwarpal,
   ],
   google: [client_id: "test-google-id", client_secret: "test-google-secret"],
   microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"]
+
+# Tests share the app's rate-limit counters, so keep the limits wide. The tests
+# of the limits themselves use their own addresses and emails.
+config :dwarpal,
+  rate_limits: [
+    sign_in: {20, :minute},
+    magic_link: {20, :minute},
+    reset_password: {20, :minute},
+    invite: {200, :hour}
+  ]

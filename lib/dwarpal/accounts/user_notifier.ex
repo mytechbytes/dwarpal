@@ -92,6 +92,19 @@ defmodule Dwarpal.Accounts.UserNotifier do
     """)
   end
 
+  @doc "Tells the user their password sign-in is paused after repeated failures (SE-02)."
+  def deliver_lockout_notice(user, minutes) do
+    deliver(user.email, "Password sign-in paused", """
+    Hi #{greeting(user)},
+
+    Someone entered the wrong password for your account several times, so signing in with
+    a password is paused for #{minutes} minutes.
+
+    If that was you, wait and try again, or sign in with an email link. If it was not you,
+    reset your password so only you can sign in.
+    """)
+  end
+
   defp greeting(%{name: name}) when is_binary(name) and name != "", do: name
   defp greeting(%{email: email}), do: email
 

@@ -79,7 +79,7 @@ defmodule Dwarpal.MigrationTest do
 
   test "Dwarpal's own tables have a policy that lets the system context through" do
     for table <-
-          ~w(dwarpal_workspaces dwarpal_memberships dwarpal_workspace_slug_redirects dwarpal_file_cleanups dwarpal_invitations dwarpal_workspace_apps) do
+          ~w(dwarpal_workspaces dwarpal_memberships dwarpal_workspace_slug_redirects dwarpal_file_cleanups dwarpal_invitations dwarpal_workspace_apps dwarpal_audit_events) do
       assert [["dwarpal_tenant_isolation", qual]] = policies(table)
       assert qual =~ "app.system"
     end

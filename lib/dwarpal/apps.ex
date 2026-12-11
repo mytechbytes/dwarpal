@@ -187,6 +187,13 @@ defmodule Dwarpal.Apps do
         end)
 
       Events.apps_changed(workspace_id, app.id, enabled?)
+
+      Dwarpal.Audit.log(if(enabled?, do: "app.enabled", else: "app.disabled"),
+        workspace: workspace_id,
+        actor: scope.user,
+        metadata: %{app: app.id}
+      )
+
       {:ok, Map.put(app, :enabled?, enabled?)}
     end
   end

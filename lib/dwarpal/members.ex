@@ -102,6 +102,13 @@ defmodule Dwarpal.Members do
 
       with {:ok, member} <- result do
         Events.membership_changed(workspace_id, user_id, :roles)
+
+        Dwarpal.Audit.log("member.roles_changed",
+          workspace: workspace_id,
+          actor: scope.user,
+          metadata: %{user_id: user_id, roles: member.roles}
+        )
+
         {:ok, member}
       end
     end
@@ -216,6 +223,13 @@ defmodule Dwarpal.Members do
     user = Dwarpal.Accounts.get_user!(member.user_id)
 
     Events.membership_changed(workspace.id, member.user_id, change)
+
+    Dwarpal.Audit.log("member.#{change}",
+      workspace: workspace,
+      actor: scope.user,
+      metadata: %{user_id: member.user_id}
+    )
+
     Callbacks.notify(:member_removed, [workspace, user])
     {:ok, member}
   end

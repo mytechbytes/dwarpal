@@ -35,7 +35,16 @@ defmodule HostAppWeb.ConnCase do
 
   setup tags do
     HostApp.DataCase.setup_sandbox(tags)
-    {:ok, conn: Phoenix.ConnTest.build_conn()}
+    # Each test has its own client address, so the sign-in rate limit, which
+    # counts per address, is not shared between tests.
+    n = System.unique_integer([:positive])
+    ip = {10, rem(n, 250) + 1, rem(div(n, 250), 250) + 1, rem(div(n, 62_500), 250) + 1}
+
+    conn =
+      %{Phoenix.ConnTest.build_conn() | remote_ip: ip}
+      |> Plug.Test.put_peer_data(%{address: ip, port: 40_000, ssl_cert: nil})
+
+    {:ok, conn: conn}
   end
 
   @doc "Signs in a confirmed user: `setup :register_and_log_in_user`."

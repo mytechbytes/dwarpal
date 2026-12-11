@@ -28,7 +28,8 @@ defmodule Dwarpal.ConfigTest do
       assert config[:invitations][:ttl_days] == 7
       assert config[:rls][:enabled] == true
       assert config[:rls][:db_role] == "app_user"
-      assert config[:rate_limits][:sign_in] == {5, :minute}
+      assert config[:rate_limits] == []
+      assert Dwarpal.RateLimit.limit(:sign_in) == {5, :minute}
       assert config[:auth][:sign_in_path] == "/users/log-in"
       assert config[:auth][:signed_in_path] == "/"
       assert config[:auth][:signed_out_path] == "/"

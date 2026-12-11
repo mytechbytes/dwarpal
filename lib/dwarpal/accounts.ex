@@ -15,6 +15,7 @@ defmodule Dwarpal.Accounts do
 
   import Ecto.Query, warn: false
 
+  alias Dwarpal.{Audit, RateLimit, Telemetry}
   alias Dwarpal.Accounts.{Identity, User, UserNotifier, UserToken}
 
   defp repo, do: Dwarpal.Config.get(:repo)
@@ -35,6 +36,148 @@ defmodule Dwarpal.Accounts do
     if Dwarpal.Config.get([:sign_in, :password, :enabled]) and
          User.valid_password?(user, password),
        do: user
+  end
+
+  ## Signing in with a password (ID-01, SE-01, SE-02)
+
+  @type auth_error :: :invalid_credentials | :locked | {:rate_limited, pos_integer()}
+
+  @doc """
+  Checks an email and password the way a sign-in form should.
+
+  Unlike `get_user_by_email_and_password/2` it applies the sign-in rate limit
+  (per IP and per email), counts failures and locks password sign-in after
+  `lockout.max_attempts` of them, and records the audit log and telemetry.
+
+  Options: `:ip` - the client address as a string (see `Dwarpal.Auth.client_ip/1`).
+
+  Returns `{:ok, user}` or `{:error, reason}`: `:invalid_credentials`,
+  `:locked`, or `{:rate_limited, seconds}`. Show the same message for the first
+  two when you do not want to reveal that an account exists; a locked account
+  is told by email.
+  """
+  @spec authenticate(String.t(), String.t(), keyword()) ::
+          {:ok, User.t()} | {:error, auth_error()}
+  def authenticate(email, password, opts \\ []) when is_binary(email) and is_binary(password) do
+    ip = opts[:ip]
+
+    case RateLimit.check(:sign_in, ip: ip, email: email) do
+      :ok ->
+        verify_password(get_user_by_email(email), email, password, ip)
+
+      {:error, _} = limited ->
+        Telemetry.count([:sign_in, :failure], %{reason: :rate_limited, user_id: nil, ip: ip})
+        limited
+    end
+  end
+
+  defp verify_password(user, email, password, ip) do
+    cond do
+      not Dwarpal.Config.get([:sign_in, :password, :enabled]) ->
+        failed(:invalid_credentials, user, email, ip)
+
+      user && locked?(user) ->
+        # Same work as a real check, so the time does not give the lock away.
+        User.valid_password?(nil, password)
+        failed(:locked, user, email, ip)
+
+      User.valid_password?(user, password) ->
+        clear_failures(user)
+        {:ok, user}
+
+      true ->
+        if user, do: register_failure(user, ip)
+        failed(:invalid_credentials, user, email, ip)
+    end
+  end
+
+  defp failed(reason, user, email, ip) do
+    Telemetry.count([:sign_in, :failure], %{reason: reason, user_id: user && user.id, ip: ip})
+
+    Audit.log("user.sign_in_failed",
+      actor: user,
+      ip: ip,
+      metadata:
+        Map.reject(%{reason: reason, email: unknown_email(user, email)}, fn {_, v} ->
+          is_nil(v)
+        end)
+    )
+
+    {:error, reason}
+  end
+
+  # A mistyped password in the email box must not end up in the log, so only
+  # something shaped like an address is kept, and only when no account matched.
+  defp unknown_email(%User{}, _email), do: nil
+
+  defp unknown_email(nil, email) do
+    if Regex.match?(~r/^[^@,;\s]+@[^@,;\s]+$/, email), do: String.slice(email, 0, 160)
+  end
+
+  @doc "True while password sign-in is paused for the user after repeated failures."
+  @spec locked?(User.t()) :: boolean()
+  def locked?(%User{locked_until: nil}), do: false
+  def locked?(%User{locked_until: until}), do: DateTime.compare(until, DateTime.utc_now()) == :gt
+
+  defp register_failure(user, ip) do
+    {1, [attempts]} =
+      repo().update_all(
+        from(u in User, where: u.id == ^user.id, select: u.failed_attempts),
+        inc: [failed_attempts: 1]
+      )
+
+    if attempts >= Dwarpal.Config.get([:lockout, :max_attempts]), do: lock_account(user, ip)
+  end
+
+  defp lock_account(user, ip) do
+    minutes = Dwarpal.Config.get([:lockout, :duration_minutes])
+    until = DateTime.utc_now(:second) |> DateTime.add(minutes * 60, :second)
+
+    repo().update_all(from(u in User, where: u.id == ^user.id),
+      set: [failed_attempts: 0, locked_until: until]
+    )
+
+    Telemetry.count([:account, :locked], %{user_id: user.id, ip: ip})
+    Audit.log("user.locked", actor: user, ip: ip, metadata: %{minutes: minutes})
+    UserNotifier.deliver_lockout_notice(user, minutes)
+  end
+
+  defp clear_failures(%User{failed_attempts: 0, locked_until: nil}), do: :ok
+
+  defp clear_failures(%User{id: id}) do
+    repo().update_all(from(u in User, where: u.id == ^id),
+      set: [failed_attempts: 0, locked_until: nil]
+    )
+
+    :ok
+  end
+
+  @doc """
+  Emails a sign-in link to the address if it has an account, after the
+  `magic_link` rate limit (per IP and per email). Always `:ok` when allowed, so
+  the answer does not reveal who has an account.
+
+  Options: `:ip`. Returns `{:error, {:rate_limited, seconds}}` when over the limit.
+  """
+  @spec request_login_link(String.t(), (String.t() -> String.t()), keyword()) ::
+          :ok | {:error, {:rate_limited, pos_integer()}}
+  def request_login_link(email, url_fun, opts \\ []) when is_binary(email) do
+    with :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email) do
+      if user = get_user_by_email(email), do: deliver_login_instructions(user, url_fun)
+      :ok
+    end
+  end
+
+  @doc "Like `request_login_link/3`, for a password reset link (`reset_password` limit)."
+  @spec request_password_reset(String.t(), (String.t() -> String.t()), keyword()) ::
+          :ok | {:error, {:rate_limited, pos_integer()}}
+  def request_password_reset(email, url_fun, opts \\ []) when is_binary(email) do
+    with :ok <- RateLimit.check(:reset_password, ip: opts[:ip], email: email) do
+      if user = get_user_by_email(email),
+        do: deliver_user_reset_password_instructions(user, url_fun)
+
+      :ok
+    end
   end
 
   @doc "Gets a user by id, or `nil`."
@@ -225,7 +368,10 @@ defmodule Dwarpal.Accounts do
       {:error,
        changeset |> Ecto.Changeset.add_error(:current_password, "is not valid") |> to_error()}
     else
-      update_password_and_revoke(changeset, user)
+      with {:ok, _} = ok <- update_password_and_revoke(changeset, user) do
+        Audit.log("user.password_changed", actor: user)
+        ok
+      end
     end
   end
 
@@ -267,13 +413,23 @@ defmodule Dwarpal.Accounts do
   """
   def reset_user_password(user, attrs) do
     Ecto.Multi.new()
-    |> Ecto.Multi.update(:user, User.password_changeset(user, attrs))
+    |> Ecto.Multi.update(
+      :user,
+      # Whoever resets the password owns the mailbox, so a lock is lifted too.
+      user
+      |> User.password_changeset(attrs)
+      |> Ecto.Changeset.change(failed_attempts: 0, locked_until: nil)
+    )
     |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, :all))
     |> maybe_drop_unverified_identities(user)
     |> repo().transaction()
     |> case do
-      {:ok, %{user: user}} -> {:ok, user}
-      {:error, :user, changeset, _} -> {:error, changeset}
+      {:ok, %{user: user}} ->
+        Audit.log("user.password_reset", actor: user)
+        {:ok, user}
+
+      {:error, :user, changeset, _} ->
+        {:error, changeset}
     end
   end
 
@@ -334,6 +490,7 @@ defmodule Dwarpal.Accounts do
          %UserToken{sent_to: new_email} <- repo().one(query),
          {:ok, %{user: user}} <- repo().transaction(update_email_multi(user, new_email)) do
       Dwarpal.Workspaces.after_user_verified(user)
+      Audit.log("user.email_changed", actor: user)
       {:ok, user}
     else
       _ -> :error

@@ -26,6 +26,8 @@ defmodule Dwarpal.Accounts.User do
     field :time_zone, :string
     field :last_workspace_id, :binary_id
     field :platform_roles, {:array, :string}, default: []
+    field :failed_attempts, :integer, default: 0
+    field :locked_until, :utc_datetime
 
     timestamps(type: :utc_datetime)
   end

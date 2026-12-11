@@ -56,11 +56,28 @@ defmodule Dwarpal.Auth do
     # user has proved they own it. A mismatch or expiry just leaves it unlinked.
     if pending, do: Dwarpal.Identities.link_pending(user, pending)
 
+    ip = client_ip(conn)
+    Dwarpal.Audit.log("user.signed_in", actor: user, ip: ip)
+    Dwarpal.Telemetry.count([:sign_in, :success], %{user_id: user.id, ip: ip})
+
     conn
     |> renew_session()
     |> put_token_in_session(token)
     |> maybe_write_remember_me_cookie(token, remember_me?)
   end
+
+  @doc """
+  The client's IP address as a string, for rate limits and the audit log. It is
+  the connection's `remote_ip`; behind a proxy, set that first with a plug such
+  as `RemoteIp`. In a LiveView, pass `get_connect_info(socket, :peer_data)`.
+  """
+  @spec client_ip(Plug.Conn.t() | %{address: :inet.ip_address()} | nil) :: String.t() | nil
+  def client_ip(%Plug.Conn{remote_ip: ip}), do: format_ip(ip)
+  def client_ip(%{address: ip}), do: format_ip(ip)
+  def client_ip(_), do: nil
+
+  defp format_ip(ip) when is_tuple(ip), do: ip |> :inet.ntoa() |> to_string()
+  defp format_ip(_), do: nil
 
   @doc """
   Signs out. Ends this device's session by default.

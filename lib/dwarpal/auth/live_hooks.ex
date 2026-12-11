@@ -118,6 +118,7 @@ defmodule Dwarpal.Auth.LiveHooks do
         Dwarpal.Apps.require!(scope, permission)
 
       true ->
+        Dwarpal.Telemetry.permission_denied(scope, permission)
         raise ForbiddenError, permission: permission
     end
   end

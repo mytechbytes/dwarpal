@@ -40,7 +40,12 @@ defmodule Dwarpal do
   """
   @spec authorize!(Scope.t() | nil, String.t()) :: :ok
   def authorize!(scope, permission) do
-    if can?(scope, permission), do: :ok, else: raise(ForbiddenError, permission: permission)
+    if can?(scope, permission) do
+      :ok
+    else
+      Dwarpal.Telemetry.permission_denied(scope, permission)
+      raise ForbiddenError, permission: permission
+    end
   end
 
   @doc """
@@ -56,8 +61,11 @@ defmodule Dwarpal do
   @doc "Like `authorize!/2`, for platform permissions."
   @spec platform_authorize!(Scope.t() | nil, String.t()) :: :ok
   def platform_authorize!(scope, permission) do
-    if platform_can?(scope, permission),
-      do: :ok,
-      else: raise(ForbiddenError, permission: permission)
+    if platform_can?(scope, permission) do
+      :ok
+    else
+      Dwarpal.Telemetry.permission_denied(scope, permission)
+      raise ForbiddenError, permission: permission
+    end
   end
 end

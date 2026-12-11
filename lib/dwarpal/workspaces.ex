@@ -273,17 +273,35 @@ defmodule Dwarpal.Workspaces do
         where: w.slug == ^slug,
         select: {w, m}
 
-    sys(fn ->
-      case repo().one(query) do
-        {workspace, membership} ->
-          scope = Scope.for_membership(user, workspace, membership)
-          {:ok, %{scope | apps: Dwarpal.Apps.load_enabled(workspace.id)}}
+    started = System.monotonic_time()
 
-        nil ->
-          find_redirect(user_id, slug)
-      end
-    end)
+    result =
+      sys(fn ->
+        case repo().one(query) do
+          {workspace, membership} ->
+            scope = Scope.for_membership(user, workspace, membership)
+            {:ok, %{scope | apps: Dwarpal.Apps.load_enabled(workspace.id)}}
+
+          nil ->
+            find_redirect(user_id, slug)
+        end
+      end)
+
+    Dwarpal.Telemetry.execute(
+      [:tenant, :resolved],
+      %{duration: System.monotonic_time() - started},
+      %{result: resolution(result), workspace_id: resolved_id(result)}
+    )
+
+    result
   end
+
+  defp resolution({:ok, _scope}), do: :ok
+  defp resolution({:redirect, _slug}), do: :redirect
+  defp resolution(:error), do: :not_found
+
+  defp resolved_id({:ok, scope}), do: scope.workspace.id
+  defp resolved_id(_), do: nil
 
   defp find_redirect(user_id, slug) do
     query =
@@ -371,7 +389,16 @@ defmodule Dwarpal.Workspaces do
   def update_workspace(%Scope{workspace: %Workspace{} = workspace} = scope, attrs) do
     if Scope.permitted?(scope, "settings:edit") do
       changeset = Workspace.settings_changeset(workspace, stringify(attrs))
-      sys(fn -> update_settings(workspace, changeset) end)
+
+      with {:ok, updated} = ok <- sys(fn -> update_settings(workspace, changeset) end) do
+        Dwarpal.Audit.log("workspace.updated",
+          workspace: updated,
+          actor: scope.user,
+          metadata: %{changed: changeset.changes |> Map.keys() |> Enum.map(&to_string/1)}
+        )
+
+        ok
+      end
     else
       {:error, :forbidden}
     end

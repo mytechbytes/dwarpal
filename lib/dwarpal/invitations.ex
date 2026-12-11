@@ -31,7 +31,19 @@ defmodule Dwarpal.Invitations do
   import Ecto.Query, warn: false
 
   alias Dwarpal.Accounts.{User, UserNotifier}
-  alias Dwarpal.{Accounts, Callbacks, Members, Permissions, Query, Scope, Tenant}
+
+  alias Dwarpal.{
+    Accounts,
+    Audit,
+    Callbacks,
+    Members,
+    Permissions,
+    Query,
+    RateLimit,
+    Scope,
+    Tenant
+  }
+
   alias Dwarpal.Invitations.Invitation
   alias Dwarpal.Workspaces.Membership
 
@@ -43,6 +55,7 @@ defmodule Dwarpal.Invitations do
           | :roles_required
           | :not_found
           | :not_open
+          | {:rate_limited, pos_integer()}
           | {:delivery_failed, term()}
 
   defp repo, do: Dwarpal.Config.get(:repo)
@@ -64,7 +77,8 @@ defmodule Dwarpal.Invitations do
     with {:ok, email} <- normalize_email(email),
          {:ok, roles} <- Members.validate_roles(roles),
          :ok <- Members.check_grant(scope, roles),
-         :ok <- ensure_not_member(scope, email) do
+         :ok <- ensure_not_member(scope, email),
+         :ok <- rate_limit(scope, workspace_id) do
       {token, hash} = Invitation.build_token()
 
       attrs = %{
@@ -90,6 +104,7 @@ defmodule Dwarpal.Invitations do
           )
         end)
 
+      audit("invitation.sent", scope, invitation)
       deliver(invitation, scope, token, url_fun)
     end
   end
@@ -99,7 +114,8 @@ defmodule Dwarpal.Invitations do
           {:ok, Invitation.t()} | {:error, error()}
   def resend(%Scope{} = scope, id, url_fun) when is_function(url_fun, 1) do
     with {:ok, invitation} <- fetch_open(scope, id),
-         :ok <- Members.check_grant(scope, invitation.roles) do
+         :ok <- Members.check_grant(scope, invitation.roles),
+         :ok <- rate_limit(scope, invitation.workspace_id) do
       {token, hash} = Invitation.build_token()
 
       {:ok, invitation} =
@@ -109,6 +125,7 @@ defmodule Dwarpal.Invitations do
           |> repo().update!()
         end)
 
+      audit("invitation.resent", scope, invitation)
       deliver(invitation, scope, token, url_fun)
     end
   end
@@ -118,13 +135,29 @@ defmodule Dwarpal.Invitations do
   def revoke(%Scope{} = scope, id) do
     with {:ok, invitation} <- fetch_open(scope, id),
          :ok <- Members.check_grant(scope, invitation.roles) do
-      Tenant.transaction(scope, fn ->
-        invitation
-        |> Ecto.Changeset.change(revoked_at: now())
-        |> repo().update!()
-      end)
+      with {:ok, revoked} = ok <-
+             Tenant.transaction(scope, fn ->
+               invitation
+               |> Ecto.Changeset.change(revoked_at: now())
+               |> repo().update!()
+             end) do
+        audit("invitation.revoked", scope, revoked)
+        ok
+      end
     end
   end
+
+  defp audit(action, scope, invitation) do
+    Audit.log(action,
+      workspace: invitation.workspace_id,
+      actor: scope.user,
+      metadata: %{invitation_id: invitation.id, email: invitation.email, roles: invitation.roles}
+    )
+  end
+
+  # Invites send email, so each person, and each workspace, may only send so many.
+  defp rate_limit(scope, workspace_id),
+    do: RateLimit.check(:invite, user: scope.user && scope.user.id, workspace: workspace_id)
 
   @doc """
   The workspace's invitations that are still open (pending or expired), newest
@@ -239,6 +272,12 @@ defmodule Dwarpal.Invitations do
 
     case result do
       {:ok, {membership, workspace}} ->
+        Audit.log("invitation.accepted",
+          workspace: workspace,
+          actor: user,
+          metadata: %{roles: membership.roles}
+        )
+
         Callbacks.notify(:member_joined, [workspace, user])
         {:ok, membership}
 

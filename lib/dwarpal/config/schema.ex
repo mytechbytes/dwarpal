@@ -277,9 +277,47 @@ defmodule Dwarpal.Config.Schema do
       ],
       rate_limits: [
         type: :keyword_list,
-        default: [sign_in: {5, :minute}, magic_link: {3, :minute}],
-        doc: "Endpoint name to `{count, unit}`.",
+        default: [],
+        doc:
+          "Action name to `{count, unit}` (SE-01). Applied per IP address and per email (or user). " <>
+            "Actions left out use the defaults: `sign_in: {5, :minute}`, `magic_link: {3, :minute}`, " <>
+            "`reset_password: {3, :minute}`, `invite: {20, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
         keys: [*: [type: {:custom, __MODULE__, :validate_rate_limit, []}]]
+      ],
+      rate_limit_store: [
+        type: :atom,
+        default: Dwarpal.RateLimit.ETS,
+        doc:
+          "Where the counters are kept: a module implementing `Dwarpal.RateLimit.Store`. " <>
+            "The default is in memory on one node; give a shared store when you run several nodes."
+      ],
+      lockout: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Temporary lock of password sign-in after repeated failures (SE-02). Magic link and social sign-in " <>
+            "keep working, and a password reset clears the lock. The user is emailed when it happens.",
+        keys: [
+          max_attempts: [
+            type: :pos_integer,
+            default: 5,
+            doc: "Failed password attempts before the lock."
+          ],
+          duration_minutes: [type: :pos_integer, default: 15]
+        ]
+      ],
+      audit: [
+        type: :keyword_list,
+        default: [],
+        doc: "The audit log of security events (AU-01). See `Dwarpal.Audit`.",
+        keys: [
+          enabled: [type: :boolean, default: true],
+          store_ip: [
+            type: :boolean,
+            default: true,
+            doc: "Record the IP address of sign-in events."
+          ]
+        ]
       ],
       rls: [
         type: :keyword_list,

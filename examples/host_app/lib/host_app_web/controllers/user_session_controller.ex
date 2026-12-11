@@ -20,18 +20,28 @@ defmodule HostAppWeb.UserSessionController do
     end
   end
 
-  # Sign in with email and password.
+  # Sign in with email and password. Rate limits, the lock after repeated
+  # failures, the audit log and telemetry all happen inside `authenticate/3`.
   def create(conn, %{"user" => %{"email" => email, "password" => password} = user_params}) do
-    if user = Accounts.get_user_by_email_and_password(email, password) do
-      conn
-      |> put_flash(:info, "Welcome back!")
-      |> Auth.log_in_user(user, user_params)
-    else
-      # The message does not say whether the email exists.
-      conn
-      |> put_flash(:error, "Invalid email or password")
-      |> put_flash(:email, String.slice(email, 0, 160))
-      |> redirect(to: ~p"/users/log-in")
+    case Accounts.authenticate(email, password, ip: Auth.client_ip(conn)) do
+      {:ok, user} ->
+        conn
+        |> put_flash(:info, "Welcome back!")
+        |> Auth.log_in_user(user, user_params)
+
+      {:error, {:rate_limited, seconds}} ->
+        conn
+        |> put_flash(:error, "Too many attempts. Try again in #{seconds} seconds.")
+        |> put_flash(:email, String.slice(email, 0, 160))
+        |> redirect(to: ~p"/users/log-in")
+
+      {:error, _invalid_or_locked} ->
+        # The message does not say whether the email exists or is locked. A
+        # locked account is told by email.
+        conn
+        |> put_flash(:error, "Invalid email or password")
+        |> put_flash(:email, String.slice(email, 0, 160))
+        |> redirect(to: ~p"/users/log-in")
     end
   end
 

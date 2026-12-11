@@ -27,23 +27,30 @@ defmodule HostAppWeb.UserLive.ForgotPassword do
   end
 
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, form: to_form(%{}, as: "user"))}
+    {:ok,
+     assign(socket,
+       form: to_form(%{}, as: "user"),
+       # Connect info can only be read while mounting.
+       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
+     )}
   end
 
   def handle_event("send_email", %{"user" => %{"email" => email}}, socket) do
-    if user = Accounts.get_user_by_email(email) do
-      Accounts.deliver_user_reset_password_instructions(
-        user,
-        &url(~p"/users/reset-password/#{&1}")
-      )
-    end
+    case Accounts.request_password_reset(email, &url(~p"/users/reset-password/#{&1}"),
+           ip: socket.assigns.client_ip
+         ) do
+      :ok ->
+        {:noreply,
+         socket
+         |> put_flash(
+           :info,
+           "If your email is in our system, you will receive instructions to reset your password shortly."
+         )
+         |> redirect(to: ~p"/")}
 
-    {:noreply,
-     socket
-     |> put_flash(
-       :info,
-       "If your email is in our system, you will receive instructions to reset your password shortly."
-     )
-     |> redirect(to: ~p"/")}
+      {:error, {:rate_limited, seconds}} ->
+        {:noreply,
+         put_flash(socket, :error, "Too many requests. Try again in #{seconds} seconds.")}
+    end
   end
 end

@@ -147,6 +147,10 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
   defp message(:roles_required), do: "Pick at least one role."
   defp message(:forbidden), do: "You cannot invite with those roles."
   defp message(:not_found), do: "That invitation is no longer open."
+
+  defp message({:rate_limited, seconds}),
+    do: "You are sending invitations too fast. Try again in #{seconds} seconds."
+
   defp message({:delivery_failed, _}), do: "The email could not be sent. Try Resend."
   defp message(_), do: "That did not work."
 end

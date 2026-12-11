@@ -50,6 +50,7 @@ defmodule Dwarpal.MixProject do
       {:swoosh, "~> 1.17"},
       {:assent, "~> 0.3"},
       {:req, "~> 0.5"},
+      {:telemetry, "~> 1.0"},
       {:oban, "~> 2.19", optional: true},
       {:phoenix, "~> 1.8"},
       {:phoenix_live_view, "~> 1.1"},

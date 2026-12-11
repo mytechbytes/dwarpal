@@ -71,22 +71,29 @@ defmodule HostAppWeb.UserLive.Login do
     {:ok,
      assign(socket,
        form: to_form(%{"email" => email}, as: "user"),
-       providers: Dwarpal.OAuth.enabled_providers()
+       providers: Dwarpal.OAuth.enabled_providers(),
+       # Connect info can only be read while mounting.
+       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
      )}
   end
 
   def handle_event("submit_magic", %{"user" => %{"email" => email}}, socket) do
-    if user = Accounts.get_user_by_email(email) do
-      Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"))
-    end
+    case Accounts.request_login_link(email, &url(~p"/users/log-in/#{&1}"),
+           ip: socket.assigns.client_ip
+         ) do
+      :ok ->
+        # The same message either way, so it does not reveal who has an account.
+        {:noreply,
+         socket
+         |> put_flash(
+           :info,
+           "If your email is in our system, you will receive instructions for logging in shortly."
+         )
+         |> push_navigate(to: ~p"/users/log-in")}
 
-    # The same message either way, so it does not reveal who has an account.
-    {:noreply,
-     socket
-     |> put_flash(
-       :info,
-       "If your email is in our system, you will receive instructions for logging in shortly."
-     )
-     |> push_navigate(to: ~p"/users/log-in")}
+      {:error, {:rate_limited, seconds}} ->
+        {:noreply,
+         put_flash(socket, :error, "Too many requests. Try again in #{seconds} seconds.")}
+    end
   end
 end
