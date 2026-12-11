@@ -13,9 +13,10 @@ defmodule Dwarpal.Captcha do
         @impl true
         def verify(token, %{ip: ip}), do: MyApp.Turnstile.siteverify(token, ip)
 
-        # Optional: ask only after a few failures.
+        # Optional: ask only after a few failures from this address. Look at
+        # `ip` and `email` only, never at whether `user` exists.
         @impl true
-        def required?(%{action: :sign_in, user: user}), do: user != nil and user.failed_attempts >= 2
+        def required?(%{action: :sign_in, ip: ip}), do: MyApp.Failures.recent?(ip)
         def required?(_context), do: true
       end
 
@@ -101,6 +102,10 @@ defmodule Dwarpal.Captcha do
   end
 
   defp required?(module, context) do
-    if function_exported?(module, :required?, 1), do: module.required?(context), else: true
+    # `function_exported?/3` is false for a module that is not loaded yet, which
+    # happens in dev and tests, so load it first.
+    if Code.ensure_loaded?(module) and function_exported?(module, :required?, 1),
+      do: module.required?(context),
+      else: true
   end
 end

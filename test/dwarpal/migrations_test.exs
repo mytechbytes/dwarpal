@@ -24,6 +24,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_users_session_details",
              "v1_workspace_apps",
              "v1_workspace_audit_events",
+             "v1_workspace_audit_rls",
              "v1_workspace_foreign_keys",
              "v1_workspace_invitations"
            ]
@@ -44,7 +45,7 @@ defmodule Dwarpal.MigrationsTest do
 
     assert slugs.(:personal) == slugs.(:workspaces)
     assert slugs.(:none) -- slugs.(:workspaces) == []
-    assert (slugs.(:workspaces) -- slugs.(:none)) |> length() == 6
+    assert (slugs.(:workspaces) -- slugs.(:none)) |> length() == 7
     assert slugs.(:workspaces) == Enum.sort(slugs.(:workspaces))
   end
 
@@ -113,6 +114,7 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_users_session_details.exs",
                "dwarpal_v1_workspace_apps.exs",
                "dwarpal_v1_workspace_audit_events.exs",
+               "dwarpal_v1_workspace_audit_rls.exs",
                "dwarpal_v1_workspace_foreign_keys.exs",
                "dwarpal_v1_workspace_invitations.exs"
              ]
@@ -127,7 +129,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["13 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["14 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied
@@ -157,7 +159,7 @@ defmodule Dwarpal.MigrationsTest do
 
       assert length(all) == length(Migrations.files(:workspaces))
       assert first -- all == []
-      assert_received {:mix_shell, :info, ["6 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["7 migration(s) copied" <> _]}
 
       # The new files are copied after the ones already there.
       added = all -- first

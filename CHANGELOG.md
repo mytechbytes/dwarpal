@@ -4,6 +4,51 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+Fixes and small additions found while moving a real app onto `tenancy: :none`.
+
+### Added
+
+- `email: [async: true]`, or `async: true` on one call, for
+  `request_login_link/3`, `request_password_reset/3` and `sign_up/3`: the token
+  and email are made in a background task, so the answer does not wait for the
+  mail server and does not show which addresses have accounts. A failed send is
+  logged. `Dwarpal.Accounts.await_deliveries/1` waits for them in tests.
+- Every email's assigns hold `:email`, the address it is sent to (for
+  `:change_email_instructions`, the new address). The invitation already had it.
+- `mix dwarpal.install --no-locale-plug` leaves out `plug Dwarpal.Locale`, for an
+  app with its own locale plug (both assign `:locale`).
+
+### Fixed
+
+- `Dwarpal.Captcha`: a module's `required?/1` was ignored on the first call in a
+  VM where the module was not loaded yet (dev, tests), so the check was asked
+  for when it should not have been. The module is now loaded first. The
+  documentation example no longer decides from whether the account exists.
+- With `tenancy: :none`, `dwarpal_audit_events` no longer gets row-level
+  security. Nothing sets the workspace in that mode, so a database role that
+  does not own the table could not write audit events and a failed sign-in
+  raised. The policy moved to a new migration, `v1_workspace_audit_rls`, that
+  only workspace apps get.
+- `mix dwarpal.install --no-ui` no longer adds `import MyAppWeb.DwarpalRouter`
+  and `dwarpal_routes`, which stopped the router compiling because the module
+  comes with the screens. It says to run `mix dwarpal.gen.ui` and then the
+  installer again. The closing notice asks for a row-level-security database
+  role only when the app has workspaces.
+
+### Upgrade notes
+
+- **Apps with workspaces** (`:personal` or `:workspaces`): the installer or
+  `mix dwarpal.gen.migrations` copies one new migration,
+  `v1_workspace_audit_rls`. It re-creates the policy you already have, so it
+  changes nothing.
+- **Apps with `tenancy: :none` that ran 0.2.0's migrations** still have the
+  policy on `dwarpal_audit_events`. It does no harm while the app connects as
+  the table's owner. To remove it, in a migration of your own:
+  `DROP POLICY IF EXISTS dwarpal_tenant_isolation ON dwarpal_audit_events` and
+  `ALTER TABLE dwarpal_audit_events DISABLE ROW LEVEL SECURITY`.
+
 ## 0.2.0 (2026-12-11)
 
 Highlights: workspaces are now optional. Choose `tenancy: :none` (accounts and

@@ -10,8 +10,9 @@ defmodule Dwarpal.Email.Templates do
 
   ## Kinds and assigns
 
-  Every `assigns` map holds `:locale` (the recipient's locale, such as
-  `"hi-IN"`) and `:url` where the email has a link.
+  Every `assigns` map holds `:email` (the address the message is sent to: for
+  `:change_email_instructions` that is the new address), `:locale` (the
+  recipient's locale, such as `"hi-IN"`) and `:url` where the email has a link.
 
   | Kind | Other assigns |
   | --- | --- |
@@ -20,7 +21,7 @@ defmodule Dwarpal.Email.Templates do
   | `:reset_password` | `:name` |
   | `:change_email_instructions` | `:name` |
   | `:change_email_notice` | `:name`, `:new_email` |
-  | `:invitation` | `:workspace` (name), `:inviter` (name or `nil`), `:email`, `:expires_at` |
+  | `:invitation` | `:workspace` (name), `:inviter` (name or `nil`), `:expires_at` |
   | `:lockout` | `:name`, `:minutes` |
   """
 

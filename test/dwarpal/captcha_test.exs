@@ -123,6 +123,42 @@ defmodule Dwarpal.CaptchaTest do
     end
   end
 
+  describe "a module that is not loaded yet" do
+    # In dev and tests a module is loaded when first used, so `required?/1` must
+    # be looked for after loading it, not before.
+    test "still has its required?/1 asked" do
+      name = Module.concat(__MODULE__, "NotLoaded#{System.unique_integer([:positive])}")
+
+      [{module, binary}] =
+        Code.compile_string("""
+        defmodule #{inspect(name)} do
+          @behaviour Dwarpal.Captcha
+          def verify(_token, _context), do: {:error, :bad}
+          def required?(_context), do: false
+        end
+        """)
+
+      dir = Path.join(System.tmp_dir!(), "dwarpal_captcha_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      File.write!(Path.join(dir, "#{module}.beam"), binary)
+      Code.prepend_path(dir)
+
+      :code.purge(module)
+      :code.delete(module)
+      :code.purge(module)
+      refute :code.is_loaded(module)
+
+      on_exit(fn ->
+        Code.delete_path(dir)
+        File.rm_rf!(dir)
+      end)
+
+      put_config(captcha: [module: module])
+
+      assert Captcha.check(:sign_in, nil, %{}) == :ok
+    end
+  end
+
   describe "required?/1" do
     setup do
       put_config(captcha: [module: AfterFailures])

@@ -50,7 +50,14 @@ if Code.ensure_loaded?(Igniter) do
         in your `config :dwarpal` when it is set, and to `workspaces`. It is
         written to the config. With `none` you get sign-in and the account
         only: no workspace tables, screens or routes. See `Dwarpal.Tenancy`.
-      * `--no-ui` - skip `mix dwarpal.gen.ui`; copy the screens later.
+      * `--no-ui` - skip `mix dwarpal.gen.ui`; copy the screens later. The
+        router then gets neither `import MyAppWeb.DwarpalRouter` nor the
+        `dwarpal_routes` call, since the module that defines them comes with
+        the screens. After `mix dwarpal.gen.ui`, or after you write that module
+        yourself, run `mix dwarpal.install` again to add them.
+      * `--no-locale-plug` - do not add `plug Dwarpal.Locale`. Use it when your
+        app has its own locale plug: both assign `:locale` and the second one
+        would win.
       * `--yes` - do not ask before writing.
 
     Dwarpal replaces the sign-in that `mix phx.gen.auth` writes. If your app
@@ -69,8 +76,8 @@ if Code.ensure_loaded?(Igniter) do
       %Igniter.Mix.Task.Info{
         group: :dwarpal,
         example: "mix igniter.install dwarpal",
-        schema: [ui: :boolean, tenancy: :string],
-        defaults: [ui: true],
+        schema: [ui: :boolean, tenancy: :string, locale_plug: :boolean],
+        defaults: [ui: true, locale_plug: true],
         composes: ["dwarpal.gen.ui"]
       }
     end
@@ -91,7 +98,7 @@ if Code.ensure_loaded?(Igniter) do
       |> patch_router(web_module, tenancy)
       |> maybe_generate_ui(app_module, web_module, tenancy)
       |> maybe_import_components(web_module)
-      |> notices(app, app_module)
+      |> notices(app, app_module, tenancy)
     end
 
     # What was asked for, else what the config says, else the default.
@@ -211,10 +218,12 @@ if Code.ensure_loaded?(Igniter) do
       {igniter, router} = IgniterPhoenix.select_router(igniter)
 
       if router do
+        {igniter, routes?} = routes_module?(igniter, web_module)
+
         igniter
-        |> add_imports(router, web_module, tenancy)
+        |> add_imports(router, web_module, tenancy, routes?)
         |> add_browser_plugs(router)
-        |> add_routes_call(router, tenancy)
+        |> add_routes_call(router, tenancy, routes?)
       else
         Igniter.add_warning(
           igniter,
@@ -223,11 +232,25 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
-    defp add_imports(igniter, router, web_module, tenancy) do
+    # `MyAppWeb.DwarpalRouter` is written by `mix dwarpal.gen.ui`. Importing a
+    # module that does not exist stops the router compiling, so with `--no-ui`
+    # the import and the routes call wait until the module is there.
+    defp routes_module?(igniter, web_module) do
+      if igniter.args.options[:ui] do
+        {igniter, true}
+      else
+        case Module.find_module(igniter, Module.parse("#{inspect(web_module)}.DwarpalRouter")) do
+          {:ok, {igniter, _source, _zipper}} -> {igniter, true}
+          _ -> {igniter, false}
+        end
+      end
+    end
+
+    defp add_imports(igniter, router, web_module, tenancy, routes?) do
       imports =
         [Dwarpal.Auth] ++
           if(Dwarpal.Tenancy.workspaces?(tenancy), do: [Dwarpal.Workspaces.Plugs], else: []) ++
-          [Module.parse("#{inspect(web_module)}.DwarpalRouter")]
+          if(routes?, do: [Module.parse("#{inspect(web_module)}.DwarpalRouter")], else: [])
 
       Module.find_and_update_module!(igniter, router, fn zipper ->
         zipper =
@@ -266,13 +289,15 @@ if Code.ensure_loaded?(Igniter) do
       if has_pipeline? do
         source = router_source(igniter, router)
 
-        igniter
-        |> append_plug(router, source, "plug :fetch_current_scope_for_user")
-        |> append_plug(router, source, "plug Dwarpal.Locale")
+        igniter = append_plug(igniter, router, source, "plug :fetch_current_scope_for_user")
+
+        if igniter.args.options[:locale_plug],
+          do: append_plug(igniter, router, source, "plug Dwarpal.Locale"),
+          else: igniter
       else
         Igniter.add_warning(
           igniter,
-          "No :browser pipeline in your router. Add `plug :fetch_current_scope_for_user` and `plug Dwarpal.Locale` to the pipeline your screens use."
+          "No :browser pipeline in your router. Add `plug :fetch_current_scope_for_user` (and `plug Dwarpal.Locale`, unless you have your own locale plug) to the pipeline your screens use."
         )
       end
     end
@@ -293,7 +318,15 @@ if Code.ensure_loaded?(Igniter) do
     # Adds the call, or changes the one that is there when the mode changed
     # (`dwarpal_routes(:none)` becomes `dwarpal_routes()` when workspaces are
     # added). A call that already says the right thing is left alone.
-    defp add_routes_call(igniter, router, tenancy) do
+    defp add_routes_call(igniter, _router, _tenancy, false) do
+      Igniter.add_notice(igniter, """
+      The router has no `import ...DwarpalRouter` and no `dwarpal_routes` call yet, because
+      that module comes with the screens (--no-ui). Run `mix dwarpal.gen.ui`, or write the
+      module yourself, then run `mix dwarpal.install` again to add them.
+      """)
+    end
+
+    defp add_routes_call(igniter, router, tenancy, true) do
       call = routes_call(tenancy)
 
       Module.find_and_update_module!(igniter, router, fn zipper ->
@@ -408,17 +441,24 @@ if Code.ensure_loaded?(Igniter) do
       """)
     end
 
-    defp notices(igniter, app, app_module) do
+    defp notices(igniter, app, app_module, tenancy) do
       Igniter.add_notice(igniter, """
       Dwarpal is set up in #{inspect(app_module)} (#{app}). To finish:
 
         1. mix ecto.migrate
-        2. In config, set :mailer and :email, :from for real, and in production
-           an `rls: [enabled: true]` database role (see the Dwarpal guides).
+        2. #{config_step(tenancy)}
         3. Use `<Layouts.app flash={@flash} current_scope={@current_scope}>` in
            your layout, as Phoenix 1.8 generates it.
         4. mix gettext.extract --merge   (after you change any text)
       """)
+    end
+
+    defp config_step(tenancy) do
+      if Dwarpal.Tenancy.workspaces?(tenancy) do
+        "In config, set :mailer and :email, :from for real, and in production\n       an `rls: [enabled: true]` database role (see the Dwarpal guides)."
+      else
+        "In config, set :mailer and :email, :from for real. With no workspaces\n       there is no row-level security, so no extra database role is needed."
+      end
     end
   end
 else

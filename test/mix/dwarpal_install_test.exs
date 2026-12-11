@@ -161,6 +161,62 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     assert_has_notice(igniter, &(&1 =~ "mix ecto.migrate"))
   end
 
+  defp router_source(igniter) do
+    igniter.rewrite |> Rewrite.source!("lib/test_web/router.ex") |> Rewrite.Source.get(:content)
+  end
+
+  test "--no-ui does not import a DwarpalRouter that does not exist yet", %{project: project} do
+    igniter = install(project, ["--no-ui"])
+    router = router_source(igniter)
+
+    assert router =~ "import Dwarpal.Auth"
+    refute router =~ "DwarpalRouter"
+    refute router =~ "dwarpal_routes"
+    assert_has_notice(igniter, &(&1 =~ "mix dwarpal.gen.ui"))
+  end
+
+  test "--no-locale-plug leaves the app's own locale handling alone", %{project: project} do
+    router = project |> install(["--no-locale-plug"]) |> router_source()
+
+    assert router =~ ~r/plug[ (]:?fetch_current_scope_for_user/
+    refute router =~ "Dwarpal.Locale"
+  end
+
+  test "the closing notice asks for a row-level-security role only when there are workspaces",
+       %{project: project} do
+    assert_has_notice(install(project), &(&1 =~ "rls: [enabled: true]"))
+
+    assert_has_notice(
+      install(project, ["--tenancy", "personal"]),
+      &(&1 =~ "rls: [enabled: true]")
+    )
+
+    igniter = install(project, ["--tenancy", "none"])
+    assert_has_notice(igniter, &(&1 =~ "no row-level security"))
+    refute Enum.any?(igniter.notices, &(&1 =~ "rls: [enabled: true]"))
+  end
+
+  test "keeps a live_session that already has options as it is" do
+    project =
+      phx_test_project()
+      |> Igniter.update_file("lib/test_web/router.ex", fn source ->
+        Rewrite.Source.update(source, :content, fn content ->
+          String.replace(
+            content,
+            "scope \"/\", TestWeb do",
+            "live_session :current_user, on_mount: [{TestWeb.UserAuth, :mount_current_scope}] do\n    end\n\n  scope \"/\", TestWeb do",
+            global: false
+          )
+        end)
+      end)
+      |> apply_igniter!()
+
+    router = project |> install() |> router_source()
+
+    assert router =~
+             "live_session :current_user, on_mount: [{TestWeb.UserAuth, :mount_current_scope}] do"
+  end
+
   describe "changing the mode later" do
     defp migrations(igniter) do
       igniter.rewrite

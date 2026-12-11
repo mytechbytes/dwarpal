@@ -11,6 +11,36 @@ defmodule Dwarpal.EmailTemplatesTest do
   defp assigns(extra \\ %{}),
     do: Map.merge(%{locale: "en-IN", name: "Asha", url: "https://x.test/t"}, extra)
 
+  # Records the assigns it was given.
+  defmodule Recording do
+    @behaviour Dwarpal.Email.Templates
+
+    @impl true
+    def render(kind, assigns) do
+      send(self(), {:assigns, kind, assigns})
+      {"Subject", "Body"}
+    end
+  end
+
+  test "every email's assigns hold the address it is sent to" do
+    put_config(email: [templates: Recording])
+    user = confirmed_user_fixture()
+
+    UserNotifier.deliver_magic_link_instructions(user, "https://x.test/m")
+    assert_received {:assigns, :magic_link, %{email: email}}
+    assert email == user.email
+
+    UserNotifier.deliver_change_email_instructions(user, "new@x.test", "https://x.test/c")
+    assert_received {:assigns, :change_email_instructions, %{email: "new@x.test"}}
+
+    UserNotifier.deliver_change_email_notice(user, "new@x.test")
+    assert_received {:assigns, :change_email_notice, %{email: old, new_email: "new@x.test"}}
+    assert old == user.email
+
+    UserNotifier.deliver_lockout_notice(user, 15)
+    assert_received {:assigns, :lockout, %{email: ^old}}
+  end
+
   test "every kind renders in English with its link" do
     for kind <- [:confirmation, :magic_link, :reset_password, :change_email_instructions] do
       {subject, text} = Default.render(kind, assigns())

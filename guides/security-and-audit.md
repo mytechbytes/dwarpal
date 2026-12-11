@@ -52,9 +52,10 @@ defmodule MyApp.Turnstile do
   @impl true
   def verify(token, %{ip: ip}), do: MyApp.Turnstile.siteverify(token, ip)
 
-  # Optional: ask only after a failure.
+  # Optional: ask only after failures from this address. Decide from `ip` and
+  # `email`, never from whether `user` exists.
   @impl true
-  def required?(%{action: :sign_in, user: user}), do: user != nil and user.failed_attempts >= 2
+  def required?(%{action: :sign_in, ip: ip}), do: MyApp.Failures.recent?(ip)
   def required?(_context), do: true
 end
 
@@ -66,7 +67,24 @@ The generated screens read the answer from the request parameter named by
 gets `{:error, :captcha}` before any password is checked, so it does not count
 as a wrong password. The rate limit is checked first. Keep `required?/1` from
 treating known and unknown addresses differently, or it reveals which have
-accounts.
+accounts: a rule such as "the account has failed twice" asks for the check only
+for addresses that exist. Dwarpal does not keep a failure count for addresses
+that have no account, so count failures yourself, by IP address or by the
+address typed, and call that from `required?/1`.
+
+Dwarpal looks for `required?/1` after loading your module, so it is found even
+in dev and tests, where modules load on first use.
+
+## Sending email in the background
+
+`request_login_link/3`, `request_password_reset/3` and `sign_up/3` answer the
+same for every address, but sending takes as long as your mail server, and only
+an address with an account gets a message. A visitor who times the answer can
+tell which addresses have accounts. Set `config :dwarpal, email: [async:
+true]` (or pass `async: true` to a call) and the token and the email are made in
+a background task under `Dwarpal.TaskSupervisor`, so every address is answered
+at once. A failed send is logged, not shown. In tests, call
+`Dwarpal.Accounts.await_deliveries/1` before looking at the mailbox.
 
 ## Headers and wrapping on every email
 

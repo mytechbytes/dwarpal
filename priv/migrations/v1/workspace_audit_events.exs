@@ -22,13 +22,11 @@ defmodule Dwarpal.Migrations.V1.WorkspaceAuditEvents do
     create index(:dwarpal_audit_events, [:actor_id, :inserted_at])
     create index(:dwarpal_audit_events, [:action])
 
-    # A workspace sees only its own events. Account events have no workspace, so
-    # only the system context reads them.
-    Dwarpal.Migration.enable_rls(:dwarpal_audit_events, system: true)
+    # Row-level security on this table belongs to workspaces, so it is added by
+    # `workspace_audit_rls`, which an app with no workspaces does not get.
   end
 
   def down do
-    Dwarpal.Migration.disable_rls(:dwarpal_audit_events)
     drop table(:dwarpal_audit_events)
   end
 end

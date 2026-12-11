@@ -39,7 +39,6 @@ defmodule Dwarpal.Accounts.UserNotifier do
       url: url,
       workspace: workspace.name,
       inviter: inviter && greeting(inviter),
-      email: email,
       expires_at: expires_at
     })
   end
@@ -58,6 +57,7 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
     assigns =
       Map.merge(assigns, %{
+        email: recipient,
         locale: person && Map.get(person, :locale),
         name: person && greeting(person)
       })
