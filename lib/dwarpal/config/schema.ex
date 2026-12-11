@@ -253,6 +253,10 @@ defmodule Dwarpal.Config.Schema do
           db_role: [type: :string, default: "app_user"]
         ]
       ],
+      callbacks: [
+        type: :atom,
+        doc: "A module with optional callbacks for app events (HI-04). See `Dwarpal.Callbacks`."
+      ],
       apps: [
         type: {:list, :atom},
         default: [],

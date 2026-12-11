@@ -30,7 +30,7 @@ defmodule HostAppWeb.UserLive.LoginTest do
 
       assert redirected_to(conn) == ~p"/"
       assert get_session(conn, :user_token)
-      assert conn |> get(~p"/") |> html_response(200) =~ user.email
+      assert conn |> get(~p"/workspaces") |> html_response(200) =~ user.email
     end
 
     test "an unverified user can sign in with a password", %{conn: conn} do

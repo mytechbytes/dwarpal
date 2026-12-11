@@ -2,6 +2,7 @@ defmodule HostAppWeb.Router do
   use HostAppWeb, :router
 
   import Dwarpal.Auth
+  import Dwarpal.Workspaces.Plugs
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -44,10 +45,26 @@ defmodule HostAppWeb.Router do
     live_session :require_authenticated_user,
       on_mount: [{Dwarpal.Auth.LiveHooks, :require_authenticated}] do
       live "/users/settings", UserLive.Settings, :edit
+      live "/workspaces", WorkspaceLive.Index, :index
+      live "/workspaces/new", WorkspaceLive.New, :new
     end
 
     post "/users/settings/password", UserSettingsController, :update_password
     get "/users/settings/confirm-email/:token", UserSettingsController, :confirm_email
+  end
+
+  # Everything inside a workspace lives under /w/:slug.
+  scope "/w/:slug", HostAppWeb do
+    pipe_through [:browser, :require_authenticated_user, :fetch_current_workspace]
+
+    live_session :workspace,
+      on_mount: [
+        {Dwarpal.Auth.LiveHooks, :require_authenticated},
+        {Dwarpal.Auth.LiveHooks, :require_workspace}
+      ] do
+      live "/", WorkspaceLive.Dashboard, :show
+      live "/settings", WorkspaceLive.Settings, :edit
+    end
   end
 
   scope "/", HostAppWeb do

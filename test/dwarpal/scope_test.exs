@@ -36,4 +36,22 @@ defmodule Dwarpal.ScopeTest do
     assert %Scope{user: :u} = Scope.for_user(:u)
     refute Scope.signed_in?(Scope.for_user(nil))
   end
+
+  test ":all permissions allow anything" do
+    scope = Scope.new(permissions: :all)
+    assert scope.permissions == :all
+    assert Scope.permitted?(scope, "anything:at_all")
+  end
+
+  test "for_membership/3 builds the scope with permissions from the roles" do
+    scope = Scope.for_membership(:user, :workspace, %{roles: ["admin"]})
+
+    assert Scope.signed_in?(scope)
+    assert Scope.in_workspace?(scope)
+    assert scope.membership == %{roles: ["admin"]}
+    assert Scope.permitted?(scope, "settings:edit")
+    refute Scope.permitted?(scope, "invoice:create")
+
+    assert Scope.for_membership(:user, :workspace, %{roles: ["owner"]}).permissions == :all
+  end
 end

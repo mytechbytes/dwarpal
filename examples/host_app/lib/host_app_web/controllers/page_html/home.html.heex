@@ -5,12 +5,7 @@
       A host app for developing Dwarpal: identity, workspaces and roles.
     </p>
 
-    <div :if={@current_scope && @current_scope.user} id="signed_in" class="space-y-2">
-      <p>Signed in as <strong>{@current_scope.user.email}</strong>.</p>
-      <.link navigate={~p"/users/settings"} class="btn btn-primary">Account settings</.link>
-    </div>
-
-    <div :if={!(@current_scope && @current_scope.user)} id="signed_out" class="space-x-2">
+    <div id="signed_out" class="space-x-2">
       <.link navigate={~p"/users/log-in"} class="btn btn-primary">Log in</.link>
       <.link navigate={~p"/users/register"} class="btn btn-soft">Register</.link>
     </div>

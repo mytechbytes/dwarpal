@@ -52,7 +52,10 @@ defmodule HostAppWeb.UserOAuthControllerTest do
       assert [%{provider: "google"}] = Identities.list_identities(user)
       refute_received {:email, _}
 
-      assert conn |> get(~p"/") |> html_response(200) =~ claims["email"]
+      # A signed-in user with no workspace is sent on to the picker.
+      conn = get(conn, ~p"/")
+      assert redirected_to(conn) == ~p"/workspaces"
+      assert conn |> recycle() |> get(~p"/workspaces") |> html_response(200) =~ claims["email"]
     end
 
     test "signing in again uses the same account", %{conn: conn} do

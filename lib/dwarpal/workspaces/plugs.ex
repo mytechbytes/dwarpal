@@ -1,0 +1,73 @@
+defmodule Dwarpal.Workspaces.Plugs do
+  @moduledoc """
+  Plugs that find the workspace for a request from the URL slug (WS-04).
+
+  Put `fetch_current_workspace` after `require_authenticated_user`, inside a
+  router scope that has the slug in its path:
+
+      import Dwarpal.Auth
+      import Dwarpal.Workspaces.Plugs
+
+      scope "/w/:slug", MyAppWeb do
+        pipe_through [:browser, :require_authenticated_user, :fetch_current_workspace]
+        live "/", DashboardLive
+      end
+
+  It replaces `conn.assigns.current_scope` with a scope that has the workspace,
+  the membership and the permissions, and records the workspace as the user's
+  last used one (WS-03).
+
+  A workspace that does not exist, or that the user does not belong to, gives a
+  404 (`Dwarpal.Workspaces.NotFoundError`). An old slug redirects to the
+  workspace's current one (WS-08).
+  """
+
+  import Plug.Conn
+
+  alias Dwarpal.{Auth, Scope, Workspaces}
+  alias Dwarpal.Workspaces.NotFoundError
+
+  @doc "Assigns the workspace scope for the `:slug` path parameter."
+  def fetch_current_workspace(conn, opts) do
+    scope = conn.assigns[:current_scope] || Scope.new()
+
+    if Scope.signed_in?(scope) do
+      resolve(conn, scope.user, conn.path_params["slug"])
+    else
+      Auth.require_authenticated_user(conn, opts)
+    end
+  end
+
+  defp resolve(_conn, _user, slug) when not is_binary(slug), do: raise(NotFoundError)
+
+  defp resolve(conn, user, slug) do
+    case Workspaces.load_scope(user, slug) do
+      {:ok, %Scope{} = scope} ->
+        user = Workspaces.touch_last_used(user, scope.workspace)
+        assign(conn, :current_scope, %{scope | user: user})
+
+      {:redirect, new_slug} ->
+        redirect_to_current_slug(conn, slug, new_slug)
+
+      :error ->
+        raise NotFoundError
+    end
+  end
+
+  defp redirect_to_current_slug(conn, old_slug, new_slug) do
+    prefix = Dwarpal.Config.get([:workspace, :path_prefix])
+    from = prefix <> "/" <> old_slug
+    to = prefix <> "/" <> new_slug
+
+    path = String.replace_prefix(conn.request_path, from, to)
+    location = if conn.query_string == "", do: path, else: path <> "?" <> conn.query_string
+
+    # 301 for reads; 308 keeps the method and body of anything else.
+    status = if conn.method in ["GET", "HEAD"], do: 301, else: 308
+
+    conn
+    |> put_resp_header("location", location)
+    |> send_resp(status, "")
+    |> halt()
+  end
+end

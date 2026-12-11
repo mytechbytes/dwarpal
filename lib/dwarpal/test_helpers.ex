@@ -74,6 +74,43 @@ defmodule Dwarpal.TestHelpers do
     |> Plug.Conn.put_session(:user_token, token)
   end
 
+  @doc "A unique workspace name."
+  def unique_workspace_name, do: "Workspace #{System.unique_integer([:positive])}"
+
+  @doc """
+  Creates a workspace owned by `owner` (a verified user, created if omitted).
+  Name and slug are unique unless given.
+  """
+  def workspace_fixture(owner \\ nil, attrs \\ %{}) do
+    owner = owner || confirmed_user_fixture()
+    name = Map.get(attrs, :name) || Map.get(attrs, "name") || unique_workspace_name()
+    attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+
+    attrs = Map.merge(%{"name" => name, "slug" => Dwarpal.Workspaces.available_slug(name)}, attrs)
+    {:ok, workspace} = Dwarpal.Workspaces.create_workspace(owner, attrs)
+    workspace
+  end
+
+  @doc """
+  Adds `user` to `workspace` with the given roles, without an invitation. For
+  setting up tests; real members join through invitations.
+  """
+  def membership_fixture(workspace, user, roles \\ ["member"]) do
+    repo().insert!(%Dwarpal.Workspaces.Membership{
+      workspace_id: workspace.id,
+      user_id: user.id,
+      roles: roles
+    })
+  end
+
+  @doc "The scope of `user` inside `workspace`, as the request pipeline builds it."
+  def workspace_scope(user, workspace) do
+    # Reload the slug, since the settings may have changed it.
+    slug = Dwarpal.Workspaces.get_workspace(workspace.id).slug
+    {:ok, scope} = Dwarpal.Workspaces.load_scope(user, slug)
+    scope
+  end
+
   @doc """
   Sets the claims the fake provider (`Dwarpal.Test.FakeStrategy`) returns on
   callback. Pass `{:error, reason}` to simulate a failure, such as the user

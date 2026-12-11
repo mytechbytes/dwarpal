@@ -6,11 +6,18 @@ defmodule Dwarpal.MigrationsTest do
 
   @tag :tmp_dir
   test "files/0 lists the shipped migrations in the order they must run" do
-    assert [first, second] = Migrations.files()
+    files = Migrations.files()
+    assert [first | _] = files
     assert Path.basename(Path.dirname(first)) == "v1"
     assert Migrations.name(first) == "create_accounts"
-    assert Migrations.slug(first) == "v1_create_accounts"
-    assert Migrations.slug(second) == "v1_create_identities"
+
+    # Later files reference tables from earlier ones, so the order matters.
+    assert Enum.map(files, &Migrations.slug/1) == [
+             "v1_create_accounts",
+             "v1_create_identities",
+             "v1_create_workspaces",
+             "v1_link_last_workspace"
+           ]
   end
 
   test "render/2 renames the module under the host repo" do
@@ -32,24 +39,30 @@ defmodule Dwarpal.MigrationsTest do
     test "copies migrations once, so it is safe to run again", %{tmp_dir: dir} do
       GenTask.run(["--migrations-path", dir])
 
-      assert [accounts, identities] = Enum.sort(File.ls!(dir))
-      assert accounts =~ ~r/^\d{14}_dwarpal_v1_create_accounts\.exs$/
-      assert identities =~ ~r/^\d{14}_dwarpal_v1_create_identities\.exs$/
+      copied = Enum.sort(File.ls!(dir))
+      assert length(copied) == length(Migrations.files())
 
-      # They run in file-name order, and identities reference users.
-      assert accounts < identities
+      assert Enum.map(copied, &String.replace(&1, ~r/^\d{14}_/, "")) == [
+               "dwarpal_v1_create_accounts.exs",
+               "dwarpal_v1_create_identities.exs",
+               "dwarpal_v1_create_workspaces.exs",
+               "dwarpal_v1_link_last_workspace.exs"
+             ]
+
+      # Timestamps follow the order the files must run in.
+      assert Enum.map(copied, &String.slice(&1, 0, 14)) ==
+               copied |> Enum.map(&String.slice(&1, 0, 14)) |> Enum.sort()
+
+      [accounts | _] = copied
 
       assert File.read!(Path.join(dir, accounts)) =~
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
-      assert File.read!(Path.join(dir, identities)) =~
-               "Dwarpal.TestRepo.Migrations.DwarpalV1CreateIdentities"
-
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["2 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["4 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
-      assert Enum.sort(File.ls!(dir)) == [accounts, identities]
+      assert Enum.sort(File.ls!(dir)) == copied
       assert_received {:mix_shell, :info, ["* skipping dwarpal_v1_create_accounts" <> _]}
       assert_received {:mix_shell, :info, ["0 migration(s) copied" <> _]}
     end

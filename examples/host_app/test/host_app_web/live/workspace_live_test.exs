@@ -1,0 +1,204 @@
+defmodule HostAppWeb.WorkspaceLiveTest do
+  use HostAppWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
+  import Dwarpal.TestHelpers
+
+  alias Dwarpal.Workspaces
+
+  describe "home page" do
+    test "visitors see the home page", %{conn: conn} do
+      assert conn |> get(~p"/") |> html_response(200) =~ "Log in"
+    end
+
+    test "a user with no workspace goes to the picker", %{conn: conn} do
+      conn = conn |> log_in_user(confirmed_user_fixture()) |> get(~p"/")
+      assert redirected_to(conn) == ~p"/workspaces"
+    end
+
+    test "a user goes to the workspace they used last", %{conn: conn} do
+      user = confirmed_user_fixture()
+      workspace = workspace_fixture(user, %{slug: "last-used-co"})
+      user = Workspaces.touch_last_used(user, workspace)
+
+      conn = conn |> log_in_user(user) |> get(~p"/")
+      assert redirected_to(conn) == "/w/last-used-co"
+    end
+  end
+
+  describe "picker" do
+    test "needs a signed-in user", %{conn: conn} do
+      assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(conn, ~p"/workspaces")
+    end
+
+    test "says so when the user has no workspace", %{conn: conn} do
+      {:ok, lv, _} = conn |> log_in_user(confirmed_user_fixture()) |> live(~p"/workspaces")
+      assert has_element?(lv, "#no_workspaces")
+    end
+
+    test "lists only the user's workspaces and marks the last used one", %{conn: conn} do
+      user = confirmed_user_fixture()
+      mine = workspace_fixture(user, %{slug: "mine-co"})
+      workspace_fixture(user, %{slug: "also-mine"})
+      workspace_fixture(nil, %{slug: "not-mine"})
+      user = Workspaces.touch_last_used(user, mine)
+
+      {:ok, lv, html} = conn |> log_in_user(user) |> live(~p"/workspaces")
+
+      assert has_element?(lv, "#workspace_mine-co")
+      assert has_element?(lv, "#workspace_also-mine")
+      refute has_element?(lv, "#workspace_not-mine")
+      assert html =~ "Last used"
+    end
+  end
+
+  describe "create" do
+    test "creates a workspace, with the URL name following the name", %{conn: conn} do
+      user = confirmed_user_fixture()
+      {:ok, lv, _} = conn |> log_in_user(user) |> live(~p"/workspaces/new")
+
+      html = lv |> form("#workspace_form", workspace: %{name: "Acme Traders"}) |> render_change()
+      assert html =~ "acme-traders"
+
+      lv |> form("#workspace_form", workspace: %{name: "Acme Traders"}) |> render_submit()
+      {path, flash} = assert_redirect(lv)
+
+      assert path == "/w/acme-traders"
+      assert flash["info"] =~ "created"
+
+      assert Workspaces.get_membership(user, Workspaces.get_workspace_by_slug("acme-traders")).roles ==
+               ["owner"]
+    end
+
+    test "stops following the name once the URL name is typed", %{conn: conn} do
+      {:ok, lv, _} = conn |> log_in_user(confirmed_user_fixture()) |> live(~p"/workspaces/new")
+
+      lv
+      |> form("#workspace_form", workspace: %{name: "Acme", slug: "my-own"})
+      |> render_change(%{"_target" => ["workspace", "slug"]})
+
+      html = lv |> form("#workspace_form", workspace: %{name: "Acme Traders"}) |> render_change()
+      assert html =~ "my-own"
+    end
+
+    test "shows errors for a bad or taken URL name", %{conn: conn} do
+      workspace_fixture(nil, %{slug: "taken-co"})
+      {:ok, lv, _} = conn |> log_in_user(confirmed_user_fixture()) |> live(~p"/workspaces/new")
+
+      html =
+        lv |> form("#workspace_form", workspace: %{name: "X", slug: "admin"}) |> render_submit()
+
+      assert html =~ "reserved"
+
+      html =
+        lv
+        |> form("#workspace_form", workspace: %{name: "X", slug: "taken-co"})
+        |> render_submit()
+
+      assert html =~ "has already been taken"
+    end
+
+    test "an unverified user is asked to confirm their email first", %{conn: conn} do
+      {:ok, lv, _} = conn |> log_in_user(user_fixture()) |> live(~p"/workspaces/new")
+
+      assert has_element?(lv, "#unconfirmed_notice")
+      refute has_element?(lv, "#workspace_form")
+    end
+  end
+
+  describe "workspace pages" do
+    setup %{conn: conn} do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "team-co", name: "Team Co"})
+      %{conn: log_in_user(conn, owner), owner: owner, workspace: workspace}
+    end
+
+    test "the dashboard shows the workspace and remembers it", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      {:ok, lv, _} = live(conn, ~p"/w/team-co")
+
+      assert has_element?(lv, "#workspace_name", "Team Co")
+      assert has_element?(lv, "#workspace_settings_link")
+      assert Dwarpal.Accounts.get_user!(owner.id).last_workspace_id == workspace.id
+    end
+
+    test "the slug is not case sensitive", %{conn: conn} do
+      assert {:ok, _, _} = live(conn, "/w/TEAM-CO")
+    end
+
+    test "a stranger gets a 404, the same as for a missing workspace", %{workspace: workspace} do
+      stranger_conn = log_in_user(build_conn(), confirmed_user_fixture())
+
+      for slug <- [workspace.slug, "nothing-here"] do
+        assert_error_sent 404, fn -> get(stranger_conn, "/w/#{slug}") end
+      end
+    end
+
+    test "a visitor is sent to log in", %{workspace: workspace} do
+      conn = get(build_conn(), "/w/#{workspace.slug}")
+      assert redirected_to(conn) == ~p"/users/log-in"
+    end
+
+    test "an old slug redirects to the new one", %{conn: conn, owner: owner, workspace: workspace} do
+      {:ok, _} =
+        Workspaces.update_workspace(workspace_scope(owner, workspace), %{slug: "renamed-co"})
+
+      assert conn |> get("/w/team-co/settings") |> redirected_to(301) == "/w/renamed-co/settings"
+    end
+
+    test "settings: saving changes the name and logo", %{conn: conn, workspace: workspace} do
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+
+      lv
+      |> form("#workspace_settings_form",
+        workspace: %{name: "Team Renamed", logo_url: "https://example.com/l.png"}
+      )
+      |> render_submit()
+
+      {path, flash} = assert_redirect(lv)
+      assert path == "/w/team-co/settings"
+      assert flash["info"] =~ "saved"
+
+      updated = Workspaces.get_workspace(workspace.id)
+      assert {updated.name, updated.logo_url} == {"Team Renamed", "https://example.com/l.png"}
+    end
+
+    test "settings: changing the URL name moves to the new address", %{conn: conn, owner: owner} do
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+
+      lv |> form("#workspace_settings_form", workspace: %{slug: "team-new"}) |> render_submit()
+      {path, _} = assert_redirect(lv)
+      assert path == "/w/team-new/settings"
+
+      assert {:redirect, "team-new"} = Workspaces.load_scope(owner, "team-co")
+      assert {:ok, _, _} = live(conn, "/w/team-new/settings")
+    end
+
+    test "settings: validates while typing and shows errors on save", %{conn: conn} do
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+
+      assert lv |> form("#workspace_settings_form", workspace: %{slug: "ab"}) |> render_change() =~
+               "at least 3"
+
+      assert lv |> form("#workspace_settings_form", workspace: %{name: ""}) |> render_submit() =~
+               "can&#39;t be blank"
+    end
+
+    test "settings: a member without settings:edit is turned away", %{workspace: workspace} do
+      viewer = confirmed_user_fixture()
+      membership_fixture(workspace, viewer, ["viewer"])
+      conn = log_in_user(build_conn(), viewer)
+
+      {:ok, dash, _} = live(conn, ~p"/w/team-co")
+      refute has_element?(dash, "#workspace_settings_link")
+
+      assert {:error, {:live_redirect, %{to: "/w/team-co", flash: flash}}} =
+               live(conn, ~p"/w/team-co/settings")
+
+      assert flash["error"] =~ "do not have access"
+    end
+  end
+end

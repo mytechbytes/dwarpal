@@ -1,0 +1,56 @@
+defmodule HostAppWeb.WorkspaceLive.Index do
+  use HostAppWeb, :live_view
+
+  alias Dwarpal.Workspaces
+
+  def render(assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <.header>
+        Your workspaces
+        <:subtitle>Pick a workspace to work in, or create a new one.</:subtitle>
+        <:actions>
+          <.link navigate={~p"/workspaces/new"} id="new_workspace" class="btn btn-primary">
+            New workspace
+          </.link>
+        </:actions>
+      </.header>
+
+      <p :if={@workspaces == []} id="no_workspaces" class="text-base-content/70">
+        You do not belong to a workspace yet.
+      </p>
+
+      <ul class="space-y-2">
+        <li
+          :for={{workspace, membership} <- @workspaces}
+          id={"workspace_#{workspace.slug}"}
+          class="flex items-center justify-between rounded-box border border-base-300 p-4"
+        >
+          <div>
+            <.link navigate={Workspaces.path(workspace)} class="font-semibold hover:underline">
+              {workspace.name}
+            </.link>
+            <p class="text-sm text-base-content/70">
+              {Enum.join(membership.roles, ", ")}
+              <span :if={workspace.id == @last_workspace_id} class="badge badge-sm ml-2">
+                Last used
+              </span>
+            </p>
+          </div>
+          <.link navigate={Workspaces.path(workspace)} class="btn btn-sm btn-soft">Open</.link>
+        </li>
+      </ul>
+    </Layouts.app>
+    """
+  end
+
+  def mount(_params, _session, socket) do
+    user = socket.assigns.current_scope.user
+
+    {:ok,
+     assign(socket,
+       workspaces: Workspaces.list_workspaces(user),
+       last_workspace_id: user.last_workspace_id
+     )}
+  end
+end

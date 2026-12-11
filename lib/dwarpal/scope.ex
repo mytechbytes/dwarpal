@@ -14,7 +14,7 @@ defmodule Dwarpal.Scope do
           user: term() | nil,
           workspace: term() | nil,
           membership: term() | nil,
-          permissions: MapSet.t(String.t())
+          permissions: MapSet.t(String.t()) | :all
         }
 
   defstruct user: nil, workspace: nil, membership: nil, permissions: MapSet.new()
@@ -32,8 +32,25 @@ defmodule Dwarpal.Scope do
       user: Map.get(attrs, :user),
       workspace: Map.get(attrs, :workspace),
       membership: Map.get(attrs, :membership),
-      permissions: attrs |> Map.get(:permissions, []) |> MapSet.new()
+      permissions: attrs |> Map.get(:permissions, []) |> to_permissions()
     }
+  end
+
+  defp to_permissions(:all), do: :all
+  defp to_permissions(permissions), do: MapSet.new(permissions)
+
+  @doc """
+  Builds the scope for a user inside a workspace. The permissions are the
+  union of the membership's roles (see `Dwarpal.Permissions`).
+  """
+  @spec for_membership(term(), term(), %{roles: [String.t()]}) :: t()
+  def for_membership(user, workspace, %{roles: roles} = membership) do
+    new(
+      user: user,
+      workspace: workspace,
+      membership: membership,
+      permissions: Dwarpal.Permissions.for_roles(roles)
+    )
   end
 
   @doc "Builds the scope for a user. `nil` gives an anonymous scope."
@@ -51,6 +68,8 @@ defmodule Dwarpal.Scope do
 
   @doc "True when the scope holds the given permission string."
   @spec permitted?(t(), String.t()) :: boolean()
+  def permitted?(%__MODULE__{permissions: :all}, _permission), do: true
+
   def permitted?(%__MODULE__{permissions: permissions}, permission) do
     MapSet.member?(permissions, permission)
   end

@@ -45,6 +45,12 @@ defmodule HostAppWeb.Layouts do
       <div class="flex-none">
         <ul class="flex px-1 space-x-4 items-center">
           <%= if @current_scope && @current_scope.user do %>
+            <li :if={@current_scope.workspace} id="current_workspace" class="text-sm font-semibold">
+              {@current_scope.workspace.name}
+            </li>
+            <li>
+              <.link href={~p"/workspaces"} class="btn btn-ghost">Workspaces</.link>
+            </li>
             <li class="text-sm">{@current_scope.user.email}</li>
             <li>
               <.link href={~p"/users/settings"} class="btn btn-ghost">Settings</.link>

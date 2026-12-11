@@ -103,6 +103,7 @@ defmodule Dwarpal.Accounts do
          {%User{} = user, _token} <- repo().one(query),
          keep? = match?(%User{id: id} when id == user.id, signed_in),
          {:ok, %{user: user}} <- repo().transaction(confirm_user_multi(user, keep?)) do
+      Dwarpal.Workspaces.after_user_verified(user)
       {:ok, user}
     else
       _ -> :error
@@ -156,8 +157,15 @@ defmodule Dwarpal.Accounts do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "magic_link"),
          {user, token_struct} <- repo().one(query) do
       case repo().transaction(fn -> use_magic_link(user, token_struct) end) do
-        {:ok, result} -> result
-        {:error, _} -> {:error, :not_found}
+        {:ok, {:ok, {user, _expired}} = result} ->
+          Dwarpal.Workspaces.after_user_verified(user)
+          result
+
+        {:ok, result} ->
+          result
+
+        {:error, _} ->
+          {:error, :not_found}
       end
     else
       _ -> {:error, :not_found}
@@ -313,6 +321,7 @@ defmodule Dwarpal.Accounts do
     with {:ok, query} <- UserToken.verify_change_email_token_query(token, context),
          %UserToken{sent_to: new_email} <- repo().one(query),
          {:ok, %{user: user}} <- repo().transaction(update_email_multi(user, new_email)) do
+      Dwarpal.Workspaces.after_user_verified(user)
       {:ok, user}
     else
       _ -> :error

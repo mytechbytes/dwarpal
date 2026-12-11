@@ -113,8 +113,12 @@ defmodule Dwarpal.Identities do
     end)
     |> repo().transaction()
     |> case do
-      {:ok, %{user: user}} -> {:ok, user, :created}
-      {:error, _step, changeset, _changes} -> {:error, changeset}
+      {:ok, %{user: user}} ->
+        if Accounts.confirmed?(user), do: Dwarpal.Workspaces.after_user_verified(user)
+        {:ok, user, :created}
+
+      {:error, _step, changeset, _changes} ->
+        {:error, changeset}
     end
   end
 

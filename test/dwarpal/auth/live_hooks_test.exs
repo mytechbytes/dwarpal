@@ -68,4 +68,75 @@ defmodule Dwarpal.Auth.LiveHooksTest do
       assert {:cont, _socket} = LiveHooks.on_mount(:redirect_if_authenticated, %{}, %{}, socket())
     end
   end
+
+  describe ":require_workspace" do
+    setup do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "hook-co"})
+      scope = Scope.for_user(owner)
+      socket = Phoenix.Component.assign(socket(), :current_scope, scope)
+      %{owner: owner, workspace: workspace, socket: socket}
+    end
+
+    test "loads the workspace scope for a member", %{socket: socket, workspace: workspace} do
+      assert {:cont, socket} =
+               LiveHooks.on_mount(:require_workspace, %{"slug" => "hook-co"}, %{}, socket)
+
+      scope = socket.assigns.current_scope
+      assert scope.workspace.id == workspace.id
+      assert scope.permissions == :all
+      assert scope.user.last_workspace_id == workspace.id
+    end
+
+    test "keeps a scope the plug already loaded for this workspace", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      scope = workspace_scope(owner, workspace)
+      socket = Phoenix.Component.assign(socket(), :current_scope, scope)
+
+      assert {:cont, socket} =
+               LiveHooks.on_mount(:require_workspace, %{"slug" => "hook-co"}, %{}, socket)
+
+      assert socket.assigns.current_scope == scope
+    end
+
+    test "a non-member gets a 404", %{socket: socket} do
+      outsider = Scope.for_user(confirmed_user_fixture())
+      socket = Phoenix.Component.assign(socket, :current_scope, outsider)
+
+      assert_raise Dwarpal.Workspaces.NotFoundError, fn ->
+        LiveHooks.on_mount(:require_workspace, %{"slug" => "hook-co"}, %{}, socket)
+      end
+    end
+
+    test "a missing slug is a 404", %{socket: socket} do
+      for params <- [%{}, :not_mounted_at_router] do
+        assert_raise Dwarpal.Workspaces.NotFoundError, fn ->
+          LiveHooks.on_mount(:require_workspace, params, %{}, socket)
+        end
+      end
+    end
+
+    test "an old slug redirects to the current one", %{
+      owner: owner,
+      workspace: workspace,
+      socket: socket
+    } do
+      {:ok, _} =
+        Dwarpal.Workspaces.update_workspace(workspace_scope(owner, workspace), %{slug: "hook-new"})
+
+      assert {:halt, socket} =
+               LiveHooks.on_mount(:require_workspace, %{"slug" => "hook-co"}, %{}, socket)
+
+      assert {:redirect, %{to: "/w/hook-new"}} = socket.redirected
+    end
+
+    test "a visitor is sent to sign in" do
+      assert {:halt, socket} =
+               LiveHooks.on_mount(:require_workspace, %{"slug" => "hook-co"}, %{}, socket())
+
+      assert {:redirect, %{to: "/users/log-in"}} = socket.redirected
+    end
+  end
 end

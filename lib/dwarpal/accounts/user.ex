@@ -24,6 +24,7 @@ defmodule Dwarpal.Accounts.User do
     field :avatar_url, :string
     field :locale, :string
     field :time_zone, :string
+    field :last_workspace_id, :binary_id
 
     timestamps(type: :utc_datetime)
   end
