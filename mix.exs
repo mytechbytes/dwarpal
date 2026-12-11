@@ -76,6 +76,7 @@ defmodule Dwarpal.MixProject do
       source_url: @source_url,
       extras: [
         "guides/getting-started.md",
+        "guides/tenancy.md",
         "guides/identity.md",
         "guides/workspaces.md",
         "guides/roles-and-members.md",
@@ -98,6 +99,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Scope,
           Dwarpal.Config,
           Dwarpal.Tenancy,
+          Dwarpal.TenancyError,
           Dwarpal.Permissions,
           Dwarpal.Callbacks
         ],
@@ -113,6 +115,9 @@ defmodule Dwarpal.MixProject do
         "Workspaces and isolation": [
           Dwarpal.Workspaces,
           Dwarpal.Workspaces.Plugs,
+          Dwarpal.Workspaces.Resolver,
+          Dwarpal.Workspaces.Resolver.Slug,
+          Dwarpal.Workspaces.Resolver.Personal,
           Dwarpal.Workspaces.Workspace,
           Dwarpal.Workspaces.Membership,
           Dwarpal.Tenant,

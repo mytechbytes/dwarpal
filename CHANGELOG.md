@@ -6,6 +6,13 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+Highlights: workspaces are now optional. Choose `tenancy: :none` (accounts and
+sign-in only), `:personal` (a workspace per user) or `:workspaces` (the default,
+and what 0.1.0 does), and add workspaces later with the installer without
+losing data. Read [Choosing how your app uses workspaces](guides/tenancy.md).
+An app that already runs 0.1.0 keeps working: it needs one new migration (see
+**Upgrade notes**) and gets the fixes listed under the fifth part.
+
 ### Tenancy modes (first part)
 
 - `Dwarpal.Tenancy` names three modes: `:none` (identity only), `:personal`

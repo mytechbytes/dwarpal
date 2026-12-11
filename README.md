@@ -4,7 +4,9 @@ Identity, workspaces (tenants), roles and data isolation for Phoenix 1.8 apps.
 Dwarpal owns who the user is, which workspace they are in and what they may
 do. Each app keeps its own business logic.
 
-> Status: early development. Not yet published to Hex.
+Workspaces are optional. An app where data belongs to a person can use only the
+accounts, sign-in and audit (`tenancy: :none`), and add workspaces later
+without losing data. See [Choosing how your app uses workspaces](guides/tenancy.md).
 
 ## Install
 
@@ -14,6 +16,9 @@ In a Phoenix 1.8 app that uses Ecto and Swoosh:
 mix igniter.install dwarpal
 mix ecto.migrate
 ```
+
+For an app with no workspaces, add `--tenancy none` (or `personal`); run it
+again with `--tenancy workspaces` when you need them.
 
 The installer shows a diff before it writes anything. It sets `config :dwarpal`,
 copies the migrations, patches your router and copies the screens. Run it
