@@ -25,11 +25,18 @@ defmodule Dwarpal.Apps do
 
   Name the app in the router, after the workspace is loaded:
 
-      scope "/w/:slug" do
-        pipe_through [:browser, :require_authenticated, :workspace]
-        plug :require_app, :gst            # controllers
+      scope "/w/:slug", MyAppWeb do
+        pipe_through [:browser, :require_authenticated_user, :fetch_current_workspace]
 
-        live_session :gst, on_mount: [..., {Dwarpal.Auth.LiveHooks, {:require_app, :gst}}] do
+        # Controllers: plug :require_app, :gst
+
+        live_session :gst,
+          on_mount: [
+            {Dwarpal.Auth.LiveHooks, :require_authenticated},
+            {Dwarpal.Auth.LiveHooks, :require_workspace},
+            {Dwarpal.Auth.LiveHooks, {:require_app, :gst}}
+          ] do
+          live "/gst", GstLive
         end
       end
 

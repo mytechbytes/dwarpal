@@ -15,6 +15,8 @@ defmodule Dwarpal.Accounts.Identity do
   @providers ~w(google microsoft)
 
   @primary_key {:id, :binary_id, autogenerate: true}
+  @type t :: %__MODULE__{}
+
   schema "dwarpal_identities" do
     field :provider, :string
     field :provider_uid, :string

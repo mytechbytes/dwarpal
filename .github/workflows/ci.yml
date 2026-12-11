@@ -49,6 +49,10 @@ jobs:
       - run: mix compile --warnings-as-errors
       - name: Tests with 90% coverage gate
         run: mix coveralls
+      - name: Docs build without warnings
+        run: MIX_ENV=dev mix do deps.get + docs --warnings-as-errors
+      - name: Package builds
+        run: MIX_ENV=dev mix hex.build
 
   host_app:
     name: Sample app

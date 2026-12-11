@@ -1,8 +1,8 @@
 defmodule Dwarpal.Members do
   @moduledoc """
   Who is in a workspace and with which roles: list, change roles, remove, and
-  leave. Inviting people is in a later phase; this is the part that keeps
-  access safe.
+  leave. Inviting people is in `Dwarpal.Invitations`; this is the part that
+  keeps access safe.
 
   Rules enforced here:
 

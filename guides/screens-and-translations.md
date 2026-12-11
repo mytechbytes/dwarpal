@@ -1,0 +1,107 @@
+# Screens and translations
+
+`mix dwarpal.gen.ui` copies the screens into your app. After that the code is
+yours: edit it freely.
+
+```bash
+mix dwarpal.gen.ui
+```
+
+## What you get
+
+- **Account:** sign in, register, email link, forgot and reset password,
+  confirm email, settings (profile, email, password, linked providers), your
+  devices and sessions.
+- **Workspaces:** your workspaces, create, dashboard, settings, members,
+  invitations, roles, apps. The invitation page works for visitors too.
+- **Components:** badge, avatar, card, tabs, dialog, dropdown menu (in
+  `MyAppWeb.UIComponents`), and a sign-in-with-provider button list. Button,
+  input, select, checkbox, table and toast come from your own `CoreComponents`.
+- **Routes:** `MyAppWeb.DwarpalRouter.dwarpal_routes/0`, a macro in your app.
+- **Translations:** `priv/gettext` in English and Hindi.
+- **Emails:** `MyApp.Emails` and the `emails` Gettext domain.
+
+A file that already exists is never overwritten. The task lists what it left
+alone; `--force` replaces it. `--only screens,components,gettext,emails` limits
+what is copied. A later release will show a diff when you re-run it.
+
+The screens expect `<Layouts.app flash={@flash} current_scope={@current_scope}>`
+and the `.header`, `.input`, `.button` and `.flash` components that Phoenix 1.8
+generates. Replace the sample app's dashboard (one link per enabled app, at
+`/w/:slug/<app id>`) with your own at the same route.
+
+## Theming
+
+Everything is styled with daisyUI classes, which read CSS variables. Set them in
+`assets/css/app.css` and every screen follows, in light and dark themes, with no
+component edited:
+
+```css
+@plugin "daisyui/packages/bundle/daisyui-theme" {
+  name: "light";
+  --color-primary: oklch(55% 0.2 260);
+  --color-base-100: oklch(99% 0 0);
+}
+```
+
+Keep contrast at 4.5:1 or better between a colour and its `-content` pair: the
+accessibility check fails below that.
+
+## Languages
+
+English and Hindi ship with the screens and the emails. The language of a
+request is, in order: the signed-in user's saved language, the browser's
+`Accept-Language`, and `profile: [default_locale: ...]`. Only languages in
+`profile: [locales: [...]]` are used.
+
+- The `Dwarpal.Locale` plug sets the language for controllers. Put it in the
+  `:browser` pipeline after `fetch_current_scope_for_user`.
+- The `{Dwarpal.Auth.LiveHooks, :set_locale}` hook does it for LiveViews. Put it
+  after the hook that assigns the user.
+- Users choose theirs in their settings; a workspace has its own default.
+
+Add a language:
+
+```bash
+mix gettext.merge priv/gettext --locale ta
+```
+
+Translate the new `.po` files, then list it in config:
+
+```elixir
+config :dwarpal, profile: [locales: ["en-IN", "hi-IN", "ta-IN"]]
+```
+
+After you change any text, run `mix gettext.extract --merge`.
+
+> The Hindi text is a first draft. Have a native speaker review it before you
+> ship.
+
+## Emails
+
+The wording is a module you own, `MyApp.Emails`, which implements
+`Dwarpal.Email.Templates`. Each email is a subject and a plain-text body, with
+an optional HTML body. It is written in the recipient's language, taken from
+their saved locale.
+
+```elixir
+config :dwarpal, email: [from: {"MyApp", "no-reply@example.com"}, templates: MyApp.Emails]
+```
+
+To add an HTML body, return a third element from a `render/2` clause:
+
+```elixir
+def render(:magic_link, %{url: url, name: name}),
+  do: {"Your sign-in link", "Sign in: #{url}", "<p>Hi #{name}, <a href=\"#{url}\">sign in</a></p>"}
+```
+
+Escape anything that reaches HTML. To start from the default wording instead of
+the generated copy, call `Dwarpal.Email.Default` from a final clause for the kinds you
+do not change.
+
+## Accessibility
+
+The screens have labelled fields, keyboard-operable controls, a skip link and a
+dialog that keeps focus inside. In Dwarpal's own CI, axe-core checks every screen
+in light and dark themes and in both languages (`scripts/a11y`). Run the same
+check on your own app after you restyle it.

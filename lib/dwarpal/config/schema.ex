@@ -414,11 +414,6 @@ defmodule Dwarpal.Config.Schema do
         type: :atom,
         doc: "A module with optional callbacks for app events (HI-04). See `Dwarpal.Callbacks`."
       ],
-      apps: [
-        type: {:list, :atom},
-        default: [],
-        doc: "App modules registered with Dwarpal."
-      ],
       google: [
         type: :keyword_list,
         doc: "Google OAuth credentials. Set in `config/runtime.exs`, never compiled in.",

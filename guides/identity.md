@@ -1,0 +1,101 @@
+# Identity and sign-in
+
+Accounts are kept in your own database. Each product has its own accounts
+(`identity: [mode: :per_product]`, the only mode in version 1).
+
+## Sign-in methods
+
+| Method | Config |
+| --- | --- |
+| Email and password | `sign_in: [password: [enabled: true, min_length: 12]]` |
+| Email link ("magic link") | `sign_in: [magic_link: [enabled: true, ttl_minutes: 15]]` |
+| Google | `sign_in: [google: [enabled: true]]` |
+| Microsoft | `sign_in: [microsoft: [enabled: true]]` |
+
+Passwords are hashed with Argon2. Emailed links and session tokens are stored
+only as SHA-256 hashes, so a database leak does not reveal a usable token, and
+every session can be revoked from the server.
+
+### Google and Microsoft
+
+Dwarpal uses [Assent](https://hexdocs.pm/assent) strategies. Set the client
+details in `config/runtime.exs`:
+
+```elixir
+config :dwarpal,
+  google: [client_id: System.fetch_env!("GOOGLE_CLIENT_ID"), client_secret: System.fetch_env!("GOOGLE_CLIENT_SECRET")],
+  sign_in: [google: [enabled: true]]
+```
+
+A provider account is matched on the provider's own id, never on email:
+
+- No account has that email: one is created. It starts verified only if the
+  provider's email claim is trusted.
+- An account has that email, the claim is trusted and the account's email is
+  verified: the provider is linked automatically.
+- Otherwise the user must sign in to the existing account first and link the
+  provider from their settings. This stops someone taking over an account with
+  a provider that vouches for an address it did not check.
+
+Google's `email_verified` claim is trusted. Microsoft's `email` claim is not,
+because a Microsoft account owner can set an unverified address.
+
+A user cannot remove their last way to sign in.
+
+## Sessions
+
+Signing in creates a session token kept in the Phoenix session, and optionally
+in a signed "remember me" cookie (`session: [ttl_days: 14, remember_me_days: 60]`).
+Signing in and out renews the session id, so an id set before sign-in cannot be
+reused afterwards.
+
+```elixir
+Dwarpal.Auth.log_in_user(conn, user, %{"remember_me" => "true"})
+Dwarpal.Auth.log_out_user(conn, all_devices: true)
+```
+
+A user can see their signed-in devices (browser, address, when) and sign one
+out with `Dwarpal.Accounts.list_user_sessions/2` and
+`revoke_user_session/2`. Changing a password signs the user out everywhere
+else.
+
+## Email verification, resets and email changes
+
+- Registration sends a confirmation link (`tokens: [confirm_ttl_days: ...]`).
+  Creating a workspace needs a verified email.
+- A password reset link works once and expires
+  (`tokens: [reset_password_ttl_hours: ...]`). Resetting also ends every
+  session.
+- Changing the email sends a link to the new address and a notice to the old
+  one. The change happens only after the new address is confirmed.
+
+Dwarpal never says whether an email has an account: requests for a link or a
+reset answer the same way either way.
+
+## Protecting routes
+
+```elixir
+import Dwarpal.Auth
+
+scope "/", MyAppWeb do
+  pipe_through [:browser, :require_authenticated_user]
+  live "/account", AccountLive
+end
+```
+
+In LiveViews, use `Dwarpal.Auth.LiveHooks` in a `live_session`:
+
+```elixir
+live_session :signed_in,
+  on_mount: [
+    {Dwarpal.Auth.LiveHooks, :require_authenticated},
+    {Dwarpal.Auth.LiveHooks, :set_locale}
+  ] do
+  live "/account", AccountLive
+end
+```
+
+The hooks are `:mount_current_scope`, `:require_authenticated`,
+`:redirect_if_authenticated`, `:require_workspace`, `:set_locale`,
+`{:require_permission, permission}`, `{:require_app, app}` and
+`{:require_platform_permission, permission}`.

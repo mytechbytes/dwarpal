@@ -65,11 +65,87 @@ defmodule Dwarpal.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib priv mix.exs README.md LICENSE)
+      files: ~w(lib priv guides mix.exs README.md CHANGELOG.md LICENSE)
     ]
   end
 
   defp docs do
-    [main: "Dwarpal", source_ref: "v#{@version}"]
+    [
+      main: "getting-started",
+      source_ref: "v#{@version}",
+      source_url: @source_url,
+      extras: [
+        "guides/getting-started.md",
+        "guides/identity.md",
+        "guides/workspaces.md",
+        "guides/roles-and-members.md",
+        "guides/apps.md",
+        "guides/files.md",
+        "guides/security-and-audit.md",
+        "guides/screens-and-translations.md",
+        "guides/testing.md",
+        "guides/upgrading.md",
+        "CHANGELOG.md",
+        "README.md"
+      ],
+      groups_for_extras: [
+        Guides: ~r{guides/},
+        About: ["CHANGELOG.md", "README.md"]
+      ],
+      groups_for_modules: [
+        Core: [Dwarpal, Dwarpal.Scope, Dwarpal.Config, Dwarpal.Permissions, Dwarpal.Callbacks],
+        Identity: [
+          Dwarpal.Accounts,
+          Dwarpal.Accounts.User,
+          Dwarpal.Identities,
+          Dwarpal.OAuth,
+          Dwarpal.Auth,
+          Dwarpal.Auth.LiveHooks,
+          Dwarpal.UserAgent
+        ],
+        "Workspaces and isolation": [
+          Dwarpal.Workspaces,
+          Dwarpal.Workspaces.Plugs,
+          Dwarpal.Workspaces.Workspace,
+          Dwarpal.Workspaces.Membership,
+          Dwarpal.Tenant,
+          Dwarpal.Query,
+          Dwarpal.Migration,
+          Dwarpal.Worker
+        ],
+        "Members, roles and apps": [
+          Dwarpal.Members,
+          Dwarpal.Invitations,
+          Dwarpal.Invitations.Invitation,
+          Dwarpal.Platform,
+          Dwarpal.Apps,
+          Dwarpal.Components,
+          Dwarpal.Events
+        ],
+        Files: [~r/^Dwarpal\.(Files|Storage)/],
+        "Security and audit": [
+          Dwarpal.Audit,
+          Dwarpal.Audit.Event,
+          Dwarpal.RateLimit,
+          Dwarpal.RateLimit.Store,
+          Dwarpal.RateLimit.ETS,
+          Dwarpal.Telemetry
+        ],
+        "Screens and emails": [
+          Dwarpal.UI,
+          Dwarpal.Locale,
+          Dwarpal.Gettext,
+          Dwarpal.Email.Templates,
+          Dwarpal.Email.Default
+        ],
+        Testing: [Dwarpal.TestHelpers],
+        Errors: [
+          Dwarpal.ForbiddenError,
+          Dwarpal.MissingScopeError,
+          Dwarpal.Apps.NotEnabledError,
+          Dwarpal.Workspaces.NotFoundError
+        ]
+      ]
+    ]
   end
 end

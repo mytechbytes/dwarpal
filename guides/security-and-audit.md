@@ -1,0 +1,113 @@
+# Security and audit
+
+## Rate limits
+
+Limits count per IP address and per email (or user, or workspace) in a fixed
+window. Both dimensions are tracked, so one address trying many accounts and
+many addresses trying one account are both held back.
+
+| Action | Default | Applied in |
+| --- | --- | --- |
+| `sign_in` | 5 a minute | `Dwarpal.Accounts.authenticate/3` |
+| `magic_link` | 3 a minute | `Dwarpal.Accounts.request_login_link/3` |
+| `reset_password` | 3 a minute | `Dwarpal.Accounts.request_password_reset/3` |
+| `invite` | 20 an hour | `Dwarpal.Invitations.invite/4` and `resend/3` |
+
+```elixir
+config :dwarpal, rate_limits: [sign_in: {10, :minute}, invite: {50, :hour}]
+```
+
+Check your own actions with `Dwarpal.RateLimit.check/2`:
+
+```elixir
+case Dwarpal.RateLimit.check(:export, user: user.id, ip: ip) do
+  :ok -> export()
+  {:error, {:rate_limited, seconds}} -> "Try again in #{seconds} seconds"
+end
+```
+
+Counters live in memory on each node (`Dwarpal.RateLimit.ETS`). On several
+nodes, each node counts on its own, so the effective limit is higher. For a
+shared count, implement `Dwarpal.RateLimit.Store` with Redis or the database and
+set `rate_limit_store: MyApp.SharedStore`.
+
+**The client address.** Dwarpal reads the connection's `remote_ip`. Behind a
+proxy or load balancer, set it first with a plug such as
+[`RemoteIp`](https://hexdocs.pm/remote_ip), or every visitor shares the proxy's
+address. Pass the address on to the functions that take `ip:` with
+`Dwarpal.Auth.client_ip/1`. For LiveView, add `:peer_data` to the socket's
+`connect_info` and read it at mount.
+
+## Failed sign-in lockout
+
+After `lockout: [max_attempts: 5]` wrong passwords, password sign-in for that
+account is paused for `duration_minutes: 15` and the user gets an email. The
+lock is stored on the account.
+
+Only password sign-in is paused. An email link or Google/Microsoft sign-in still
+works, and a password reset lifts the lock, so an attacker cannot lock the
+real owner out entirely. Show the same message ("Invalid email or password") for
+a wrong password, an unknown email and a locked account, so the page does not
+reveal which.
+
+## Audit log
+
+Security events are recorded in `dwarpal_audit_events` with who did it, what,
+when and (optionally) the IP address.
+
+| Action | When |
+| --- | --- |
+| `user.signed_in`, `user.sign_in_failed`, `user.locked` | sign-in |
+| `user.password_changed`, `user.password_reset`, `user.email_changed` | account changes |
+| `user.session_revoked` | the user signed out one of their devices |
+| `workspace.updated` | settings changed (field names, not values) |
+| `member.roles_changed`, `member.removed`, `member.left` | membership |
+| `invitation.sent`, `.resent`, `.revoked`, `.accepted` | invitations |
+| `app.enabled`, `app.disabled` | apps |
+
+Workspace events carry the workspace id and sit under row-level security like
+any workspace data. Account events have no workspace and are read only by
+Dwarpal's own system context. Passwords, tokens and links are never recorded,
+and an email is kept only for a failed sign-in on an unknown account, when it
+looks like an address.
+
+```elixir
+Dwarpal.Audit.log("invoice.exported",
+  workspace: scope.workspace,
+  actor: scope.user,
+  metadata: %{"count" => 12}
+)
+Dwarpal.Audit.list(scope, limit: 50, action: "member.removed")   # needs "audit:read"
+Dwarpal.Audit.prune(365)               # delete events older than 365 days
+```
+
+Events are kept until you remove them: schedule `Dwarpal.Audit.prune/1`. Turn
+the log off with `audit: [enabled: false]`, or keep sign-in events without the
+address with `audit: [store_ip: false]`. A viewer with filters and export is
+planned for a later release.
+
+## Telemetry
+
+Attach with `:telemetry.attach/4`, or turn the events into metrics with
+`Telemetry.Metrics`:
+
+| Event | Measurements | Metadata |
+| --- | --- | --- |
+| `[:dwarpal, :sign_in, :success]` | `count` | `user_id`, `ip` |
+| `[:dwarpal, :sign_in, :failure]` | `count` | `reason`, `user_id`, `ip` |
+| `[:dwarpal, :account, :locked]` | `count` | `user_id`, `ip` |
+| `[:dwarpal, :permission, :denied]` | `count` | `permission`, `user_id`, `workspace_id` |
+| `[:dwarpal, :tenant, :resolved]` | `duration` | `result`, `workspace_id` |
+| `[:dwarpal, :rate_limit, :exceeded]` | `count` | `action`, `dimension` |
+
+Metadata never holds an email address or a password. A burst of
+`:permission, :denied` or `:sign_in, :failure` events is worth an alert.
+
+## What else Dwarpal does for you
+
+- Sessions are stored hashed and can be revoked from the server; signing in and
+  out renews the session id.
+- Changing or resetting a password ends the user's other sessions.
+- Emailed links work once and expire.
+- Postgres row-level security backs every query filter.
+- An unknown workspace and a workspace you do not belong to look the same (404).

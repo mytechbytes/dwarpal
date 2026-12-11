@@ -14,6 +14,8 @@ defmodule Dwarpal.Accounts.UserToken do
   @hash_algorithm :sha256
   @rand_size 32
 
+  @type t :: %__MODULE__{}
+
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "dwarpal_user_tokens" do
     field :token, :binary
