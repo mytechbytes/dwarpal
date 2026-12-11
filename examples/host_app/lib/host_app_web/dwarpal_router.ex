@@ -10,91 +10,123 @@ defmodule HostAppWeb.DwarpalRouter do
   The router needs `import Dwarpal.Auth` and `import Dwarpal.Workspaces.Plugs`,
   and the `:browser` pipeline needs `plug :fetch_current_scope_for_user` and
   `plug Dwarpal.Locale`. `mix dwarpal.install` adds them.
+
+  An app that does not use workspaces calls `dwarpal_routes(:none)`: it gets
+  sign-in and the account screens only, and does not need
+  `import Dwarpal.Workspaces.Plugs`.
   """
 
-  @doc "Defines sign-in, account, workspace, member and invitation routes."
-  defmacro dwarpal_routes do
+  @doc """
+  Defines sign-in, account, workspace, member and invitation routes.
+
+  With `:none` (see `Dwarpal.Tenancy`) the workspace, member and invitation
+  routes are left out.
+  """
+  defmacro dwarpal_routes(tenancy \\ :workspaces) do
+    workspaces? = Dwarpal.Tenancy.workspaces?(tenancy)
+
+    workspace_list =
+      if workspaces? do
+        quote do
+          live("/workspaces", WorkspaceLive.Index, :index)
+          live("/workspaces/new", WorkspaceLive.New, :new)
+        end
+      end
+
+    workspace_scope =
+      if workspaces? do
+        quote do
+          ## Inside a workspace: everything lives under /w/:slug
+
+          scope "/w/:slug", HostAppWeb do
+            pipe_through([:browser, :require_authenticated_user, :fetch_current_workspace])
+
+            live_session :workspace,
+              on_mount: [
+                {Dwarpal.Auth.LiveHooks, :require_authenticated},
+                {Dwarpal.Auth.LiveHooks, :require_workspace},
+                {Dwarpal.Auth.LiveHooks, :set_locale}
+              ] do
+              live("/", WorkspaceLive.Dashboard, :show)
+              live("/settings", WorkspaceLive.Settings, :edit)
+              live("/members", WorkspaceLive.Members, :index)
+              live("/roles", WorkspaceLive.Roles, :index)
+              live("/invitations", WorkspaceLive.Invitations, :index)
+              live("/apps", WorkspaceLive.Apps, :index)
+            end
+          end
+        end
+      end
+
+    invitation_routes =
+      if workspaces? do
+        quote do
+          get("/invitations/:token", InvitationController, :show)
+          post("/invitations/:token/accept", InvitationController, :accept)
+          post("/invitations/:token/register", InvitationController, :register)
+        end
+      end
+
     quote do
       ## Sign in, register, reset
 
       scope "/", HostAppWeb do
-        pipe_through [:browser, :redirect_if_user_is_authenticated]
+        pipe_through([:browser, :redirect_if_user_is_authenticated])
 
         live_session :redirect_if_user_is_authenticated,
           on_mount: [
             {Dwarpal.Auth.LiveHooks, :redirect_if_authenticated},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
-          live "/users/register", UserLive.Registration, :new
-          live "/users/log-in", UserLive.Login, :new
-          live "/users/log-in/:token", UserLive.MagicLink, :new
-          live "/users/reset-password", UserLive.ForgotPassword, :new
-          live "/users/reset-password/:token", UserLive.ResetPassword, :edit
+          live("/users/register", UserLive.Registration, :new)
+          live("/users/log-in", UserLive.Login, :new)
+          live("/users/log-in/:token", UserLive.MagicLink, :new)
+          live("/users/reset-password", UserLive.ForgotPassword, :new)
+          live("/users/reset-password/:token", UserLive.ResetPassword, :edit)
         end
       end
 
-      ## Your account and your workspaces
+      ## Your account (and your workspaces)
 
       scope "/", HostAppWeb do
-        pipe_through [:browser, :require_authenticated_user]
+        pipe_through([:browser, :require_authenticated_user])
 
         live_session :require_authenticated_user,
           on_mount: [
             {Dwarpal.Auth.LiveHooks, :require_authenticated},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
-          live "/users/settings", UserLive.Settings, :edit
-          live "/users/sessions", UserLive.Sessions, :index
-          live "/workspaces", WorkspaceLive.Index, :index
-          live "/workspaces/new", WorkspaceLive.New, :new
+          live("/users/settings", UserLive.Settings, :edit)
+          live("/users/sessions", UserLive.Sessions, :index)
+          unquote(workspace_list)
         end
 
-        post "/users/settings/password", UserSettingsController, :update_password
-        get "/users/settings/confirm-email/:token", UserSettingsController, :confirm_email
+        post("/users/settings/password", UserSettingsController, :update_password)
+        get("/users/settings/confirm-email/:token", UserSettingsController, :confirm_email)
       end
 
-      ## Inside a workspace: everything lives under /w/:slug
-
-      scope "/w/:slug", HostAppWeb do
-        pipe_through [:browser, :require_authenticated_user, :fetch_current_workspace]
-
-        live_session :workspace,
-          on_mount: [
-            {Dwarpal.Auth.LiveHooks, :require_authenticated},
-            {Dwarpal.Auth.LiveHooks, :require_workspace},
-            {Dwarpal.Auth.LiveHooks, :set_locale}
-          ] do
-          live "/", WorkspaceLive.Dashboard, :show
-          live "/settings", WorkspaceLive.Settings, :edit
-          live "/members", WorkspaceLive.Members, :index
-          live "/roles", WorkspaceLive.Roles, :index
-          live "/invitations", WorkspaceLive.Invitations, :index
-          live "/apps", WorkspaceLive.Apps, :index
-        end
-      end
+      unquote(workspace_scope)
 
       ## Social sign-in, invitations, sign out, email confirmation
 
       scope "/", HostAppWeb do
-        pipe_through [:browser]
+        pipe_through([:browser])
 
-        get "/auth/:provider", UserOAuthController, :request
-        get "/auth/:provider/callback", UserOAuthController, :callback
+        get("/auth/:provider", UserOAuthController, :request)
+        get("/auth/:provider/callback", UserOAuthController, :callback)
 
-        get "/invitations/:token", InvitationController, :show
-        post "/invitations/:token/accept", InvitationController, :accept
-        post "/invitations/:token/register", InvitationController, :register
+        unquote(invitation_routes)
 
-        post "/users/log-in", UserSessionController, :create
-        delete "/users/log-out", UserSessionController, :delete
+        post("/users/log-in", UserSessionController, :create)
+        delete("/users/log-out", UserSessionController, :delete)
 
         live_session :current_user,
           on_mount: [
             {Dwarpal.Auth.LiveHooks, :mount_current_scope},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
-          live "/users/confirm", UserLive.ConfirmationInstructions, :new
-          live "/users/confirm/:token", UserLive.Confirmation, :edit
+          live("/users/confirm", UserLive.ConfirmationInstructions, :new)
+          live("/users/confirm/:token", UserLive.Confirmation, :edit)
         end
       end
     end

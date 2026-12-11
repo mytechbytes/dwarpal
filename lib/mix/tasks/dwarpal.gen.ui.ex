@@ -16,6 +16,9 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
     * `--only` - what to copy: `screens`, `components`, `gettext`, `emails`.
       Repeat it or separate with commas: `--only screens,components`.
+    * `--tenancy` - `none`, `personal` or `workspaces` (default). With `none`
+      the workspace, member, invitation and app screens are left out, and the
+      router macro is called as `dwarpal_routes(:none)`. See `Dwarpal.Tenancy`.
     * `--force` - overwrite files that already exist.
     * `--app` - your app's module, such as `MyApp`. Defaults to the Mix project.
     * `--web` - your web module, such as `MyAppWeb`. Defaults to the app plus
@@ -32,7 +35,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
   alias Dwarpal.UI
 
-  @switches [only: :keep, force: :boolean, app: :string, web: :string]
+  @switches [only: :keep, force: :boolean, app: :string, web: :string, tenancy: :string]
 
   @impl Mix.Task
   def run(args) do
@@ -40,15 +43,25 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
     names = names(opts)
     groups = groups(opts)
+    tenancy = tenancy(opts)
     force? = Keyword.get(opts, :force, false)
 
     results =
-      for entry <- UI.entries(groups) do
+      for entry <- UI.entries(groups, tenancy) do
         copy(entry, names, force?)
       end
 
-    report(results, names)
+    report(results, names, tenancy)
     :ok
+  end
+
+  defp tenancy(opts) do
+    case opts[:tenancy] do
+      nil -> Dwarpal.Tenancy.default()
+      value -> Dwarpal.Tenancy.parse!(value)
+    end
+  rescue
+    error in ArgumentError -> Mix.raise(error.message)
   end
 
   @doc false
@@ -93,7 +106,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     end
   end
 
-  defp report(results, names) do
+  defp report(results, names, tenancy) do
     for {status, target} <- results do
       Mix.shell().info("* #{status} #{target}")
     end
@@ -116,7 +129,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       1. In #{names.web_module}.Router, after the :browser pipeline:
 
            import #{names.web_module}.DwarpalRouter
-           dwarpal_routes()
+           #{routes_call(tenancy)}
 
          (`mix dwarpal.install` does this for you.)
 
@@ -127,4 +140,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       3. Run `mix gettext.extract --merge` to keep the translations in step.
     """)
   end
+
+  defp routes_call(:none), do: "dwarpal_routes(:none)"
+  defp routes_call(_), do: "dwarpal_routes()"
 end

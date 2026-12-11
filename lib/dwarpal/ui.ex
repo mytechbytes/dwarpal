@@ -29,7 +29,9 @@ defmodule Dwarpal.UI do
     {"host_app", "@@APP@@"}
   ]
 
-  @screens ~w(
+  # Screens every app needs: sign-in and the account. The rest are for apps
+  # that use workspaces (`Dwarpal.Tenancy`).
+  @core_screens ~w(
     dwarpal_router.ex
     live/user_live/confirmation.ex
     live/user_live/confirmation_instructions.ex
@@ -40,6 +42,12 @@ defmodule Dwarpal.UI do
     live/user_live/reset_password.ex
     live/user_live/sessions.ex
     live/user_live/settings.ex
+    controllers/user_oauth_controller.ex
+    controllers/user_session_controller.ex
+    controllers/user_settings_controller.ex
+  )
+
+  @workspace_screens ~w(
     live/workspace_live/apps.ex
     live/workspace_live/dashboard.ex
     live/workspace_live/index.ex
@@ -51,9 +59,6 @@ defmodule Dwarpal.UI do
     controllers/invitation_controller.ex
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex
-    controllers/user_oauth_controller.ex
-    controllers/user_session_controller.ex
-    controllers/user_settings_controller.ex
   )
 
   @components ~w(components/ui_components.ex components/auth_components.ex)
@@ -70,6 +75,7 @@ defmodule Dwarpal.UI do
   @type group :: :screens | :components | :gettext | :emails
   @type entry :: %{
           group: group(),
+          tenancy: :core | :workspaces,
           template: Path.t(),
           source: Path.t(),
           target: Path.t()
@@ -84,22 +90,29 @@ defmodule Dwarpal.UI do
   `:template` path under `priv/templates/ui`, the `:source` it is made from
   (relative to the Dwarpal repository) and the `:target` in your app, still
   holding placeholders.
+
+  The second argument is the tenancy mode (`Dwarpal.Tenancy`). With `:none`
+  the workspace and invitation screens are left out.
   """
-  @spec entries([group()]) :: [entry()]
-  def entries(groups \\ groups()) do
+  @spec entries([group()], Dwarpal.Tenancy.t()) :: [entry()]
+  def entries(groups \\ groups(), tenancy \\ Dwarpal.Tenancy.default()) do
     all =
-      for(f <- @screens, do: web(:screens, f)) ++
+      for(f <- @core_screens, do: web(:screens, f)) ++
+        for(f <- @workspace_screens, do: web(:screens, f, :workspaces)) ++
         for(f <- @components, do: web(:components, f)) ++
         for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
 
-    Enum.filter(all, &(&1.group in groups))
+    all
+    |> Enum.filter(&(&1.group in groups))
+    |> Enum.filter(&(&1.tenancy == :core or Dwarpal.Tenancy.workspaces?(tenancy)))
   end
 
-  defp web(group, file) do
+  defp web(group, file, tenancy \\ :core) do
     %{
       group: group,
+      tenancy: tenancy,
       template: "web/#{file}",
       source: "#{@sample}/lib/host_app_web/#{file}",
       target: "lib/@@WEB_PATH@@/#{file}"
@@ -109,6 +122,7 @@ defmodule Dwarpal.UI do
   defp gettext(group, file, source) do
     %{
       group: group,
+      tenancy: :core,
       template: "priv/gettext/#{file}",
       source: source,
       target: "priv/gettext/#{file}"
@@ -118,6 +132,7 @@ defmodule Dwarpal.UI do
   defp emails_module do
     %{
       group: :emails,
+      tenancy: :core,
       template: "app/emails.ex",
       source: "lib/dwarpal/email/default.ex",
       target: "lib/@@APP@@/emails.ex"

@@ -9,14 +9,40 @@ defmodule Dwarpal.Migrations do
 
   @source_prefix "Dwarpal.Migrations."
 
-  @doc "Absolute paths of every shipped migration, in the order they must run."
-  @spec files() :: [Path.t()]
-  def files do
-    :dwarpal
-    |> :code.priv_dir()
-    |> Path.join("migrations/*/*.exs")
-    |> Path.wildcard()
-    |> Enum.sort()
+  # What an app with no workspaces needs. Everything else is tenancy. A few of
+  # these keep a `workspace` name from version 0.1.0, because a copied migration
+  # is found again by its name.
+  @core ~w(
+    create_accounts
+    create_identities
+    link_last_workspace
+    users_lockout
+    users_platform_roles
+    users_session_details
+    workspace_audit_events
+  )
+
+  @doc """
+  Absolute paths of the shipped migrations, in the order they must run.
+
+  The argument is the tenancy mode (`Dwarpal.Tenancy`). With `:none` only the
+  core migrations are listed: accounts, identities, sessions, lockout,
+  platform roles and the audit log. The other modes list everything.
+  """
+  @spec files(Dwarpal.Tenancy.t()) :: [Path.t()]
+  def files(tenancy \\ Dwarpal.Tenancy.default()) do
+    all =
+      :dwarpal
+      |> :code.priv_dir()
+      |> Path.join("migrations/*/*.exs")
+      |> Path.wildcard()
+      |> Enum.sort()
+
+    if Dwarpal.Tenancy.workspaces?(tenancy) do
+      all
+    else
+      Enum.filter(all, &(name(&1) in @core))
+    end
   end
 
   @doc "The migration's short name, such as `create_accounts`."

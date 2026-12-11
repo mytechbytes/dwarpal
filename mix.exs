@@ -93,7 +93,14 @@ defmodule Dwarpal.MixProject do
         About: ["CHANGELOG.md", "README.md"]
       ],
       groups_for_modules: [
-        Core: [Dwarpal, Dwarpal.Scope, Dwarpal.Config, Dwarpal.Permissions, Dwarpal.Callbacks],
+        Core: [
+          Dwarpal,
+          Dwarpal.Scope,
+          Dwarpal.Config,
+          Dwarpal.Tenancy,
+          Dwarpal.Permissions,
+          Dwarpal.Callbacks
+        ],
         Identity: [
           Dwarpal.Accounts,
           Dwarpal.Accounts.User,

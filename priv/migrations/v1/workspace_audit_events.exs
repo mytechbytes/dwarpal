@@ -6,8 +6,10 @@ defmodule Dwarpal.Migrations.V1.WorkspaceAuditEvents do
     create table(:dwarpal_audit_events, primary_key: false) do
       add :id, :uuid, primary_key: true
       # Null for account events such as a failed sign-in. Kept (not deleted)
-      # when a workspace is removed.
-      add :workspace_id, references(:dwarpal_workspaces, type: :uuid, on_delete: :nilify_all)
+      # when a workspace is removed. A plain column here, so an app with no
+      # workspaces can use the audit log; `workspace_foreign_keys` adds the
+      # foreign key when workspaces are installed.
+      add :workspace_id, :uuid
       add :actor_id, references(:dwarpal_users, type: :uuid, on_delete: :nilify_all)
       add :action, :string, null: false
       add :metadata, :map, null: false, default: %{}

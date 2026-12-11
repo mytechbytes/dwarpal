@@ -56,6 +56,22 @@ defmodule Dwarpal.UITest do
              "files in the sample app that are neither templates nor sample-only"
     end
 
+    test "the workspace screens are left out when there are no workspaces" do
+      targets = fn mode -> mode |> then(&UI.entries(UI.groups(), &1)) |> Enum.map(& &1.target) end
+
+      for mode <- [:personal, :workspaces] do
+        assert "lib/@@WEB_PATH@@/live/workspace_live/members.ex" in targets.(mode)
+        assert "lib/@@WEB_PATH@@/controllers/invitation_controller.ex" in targets.(mode)
+      end
+
+      none = targets.(:none)
+      assert "lib/@@WEB_PATH@@/live/user_live/login.ex" in none
+      assert "lib/@@WEB_PATH@@/dwarpal_router.ex" in none
+      assert "lib/@@APP@@/emails.ex" in none
+      refute Enum.any?(none, &String.contains?(&1, "workspace_live"))
+      refute Enum.any?(none, &String.contains?(&1, "invitation"))
+    end
+
     test "to_template and render turn names both ways" do
       entry = %{template: "web/x.ex"}
 
@@ -139,6 +155,49 @@ defmodule Dwarpal.UITest do
       output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens", "--force"])
       assert File.read!(login) =~ "defmodule ShopWeb.UserLive.Login"
       assert output =~ "overwritten lib/shop_web/live/user_live/login.ex"
+    end
+
+    test "--tenancy none leaves out the workspace screens and says how to call the routes", %{
+      dir: dir
+    } do
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--tenancy", "none"])
+
+      assert File.exists?(Path.join(dir, "lib/shop_web/live/user_live/login.ex"))
+      assert File.exists?(Path.join(dir, "lib/shop_web/live/user_live/settings.ex"))
+      refute File.exists?(Path.join(dir, "lib/shop_web/live/workspace_live"))
+      refute File.exists?(Path.join(dir, "lib/shop_web/controllers/invitation_controller.ex"))
+      assert output =~ "dwarpal_routes(:none)"
+    end
+
+    test "--tenancy none leaves nothing that points at a workspace screen", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--tenancy", "none"])
+
+      # The router macro leaves them out, so a link to one would be dead.
+      gone =
+        ~r/WorkspaceLive|InvitationController|InvitationHTML|~p"\/(workspaces|w\/|invitations)/
+
+      for file <- Path.wildcard(Path.join(dir, "lib/**/*.ex")) do
+        text = File.read!(file)
+
+        code =
+          text
+          |> String.split("\n")
+          |> Enum.reject(&String.match?(&1, ~r/^\s*#/))
+          |> Enum.join("\n")
+
+        # `dwarpal_router.ex` names them inside the branch that is skipped.
+        unless String.ends_with?(file, "dwarpal_router.ex") do
+          refute code =~ gone, "#{file} refers to a workspace screen"
+        end
+
+        Code.string_to_quoted!(text, file: file)
+      end
+    end
+
+    test "--tenancy rejects an unknown mode", %{dir: dir} do
+      assert_raise Mix.Error, ~r/unknown tenancy "teams"/, fn ->
+        run_in(dir, ["--tenancy", "teams"])
+      end
     end
 
     test "--only limits what is copied", %{dir: dir} do

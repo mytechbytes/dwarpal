@@ -4,6 +4,33 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Tenancy modes (first part)
+
+- `Dwarpal.Tenancy` names three modes: `:none` (identity only), `:personal`
+  and `:workspaces` (the default, and what 0.1.0 does).
+- `mix dwarpal.gen.migrations`, `mix dwarpal.gen.ui` and `mix dwarpal.install`
+  take `--tenancy`. With `none` they copy only the identity migrations and
+  screens, and the router macro is called as `dwarpal_routes(:none)`. Running
+  them again with `workspaces` adds the rest.
+- New migration `v1_workspace_foreign_keys`. `dwarpal_audit_events.workspace_id`
+  and `dwarpal_users.last_workspace_id` are now plain columns in the identity
+  migrations, and this migration adds their foreign keys when workspaces are
+  installed.
+
+**Upgrade notes**
+
+- Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`. If you copied the
+  0.1.0 migrations the new one changes nothing: it adds a key only when it is
+  missing, and those two keys already exist.
+- Copy the updated router macro with `mix dwarpal.gen.ui --only screens --force`
+  into a clean branch if you want `dwarpal_routes(:none)`; `dwarpal_routes()`
+  is unchanged.
+- `mix dwarpal.gen.migrations` now numbers new files after the newest
+  migration already in the folder, so a later run always sorts after an
+  earlier one.
+
 ## 0.1.0 (2026-12-11)
 
 First version, built in phases.

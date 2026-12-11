@@ -17,7 +17,10 @@ mix ecto.migrate
 ```
 
 A copied migration is never edited by a later release: fixes arrive as new
-migrations.
+migrations. (The one exception is the 0.2 split of the identity and workspace
+tables. The two migrations that changed keep their names and give the same
+tables, and a new migration adds the foreign keys only if they are missing, so
+an app that copied 0.1.0 needs to do nothing special.)
 
 ## Screens belong to your app too
 

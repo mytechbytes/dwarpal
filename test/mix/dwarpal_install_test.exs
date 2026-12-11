@@ -68,7 +68,66 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
 
   test "asks for the screens to be generated with the app's names", %{project: project} do
     igniter = install(project)
-    assert_has_task(igniter, "dwarpal.gen.ui", ["--app", "Test", "--web", "TestWeb"])
+
+    assert_has_task(igniter, "dwarpal.gen.ui", [
+      "--app",
+      "Test",
+      "--web",
+      "TestWeb",
+      "--tenancy",
+      "workspaces"
+    ])
+  end
+
+  describe "--tenancy none" do
+    test "copies only the identity migrations", %{project: project} do
+      igniter = install(project, ["--tenancy", "none"])
+
+      created =
+        igniter.rewrite
+        |> Rewrite.sources()
+        |> Enum.map(& &1.path)
+        |> Enum.filter(&String.starts_with?(&1, "priv/repo/migrations/"))
+
+      assert length(created) == length(Dwarpal.Migrations.files(:none))
+      assert Enum.any?(created, &String.ends_with?(&1, "_dwarpal_v1_create_accounts.exs"))
+      refute Enum.any?(created, &String.ends_with?(&1, "_dwarpal_v1_create_workspaces.exs"))
+    end
+
+    test "calls the routes without workspaces and does not import the workspace plugs", %{
+      project: project
+    } do
+      router =
+        project
+        |> install(["--tenancy", "none"])
+        |> Map.fetch!(:rewrite)
+        |> Rewrite.source!("lib/test_web/router.ex")
+        |> Rewrite.Source.get(:content)
+
+      assert router =~ "dwarpal_routes(:none)"
+      assert router =~ "import Dwarpal.Auth"
+      assert router =~ "import TestWeb.DwarpalRouter"
+      refute router =~ "Dwarpal.Workspaces.Plugs"
+    end
+
+    test "asks for the screens without workspaces", %{project: project} do
+      igniter = install(project, ["--tenancy", "none"])
+
+      assert_has_task(igniter, "dwarpal.gen.ui", [
+        "--app",
+        "Test",
+        "--web",
+        "TestWeb",
+        "--tenancy",
+        "none"
+      ])
+    end
+
+    test "changes nothing when run again", %{project: project} do
+      applied = project |> install(["--tenancy", "none"]) |> apply_igniter!()
+      again = install(applied, ["--tenancy", "none"])
+      assert_unchanged(again, ["config/config.exs", "lib/test_web/router.ex"])
+    end
   end
 
   test "--no-ui leaves the screens out", %{project: project} do

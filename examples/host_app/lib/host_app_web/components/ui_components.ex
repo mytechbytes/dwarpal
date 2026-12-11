@@ -126,9 +126,9 @@ defmodule HostAppWeb.UIComponents do
   Navigation tabs: each is a link, and the current one is marked for screen
   readers.
 
-      <.tabs label={gettext("Workspace")}>
-        <:tab navigate={~p"/w/acme/members"} active>Members</:tab>
-        <:tab navigate={~p"/w/acme/invitations"}>Invitations</:tab>
+      <.tabs label={gettext("Account")}>
+        <:tab navigate={~p"/users/settings"} active>Profile</:tab>
+        <:tab navigate={~p"/users/sessions"}>Devices</:tab>
       </.tabs>
   """
   attr :label, :string, required: true, doc: "Names the group for screen readers."
@@ -228,7 +228,7 @@ defmodule HostAppWeb.UIComponents do
   A button that opens a list of actions. Escape or a click outside closes it.
 
       <.dropdown id="row-1" label={gettext("Actions")}>
-        <:item navigate={~p"/w/acme/members/1"}>Open</:item>
+        <:item navigate={~p"/users/sessions"}>Open</:item>
         <:item phx-click="remove" phx-value-id="1">Remove</:item>
       </.dropdown>
   """

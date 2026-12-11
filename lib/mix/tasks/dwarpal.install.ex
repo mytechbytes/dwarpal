@@ -23,11 +23,16 @@ if Code.ensure_loaded?(Igniter) do
         `import MyAppWeb.DwarpalRouter` to your router, `plug
         :fetch_current_scope_for_user` and `plug Dwarpal.Locale` to the
         `:browser` pipeline, and `dwarpal_routes()` before the first scope;
+        with `--tenancy none`, `Dwarpal.Workspaces.Plugs` is not imported and
+        the call is `dwarpal_routes(:none)`;
       * runs `mix dwarpal.gen.ui` to copy the screens, components,
         translations and emails.
 
     ## Options
 
+      * `--tenancy` - `none`, `personal` or `workspaces` (default). With `none`
+        you get sign-in and the account only: no workspace tables, screens or
+        routes. See `Dwarpal.Tenancy`.
       * `--no-ui` - skip `mix dwarpal.gen.ui`; copy the screens later.
       * `--yes` - do not ask before writing.
 
@@ -47,8 +52,8 @@ if Code.ensure_loaded?(Igniter) do
       %Igniter.Mix.Task.Info{
         group: :dwarpal,
         example: "mix igniter.install dwarpal",
-        schema: [ui: :boolean],
-        defaults: [ui: true],
+        schema: [ui: :boolean, tenancy: :string],
+        defaults: [ui: true, tenancy: "workspaces"],
         composes: ["dwarpal.gen.ui"]
       }
     end
@@ -59,13 +64,18 @@ if Code.ensure_loaded?(Igniter) do
       app_module = Module.module_name_prefix(igniter)
       web_module = IgniterPhoenix.web_module(igniter)
       repo = Module.module_name(igniter, "Repo")
+      tenancy = tenancy(igniter)
 
       igniter
       |> configure(app_module, web_module, repo)
-      |> add_migrations(repo)
-      |> patch_router(web_module)
-      |> maybe_generate_ui(app_module, web_module)
+      |> add_migrations(repo, tenancy)
+      |> patch_router(web_module, tenancy)
+      |> maybe_generate_ui(app_module, web_module, tenancy)
       |> notices(app, app_module)
+    end
+
+    defp tenancy(igniter) do
+      Dwarpal.Tenancy.parse!(igniter.args.options[:tenancy] || "workspaces")
     end
 
     ## Config
@@ -92,7 +102,7 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Migrations
 
-    defp add_migrations(igniter, repo) do
+    defp add_migrations(igniter, repo, tenancy) do
       dir = "priv/repo/migrations"
 
       # On disk, and in files this run (or an earlier one in the same session)
@@ -109,7 +119,7 @@ if Code.ensure_loaded?(Igniter) do
       existing = on_disk ++ in_session
       base = :calendar.datetime_to_gregorian_seconds(:calendar.universal_time())
 
-      Dwarpal.Migrations.files()
+      Dwarpal.Migrations.files(tenancy)
       |> Enum.reject(fn source ->
         Enum.any?(
           existing,
@@ -139,14 +149,14 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Router
 
-    defp patch_router(igniter, web_module) do
+    defp patch_router(igniter, web_module, tenancy) do
       {igniter, router} = IgniterPhoenix.select_router(igniter)
 
       if router do
         igniter
-        |> add_imports(router, web_module)
+        |> add_imports(router, web_module, tenancy)
         |> add_browser_plugs(router)
-        |> add_routes_call(router)
+        |> add_routes_call(router, tenancy)
       else
         Igniter.add_warning(
           igniter,
@@ -155,12 +165,11 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
-    defp add_imports(igniter, router, web_module) do
-      imports = [
-        Dwarpal.Auth,
-        Dwarpal.Workspaces.Plugs,
-        Module.parse("#{inspect(web_module)}.DwarpalRouter")
-      ]
+    defp add_imports(igniter, router, web_module, tenancy) do
+      imports =
+        [Dwarpal.Auth] ++
+          if(Dwarpal.Tenancy.workspaces?(tenancy), do: [Dwarpal.Workspaces.Plugs], else: []) ++
+          [Module.parse("#{inspect(web_module)}.DwarpalRouter")]
 
       Module.find_and_update_module!(igniter, router, fn zipper ->
         zipper =
@@ -223,29 +232,32 @@ if Code.ensure_loaded?(Igniter) do
       Rewrite.Source.get(source, :content)
     end
 
-    defp add_routes_call(igniter, router) do
+    defp add_routes_call(igniter, router, tenancy) do
       Module.find_and_update_module!(igniter, router, fn zipper ->
         if match?(
              {:ok, _},
-             Function.move_to_function_call_in_current_scope(zipper, :dwarpal_routes, 0)
+             Function.move_to_function_call_in_current_scope(zipper, :dwarpal_routes, [0, 1])
            ) do
           {:ok, zipper}
         else
-          place_routes_call(zipper)
+          place_routes_call(zipper, routes_call(tenancy))
         end
       end)
     end
 
+    defp routes_call(:none), do: "dwarpal_routes(:none)"
+    defp routes_call(_), do: "dwarpal_routes()"
+
     # Before the first scope, so the sign-in routes win over a catch-all.
-    defp place_routes_call(zipper) do
+    defp place_routes_call(zipper, call) do
       case Function.move_to_function_call_in_current_scope(zipper, :scope, [2, 3, 4]) do
         {:ok, scope} ->
-          {:ok, Common.add_code(scope, "dwarpal_routes()", placement: :before)}
+          {:ok, Common.add_code(scope, call, placement: :before)}
 
         _ ->
           case Function.move_to_function_call(zipper, :use, 2) do
             {:ok, use_call} ->
-              {:ok, Common.add_code(use_call, "dwarpal_routes()", placement: :after)}
+              {:ok, Common.add_code(use_call, call, placement: :after)}
 
             _ ->
               {:ok, zipper}
@@ -255,13 +267,15 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Screens
 
-    defp maybe_generate_ui(igniter, app_module, web_module) do
+    defp maybe_generate_ui(igniter, app_module, web_module, tenancy) do
       if igniter.args.options[:ui] do
         Igniter.add_task(igniter, "dwarpal.gen.ui", [
           "--app",
           inspect(app_module),
           "--web",
-          inspect(web_module)
+          inspect(web_module),
+          "--tenancy",
+          Atom.to_string(tenancy)
         ])
       else
         igniter
