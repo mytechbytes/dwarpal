@@ -1,0 +1,12 @@
+defmodule Dwarpal.Application do
+  @moduledoc false
+  use Application
+
+  @impl true
+  def start(_type, _args) do
+    # CF-02: a wrong key or value stops startup with a clear message.
+    Dwarpal.Config.load!()
+
+    Supervisor.start_link([], strategy: :one_for_one, name: Dwarpal.Supervisor)
+  end
+end

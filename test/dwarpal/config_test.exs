@@ -1,0 +1,179 @@
+defmodule Dwarpal.ConfigTest do
+  use ExUnit.Case, async: true
+
+  alias Dwarpal.Config
+
+  @minimal [repo: MyApp.Repo]
+
+  describe "validate/1 defaults" do
+    test "applies documented defaults to a minimal config" do
+      assert {:ok, config} = Config.validate(@minimal)
+
+      assert config[:identity] == [mode: :per_product]
+      assert config[:auth][:transports] == [:cookie]
+      assert config[:workspace][:label] == "Workspace"
+      assert config[:workspace][:resolve_by] == [:slug]
+      assert config[:workspace][:path_prefix] == "/w"
+      assert config[:workspace][:personal_workspace] == false
+      assert config[:workspace][:deleted_retention_days] == 30
+      assert config[:sign_in][:password][:enabled] == true
+      assert config[:sign_in][:password][:min_length] == 12
+      assert config[:sign_in][:magic_link][:ttl_minutes] == 15
+      assert config[:sign_in][:google][:enabled] == false
+      assert config[:sign_in][:microsoft][:tenant] == "common"
+      assert config[:session][:ttl_days] == 14
+      assert config[:session][:remember_me_days] == 60
+      assert config[:invitations][:ttl_days] == 7
+      assert config[:rls][:enabled] == true
+      assert config[:rls][:db_role] == "app_user"
+      assert config[:rate_limits][:sign_in] == {5, :minute}
+      assert config[:apps] == []
+    end
+
+    test "default roles include the standard set with owner as :all" do
+      {:ok, config} = Config.validate(@minimal)
+
+      assert Keyword.keys(config[:roles]) == [:owner, :admin, :manager, :member, :viewer]
+      assert config[:roles][:owner] == :all
+      assert "members:manage" in config[:roles][:admin]
+    end
+
+    test "user values override defaults and keep sibling defaults" do
+      {:ok, config} =
+        Config.validate(repo: MyApp.Repo, workspace: [label: "Organisation"])
+
+      assert config[:workspace][:label] == "Organisation"
+      assert config[:workspace][:path_prefix] == "/w"
+    end
+  end
+
+  describe "validate/1 errors" do
+    test "repo is required" do
+      assert {:error, %NimbleOptions.ValidationError{} = error} = Config.validate([])
+      assert Exception.message(error) =~ ":repo"
+    end
+
+    test "unknown keys are rejected" do
+      assert {:error, error} = Config.validate(repo: MyApp.Repo, sessoin: [])
+      assert Exception.message(error) =~ "sessoin"
+    end
+
+    test "wrong value types are rejected" do
+      assert {:error, error} = Config.validate(repo: MyApp.Repo, session: [ttl_days: 0])
+      assert Exception.message(error) =~ "ttl_days"
+    end
+
+    test "password length below the security minimum is rejected" do
+      assert {:error, error} =
+               Config.validate(repo: MyApp.Repo, sign_in: [password: [min_length: 4]])
+
+      assert Exception.message(error) =~ "at least 8"
+    end
+
+    test "path prefix must start with a slash and not end with one" do
+      for bad <- ["w", "/", "/w/", ""] do
+        assert {:error, _} = Config.validate(repo: MyApp.Repo, workspace: [path_prefix: bad]),
+               "expected #{inspect(bad)} to be rejected"
+      end
+
+      assert {:ok, _} = Config.validate(repo: MyApp.Repo, workspace: [path_prefix: "/team"])
+    end
+
+    test "shared identity mode needs a shared host" do
+      assert {:error, error} = Config.validate(repo: MyApp.Repo, identity: [mode: :shared])
+      assert Exception.message(error) =~ "shared_host"
+
+      assert {:ok, _} =
+               Config.validate(
+                 repo: MyApp.Repo,
+                 identity: [mode: :shared, shared_host: "accounts.example.com"]
+               )
+    end
+
+    test "an owner role is required" do
+      assert {:error, error} = Config.validate(repo: MyApp.Repo, roles: [admin: []])
+      assert Exception.message(error) =~ ":owner"
+    end
+
+    test "permissions must look like resource:action" do
+      assert {:error, error} =
+               Config.validate(repo: MyApp.Repo, roles: [owner: :all, admin: ["manage"]])
+
+      assert Exception.message(error) =~ "resource:action"
+
+      assert {:error, _} =
+               Config.validate(repo: MyApp.Repo, roles: [owner: :all, admin: [:manage]])
+
+      assert {:error, _} = Config.validate(repo: MyApp.Repo, roles: [owner: :all, admin: :some])
+    end
+
+    test "rate limits must be {count, unit}" do
+      assert {:error, _} = Config.validate(repo: MyApp.Repo, rate_limits: [sign_in: 5])
+
+      assert {:error, _} =
+               Config.validate(repo: MyApp.Repo, rate_limits: [sign_in: {0, :minute}])
+
+      assert {:error, _} =
+               Config.validate(repo: MyApp.Repo, rate_limits: [sign_in: {5, :fortnight}])
+
+      assert {:ok, config} =
+               Config.validate(repo: MyApp.Repo, rate_limits: [reset: {2, :hour}])
+
+      assert config[:rate_limits] == [reset: {2, :hour}]
+    end
+
+    test "an enabled provider needs credentials" do
+      for provider <- [:google, :microsoft] do
+        opts = [repo: MyApp.Repo, sign_in: [{provider, [enabled: true]}]]
+
+        assert {:error, error} = Config.validate(opts)
+        assert Exception.message(error) =~ "client_secret"
+
+        assert {:ok, _} =
+                 Config.validate([{provider, [client_id: "id", client_secret: "secret"]} | opts])
+      end
+    end
+
+    test "a disabled provider does not need credentials" do
+      assert {:ok, _} = Config.validate(repo: MyApp.Repo, sign_in: [google: [enabled: false]])
+    end
+  end
+
+  describe "validate!/1" do
+    test "returns the config when valid" do
+      assert Config.validate!(@minimal)[:repo] == MyApp.Repo
+    end
+
+    test "raises an ArgumentError naming the bad key" do
+      error = assert_raise ArgumentError, fn -> Config.validate!(repo: MyApp.Repo, nope: 1) end
+      assert Exception.message(error) =~ "invalid :dwarpal configuration"
+      assert Exception.message(error) =~ "nope"
+    end
+  end
+
+  describe "load!/1, get/0 and get/1" do
+    test "the app booted with the test config" do
+      assert Config.get(:repo) == Dwarpal.TestRepo
+      assert Config.get([:workspace, :label]) == "Workspace"
+      assert is_list(Config.get())
+    end
+
+    test "load! raises on invalid config and keeps the previous config" do
+      before = Config.get()
+      assert_raise ArgumentError, fn -> Config.load!(bogus: true) end
+      assert Config.get() == before
+    end
+
+    test "load! stores the validated config" do
+      original = Config.get()
+      on_exit(fn -> Config.load!(original) end)
+
+      Config.load!(repo: MyApp.Repo, workspace: [label: "Studio"])
+      assert Config.get([:workspace, :label]) == "Studio"
+    end
+  end
+
+  test "schema/0 exposes the schema" do
+    assert Keyword.has_key?(Config.schema(), :repo)
+  end
+end

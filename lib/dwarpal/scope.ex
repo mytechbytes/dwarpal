@@ -1,0 +1,52 @@
+defmodule Dwarpal.Scope do
+  @moduledoc """
+  The per-request struct holding the user, workspace, membership and
+  permissions (HI-02).
+
+  Host apps pass the scope to their contexts and read it from the
+  `current_scope` assign. Permissions are held in memory as a `MapSet`, so a
+  permission check never queries the database.
+
+  User, workspace and membership are plain terms until those schemas exist.
+  """
+
+  @type t :: %__MODULE__{
+          user: term() | nil,
+          workspace: term() | nil,
+          membership: term() | nil,
+          permissions: MapSet.t(String.t())
+        }
+
+  defstruct user: nil, workspace: nil, membership: nil, permissions: MapSet.new()
+
+  @doc """
+  Builds a scope from a keyword list or map.
+
+  `:permissions` may be any enumerable of strings.
+  """
+  @spec new(Enumerable.t()) :: t()
+  def new(attrs \\ []) do
+    attrs = Map.new(attrs)
+
+    %__MODULE__{
+      user: Map.get(attrs, :user),
+      workspace: Map.get(attrs, :workspace),
+      membership: Map.get(attrs, :membership),
+      permissions: attrs |> Map.get(:permissions, []) |> MapSet.new()
+    }
+  end
+
+  @doc "True when the scope has a signed-in user."
+  @spec signed_in?(t()) :: boolean()
+  def signed_in?(%__MODULE__{user: user}), do: user != nil
+
+  @doc "True when the scope is inside a workspace."
+  @spec in_workspace?(t()) :: boolean()
+  def in_workspace?(%__MODULE__{workspace: workspace}), do: workspace != nil
+
+  @doc "True when the scope holds the given permission string."
+  @spec permitted?(t(), String.t()) :: boolean()
+  def permitted?(%__MODULE__{permissions: permissions}, permission) do
+    MapSet.member?(permissions, permission)
+  end
+end
