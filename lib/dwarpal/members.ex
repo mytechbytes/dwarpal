@@ -182,6 +182,22 @@ defmodule Dwarpal.Members do
   end
 
   @doc false
+  # Whether the acting user holds `permission` through their roles as saved now.
+  @spec check_permission(Scope.t(), String.t()) :: :ok | {:error, :forbidden}
+  def check_permission(%Scope{} = scope, permission) do
+    {:ok, result} =
+      Tenant.transaction(scope, fn ->
+        case actor_permissions(scope) do
+          :all -> :ok
+          nil -> {:error, :forbidden}
+          held -> if MapSet.member?(held, permission), do: :ok, else: {:error, :forbidden}
+        end
+      end)
+
+    result
+  end
+
+  @doc false
   @spec validate_roles([String.t()]) ::
           {:ok, [String.t()]} | {:error, :roles_required | :unknown_role}
   def validate_roles(roles) when is_list(roles) do

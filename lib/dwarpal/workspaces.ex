@@ -275,8 +275,12 @@ defmodule Dwarpal.Workspaces do
 
     sys(fn ->
       case repo().one(query) do
-        {workspace, membership} -> {:ok, Scope.for_membership(user, workspace, membership)}
-        nil -> find_redirect(user_id, slug)
+        {workspace, membership} ->
+          scope = Scope.for_membership(user, workspace, membership)
+          {:ok, %{scope | apps: Dwarpal.Apps.load_enabled(workspace.id)}}
+
+        nil ->
+          find_redirect(user_id, slug)
       end
     end)
   end

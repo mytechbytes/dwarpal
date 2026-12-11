@@ -38,4 +38,25 @@ defmodule Dwarpal.Components do
     do: Dwarpal.platform_can?(scope, permission)
 
   defp allowed?(%{scope: scope, permission: permission}), do: Dwarpal.can?(scope, permission)
+
+  attr(:scope, :any, required: true, doc: "The `current_scope` assign.")
+  attr(:app, :string, required: true, doc: "The app id, such as \"gst\".")
+  slot(:inner_block, required: true, doc: "Shown when the app is on in the workspace.")
+  slot(:otherwise, doc: "Shown when it is not.")
+
+  @doc """
+  Shows its content only when the app is switched on in the workspace (AP-02).
+  Like `can/1`, this hides links; guard the routes with `Dwarpal.Apps.require!/2`.
+  """
+  def app_enabled(assigns) do
+    assigns = assign(assigns, :on?, Dwarpal.Apps.enabled?(assigns.scope, assigns.app))
+
+    ~H"""
+    <%= if @on? do %>
+      {render_slot(@inner_block)}
+    <% else %>
+      {render_slot(@otherwise)}
+    <% end %>
+    """
+  end
 end

@@ -15,19 +15,23 @@ defmodule Dwarpal.Scope do
           workspace: term() | nil,
           membership: term() | nil,
           permissions: MapSet.t(String.t()) | :all,
-          platform_permissions: MapSet.t(String.t()) | :all
+          platform_permissions: MapSet.t(String.t()) | :all,
+          apps: MapSet.t(String.t()) | :all
         }
 
   defstruct user: nil,
             workspace: nil,
             membership: nil,
             permissions: MapSet.new(),
-            platform_permissions: MapSet.new()
+            platform_permissions: MapSet.new(),
+            apps: MapSet.new()
 
   @doc """
   Builds a scope from a keyword list or map.
 
-  `:permissions` may be any enumerable of strings.
+  `:permissions` may be any enumerable of strings. `:apps` is the ids of the
+  apps that are on in the workspace, or `:all`; without it, the apps that are on
+  by default (see `Dwarpal.Apps`).
   """
   @spec new(Enumerable.t()) :: t()
   def new(attrs \\ []) do
@@ -38,6 +42,7 @@ defmodule Dwarpal.Scope do
       workspace: Map.get(attrs, :workspace),
       membership: Map.get(attrs, :membership),
       permissions: attrs |> Map.get(:permissions, []) |> to_permissions(),
+      apps: attrs |> Map.get_lazy(:apps, &Dwarpal.Apps.default_ids/0) |> to_apps(),
       platform_permissions:
         case Map.fetch(attrs, :platform_permissions) do
           {:ok, permissions} -> to_permissions(permissions)
@@ -52,6 +57,9 @@ defmodule Dwarpal.Scope do
     do: Dwarpal.Permissions.for_platform_roles(roles)
 
   defp platform_permissions(_user), do: MapSet.new()
+
+  defp to_apps(:all), do: :all
+  defp to_apps(apps), do: apps |> Enum.map(&to_string/1) |> MapSet.new()
 
   defp to_permissions(:all), do: :all
   defp to_permissions(permissions), do: MapSet.new(permissions)
@@ -90,11 +98,27 @@ defmodule Dwarpal.Scope do
   def platform_permitted?(%__MODULE__{platform_permissions: permissions}, permission),
     do: MapSet.member?(permissions, permission)
 
-  @doc "True when the scope holds the given permission string."
+  @doc """
+  True when the scope holds the given permission string. A permission owned by
+  an app (see `Dwarpal.Apps`) also needs that app to be on in the workspace.
+  """
   @spec permitted?(t(), String.t()) :: boolean()
-  def permitted?(%__MODULE__{permissions: :all}, _permission), do: true
-
-  def permitted?(%__MODULE__{permissions: permissions}, permission) do
-    MapSet.member?(permissions, permission)
+  def permitted?(%__MODULE__{} = scope, permission) do
+    held?(scope.permissions, permission) and owner_enabled?(scope, permission)
   end
+
+  defp held?(:all, _permission), do: true
+  defp held?(permissions, permission), do: MapSet.member?(permissions, permission)
+
+  defp owner_enabled?(scope, permission) do
+    case Dwarpal.Apps.owner(permission) do
+      nil -> true
+      app -> app_enabled?(scope, app)
+    end
+  end
+
+  @doc "True when the app (an id string) is on in the scope's workspace."
+  @spec app_enabled?(t(), String.t()) :: boolean()
+  def app_enabled?(%__MODULE__{apps: :all}, _app), do: true
+  def app_enabled?(%__MODULE__{apps: apps}, app), do: MapSet.member?(apps, app)
 end

@@ -18,7 +18,30 @@ config :dwarpal,
   endpoint: HostAppWeb.Endpoint,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
-  email: [from: {"HostApp", "no-reply@example.com"}]
+  email: [from: {"HostApp", "no-reply@example.com"}],
+  # The apps that run on this platform. A workspace can switch each on or off.
+  apps: [
+    invoices: [
+      name: "Invoices",
+      permissions: ["invoice:read", "invoice:create"],
+      default: true
+    ],
+    reports: [name: "Reports", permissions: ["report:read"], default: false]
+  ],
+  roles: [
+    owner: :all,
+    admin: [
+      "members:manage",
+      "apps:manage",
+      "settings:edit",
+      "invoice:read",
+      "invoice:create",
+      "report:read"
+    ],
+    manager: ["invoice:read", "invoice:create", "report:read"],
+    member: ["invoice:read", "invoice:create"],
+    viewer: ["invoice:read"]
+  ]
 
 # Configure the endpoint
 config :host_app, HostAppWeb.Endpoint,

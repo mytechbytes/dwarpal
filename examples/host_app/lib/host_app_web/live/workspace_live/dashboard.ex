@@ -19,6 +19,33 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
           >
             Members
           </.link>
+          <.app_enabled scope={@current_scope} app="invoices">
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/invoices")}
+              id="invoices_link"
+              class="btn btn-soft"
+            >
+              Invoices
+            </.link>
+          </.app_enabled>
+          <.app_enabled scope={@current_scope} app="reports">
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/reports")}
+              id="reports_link"
+              class="btn btn-soft"
+            >
+              Reports
+            </.link>
+          </.app_enabled>
+          <.can scope={@current_scope} permission="apps:manage">
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/apps")}
+              id="apps_link"
+              class="btn btn-soft"
+            >
+              Apps
+            </.link>
+          </.can>
           <.can scope={@current_scope} permission="settings:edit">
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/settings")}

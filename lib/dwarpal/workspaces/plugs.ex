@@ -43,6 +43,26 @@ defmodule Dwarpal.Workspaces.Plugs do
     guard(conn, permission, &Dwarpal.authorize!/2)
   end
 
+  @doc """
+  Requires the app to be switched on in the workspace (AP-02), or raises
+  `Dwarpal.Apps.NotEnabledError` (a 403 page that names the app). Use it after
+  `fetch_current_workspace`:
+
+      scope "/invoices" do
+        plug :require_app, :gst
+      end
+  """
+  def require_app(conn, app) when is_atom(app) or is_binary(app) do
+    scope = conn.assigns[:current_scope] || Scope.new()
+
+    if Scope.signed_in?(scope) do
+      Dwarpal.Apps.require!(scope, app)
+      conn
+    else
+      Auth.require_authenticated_user(conn, [])
+    end
+  end
+
   @doc "Like `require_permission/2`, for a platform permission (RP-06)."
   def require_platform_permission(conn, permission) when is_binary(permission) do
     guard(conn, permission, &Dwarpal.platform_authorize!/2)

@@ -23,6 +23,10 @@ defmodule Dwarpal.Auth.LiveHooks do
       or who no longer passes a `:require_permission` guard, is sent away.
     * `{:require_permission, "invoice:create"}` - the user needs this workspace
       permission, or the page gives a 403. Use it after `:require_workspace`.
+    * `{:require_app, :gst}` - the app must be switched on in the workspace
+      (AP-02), or the page raises `Dwarpal.Apps.NotEnabledError` (a 403 naming
+      the app). Use it after `:require_workspace`. An open page also follows the
+      app being switched off.
     * `{:require_platform_permission, "platform_users:read"}` - the same for a
       platform permission (RP-06).
 
@@ -93,12 +97,14 @@ defmodule Dwarpal.Auth.LiveHooks do
   def on_mount({:require_permission, permission}, _params, _session, socket),
     do: guard(socket, {:workspace, permission})
 
+  def on_mount({:require_app, app}, _params, _session, socket), do: guard(socket, {:app, app})
+
   def on_mount({:require_platform_permission, permission}, _params, _session, socket),
     do: guard(socket, {:platform, permission})
 
   # Raises a 403 when the permission is missing. The guard is remembered, so it
   # can be checked again if the user's roles change while the page is open.
-  defp guard(socket, {_kind, permission} = guard) do
+  defp guard(socket, {kind, permission} = guard) do
     scope = socket.assigns[:current_scope] || Scope.new()
 
     cond do
@@ -108,6 +114,9 @@ defmodule Dwarpal.Auth.LiveHooks do
       allowed?(scope, guard) ->
         {:cont, assign(socket, :dwarpal_guards, [guard | socket.assigns[:dwarpal_guards] || []])}
 
+      kind == :app ->
+        Dwarpal.Apps.require!(scope, permission)
+
       true ->
         raise ForbiddenError, permission: permission
     end
@@ -115,6 +124,7 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   defp allowed?(scope, {:workspace, permission}), do: Dwarpal.can?(scope, permission)
   defp allowed?(scope, {:platform, permission}), do: Dwarpal.platform_can?(scope, permission)
+  defp allowed?(scope, {:app, app}), do: Dwarpal.Apps.enabled?(scope, app)
 
   # Follows changes to this user's membership while the page is open.
   defp watch_membership(socket) do
@@ -138,23 +148,38 @@ defmodule Dwarpal.Auth.LiveHooks do
     end
   end
 
+  # An app was switched on or off: reload the scope, so its permissions and
+  # links follow, and send the user away from a page whose app is now off.
+  defp handle_membership({:dwarpal, :apps_changed, %{workspace_id: id}}, socket) do
+    %{user: user, workspace: workspace} = socket.assigns.current_scope
+
+    if id == workspace.id do
+      {:halt, reload_scope(socket, user, workspace, "That app was switched off.")}
+    else
+      {:cont, socket}
+    end
+  end
+
   defp handle_membership(_message, socket), do: {:cont, socket}
 
   defp refresh_membership(socket, _scope, change) when change in [:removed, :left] do
     away(socket, "You are no longer a member of this workspace.")
   end
 
-  defp refresh_membership(socket, %{user: user, workspace: workspace}, :roles) do
+  defp refresh_membership(socket, %{user: user, workspace: workspace}, :roles),
+    do: reload_scope(socket, user, workspace, "You no longer have access to that page.")
+
+  defp reload_scope(socket, user, workspace, denied_message) do
     case Workspaces.load_scope(user, workspace.slug) do
       {:ok, %Scope{} = scope} ->
-        socket = assign(socket, :current_scope, scope)
+        socket = assign(socket, :current_scope, %{scope | user: user})
         guards = socket.assigns[:dwarpal_guards] || []
 
         if Enum.all?(guards, &allowed?(scope, &1)) do
           socket
         else
           socket
-          |> put_flash(:error, "You no longer have access to that page.")
+          |> put_flash(:error, denied_message)
           |> push_navigate(to: Workspaces.path(scope.workspace))
         end
 

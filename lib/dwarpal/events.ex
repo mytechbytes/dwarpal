@@ -26,6 +26,25 @@ defmodule Dwarpal.Events do
     end
   end
 
+  @doc """
+  Announces that an app was switched on or off in a workspace, as
+  `{:dwarpal, :apps_changed, %{workspace_id: id, app: app_id, enabled: boolean}}`.
+  No-op without `pubsub`.
+  """
+  @spec apps_changed(Ecto.UUID.t(), String.t(), boolean()) :: :ok
+  def apps_changed(workspace_id, app, enabled?) do
+    case pubsub() do
+      nil ->
+        :ok
+
+      server ->
+        message =
+          {:dwarpal, :apps_changed, %{workspace_id: workspace_id, app: app, enabled: enabled?}}
+
+        Phoenix.PubSub.broadcast(server, topic(workspace_id), message)
+    end
+  end
+
   @doc "Announces a change. No-op without `pubsub`."
   @spec membership_changed(Ecto.UUID.t(), Ecto.UUID.t(), change()) :: :ok
   def membership_changed(workspace_id, user_id, change) do

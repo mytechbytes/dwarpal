@@ -12,6 +12,11 @@ defmodule Dwarpal.TestWorker do
     :ok
   end
 
+  def perform_in_workspace(scope, %{"action" => "apps"}, _job) do
+    send(self(), {:job_apps, scope.apps})
+    :ok
+  end
+
   def perform_in_workspace(scope, %{"action" => "insert"}, _job) do
     TestRepo.insert!(%TestInvoice{number: "from-job", workspace_id: scope.workspace.id})
     :ok

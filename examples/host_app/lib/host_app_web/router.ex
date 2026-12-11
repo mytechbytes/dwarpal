@@ -66,6 +66,29 @@ defmodule HostAppWeb.Router do
       live "/settings", WorkspaceLive.Settings, :edit
       live "/members", WorkspaceLive.Members, :index
       live "/invitations", WorkspaceLive.Invitations, :index
+      live "/apps", WorkspaceLive.Apps, :index
+    end
+
+    # Each app's routes are guarded by the app, so a workspace that has it
+    # switched off gets a clear "not enabled" page.
+    live_session :invoices_app,
+      on_mount: [
+        {Dwarpal.Auth.LiveHooks, :require_authenticated},
+        {Dwarpal.Auth.LiveHooks, :require_workspace},
+        {Dwarpal.Auth.LiveHooks, {:require_app, :invoices}},
+        {Dwarpal.Auth.LiveHooks, {:require_permission, "invoice:read"}}
+      ] do
+      live "/invoices", InvoiceLive.Index, :index
+    end
+
+    live_session :reports_app,
+      on_mount: [
+        {Dwarpal.Auth.LiveHooks, :require_authenticated},
+        {Dwarpal.Auth.LiveHooks, :require_workspace},
+        {Dwarpal.Auth.LiveHooks, {:require_app, :reports}},
+        {Dwarpal.Auth.LiveHooks, {:require_permission, "report:read"}}
+      ] do
+      live "/reports", ReportLive.Index, :index
     end
   end
 

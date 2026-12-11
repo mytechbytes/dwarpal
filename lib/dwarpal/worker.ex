@@ -75,7 +75,10 @@ if Code.ensure_loaded?(Oban) do
     defp run_in_workspace(_worker, nil, _args, _job), do: {:cancel, "workspace not found"}
 
     defp run_in_workspace(worker, workspace, args, job) do
-      scope = Scope.new(workspace: workspace)
+      {:ok, apps} =
+        Tenant.transaction(workspace.id, fn -> Dwarpal.Apps.load_enabled(workspace.id) end)
+
+      scope = Scope.new(workspace: workspace, apps: apps)
 
       repo = Dwarpal.Config.get(:repo)
 

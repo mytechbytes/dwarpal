@@ -18,6 +18,12 @@ defmodule HostAppWeb.ErrorHTML do
   # The default is to render a plain text page based on
   # the template name. For example, "404.html" becomes
   # "Not Found".
+  # An app that the workspace has switched off (AP-02): say which one.
+  def render("403.html", %{reason: %Dwarpal.Apps.NotEnabledError{name: name}}) do
+    name = name |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
+    "#{name} is not enabled for this workspace. Ask an owner or admin to switch it on."
+  end
+
   def render(template, _assigns) do
     Phoenix.Controller.status_message_from_template(template)
   end

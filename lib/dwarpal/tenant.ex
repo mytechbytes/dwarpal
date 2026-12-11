@@ -21,6 +21,19 @@ defmodule Dwarpal.Tenant do
 
   When `rls.enabled` is `false`, no setting is sent and only the transaction
   is opened; the `Dwarpal.Query` filters still apply.
+
+  ## Handling a constraint error inside
+
+  A unique or foreign-key violation aborts a Postgres transaction, even when
+  Ecto turns it into a changeset error. To show that error and keep going, ask
+  for a savepoint on the insert:
+
+      Tenant.transaction(scope, fn ->
+        Repo.insert(changeset, mode: :savepoint)
+      end)
+
+  Without it, the changeset error is still returned, but the transaction is
+  rolled back, and anything else you did in it is lost.
   """
 
   alias Dwarpal.Scope
@@ -86,11 +99,26 @@ defmodule Dwarpal.Tenant do
         repo.query!("SELECT current_setting($1, true), set_config($1, $2, true)", [name, value])
 
       result = fun.()
-      repo.query!("SELECT set_config($1, $2, true)", [name, previous || ""])
+      restore(repo, name, previous || "")
       result
     else
       fun.()
     end
+  end
+
+  # A constraint error the caller handled (for example a unique index turned
+  # into a changeset error) leaves Postgres with an aborted transaction, where
+  # no query can run. There is nothing to restore then: the setting goes with
+  # the transaction.
+  defp restore(repo, name, value) do
+    repo.query!("SELECT set_config($1, $2, true)", [name, value])
+    :ok
+  rescue
+    error in Postgrex.Error ->
+      case error.postgres do
+        %{code: :in_failed_sql_transaction} -> :ok
+        _ -> reraise error, __STACKTRACE__
+      end
   end
 
   defp repo, do: Dwarpal.Config.get(:repo)

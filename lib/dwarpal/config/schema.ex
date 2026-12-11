@@ -249,6 +249,27 @@ defmodule Dwarpal.Config.Schema do
             "Holding one gives no access to any workspace's data. Grant them with `Dwarpal.Platform`.",
         keys: [*: [type: {:custom, __MODULE__, :validate_role_permissions, []}]]
       ],
+      apps: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "The apps that run on the platform (AP-01), as `app_id: [name: \"GST\", permissions: [...], default: true]`. " <>
+            "`permissions` are the ones the app owns: they only count in a workspace where the app is on. " <>
+            "`default` says whether new workspaces have it on. Give the permissions to roles under `:roles`.",
+        keys: [
+          *: [
+            type: :keyword_list,
+            keys: [
+              name: [type: :string, required: true, doc: "Shown to people."],
+              permissions: [
+                type: {:custom, __MODULE__, :validate_app_permissions, []},
+                default: []
+              ],
+              default: [type: :boolean, default: true]
+            ]
+          ]
+        ]
+      ],
       pubsub: [
         type: :atom,
         doc:
@@ -374,8 +395,56 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft),
-         :ok <- check_storage(config) do
+         :ok <- check_storage(config),
+         :ok <- check_apps(config) do
       :ok
+    end
+  end
+
+  # Permissions Dwarpal itself checks. An app may not own them: switching the
+  # app off would then lock people out of switching it back on.
+  @core_permissions ["members:manage", "apps:manage"]
+
+  defp check_apps(config) do
+    apps = Keyword.fetch!(config, :apps)
+
+    with :ok <- check_app_ids(apps) do
+      owned = Enum.flat_map(apps, fn {id, opts} -> Enum.map(opts[:permissions], &{&1, id}) end)
+
+      case Enum.find(owned, fn {permission, _id} -> permission in @core_permissions end) do
+        {permission, id} ->
+          error("app #{inspect(id)} cannot own #{inspect(permission)}; Dwarpal uses it", [:apps])
+
+        nil ->
+          check_unique_owners(owned)
+      end
+    end
+  end
+
+  defp check_app_ids(apps) do
+    case Enum.find(apps, fn {id, _} ->
+           not Regex.match?(~r/^[a-z][a-z0-9_]*$/, Atom.to_string(id))
+         end) do
+      nil ->
+        :ok
+
+      {id, _} ->
+        error("app id #{inspect(id)} must be lowercase letters, digits and underscores", [:apps])
+    end
+  end
+
+  defp check_unique_owners(owned) do
+    owned
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.find(fn {_permission, ids} -> length(ids) > 1 end)
+    |> case do
+      nil ->
+        :ok
+
+      {permission, ids} ->
+        error("permission #{inspect(permission)} is claimed by several apps: #{inspect(ids)}", [
+          :apps
+        ])
     end
   end
 
@@ -539,6 +608,17 @@ defmodule Dwarpal.Config.Schema do
     do: Regex.match?(@permission_format, permission)
 
   defp valid_permission?(_), do: false
+
+  @doc false
+  def validate_app_permissions(list) when is_list(list) do
+    case validate_role_permissions(list) do
+      {:ok, list} -> {:ok, list}
+      {:error, message} -> {:error, message}
+    end
+  end
+
+  def validate_app_permissions(other),
+    do: {:error, "expected a list of permission strings, got: #{inspect(other)}"}
 
   @doc false
   def validate_rate_limit({count, unit} = value)
