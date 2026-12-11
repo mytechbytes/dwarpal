@@ -253,6 +253,81 @@ defmodule Dwarpal.Config.Schema do
           db_role: [type: :string, default: "app_user"]
         ]
       ],
+      storage: [
+        type: :keyword_list,
+        default: [],
+        doc: "Where workspace files are kept (see `Dwarpal.Files`).",
+        keys: [
+          adapter: [
+            type: :atom,
+            default: Dwarpal.Storage.Local,
+            doc: "`Dwarpal.Storage.Local`, `Dwarpal.Storage.S3`, or your own `Dwarpal.Storage`."
+          ],
+          max_size_bytes: [
+            type: :pos_integer,
+            default: 10_000_000,
+            doc: "Largest single file. Files are read into memory, so keep this modest."
+          ],
+          quota_bytes: [
+            type: {:or, [:pos_integer, {:in, [:infinity]}]},
+            default: 1_073_741_824,
+            doc: "Total size of one workspace's files."
+          ],
+          allowed_types: [
+            type: {:list, :string},
+            default: [
+              "image/png",
+              "image/jpeg",
+              "image/gif",
+              "image/webp",
+              "application/pdf"
+            ],
+            doc: "Content types that may be uploaded. Checked against the file's bytes too."
+          ],
+          local: [
+            type: :keyword_list,
+            default: [],
+            keys: [
+              root: [
+                type: :string,
+                default: "priv/dwarpal_storage",
+                doc: "Folder for `Dwarpal.Storage.Local`. Keep it out of any public folder."
+              ]
+            ]
+          ],
+          s3: [
+            type: :keyword_list,
+            default: [],
+            doc:
+              "For `Dwarpal.Storage.S3`: AWS S3, OCI Object Storage (S3 compatibility API), MinIO, R2. Set the keys in `config/runtime.exs`.",
+            keys: [
+              bucket: [type: :string],
+              region: [type: :string, default: "us-east-1"],
+              endpoint: [
+                type: :string,
+                doc: "Base URL. Defaults to AWS: `https://s3.<region>.amazonaws.com`."
+              ],
+              access_key_id: [type: :string],
+              secret_access_key: [type: :string],
+              path_style: [
+                type: :boolean,
+                default: true,
+                doc: "`endpoint/bucket/key` when true, `bucket.endpoint/key` when false."
+              ],
+              url_expires_in: [
+                type: :pos_integer,
+                default: 300,
+                doc: "Seconds a signed download link works."
+              ],
+              req_options: [
+                type: :keyword_list,
+                default: [],
+                doc: "Extra options for `Req`, such as `plug:` in tests."
+              ]
+            ]
+          ]
+        ]
+      ],
       callbacks: [
         type: :atom,
         doc: "A module with optional callbacks for app events (HI-04). See `Dwarpal.Callbacks`."
@@ -282,7 +357,26 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_email_from(config),
          :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
-         :ok <- check_provider_credentials(config, :microsoft) do
+         :ok <- check_provider_credentials(config, :microsoft),
+         :ok <- check_storage(config) do
+      :ok
+    end
+  end
+
+  defp check_storage(config) do
+    storage = Keyword.fetch!(config, :storage)
+
+    if storage[:adapter] == Dwarpal.Storage.S3 do
+      missing = Enum.reject([:bucket, :access_key_id, :secret_access_key], &storage[:s3][&1])
+
+      case missing do
+        [] ->
+          :ok
+
+        keys ->
+          error(":storage[:s3] needs #{Enum.map_join(keys, ", ", &inspect/1)}", [:storage, :s3])
+      end
+    else
       :ok
     end
   end

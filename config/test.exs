@@ -16,6 +16,7 @@ config :dwarpal,
   # Most tests run as the superuser, which skips RLS, so they leave it off to
   # avoid extra queries. The isolation tests turn it on and switch role.
   rls: [enabled: false],
+  storage: [adapter: Dwarpal.TestStorage],
   google: [client_id: "test-google-id", client_secret: "test-google-secret"],
   microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"]
 

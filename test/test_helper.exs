@@ -24,6 +24,8 @@ migrations = migrations ++ [{1_000, Dwarpal.TestMigrations.CreateInvoices}]
 
 Ecto.Migrator.run(TestRepo, migrations, :up, all: true, log: false)
 
+Dwarpal.TestStorage.init()
+
 Ecto.Adapters.SQL.Sandbox.mode(TestRepo, :manual)
 
 ExUnit.start()
