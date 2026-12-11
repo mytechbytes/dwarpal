@@ -47,6 +47,7 @@ defmodule Dwarpal.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:nimble_options, "~> 1.1"},
       {:argon2_elixir, "~> 4.1"},
+      {:bcrypt_elixir, "~> 3.0", optional: true},
       {:swoosh, "~> 1.17"},
       {:assent, "~> 0.3"},
       {:req, "~> 0.5"},
@@ -110,6 +111,9 @@ defmodule Dwarpal.MixProject do
           Dwarpal.OAuth,
           Dwarpal.Auth,
           Dwarpal.Auth.LiveHooks,
+          Dwarpal.LegacyHasher,
+          Dwarpal.LegacyHasher.Bcrypt,
+          Dwarpal.Import,
           Dwarpal.UserAgent
         ],
         "Workspaces and isolation": [
@@ -138,6 +142,7 @@ defmodule Dwarpal.MixProject do
         "Security and audit": [
           Dwarpal.Audit,
           Dwarpal.Audit.Event,
+          Dwarpal.Captcha,
           Dwarpal.RateLimit,
           Dwarpal.RateLimit.Store,
           Dwarpal.RateLimit.ETS,
@@ -148,6 +153,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Locale,
           Dwarpal.Gettext,
           Dwarpal.Email.Templates,
+          Dwarpal.Email.Hook,
           Dwarpal.Email.Default
         ],
         Testing: [Dwarpal.TestHelpers],

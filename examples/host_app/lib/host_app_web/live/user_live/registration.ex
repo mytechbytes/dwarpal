@@ -51,29 +51,51 @@ defmodule HostAppWeb.UserLive.Registration do
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(providers: Dwarpal.OAuth.enabled_providers())
+     |> assign(
+       providers: Dwarpal.OAuth.enabled_providers(),
+       # Connect info can only be read while mounting.
+       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
+     )
      |> assign_form(Accounts.change_user_registration(%User{}, %{}))}
   end
 
-  def handle_event("save", %{"user" => user_params}, socket) do
-    case Accounts.register_user(user_params) do
-      {:ok, user} ->
-        {:ok, _email} =
-          Accounts.deliver_user_confirmation_instructions(user, &url(~p"/users/confirm/#{&1}"))
+  # `sign_up/3` applies the rate limit and the captcha, registers the person and
+  # sends the email. With `sign_in: [registration: [quiet: true]]` it does not
+  # say whether the address already has an account.
+  def handle_event("save", %{"user" => user_params} = params, socket) do
+    result =
+      Accounts.sign_up(user_params, &url(~p"/users/confirm/#{&1}"),
+        login_url_fun: &url(~p"/users/log-in/#{&1}"),
+        ip: socket.assigns.client_ip,
+        captcha: Dwarpal.Captcha.token(params)
+      )
 
+    case result do
+      {:ok, email} ->
         {:noreply,
          socket
          |> put_flash(
            :info,
            gettext(
              "An email was sent to %{email}, please follow the link in it to confirm your account.",
-             email: user.email
+             email: email
            )
          )
          |> push_navigate(to: ~p"/users/log-in")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
+
+      {:error, :captcha} ->
+        {:noreply, put_flash(socket, :error, gettext("Please complete the check and try again."))}
+
+      {:error, {:rate_limited, seconds}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Too many requests. Try again in %{seconds} seconds.", seconds: seconds)
+         )}
     end
   end
 

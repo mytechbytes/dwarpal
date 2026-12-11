@@ -63,13 +63,13 @@ defmodule Dwarpal.Accounts.UserNotifier do
       })
 
     {subject, text, html} = normalize(templates.render(kind, assigns))
-    send_email(recipient, subject, text, html)
+    send_email(recipient, subject, text, html, kind, assigns)
   end
 
   defp normalize({subject, text}), do: {subject, text, nil}
   defp normalize({_subject, _text, _html} = rendered), do: rendered
 
-  defp send_email(recipient, subject, text, html) do
+  defp send_email(recipient, subject, text, html, kind, assigns) do
     mailer = Dwarpal.Config.get(:mailer) || raise_no_mailer()
     {from_name, from_address} = Dwarpal.Config.get([:email, :from])
 
@@ -81,9 +81,17 @@ defmodule Dwarpal.Accounts.UserNotifier do
       |> text_body(text)
 
     email = if html, do: html_body(email, html), else: email
+    email = apply_hook(email, kind, assigns)
 
     with {:ok, _metadata} <- mailer.deliver(email) do
       {:ok, email}
+    end
+  end
+
+  defp apply_hook(email, kind, assigns) do
+    case Dwarpal.Config.get([:email, :hook]) do
+      nil -> email
+      hook -> hook.prepare(email, kind, assigns)
     end
   end
 

@@ -127,6 +127,20 @@ defmodule Dwarpal.Config.Schema do
         default: [],
         doc: "Sign-in methods (ID-01 to ID-04).",
         keys: [
+          registration: [
+            type: :keyword_list,
+            default: [],
+            doc: "How `Dwarpal.Accounts.sign_up/3` behaves.",
+            keys: [
+              quiet: [
+                type: :boolean,
+                default: false,
+                doc:
+                  "Never say whether an address already has an account: the answer is the same, " <>
+                    "and an existing account gets a sign-in link by email."
+              ]
+            ]
+          ],
           password: [
             type: :keyword_list,
             default: [],
@@ -136,6 +150,13 @@ defmodule Dwarpal.Config.Schema do
                 type: {:custom, __MODULE__, :validate_min_length, []},
                 default: 12,
                 doc: "Never below #{@min_password_length}."
+              ],
+              legacy_hasher: [
+                type: {:custom, __MODULE__, :validate_legacy_hasher, []},
+                default: nil,
+                doc:
+                  "A module (see `Dwarpal.LegacyHasher`) that checks password hashes from another " <>
+                    "system. Hashes it handles are replaced by Argon2 after a good sign-in."
               ]
             ]
           ],
@@ -170,7 +191,23 @@ defmodule Dwarpal.Config.Schema do
                 default: "common",
                 doc: "`common`, `organizations`, `consumers` or a tenant id."
               ],
-              strategy: [type: :atom, default: Assent.Strategy.AzureAD]
+              strategy: [type: :atom, default: Assent.Strategy.AzureAD],
+              trusted_tenants: [
+                type: {:list, {:or, [:string, {:in, [:personal]}]}},
+                default: [],
+                doc:
+                  "Microsoft tenants whose sign-in email is treated as verified: tenant ids, and " <>
+                    "`:personal` for personal Microsoft accounts. Empty by default, so no Microsoft " <>
+                    "email is trusted. Anyone who can set the email of an account in a trusted tenant " <>
+                    "can take over the matching Dwarpal account, so list only tenants you control."
+              ],
+              email_claim: [
+                type: {:in, ["email", "preferred_username"]},
+                default: "email",
+                doc:
+                  "Which claim holds the address. `preferred_username` is the sign-in name (the UPN), " <>
+                    "which is the account's own address for personal accounts."
+              ]
             ]
           ]
         ]
@@ -190,6 +227,36 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "A module implementing `Dwarpal.Email.Templates`, to change the wording or add HTML. " <>
                 "The default is plain text in English and Hindi."
+          ],
+          hook: [
+            type: {:or, [nil, :atom]},
+            default: nil,
+            doc:
+              "A module implementing `Dwarpal.Email.Hook`, called with every email before it is " <>
+                "delivered, to add headers or wrap the body."
+          ]
+        ]
+      ],
+      captcha: [
+        type: :keyword_list,
+        default: [],
+        doc: "A check that a person is there (`Dwarpal.Captcha`). Off unless a module is set.",
+        keys: [
+          module: [
+            type: {:or, [nil, :atom]},
+            default: nil,
+            doc: "A module implementing `Dwarpal.Captcha`."
+          ],
+          param: [
+            type: :string,
+            default: "captcha_token",
+            doc:
+              "The request parameter that holds the answer. Turnstile uses `cf-turnstile-response`."
+          ],
+          actions: [
+            type: {:list, {:in, [:sign_in, :registration, :login_link, :password_reset]}},
+            default: [:sign_in, :registration, :login_link, :password_reset],
+            doc: "The actions to check."
           ]
         ]
       ],
@@ -647,6 +714,23 @@ defmodule Dwarpal.Config.Schema do
        keys_path: key_path
      }}
   end
+
+  @doc false
+  def validate_legacy_hasher(nil), do: {:ok, nil}
+
+  def validate_legacy_hasher(module) when is_atom(module) do
+    if Code.ensure_loaded?(module) and function_exported?(module, :handles?, 1) and
+         function_exported?(module, :verify, 2) do
+      {:ok, module}
+    else
+      {:error,
+       "expected a module with handles?/1 and verify/2 (Dwarpal.LegacyHasher), got: #{inspect(module)}. " <>
+         "For bcrypt, add {:bcrypt_elixir, \"~> 3.0\"} to your dependencies and use Dwarpal.LegacyHasher.Bcrypt."}
+    end
+  end
+
+  def validate_legacy_hasher(other),
+    do: {:error, "expected a module or nil, got: #{inspect(other)}"}
 
   @doc false
   def validate_min_length(value) when is_integer(value) and value >= @min_password_length,

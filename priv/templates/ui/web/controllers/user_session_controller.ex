@@ -23,11 +23,20 @@ defmodule @@WEB_MODULE@@.UserSessionController do
   # Sign in with email and password. Rate limits, the lock after repeated
   # failures, the audit log and telemetry all happen inside `authenticate/3`.
   def create(conn, %{"user" => %{"email" => email, "password" => password} = user_params}) do
-    case Accounts.authenticate(email, password, ip: Auth.client_ip(conn)) do
+    case Accounts.authenticate(email, password,
+           ip: Auth.client_ip(conn),
+           captcha: Dwarpal.Captcha.token(conn.params)
+         ) do
       {:ok, user} ->
         conn
         |> put_flash(:info, gettext("Welcome back!"))
         |> Auth.log_in_user(user, user_params)
+
+      {:error, :captcha} ->
+        conn
+        |> put_flash(:error, gettext("Please complete the check and try again."))
+        |> put_flash(:email, String.slice(email, 0, 160))
+        |> redirect(to: ~p"/users/log-in")
 
       {:error, {:rate_limited, seconds}} ->
         conn

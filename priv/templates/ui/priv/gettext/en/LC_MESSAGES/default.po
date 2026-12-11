@@ -21,7 +21,7 @@ msgstr ""
 msgid "%{app} is now on."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:193
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:195
 #, elixir-autogen, elixir-format
 msgid "%{provider} account unlinked."
 msgstr ""
@@ -31,7 +31,7 @@ msgstr ""
 msgid "A host app for developing Dwarpal: identity, workspaces and roles."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:261
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:263
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr ""
@@ -46,12 +46,12 @@ msgstr ""
 msgid "A workspace needs at least one owner."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:30
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:36
 #, elixir-autogen, elixir-format
 msgid "Accept invitation"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:10
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:11
 #, elixir-autogen, elixir-format
 msgid "Account settings"
 msgstr ""
@@ -66,7 +66,7 @@ msgstr ""
 msgid "Add invoice"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:14
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:15
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr ""
@@ -81,13 +81,13 @@ msgstr ""
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:66
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:79
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:13
-#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:48
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:40
 #, elixir-autogen, elixir-format
 msgid "Apps"
 msgstr ""
@@ -98,7 +98,7 @@ msgstr ""
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:28
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:30
 #, elixir-autogen, elixir-format
 msgid "Avatar URL"
 msgstr ""
@@ -109,7 +109,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:29
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:31
 #, elixir-autogen, elixir-format
 msgid "Back to log in"
 msgstr ""
@@ -124,7 +124,7 @@ msgstr ""
 msgid "Cancel the invitation for %{email}?"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:64
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:66
 #, elixir-autogen, elixir-format
 msgid "Change email"
 msgstr ""
@@ -139,33 +139,33 @@ msgstr ""
 msgid "Changing the URL name keeps the old address working."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:63
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:65
 #, elixir-autogen, elixir-format
 msgid "Changing..."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:68
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:74
 #, elixir-autogen, elixir-format
 msgid "Choose a password"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:198
+#: lib/@@WEB_PATH@@/components/ui_components.ex:200
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:14
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:16
 #, elixir-autogen, elixir-format
 msgid "Confirm my account"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:29
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:99
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:31
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:101
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:10
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:11
 #, elixir-autogen, elixir-format
 msgid "Confirm your account"
 msgstr ""
@@ -181,7 +181,7 @@ msgstr ""
 msgid "Confirm your email address first."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:45
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address, then come back to this link."
 msgstr ""
@@ -196,12 +196,12 @@ msgstr ""
 msgid "Create a workspace"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:73
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Create account and join"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:39
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:41
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr ""
@@ -211,7 +211,7 @@ msgstr ""
 msgid "Create workspace"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:38
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:40
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr ""
@@ -221,8 +221,8 @@ msgstr ""
 msgid "Creating..."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:57
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:84
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:59
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:86
 #, elixir-autogen, elixir-format
 msgid "Current password"
 msgstr ""
@@ -237,17 +237,17 @@ msgstr ""
 msgid "Device signed out."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:13
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:14
 #, elixir-autogen, elixir-format
 msgid "Don't have an account?"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:19
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:19
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:25
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:53
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:25
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:47
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:21
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:21
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:27
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:55
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:27
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:49
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:24
 #, elixir-autogen, elixir-format
 msgid "Email"
@@ -258,7 +258,7 @@ msgstr ""
 msgid "Email changed successfully."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:59
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:61
 #, elixir-autogen, elixir-format
 msgid "Email me a login link"
 msgstr ""
@@ -273,28 +273,28 @@ msgstr ""
 msgid "Everything, including permissions added later."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:11
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:42
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:44
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:46
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:48
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system and not yet confirmed, you will receive instructions shortly."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:91
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:94
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions for logging in shortly."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:55
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:58
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions to reset your password shortly."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:42
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:51
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password"
 msgstr ""
@@ -304,12 +304,12 @@ msgstr ""
 msgid "Invitation cancelled."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:20
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Invitation for"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:6
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Invitation not found"
 msgstr ""
@@ -345,7 +345,6 @@ msgid "Invoice added."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/invoice_live/index.ex:10
-#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:30
 #, elixir-autogen, elixir-format
 msgid "Invoices"
 msgstr ""
@@ -365,18 +364,18 @@ msgstr ""
 msgid "It was cancelled by the workspace."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:18
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Join %{workspace}"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:38
-#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:16
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:40
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:18
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:32
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:34
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:25
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -397,18 +396,18 @@ msgstr ""
 msgid "Leave workspace"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:134
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:136
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:74
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:50
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:56
 #: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:10
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:11
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:39
-#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:17
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:16
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:41
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:19
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:17
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr ""
@@ -419,22 +418,22 @@ msgid "Log in first to link an account."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:66
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:41
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:153
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:155
 #, elixir-autogen, elixir-format
 msgid "Log out of all devices"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:149
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:151
 #, elixir-autogen, elixir-format
 msgid "Log out of this device"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:50
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:59
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr ""
@@ -444,7 +443,7 @@ msgstr ""
 msgid "Logo URL"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:11
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:12
 #, elixir-autogen, elixir-format
 msgid "Manage your profile, email address and password"
 msgstr ""
@@ -462,15 +461,15 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:27
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:29
 #: lib/@@WEB_PATH@@/live/workspace_live/new.ex:31
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:19
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:21
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:92
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:23
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:94
 #, elixir-autogen, elixir-format
 msgid "New password"
 msgstr ""
@@ -515,13 +514,13 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:34
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:34
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:36
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:36
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:59
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:61
 #, elixir-autogen, elixir-format
 msgid "Password reset successfully."
 msgstr ""
@@ -542,12 +541,12 @@ msgstr ""
 msgid "Pick at least one role."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:77
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:83
 #, elixir-autogen, elixir-format
 msgid "Prefer a social account? Sign in with one that uses %{email}."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:226
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:228
 #, elixir-autogen, elixir-format
 msgid "Profile updated."
 msgstr ""
@@ -558,7 +557,7 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr ""
@@ -579,7 +578,6 @@ msgid "Remove %{email}?"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/report_live/index.ex:8
-#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:39
 #, elixir-autogen, elixir-format
 msgid "Reports"
 msgstr ""
@@ -594,30 +592,30 @@ msgstr ""
 msgid "Resend"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:11
-#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:24
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:26
 #, elixir-autogen, elixir-format
 msgid "Resend confirmation instructions"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:17
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:19
 #: lib/@@WEB_PATH@@/live/workspace_live/new.ex:17
 #, elixir-autogen, elixir-format
 msgid "Resend the confirmation email"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:10
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:34
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:11
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:36
 #, elixir-autogen, elixir-format
 msgid "Reset password"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:49
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:51
 #, elixir-autogen, elixir-format
 msgid "Reset password link is invalid or it has expired."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:33
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:35
 #, elixir-autogen, elixir-format
 msgid "Resetting..."
 msgstr ""
@@ -639,12 +637,12 @@ msgstr ""
 msgid "Roles saved."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:104
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:106
 #, elixir-autogen, elixir-format
 msgid "Save password"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:37
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:39
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr ""
@@ -660,8 +658,8 @@ msgid "Save settings"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/invoice_live/index.ex:24
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:36
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:103
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:38
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:105
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:29
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -672,20 +670,20 @@ msgstr ""
 msgid "Send invitation"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:24
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:26
 #, elixir-autogen, elixir-format
 msgid "Send password reset instructions"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:23
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:23
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:25
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:25
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:39
 #, elixir-autogen, elixir-format
 msgid "Sending..."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:62
-#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:57
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:49
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr ""
@@ -705,12 +703,12 @@ msgstr ""
 msgid "Sign out this device?"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:15
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:16
 #, elixir-autogen, elixir-format
 msgid "Sign up"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:110
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:112
 #, elixir-autogen, elixir-format
 msgid "Sign-in methods"
 msgstr ""
@@ -750,7 +748,7 @@ msgstr ""
 msgid "That account is already linked to another user."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:206
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:208
 #, elixir-autogen, elixir-format
 msgid "That account is not linked."
 msgstr ""
@@ -776,7 +774,7 @@ msgstr ""
 msgid "That invitation is no longer open."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:202
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:204
 #, elixir-autogen, elixir-format
 msgid "That is your only way to sign in, so it cannot be removed."
 msgstr ""
@@ -801,7 +799,7 @@ msgstr ""
 msgid "That sign-in method is not available."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:40
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:42
 #, elixir-autogen, elixir-format
 msgid "The confirmation link is invalid or it has expired."
 msgstr ""
@@ -817,12 +815,12 @@ msgid "The email could not be sent. Try Resend."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:18
-#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:30
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:32
 #, elixir-autogen, elixir-format
 msgid "The link is invalid or it has expired."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:7
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "The link is wrong or no longer works."
 msgstr ""
@@ -857,7 +855,7 @@ msgstr ""
 msgid "This invitation is for a different email address."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:11
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:14
 #, elixir-autogen, elixir-format
 msgid "This invitation is no longer open"
 msgstr ""
@@ -872,19 +870,20 @@ msgstr ""
 msgid "This invitation was cancelled."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:64
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:56
 #, elixir-autogen, elixir-format
 msgid "This is where the workspace's apps go. Everything under"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:35
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:37
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:28
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:66
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:102
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:72
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:108
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:97
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr ""
@@ -900,7 +899,7 @@ msgstr ""
 msgid "Unknown device"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:126
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:128
 #, elixir-autogen, elixir-format
 msgid "Unlink"
 msgstr ""
@@ -935,24 +934,24 @@ msgstr ""
 msgid "We could not sign you in with that provider. Please try again."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:13
 #, elixir-autogen, elixir-format
 msgid "We will email you a new link."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:13
 #, elixir-autogen, elixir-format
 msgid "We will send a password reset link to your inbox."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:10
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:11
 #, elixir-autogen, elixir-format
 msgid "Welcome %{email}"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:29
 #: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:13
-#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:29
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:32
 #, elixir-autogen, elixir-format
 msgid "Welcome back!"
 msgstr ""
@@ -997,7 +996,7 @@ msgstr ""
 msgid "You"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:48
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "You already have an account. Log in to accept."
 msgstr ""
@@ -1022,7 +1021,7 @@ msgstr ""
 msgid "You are sending invitations too fast. Try again in %{seconds} seconds."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:34
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address."
 msgstr ""
@@ -1067,23 +1066,23 @@ msgstr ""
 msgid "You left the workspace."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:34
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:36
 #, elixir-autogen, elixir-format
 msgid "Your account was confirmed."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/sessions.ex:10
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:145
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:147
 #, elixir-autogen, elixir-format
 msgid "Your devices and sessions"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/settings.ex:15
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:17
 #, elixir-autogen, elixir-format
 msgid "Your email address is not confirmed yet."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:62
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:68
 #, elixir-autogen, elixir-format
 msgid "Your name"
 msgstr ""
@@ -1098,12 +1097,12 @@ msgstr ""
 msgid "Your workspaces"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:20
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "as %{roles}."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:66
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:58
 #, elixir-autogen, elixir-format
 msgid "belongs to this workspace."
 msgstr ""
@@ -1118,7 +1117,7 @@ msgstr ""
 msgid "expired"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/login.ex:47
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:49
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr ""
@@ -1131,4 +1130,12 @@ msgstr ""
 #: lib/@@WEB_PATH@@/controllers/error_html.ex:25
 #, elixir-autogen, elixir-format
 msgid "%{name} is not enabled for this workspace. Ask an owner or admin to switch it on."
+msgstr ""
+
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:37
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:65
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:101
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:90
+#, elixir-autogen, elixir-format
+msgid "Please complete the check and try again."
 msgstr ""

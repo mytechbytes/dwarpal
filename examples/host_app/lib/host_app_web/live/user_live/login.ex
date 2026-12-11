@@ -80,9 +80,10 @@ defmodule HostAppWeb.UserLive.Login do
      )}
   end
 
-  def handle_event("submit_magic", %{"user" => %{"email" => email}}, socket) do
+  def handle_event("submit_magic", %{"user" => %{"email" => email}} = params, socket) do
     case Accounts.request_login_link(email, &url(~p"/users/log-in/#{&1}"),
-           ip: socket.assigns.client_ip
+           ip: socket.assigns.client_ip,
+           captcha: Dwarpal.Captcha.token(params)
          ) do
       :ok ->
         # The same message either way, so it does not reveal who has an account.
@@ -95,6 +96,9 @@ defmodule HostAppWeb.UserLive.Login do
            )
          )
          |> push_navigate(to: ~p"/users/log-in")}
+
+      {:error, :captcha} ->
+        {:noreply, put_flash(socket, :error, gettext("Please complete the check and try again."))}
 
       {:error, {:rate_limited, seconds}} ->
         {:noreply,

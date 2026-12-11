@@ -35,12 +35,12 @@ defmodule Dwarpal.Accounts do
 
     if Dwarpal.Config.get([:sign_in, :password, :enabled]) and
          User.valid_password?(user, password),
-       do: user
+       do: rehash_password(user, password)
   end
 
   ## Signing in with a password (ID-01, SE-01, SE-02)
 
-  @type auth_error :: :invalid_credentials | :locked | {:rate_limited, pos_integer()}
+  @type auth_error :: :invalid_credentials | :locked | :captcha | {:rate_limited, pos_integer()}
 
   @doc """
   Checks an email and password the way a sign-in form should.
@@ -49,10 +49,11 @@ defmodule Dwarpal.Accounts do
   (per IP and per email), counts failures and locks password sign-in after
   `lockout.max_attempts` of them, and records the audit log and telemetry.
 
-  Options: `:ip` - the client address as a string (see `Dwarpal.Auth.client_ip/1`).
+  Options: `:ip` - the client address as a string (see `Dwarpal.Auth.client_ip/1`);
+  `:captcha` - the answer to the check (see `Dwarpal.Captcha`).
 
   Returns `{:ok, user}` or `{:error, reason}`: `:invalid_credentials`,
-  `:locked`, or `{:rate_limited, seconds}`. Show the same message for the first
+  `:locked`, `:captcha` (the check is needed and failed), or `{:rate_limited, seconds}`. Show the same message for the first
   two when you do not want to reveal that an account exists; a locked account
   is told by email.
   """
@@ -63,7 +64,16 @@ defmodule Dwarpal.Accounts do
 
     case RateLimit.check(:sign_in, ip: ip, email: email) do
       :ok ->
-        verify_password(get_user_by_email(email), email, password, ip)
+        user = get_user_by_email(email)
+
+        case Dwarpal.Captcha.check(:sign_in, opts[:captcha], %{ip: ip, email: email, user: user}) do
+          :ok ->
+            verify_password(user, email, password, ip)
+
+          {:error, :captcha} = error ->
+            Telemetry.count([:sign_in, :failure], %{reason: :captcha, user_id: nil, ip: ip})
+            error
+        end
 
       {:error, _} = limited ->
         Telemetry.count([:sign_in, :failure], %{reason: :rate_limited, user_id: nil, ip: ip})
@@ -83,11 +93,35 @@ defmodule Dwarpal.Accounts do
 
       User.valid_password?(user, password) ->
         clear_failures(user)
-        {:ok, user}
+        {:ok, rehash_password(user, password)}
 
       true ->
         if user, do: register_failure(user, ip)
         failed(:invalid_credentials, user, email, ip)
+    end
+  end
+
+  # A password hashed by another system (`Dwarpal.LegacyHasher`) is replaced by an
+  # Argon2 hash once it has been shown to be right. The update only applies if
+  # the hash is still the old one, so two sign-ins at once do not fight.
+  defp rehash_password(user, password) do
+    if User.legacy_hash?(user) do
+      new_hash = Argon2.hash_pwd_salt(password)
+
+      {count, _} =
+        repo().update_all(
+          from(u in User, where: u.id == ^user.id and u.hashed_password == ^user.hashed_password),
+          set: [hashed_password: new_hash]
+        )
+
+      if count == 1 do
+        Audit.log("user.password_rehashed", actor: user)
+        %{user | hashed_password: new_hash}
+      else
+        user
+      end
+    else
+      user
     end
   end
 
@@ -157,28 +191,37 @@ defmodule Dwarpal.Accounts do
   `magic_link` rate limit (per IP and per email). Always `:ok` when allowed, so
   the answer does not reveal who has an account.
 
-  Options: `:ip`. Returns `{:error, {:rate_limited, seconds}}` when over the limit.
+  Options: `:ip`, and `:captcha` (see `Dwarpal.Captcha`). Returns
+  `{:error, {:rate_limited, seconds}}` when over the limit and `{:error,
+  :captcha}` when the check is needed and fails.
   """
   @spec request_login_link(String.t(), (String.t() -> String.t()), keyword()) ::
-          :ok | {:error, {:rate_limited, pos_integer()}}
+          :ok | {:error, {:rate_limited, pos_integer()} | :captcha}
   def request_login_link(email, url_fun, opts \\ []) when is_binary(email) do
-    with :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email) do
-      if user = get_user_by_email(email), do: deliver_login_instructions(user, url_fun)
+    user = get_user_by_email(email)
+
+    with :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email),
+         :ok <- check_captcha(:login_link, opts, email, user) do
+      if user, do: deliver_login_instructions(user, url_fun)
       :ok
     end
   end
 
   @doc "Like `request_login_link/3`, for a password reset link (`reset_password` limit)."
   @spec request_password_reset(String.t(), (String.t() -> String.t()), keyword()) ::
-          :ok | {:error, {:rate_limited, pos_integer()}}
+          :ok | {:error, {:rate_limited, pos_integer()} | :captcha}
   def request_password_reset(email, url_fun, opts \\ []) when is_binary(email) do
-    with :ok <- RateLimit.check(:reset_password, ip: opts[:ip], email: email) do
-      if user = get_user_by_email(email),
-        do: deliver_user_reset_password_instructions(user, url_fun)
+    user = get_user_by_email(email)
 
+    with :ok <- RateLimit.check(:reset_password, ip: opts[:ip], email: email),
+         :ok <- check_captcha(:password_reset, opts, email, user) do
+      if user, do: deliver_user_reset_password_instructions(user, url_fun)
       :ok
     end
   end
+
+  defp check_captcha(action, opts, email, user),
+    do: Dwarpal.Captcha.check(action, opts[:captcha], %{ip: opts[:ip], email: email, user: user})
 
   @doc "Gets a user by id, or `nil`."
   def get_user(id), do: repo().get(User, id)
@@ -201,6 +244,92 @@ defmodule Dwarpal.Accounts do
     %User{}
     |> User.registration_changeset(attrs)
     |> repo().insert()
+  end
+
+  @doc """
+  Registers a person from a sign-up form and sends the email they need next.
+
+  The steps of a sign-up screen in one call: the rate limit (the `magic_link`
+  one, since an email is sent), the captcha, `register_user/1`, and the
+  confirmation email. Returns `{:ok, email}` when an email is on its way, or
+  `{:error, changeset}` to show the form errors again.
+
+  With `sign_in: [registration: [quiet: true]]` it never says whether the
+  address already has an account. The answer is `{:ok, email}` either way, and
+  an address that already has one is sent a sign-in link (or, if its email was
+  never verified, a new verification link) instead of an error; the existing
+  account and its password are left as they are. Only problems with what was
+  typed (a bad email, a short password) come back as errors. The same work is
+  done for both, so the time taken does not tell them apart. Without quiet
+  mode, an address that is taken is an ordinary form error.
+
+  `url_fun` builds the verification link from its token. In quiet mode the
+  option `:login_url_fun` is required too, for the sign-in link sent to an
+  existing account.
+
+  Other options: `:ip` and `:captcha`. The errors are `{:error, changeset}`,
+  `{:error, {:rate_limited, seconds}}` and `{:error, :captcha}`.
+  """
+  @spec sign_up(map(), (String.t() -> String.t()), keyword()) ::
+          {:ok, String.t()}
+          | {:error, Ecto.Changeset.t() | :captcha | {:rate_limited, pos_integer()}}
+  def sign_up(attrs, url_fun, opts \\ []) when is_map(attrs) and is_function(url_fun, 1) do
+    email = attrs |> fetch_attr(:email) |> to_string()
+
+    with :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email),
+         :ok <- check_captcha(:registration, opts, email, nil) do
+      if Dwarpal.Config.get([:sign_in, :registration, :quiet]),
+        do: sign_up_quietly(attrs, url_fun, Keyword.fetch!(opts, :login_url_fun)),
+        else: sign_up_openly(attrs, url_fun)
+    end
+  end
+
+  defp fetch_attr(attrs, key), do: Map.get(attrs, key) || Map.get(attrs, to_string(key))
+
+  defp sign_up_openly(attrs, url_fun) do
+    with {:ok, user} <- register_user(attrs),
+         {:ok, _email} <- deliver_user_confirmation_instructions(user, url_fun) do
+      {:ok, user.email}
+    end
+  end
+
+  defp sign_up_quietly(attrs, url_fun, login_url_fun) do
+    changeset = User.registration_changeset(%User{}, attrs, validate_unique: false)
+
+    cond do
+      not changeset.valid? ->
+        {:error, %{changeset | action: :insert}}
+
+      existing = get_user_by_email(Ecto.Changeset.get_field(changeset, :email)) ->
+        # Hash a password as a new account would, so this takes as long.
+        Argon2.hash_pwd_salt(Ecto.Changeset.get_field(changeset, :password) || "x")
+        notify_existing(existing, login_url_fun, url_fun)
+        {:ok, existing.email}
+
+      true ->
+        case repo().insert(changeset) do
+          {:ok, user} ->
+            deliver_user_confirmation_instructions(user, url_fun)
+            {:ok, user.email}
+
+          {:error, %{errors: errors} = failed} ->
+            # Someone registered the same address a moment ago.
+            if Keyword.has_key?(errors, :email) and get_user_by_email(changeset.changes.email) do
+              user = get_user_by_email(changeset.changes.email)
+              notify_existing(user, login_url_fun, url_fun)
+              {:ok, user.email}
+            else
+              {:error, failed}
+            end
+        end
+    end
+  end
+
+  # What the owner of the address gets when someone signs up with it.
+  defp notify_existing(%User{} = user, login_url_fun, confirm_url_fun) do
+    if confirmed?(user),
+      do: deliver_login_instructions(user, login_url_fun),
+      else: deliver_user_confirmation_instructions(user, confirm_url_fun)
   end
 
   @doc """

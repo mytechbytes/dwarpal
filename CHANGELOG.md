@@ -65,6 +65,36 @@ An app that already runs 0.1.0 keeps working: it needs one new migration (see
   screens, and `dwarpal_routes(:personal)` has no workspace routes: a personal
   workspace has no members to manage. Your own pages use `fetch_current_workspace`.
 
+### For apps that bring users from elsewhere (sixth part)
+
+- `Dwarpal.LegacyHasher` is a behaviour for password hashes made by another
+  system; `Dwarpal.LegacyHasher.Bcrypt` handles bcrypt (it needs
+  `bcrypt_elixir`, an optional dependency). Set it with
+  `sign_in: [password: [legacy_hasher: Mod]]`. A right password signs in and the
+  hash is replaced by an Argon2 one (audit event `user.password_rehashed`).
+  New and changed passwords are always Argon2.
+- `Dwarpal.Import.users/2` creates users from rows with their hashes,
+  provider sign-ins, platform roles and creation dates, gives verified people a
+  personal workspace where the app uses them, skips accounts that exist, can
+  be run again, has a `dry_run`, and returns a map of old ids to new ones.
+- `sign_in: [microsoft: [trusted_tenants: [...], email_claim: ...]]` treats a
+  Microsoft address as verified for the listed tenants (`:personal` for personal
+  accounts). Off by default.
+- `Dwarpal.Accounts.sign_up/3` is the sign-up step in one call (rate limit,
+  captcha, register, email), and `sign_in: [registration: [quiet: true]]` makes
+  it answer the same for an address that already has an account, which then
+  gets a sign-in link. The generated registration screen uses it.
+- `Dwarpal.Captcha` is a behaviour for a Turnstile-style check, with
+  `captcha: [module:, param:, actions:]`. `authenticate/3`,
+  `request_login_link/3`, `request_password_reset/3` and `sign_up/3` take
+  `captcha:` and can return `{:error, :captcha}`. The generated screens read
+  the answer from the request and pass it on; the widget is yours to add.
+- `email: [hook: Mod]` (`Dwarpal.Email.Hook`) changes every email before it is
+  delivered, to add headers.
+- The generated screens have a new text, "Please complete the check and try
+  again." (the Hindi is a first draft). Run `mix dwarpal.gen.ui --only
+  screens,gettext --force` into a clean branch to compare.
+
 ### Adding workspaces later (fifth part)
 
 - `mix dwarpal.install --tenancy workspaces` (or `personal`) on an app that was

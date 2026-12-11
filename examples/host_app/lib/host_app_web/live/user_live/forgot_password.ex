@@ -45,9 +45,10 @@ defmodule HostAppWeb.UserLive.ForgotPassword do
      )}
   end
 
-  def handle_event("send_email", %{"user" => %{"email" => email}}, socket) do
+  def handle_event("send_email", %{"user" => %{"email" => email}} = params, socket) do
     case Accounts.request_password_reset(email, &url(~p"/users/reset-password/#{&1}"),
-           ip: socket.assigns.client_ip
+           ip: socket.assigns.client_ip,
+           captcha: Dwarpal.Captcha.token(params)
          ) do
       :ok ->
         {:noreply,
@@ -59,6 +60,9 @@ defmodule HostAppWeb.UserLive.ForgotPassword do
            )
          )
          |> redirect(to: ~p"/")}
+
+      {:error, :captcha} ->
+        {:noreply, put_flash(socket, :error, gettext("Please complete the check and try again."))}
 
       {:error, {:rate_limited, seconds}} ->
         {:noreply,

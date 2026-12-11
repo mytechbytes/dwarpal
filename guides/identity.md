@@ -40,6 +40,30 @@ A provider account is matched on the provider's own id, never on email:
 Google's `email_verified` claim is trusted. Microsoft's `email` claim is not,
 because a Microsoft account owner can set an unverified address.
 
+If you control the Microsoft accounts that sign in, you can trust the address
+for chosen tenants:
+
+```elixir
+config :dwarpal,
+  sign_in: [
+    microsoft: [
+      enabled: true,
+      trusted_tenants: [:personal, "your-tenant-id"],
+      email_claim: "preferred_username"
+    ]
+  ]
+```
+
+`:personal` is personal Microsoft accounts; the other entries are tenant ids.
+For those tenants the address counts as verified: it signs the person in to an
+existing account with the same email, and a new account starts verified.
+`email_claim` chooses `"email"` (the default, an optional claim) or
+`"preferred_username"`, the sign-in name, which is the account's own address
+for personal accounts. List only tenants whose members you trust not to
+set another person's address: in a tenant you do not control, anyone who can
+edit an address could take over the matching account. The default is an empty
+list, which trusts nothing.
+
 A user cannot remove their last way to sign in.
 
 ## Sessions
@@ -70,7 +94,34 @@ else.
   one. The change happens only after the new address is confirmed.
 
 Dwarpal never says whether an email has an account: requests for a link or a
-reset answer the same way either way.
+reset answer the same way either way. Sign-up is the exception unless you ask
+for it (below).
+
+## Sign-up that does not reveal accounts
+
+`Dwarpal.Accounts.sign_up/3` is the whole sign-up step: the rate limit, the
+[captcha](security-and-audit.md#captcha), registering the person and sending
+the email. With `sign_in: [registration: [quiet: true]]` it never says whether
+the address already has an account. The answer is the same, and an address that
+already has one is sent a sign-in link (or a new verification link, if its
+email was never verified) and left as it was. Mistakes in what was typed still
+come back as form errors. The generated registration screen uses it.
+
+## Bringing users from another system
+
+Accounts with bcrypt (or other) password hashes can come across without a
+password reset:
+
+1. Set a legacy hasher: `sign_in: [password: [legacy_hasher:
+   Dwarpal.LegacyHasher.Bcrypt]]` (add `{:bcrypt_elixir, "~> 3.0"}` to your
+   dependencies), or write one with `Dwarpal.LegacyHasher`.
+2. Copy the users in with `Dwarpal.Import.users/2` (try `dry_run: true`
+   first). It keeps the hashes, links provider sign-ins, gives verified people
+   a personal workspace when the app uses them, and returns the new id of
+   every user so you can move the app's own tables.
+3. The first time someone signs in with the old password, Dwarpal replaces the
+   hash with an Argon2 one. `Dwarpal.LegacyHasher.count/0` says how many are
+   left; remove the setting when it is zero.
 
 ## Protecting routes
 

@@ -28,10 +28,22 @@ defmodule Dwarpal.OAuth do
   ## Trust in the provider's email
 
   Google's `email_verified` claim is trusted. Microsoft's `email` claim is
-  not: a Microsoft account owner can set an unverified address, so it is
-  always treated as unverified and never used to link to an existing account
-  by itself.
+  not, by default: a Microsoft account owner can set an unverified address, so
+  it is treated as unverified and never used to link to an existing account by
+  itself.
+
+  If you control the accounts that sign in, you can trust Microsoft's address
+  for chosen tenants (`sign_in.microsoft.trusted_tenants`): `:personal` for
+  personal Microsoft accounts, and tenant ids for your own organisation. A
+  trusted address is treated as verified, so it signs the person in to an
+  existing account with that email and creates new accounts already verified.
+  Use `email_claim: "preferred_username"` to read the sign-in name instead of
+  the optional `email` claim. A tenant you do not control must not be listed:
+  anyone who can set an address there could take over the matching account.
   """
+
+  # The tenant id Microsoft gives every personal (consumer) account.
+  @personal_tenant "9188040d-6c67-4c5b-b112-36a3c8acb7d6"
 
   import Plug.Conn
 
@@ -189,7 +201,7 @@ defmodule Dwarpal.OAuth do
   @doc false
   # Turns the provider's claims into the map `Dwarpal.Identities` expects.
   def normalize(provider, %{"sub" => sub} = claims) when is_binary(sub) and sub != "" do
-    email = claims |> Map.get("email") |> clean_email()
+    email = claims |> Map.get(email_claim(provider)) |> clean_email()
 
     {:ok,
      %{
@@ -213,7 +225,22 @@ defmodule Dwarpal.OAuth do
   defp clean_email(_), do: nil
 
   defp trusted_email?(:google, claims), do: claims["email_verified"] == true
-  defp trusted_email?(:microsoft, _claims), do: false
+
+  defp trusted_email?(:microsoft, claims) do
+    tenants =
+      [:sign_in, :microsoft, :trusted_tenants]
+      |> Dwarpal.Config.get()
+      |> Enum.map(fn
+        :personal -> @personal_tenant
+        id -> String.downcase(id)
+      end)
+
+    tenant = claims["tid"]
+    is_binary(tenant) and String.downcase(tenant) in tenants
+  end
+
+  defp email_claim(:microsoft), do: Dwarpal.Config.get([:sign_in, :microsoft, :email_claim])
+  defp email_claim(_provider), do: "email"
 
   defp strategy(provider), do: Dwarpal.Config.get([:sign_in, provider, :strategy])
 

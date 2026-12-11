@@ -99,6 +99,23 @@ defmodule Dwarpal.Accounts.User do
 
   defp valid_avatar?(url), do: Regex.match?(~r{^https?://}, url) and byte_size(url) <= 2048
 
+  @doc """
+  Changeset for a user brought in from another system (`Dwarpal.Import`). The
+  password hash is set by the caller, so there is no password to validate; the
+  email must still look like one and be free.
+  """
+  def import_changeset(user, attrs) do
+    profile = Dwarpal.Config.get(:profile)
+
+    user
+    |> cast(attrs, [:email, :name, :avatar_url, :locale, :time_zone, :confirmed_at])
+    |> put_defaults(profile)
+    |> validate_email(validate_unique: false)
+    |> validate_length(:name, max: 100)
+    |> drop_invalid_avatar()
+    |> unique_constraint(:email)
+  end
+
   @doc "Changeset for changing the email address."
   def email_changeset(user, attrs, opts \\ []) do
     user
@@ -148,6 +165,13 @@ defmodule Dwarpal.Accounts.User do
     end)
   end
 
+  @doc """
+  True when the user's hash is a legacy one that `Dwarpal.LegacyHasher` is set
+  up to check, so it should be replaced by an Argon2 hash after a good sign-in.
+  """
+  def legacy_hash?(%__MODULE__{hashed_password: hash}), do: Dwarpal.LegacyHasher.legacy?(hash)
+  def legacy_hash?(_user), do: false
+
   @doc "Marks the email as verified."
   def confirm_changeset(user) do
     now = DateTime.utc_now(:second)
@@ -160,7 +184,18 @@ defmodule Dwarpal.Accounts.User do
   """
   def valid_password?(%__MODULE__{hashed_password: hash}, password)
       when is_binary(hash) and is_binary(password) and byte_size(password) > 0 do
-    Argon2.verify_pass(password, hash)
+    cond do
+      Dwarpal.LegacyHasher.argon2?(hash) ->
+        Argon2.verify_pass(password, hash)
+
+      Dwarpal.LegacyHasher.legacy?(hash) ->
+        Dwarpal.LegacyHasher.verify(password, hash)
+
+      true ->
+        # A hash nothing here understands: spend the same time, and refuse.
+        Argon2.no_user_verify()
+        false
+    end
   end
 
   def valid_password?(_user, _password) do

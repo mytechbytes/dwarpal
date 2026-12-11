@@ -38,6 +38,43 @@ address. Pass the address on to the functions that take `ip:` with
 `Dwarpal.Auth.client_ip/1`. For LiveView, add `:peer_data` to the socket's
 `connect_info` and read it at mount.
 
+## Captcha
+
+Dwarpal can ask for a check that a person is there (Cloudflare Turnstile,
+hCaptcha, ...) on sign-in, sign-up, sign-in links and password resets. It does
+not draw the widget: add the service's script and widget to the generated
+forms, and write a module that verifies the answer:
+
+```elixir
+defmodule MyApp.Turnstile do
+  @behaviour Dwarpal.Captcha
+
+  @impl true
+  def verify(token, %{ip: ip}), do: MyApp.Turnstile.siteverify(token, ip)
+
+  # Optional: ask only after a failure.
+  @impl true
+  def required?(%{action: :sign_in, user: user}), do: user != nil and user.failed_attempts >= 2
+  def required?(_context), do: true
+end
+
+config :dwarpal, captcha: [module: MyApp.Turnstile, param: "cf-turnstile-response"]
+```
+
+The generated screens read the answer from the request parameter named by
+`:param` and pass it as `captcha:`. A request that needs the check and fails
+gets `{:error, :captcha}` before any password is checked, so it does not count
+as a wrong password. The rate limit is checked first. Keep `required?/1` from
+treating known and unknown addresses differently, or it reveals which have
+accounts.
+
+## Headers and wrapping on every email
+
+`config :dwarpal, email: [hook: MyApp.MailHeaders]` names a module with
+`prepare(email, kind, assigns)` (`Dwarpal.Email.Hook`) that is called with each
+`Swoosh.Email` just before it is delivered: add `Auto-Submitted`, a
+`Reply-To`, or wrap the body.
+
 ## Failed sign-in lockout
 
 After `lockout: [max_attempts: 5]` wrong passwords, password sign-in for that

@@ -21,7 +21,7 @@ msgstr "%{app} अब बंद है।"
 msgid "%{app} is now on."
 msgstr "%{app} अब चालू है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:193
+#: lib/host_app_web/live/user_live/settings.ex:195
 #, elixir-autogen, elixir-format
 msgid "%{provider} account unlinked."
 msgstr "%{provider} खाता अलग कर दिया गया।"
@@ -31,7 +31,7 @@ msgstr "%{provider} खाता अलग कर दिया गया।"
 msgid "A host app for developing Dwarpal: identity, workspaces and roles."
 msgstr "द्वारपाल के विकास के लिए एक होस्ट ऐप: पहचान, वर्कस्पेस और भूमिकाएँ।"
 
-#: lib/host_app_web/live/user_live/settings.ex:261
+#: lib/host_app_web/live/user_live/settings.ex:263
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr "ईमेल बदलने की पुष्टि का लिंक नए पते पर भेज दिया गया है।"
@@ -46,12 +46,12 @@ msgstr "वर्कस्पेस में आपका डेटा और �
 msgid "A workspace needs at least one owner."
 msgstr "वर्कस्पेस में कम से कम एक स्वामी होना चाहिए।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:30
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:36
 #, elixir-autogen, elixir-format
 msgid "Accept invitation"
 msgstr "निमंत्रण स्वीकार करें"
 
-#: lib/host_app_web/live/user_live/settings.ex:10
+#: lib/host_app_web/live/user_live/settings.ex:11
 #, elixir-autogen, elixir-format
 msgid "Account settings"
 msgstr "खाता सेटिंग"
@@ -66,7 +66,7 @@ msgstr "कार्रवाइयाँ"
 msgid "Add invoice"
 msgstr "इनवॉइस जोड़ें"
 
-#: lib/host_app_web/live/user_live/registration.ex:14
+#: lib/host_app_web/live/user_live/registration.ex:15
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr "पहले से पंजीकृत हैं?"
@@ -81,13 +81,13 @@ msgstr "राशि (सेंट)"
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
 msgstr "%{email} के लिए खाता पहले से मौजूद है। उसमें लॉग इन करें, आपका खाता जोड़ दिया जाएगा।"
 
-#: lib/host_app_web/live/user_live/registration.ex:66
+#: lib/host_app_web/live/user_live/registration.ex:79
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
 
 #: lib/host_app_web/live/workspace_live/apps.ex:13
-#: lib/host_app_web/live/workspace_live/dashboard.ex:48
+#: lib/host_app_web/live/workspace_live/dashboard.ex:40
 #, elixir-autogen, elixir-format
 msgid "Apps"
 msgstr "ऐप्स"
@@ -98,7 +98,7 @@ msgstr "ऐप्स"
 msgid "Attempting to reconnect"
 msgstr "दोबारा जुड़ने की कोशिश हो रही है"
 
-#: lib/host_app_web/live/user_live/settings.ex:28
+#: lib/host_app_web/live/user_live/settings.ex:30
 #, elixir-autogen, elixir-format
 msgid "Avatar URL"
 msgstr "अवतार का URL"
@@ -109,7 +109,7 @@ msgstr "अवतार का URL"
 msgid "Back"
 msgstr "वापस"
 
-#: lib/host_app_web/live/user_live/forgot_password.ex:29
+#: lib/host_app_web/live/user_live/forgot_password.ex:31
 #, elixir-autogen, elixir-format
 msgid "Back to log in"
 msgstr "लॉग इन पर वापस जाएँ"
@@ -124,7 +124,7 @@ msgstr "रद्द करें"
 msgid "Cancel the invitation for %{email}?"
 msgstr "%{email} का निमंत्रण रद्द करें?"
 
-#: lib/host_app_web/live/user_live/settings.ex:64
+#: lib/host_app_web/live/user_live/settings.ex:66
 #, elixir-autogen, elixir-format
 msgid "Change email"
 msgstr "ईमेल बदलें"
@@ -139,33 +139,33 @@ msgstr "भूमिकाएँ बदलें"
 msgid "Changing the URL name keeps the old address working."
 msgstr "URL नाम बदलने पर भी पुराना पता काम करता रहेगा।"
 
-#: lib/host_app_web/live/user_live/settings.ex:63
+#: lib/host_app_web/live/user_live/settings.ex:65
 #, elixir-autogen, elixir-format
 msgid "Changing..."
 msgstr "बदला जा रहा है..."
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:68
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:74
 #, elixir-autogen, elixir-format
 msgid "Choose a password"
 msgstr "पासवर्ड चुनें"
 
-#: lib/host_app_web/components/ui_components.ex:198
+#: lib/host_app_web/components/ui_components.ex:200
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr "बंद करें"
 
-#: lib/host_app_web/live/user_live/confirmation.ex:14
+#: lib/host_app_web/live/user_live/confirmation.ex:16
 #, elixir-autogen, elixir-format
 msgid "Confirm my account"
 msgstr "मेरे खाते की पुष्टि करें"
 
-#: lib/host_app_web/live/user_live/reset_password.ex:29
-#: lib/host_app_web/live/user_live/settings.ex:99
+#: lib/host_app_web/live/user_live/reset_password.ex:31
+#: lib/host_app_web/live/user_live/settings.ex:101
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
 msgstr "नए पासवर्ड की पुष्टि करें"
 
-#: lib/host_app_web/live/user_live/confirmation.ex:10
+#: lib/host_app_web/live/user_live/confirmation.ex:11
 #, elixir-autogen, elixir-format
 msgid "Confirm your account"
 msgstr "अपने खाते की पुष्टि करें"
@@ -181,7 +181,7 @@ msgstr "वर्कस्पेस बनाने से पहले अप�
 msgid "Confirm your email address first."
 msgstr "पहले अपने ईमेल पते की पुष्टि करें।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:45
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address, then come back to this link."
 msgstr "अपने ईमेल पते की पुष्टि करें, फिर इस लिंक पर लौटें।"
@@ -196,12 +196,12 @@ msgstr "पासवर्ड नहीं बदला जा सका: %{erro
 msgid "Create a workspace"
 msgstr "वर्कस्पेस बनाएँ"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:73
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Create account and join"
 msgstr "खाता बनाएँ और जुड़ें"
 
-#: lib/host_app_web/live/user_live/registration.ex:39
+#: lib/host_app_web/live/user_live/registration.ex:41
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr "खाता बनाएँ"
@@ -211,7 +211,7 @@ msgstr "खाता बनाएँ"
 msgid "Create workspace"
 msgstr "वर्कस्पेस बनाएँ"
 
-#: lib/host_app_web/live/user_live/registration.ex:38
+#: lib/host_app_web/live/user_live/registration.ex:40
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr "खाता बनाया जा रहा है..."
@@ -221,8 +221,8 @@ msgstr "खाता बनाया जा रहा है..."
 msgid "Creating..."
 msgstr "बनाया जा रहा है..."
 
-#: lib/host_app_web/live/user_live/settings.ex:57
-#: lib/host_app_web/live/user_live/settings.ex:84
+#: lib/host_app_web/live/user_live/settings.ex:59
+#: lib/host_app_web/live/user_live/settings.ex:86
 #, elixir-autogen, elixir-format
 msgid "Current password"
 msgstr "वर्तमान पासवर्ड"
@@ -237,17 +237,17 @@ msgstr "ग्राहक"
 msgid "Device signed out."
 msgstr "डिवाइस से साइन आउट कर दिया गया।"
 
-#: lib/host_app_web/live/user_live/login.ex:13
+#: lib/host_app_web/live/user_live/login.ex:14
 #, elixir-autogen, elixir-format
 msgid "Don't have an account?"
 msgstr "खाता नहीं है?"
 
-#: lib/host_app_web/live/user_live/confirmation_instructions.ex:19
-#: lib/host_app_web/live/user_live/forgot_password.ex:19
-#: lib/host_app_web/live/user_live/login.ex:25
-#: lib/host_app_web/live/user_live/login.ex:53
-#: lib/host_app_web/live/user_live/registration.ex:25
-#: lib/host_app_web/live/user_live/settings.ex:47
+#: lib/host_app_web/live/user_live/confirmation_instructions.ex:21
+#: lib/host_app_web/live/user_live/forgot_password.ex:21
+#: lib/host_app_web/live/user_live/login.ex:27
+#: lib/host_app_web/live/user_live/login.ex:55
+#: lib/host_app_web/live/user_live/registration.ex:27
+#: lib/host_app_web/live/user_live/settings.ex:49
 #: lib/host_app_web/live/workspace_live/invitations.ex:24
 #, elixir-autogen, elixir-format
 msgid "Email"
@@ -258,7 +258,7 @@ msgstr "ईमेल"
 msgid "Email changed successfully."
 msgstr "ईमेल सफलतापूर्वक बदल दिया गया।"
 
-#: lib/host_app_web/live/user_live/login.ex:59
+#: lib/host_app_web/live/user_live/login.ex:61
 #, elixir-autogen, elixir-format
 msgid "Email me a login link"
 msgstr "मुझे लॉग इन लिंक ईमेल करें"
@@ -273,28 +273,28 @@ msgstr "एक मान्य ईमेल पता दर्ज करें�
 msgid "Everything, including permissions added later."
 msgstr "सब कुछ, बाद में जोड़ी गई अनुमतियों सहित।"
 
-#: lib/host_app_web/live/user_live/forgot_password.ex:11
-#: lib/host_app_web/live/user_live/login.ex:42
+#: lib/host_app_web/live/user_live/forgot_password.ex:12
+#: lib/host_app_web/live/user_live/login.ex:44
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
 msgstr "पासवर्ड भूल गए?"
 
-#: lib/host_app_web/live/user_live/confirmation_instructions.ex:46
+#: lib/host_app_web/live/user_live/confirmation_instructions.ex:48
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system and not yet confirmed, you will receive instructions shortly."
 msgstr "यदि आपका ईमेल हमारे सिस्टम में है और अभी पुष्ट नहीं हुआ है, तो आपको जल्द ही निर्देश मिलेंगे।"
 
-#: lib/host_app_web/live/user_live/login.ex:91
+#: lib/host_app_web/live/user_live/login.ex:94
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions for logging in shortly."
 msgstr "यदि आपका ईमेल हमारे सिस्टम में है, तो आपको जल्द ही लॉग इन के निर्देश मिलेंगे।"
 
-#: lib/host_app_web/live/user_live/forgot_password.ex:55
+#: lib/host_app_web/live/user_live/forgot_password.ex:58
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions to reset your password shortly."
 msgstr "यदि आपका ईमेल हमारे सिस्टम में है, तो आपको जल्द ही पासवर्ड रीसेट करने के निर्देश मिलेंगे।"
 
-#: lib/host_app_web/controllers/user_session_controller.ex:42
+#: lib/host_app_web/controllers/user_session_controller.ex:51
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password"
 msgstr "ईमेल या पासवर्ड गलत है"
@@ -304,12 +304,12 @@ msgstr "ईमेल या पासवर्ड गलत है"
 msgid "Invitation cancelled."
 msgstr "निमंत्रण रद्द कर दिया गया।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:20
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Invitation for"
 msgstr "निमंत्रण किसके लिए:"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:6
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Invitation not found"
 msgstr "निमंत्रण नहीं मिला"
@@ -345,7 +345,6 @@ msgid "Invoice added."
 msgstr "इनवॉइस जोड़ दिया गया।"
 
 #: lib/host_app_web/live/invoice_live/index.ex:10
-#: lib/host_app_web/live/workspace_live/dashboard.ex:30
 #, elixir-autogen, elixir-format
 msgid "Invoices"
 msgstr "इनवॉइस"
@@ -365,18 +364,18 @@ msgstr "यह समाप्त हो चुका है। जिसने 
 msgid "It was cancelled by the workspace."
 msgstr "वर्कस्पेस ने इसे रद्द कर दिया था।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:18
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Join %{workspace}"
 msgstr "%{workspace} से जुड़ें"
 
-#: lib/host_app_web/live/user_live/login.ex:38
-#: lib/host_app_web/live/user_live/magic_link.ex:16
+#: lib/host_app_web/live/user_live/login.ex:40
+#: lib/host_app_web/live/user_live/magic_link.ex:18
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
 msgstr "मुझे लॉग इन रखें"
 
-#: lib/host_app_web/live/user_live/settings.ex:32
+#: lib/host_app_web/live/user_live/settings.ex:34
 #: lib/host_app_web/live/workspace_live/settings.ex:25
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -397,18 +396,18 @@ msgstr "इस वर्कस्पेस को छोड़ें?"
 msgid "Leave workspace"
 msgstr "वर्कस्पेस छोड़ें"
 
-#: lib/host_app_web/live/user_live/settings.ex:134
+#: lib/host_app_web/live/user_live/settings.ex:136
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr "जोड़ें"
 
 #: lib/host_app_web/components/layouts.ex:74
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:50
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:56
 #: lib/host_app_web/controllers/page_html/home.html.heex:10
-#: lib/host_app_web/live/user_live/login.ex:11
-#: lib/host_app_web/live/user_live/login.ex:39
-#: lib/host_app_web/live/user_live/magic_link.ex:17
-#: lib/host_app_web/live/user_live/registration.ex:16
+#: lib/host_app_web/live/user_live/login.ex:12
+#: lib/host_app_web/live/user_live/login.ex:41
+#: lib/host_app_web/live/user_live/magic_link.ex:19
+#: lib/host_app_web/live/user_live/registration.ex:17
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "लॉग इन"
@@ -419,22 +418,22 @@ msgid "Log in first to link an account."
 msgstr "खाता जोड़ने के लिए पहले लॉग इन करें।"
 
 #: lib/host_app_web/components/layouts.ex:66
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:41
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "लॉग आउट"
 
-#: lib/host_app_web/live/user_live/settings.ex:153
+#: lib/host_app_web/live/user_live/settings.ex:155
 #, elixir-autogen, elixir-format
 msgid "Log out of all devices"
 msgstr "सभी डिवाइस से लॉग आउट करें"
 
-#: lib/host_app_web/live/user_live/settings.ex:149
+#: lib/host_app_web/live/user_live/settings.ex:151
 #, elixir-autogen, elixir-format
 msgid "Log out of this device"
 msgstr "इस डिवाइस से लॉग आउट करें"
 
-#: lib/host_app_web/controllers/user_session_controller.ex:50
+#: lib/host_app_web/controllers/user_session_controller.ex:59
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "सफलतापूर्वक लॉग आउट हो गए।"
@@ -444,7 +443,7 @@ msgstr "सफलतापूर्वक लॉग आउट हो गए।"
 msgid "Logo URL"
 msgstr "लोगो का URL"
 
-#: lib/host_app_web/live/user_live/settings.ex:11
+#: lib/host_app_web/live/user_live/settings.ex:12
 #, elixir-autogen, elixir-format
 msgid "Manage your profile, email address and password"
 msgstr "अपनी प्रोफ़ाइल, ईमेल पता और पासवर्ड प्रबंधित करें"
@@ -462,15 +461,15 @@ msgstr "सदस्य हटा दिया गया।"
 msgid "Members"
 msgstr "सदस्य"
 
-#: lib/host_app_web/live/user_live/settings.ex:27
+#: lib/host_app_web/live/user_live/settings.ex:29
 #: lib/host_app_web/live/workspace_live/new.ex:31
 #: lib/host_app_web/live/workspace_live/settings.ex:19
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "नाम"
 
-#: lib/host_app_web/live/user_live/reset_password.ex:21
-#: lib/host_app_web/live/user_live/settings.ex:92
+#: lib/host_app_web/live/user_live/reset_password.ex:23
+#: lib/host_app_web/live/user_live/settings.ex:94
 #, elixir-autogen, elixir-format
 msgid "New password"
 msgstr "नया पासवर्ड"
@@ -515,13 +514,13 @@ msgstr "चालू"
 msgid "Open"
 msgstr "खोलें"
 
-#: lib/host_app_web/live/user_live/login.ex:34
-#: lib/host_app_web/live/user_live/registration.ex:34
+#: lib/host_app_web/live/user_live/login.ex:36
+#: lib/host_app_web/live/user_live/registration.ex:36
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "पासवर्ड"
 
-#: lib/host_app_web/live/user_live/reset_password.ex:59
+#: lib/host_app_web/live/user_live/reset_password.ex:61
 #, elixir-autogen, elixir-format
 msgid "Password reset successfully."
 msgstr "पासवर्ड सफलतापूर्वक रीसेट हो गया।"
@@ -542,12 +541,12 @@ msgstr "काम करने के लिए कोई वर्कस्प�
 msgid "Pick at least one role."
 msgstr "कम से कम एक भूमिका चुनें।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:77
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:83
 #, elixir-autogen, elixir-format
 msgid "Prefer a social account? Sign in with one that uses %{email}."
 msgstr "सोशल खाता पसंद है? ऐसे खाते से साइन इन करें जो %{email} का उपयोग करता हो।"
 
-#: lib/host_app_web/live/user_live/settings.ex:226
+#: lib/host_app_web/live/user_live/settings.ex:228
 #, elixir-autogen, elixir-format
 msgid "Profile updated."
 msgstr "प्रोफ़ाइल अपडेट हो गई।"
@@ -558,7 +557,7 @@ msgstr "प्रोफ़ाइल अपडेट हो गई।"
 msgid "Register"
 msgstr "पंजीकरण करें"
 
-#: lib/host_app_web/live/user_live/registration.ex:12
+#: lib/host_app_web/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr "खाते के लिए पंजीकरण करें"
@@ -579,7 +578,6 @@ msgid "Remove %{email}?"
 msgstr "%{email} को हटाएँ?"
 
 #: lib/host_app_web/live/report_live/index.ex:8
-#: lib/host_app_web/live/workspace_live/dashboard.ex:39
 #, elixir-autogen, elixir-format
 msgid "Reports"
 msgstr "रिपोर्ट"
@@ -594,30 +592,30 @@ msgstr "इस वर्कस्पेस के लिए रिपोर्�
 msgid "Resend"
 msgstr "दोबारा भेजें"
 
-#: lib/host_app_web/live/user_live/confirmation_instructions.ex:11
-#: lib/host_app_web/live/user_live/confirmation_instructions.ex:24
+#: lib/host_app_web/live/user_live/confirmation_instructions.ex:12
+#: lib/host_app_web/live/user_live/confirmation_instructions.ex:26
 #, elixir-autogen, elixir-format
 msgid "Resend confirmation instructions"
 msgstr "पुष्टि के निर्देश दोबारा भेजें"
 
-#: lib/host_app_web/live/user_live/settings.ex:17
+#: lib/host_app_web/live/user_live/settings.ex:19
 #: lib/host_app_web/live/workspace_live/new.ex:17
 #, elixir-autogen, elixir-format
 msgid "Resend the confirmation email"
 msgstr "पुष्टि का ईमेल दोबारा भेजें"
 
-#: lib/host_app_web/live/user_live/reset_password.ex:10
-#: lib/host_app_web/live/user_live/reset_password.ex:34
+#: lib/host_app_web/live/user_live/reset_password.ex:11
+#: lib/host_app_web/live/user_live/reset_password.ex:36
 #, elixir-autogen, elixir-format
 msgid "Reset password"
 msgstr "पासवर्ड रीसेट करें"
 
-#: lib/host_app_web/live/user_live/reset_password.ex:49
+#: lib/host_app_web/live/user_live/reset_password.ex:51
 #, elixir-autogen, elixir-format
 msgid "Reset password link is invalid or it has expired."
 msgstr "पासवर्ड रीसेट का लिंक अमान्य है या समाप्त हो चुका है।"
 
-#: lib/host_app_web/live/user_live/reset_password.ex:33
+#: lib/host_app_web/live/user_live/reset_password.ex:35
 #, elixir-autogen, elixir-format
 msgid "Resetting..."
 msgstr "रीसेट हो रहा है..."
@@ -639,12 +637,12 @@ msgstr "भूमिकाएँ"
 msgid "Roles saved."
 msgstr "भूमिकाएँ सहेज ली गईं।"
 
-#: lib/host_app_web/live/user_live/settings.ex:104
+#: lib/host_app_web/live/user_live/settings.ex:106
 #, elixir-autogen, elixir-format
 msgid "Save password"
 msgstr "पासवर्ड सहेजें"
 
-#: lib/host_app_web/live/user_live/settings.ex:37
+#: lib/host_app_web/live/user_live/settings.ex:39
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr "प्रोफ़ाइल सहेजें"
@@ -660,8 +658,8 @@ msgid "Save settings"
 msgstr "सेटिंग सहेजें"
 
 #: lib/host_app_web/live/invoice_live/index.ex:24
-#: lib/host_app_web/live/user_live/settings.ex:36
-#: lib/host_app_web/live/user_live/settings.ex:103
+#: lib/host_app_web/live/user_live/settings.ex:38
+#: lib/host_app_web/live/user_live/settings.ex:105
 #: lib/host_app_web/live/workspace_live/settings.ex:29
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -672,20 +670,20 @@ msgstr "सहेजा जा रहा है..."
 msgid "Send invitation"
 msgstr "निमंत्रण भेजें"
 
-#: lib/host_app_web/live/user_live/forgot_password.ex:24
+#: lib/host_app_web/live/user_live/forgot_password.ex:26
 #, elixir-autogen, elixir-format
 msgid "Send password reset instructions"
 msgstr "पासवर्ड रीसेट के निर्देश भेजें"
 
-#: lib/host_app_web/live/user_live/confirmation_instructions.ex:23
-#: lib/host_app_web/live/user_live/forgot_password.ex:23
+#: lib/host_app_web/live/user_live/confirmation_instructions.ex:25
+#: lib/host_app_web/live/user_live/forgot_password.ex:25
 #: lib/host_app_web/live/workspace_live/invitations.ex:39
 #, elixir-autogen, elixir-format
 msgid "Sending..."
 msgstr "भेजा जा रहा है..."
 
 #: lib/host_app_web/components/layouts.ex:62
-#: lib/host_app_web/live/workspace_live/dashboard.ex:57
+#: lib/host_app_web/live/workspace_live/dashboard.ex:49
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr "सेटिंग"
@@ -705,12 +703,12 @@ msgstr "साइन आउट"
 msgid "Sign out this device?"
 msgstr "इस डिवाइस से साइन आउट करें?"
 
-#: lib/host_app_web/live/user_live/login.ex:15
+#: lib/host_app_web/live/user_live/login.ex:16
 #, elixir-autogen, elixir-format
 msgid "Sign up"
 msgstr "साइन अप करें"
 
-#: lib/host_app_web/live/user_live/settings.ex:110
+#: lib/host_app_web/live/user_live/settings.ex:112
 #, elixir-autogen, elixir-format
 msgid "Sign-in methods"
 msgstr "साइन इन के तरीके"
@@ -750,7 +748,7 @@ msgstr "चालू करें"
 msgid "That account is already linked to another user."
 msgstr "वह खाता पहले से किसी अन्य उपयोगकर्ता से जुड़ा है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:206
+#: lib/host_app_web/live/user_live/settings.ex:208
 #, elixir-autogen, elixir-format
 msgid "That account is not linked."
 msgstr "वह खाता जुड़ा हुआ नहीं है।"
@@ -776,7 +774,7 @@ msgstr "उस ईमेल का खाता पहले से है। �
 msgid "That invitation is no longer open."
 msgstr "वह निमंत्रण अब खुला नहीं है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:202
+#: lib/host_app_web/live/user_live/settings.ex:204
 #, elixir-autogen, elixir-format
 msgid "That is your only way to sign in, so it cannot be removed."
 msgstr "साइन इन का यही आपका एकमात्र तरीका है, इसलिए इसे हटाया नहीं जा सकता।"
@@ -801,7 +799,7 @@ msgstr "वह सत्र पहले ही समाप्त हो चु
 msgid "That sign-in method is not available."
 msgstr "साइन इन का वह तरीका उपलब्ध नहीं है।"
 
-#: lib/host_app_web/live/user_live/confirmation.ex:40
+#: lib/host_app_web/live/user_live/confirmation.ex:42
 #, elixir-autogen, elixir-format
 msgid "The confirmation link is invalid or it has expired."
 msgstr "पुष्टि का लिंक अमान्य है या समाप्त हो चुका है।"
@@ -817,12 +815,12 @@ msgid "The email could not be sent. Try Resend."
 msgstr "ईमेल नहीं भेजा जा सका। \"दोबारा भेजें\" आज़माएँ।"
 
 #: lib/host_app_web/controllers/user_session_controller.ex:18
-#: lib/host_app_web/live/user_live/magic_link.ex:30
+#: lib/host_app_web/live/user_live/magic_link.ex:32
 #, elixir-autogen, elixir-format
 msgid "The link is invalid or it has expired."
 msgstr "लिंक अमान्य है या समाप्त हो चुका है।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:7
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "The link is wrong or no longer works."
 msgstr "लिंक गलत है या अब काम नहीं करता।"
@@ -857,7 +855,7 @@ msgstr "यह निमंत्रण समाप्त हो चुका �
 msgid "This invitation is for a different email address."
 msgstr "यह निमंत्रण किसी दूसरे ईमेल पते के लिए है।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:11
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:14
 #, elixir-autogen, elixir-format
 msgid "This invitation is no longer open"
 msgstr "यह निमंत्रण अब खुला नहीं है"
@@ -872,19 +870,20 @@ msgstr "इस निमंत्रण का उपयोग पहले ह�
 msgid "This invitation was cancelled."
 msgstr "यह निमंत्रण रद्द कर दिया गया था।"
 
-#: lib/host_app_web/live/workspace_live/dashboard.ex:64
+#: lib/host_app_web/live/workspace_live/dashboard.ex:56
 #, elixir-autogen, elixir-format
 msgid "This is where the workspace's apps go. Everything under"
 msgstr "यहाँ वर्कस्पेस के ऐप्स आते हैं। इसके अंतर्गत सब कुछ"
 
-#: lib/host_app_web/live/user_live/settings.ex:35
+#: lib/host_app_web/live/user_live/settings.ex:37
 #: lib/host_app_web/live/workspace_live/settings.ex:28
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr "समय क्षेत्र"
 
-#: lib/host_app_web/live/user_live/forgot_password.ex:66
-#: lib/host_app_web/live/user_live/login.ex:102
+#: lib/host_app_web/live/user_live/forgot_password.ex:72
+#: lib/host_app_web/live/user_live/login.ex:108
+#: lib/host_app_web/live/user_live/registration.ex:97
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr "बहुत अधिक अनुरोध। %{seconds} सेकंड बाद दोबारा कोशिश करें।"
@@ -900,7 +899,7 @@ msgstr "URL नाम"
 msgid "Unknown device"
 msgstr "अज्ञात डिवाइस"
 
-#: lib/host_app_web/live/user_live/settings.ex:126
+#: lib/host_app_web/live/user_live/settings.ex:128
 #, elixir-autogen, elixir-format
 msgid "Unlink"
 msgstr "अलग करें"
@@ -935,24 +934,24 @@ msgstr "इंटरनेट नहीं मिल रहा"
 msgid "We could not sign you in with that provider. Please try again."
 msgstr "हम उस प्रदाता से आपको साइन इन नहीं कर सके। कृपया दोबारा कोशिश करें।"
 
-#: lib/host_app_web/live/user_live/confirmation_instructions.ex:12
+#: lib/host_app_web/live/user_live/confirmation_instructions.ex:13
 #, elixir-autogen, elixir-format
 msgid "We will email you a new link."
 msgstr "हम आपको नया लिंक ईमेल करेंगे।"
 
-#: lib/host_app_web/live/user_live/forgot_password.ex:12
+#: lib/host_app_web/live/user_live/forgot_password.ex:13
 #, elixir-autogen, elixir-format
 msgid "We will send a password reset link to your inbox."
 msgstr "हम आपके इनबॉक्स में पासवर्ड रीसेट का लिंक भेजेंगे।"
 
-#: lib/host_app_web/live/user_live/magic_link.ex:10
+#: lib/host_app_web/live/user_live/magic_link.ex:11
 #, elixir-autogen, elixir-format
 msgid "Welcome %{email}"
 msgstr "स्वागत है %{email}"
 
 #: lib/host_app_web/controllers/user_oauth_controller.ex:29
 #: lib/host_app_web/controllers/user_session_controller.ex:13
-#: lib/host_app_web/controllers/user_session_controller.ex:29
+#: lib/host_app_web/controllers/user_session_controller.ex:32
 #, elixir-autogen, elixir-format
 msgid "Welcome back!"
 msgstr "वापसी पर स्वागत है!"
@@ -997,7 +996,7 @@ msgstr "वर्कस्पेस"
 msgid "You"
 msgstr "आप"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:48
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "You already have an account. Log in to accept."
 msgstr "आपका खाता पहले से है। स्वीकार करने के लिए लॉग इन करें।"
@@ -1022,7 +1021,7 @@ msgstr "आप पहले से इस वर्कस्पेस में 
 msgid "You are sending invitations too fast. Try again in %{seconds} seconds."
 msgstr "आप निमंत्रण बहुत तेज़ी से भेज रहे हैं। %{seconds} सेकंड बाद दोबारा कोशिश करें।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:34
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:40
 #, elixir-autogen, elixir-format
 msgid "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address."
 msgstr "आप %{current} के रूप में साइन इन हैं, पर यह निमंत्रण %{invited} के लिए है। लॉग आउट करें और उसी पते से साइन इन करें।"
@@ -1067,23 +1066,23 @@ msgstr "आप %{workspace} से जुड़ गए।"
 msgid "You left the workspace."
 msgstr "आपने वर्कस्पेस छोड़ दिया।"
 
-#: lib/host_app_web/live/user_live/confirmation.ex:34
+#: lib/host_app_web/live/user_live/confirmation.ex:36
 #, elixir-autogen, elixir-format
 msgid "Your account was confirmed."
 msgstr "आपके खाते की पुष्टि हो गई।"
 
 #: lib/host_app_web/live/user_live/sessions.ex:10
-#: lib/host_app_web/live/user_live/settings.ex:145
+#: lib/host_app_web/live/user_live/settings.ex:147
 #, elixir-autogen, elixir-format
 msgid "Your devices and sessions"
 msgstr "आपके डिवाइस और सत्र"
 
-#: lib/host_app_web/live/user_live/settings.ex:15
+#: lib/host_app_web/live/user_live/settings.ex:17
 #, elixir-autogen, elixir-format
 msgid "Your email address is not confirmed yet."
 msgstr "आपके ईमेल पते की अभी पुष्टि नहीं हुई है।"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:62
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:68
 #, elixir-autogen, elixir-format
 msgid "Your name"
 msgstr "आपका नाम"
@@ -1098,12 +1097,12 @@ msgstr "आपका वर्कस्पेस %{path} पर रहेगा"
 msgid "Your workspaces"
 msgstr "आपके वर्कस्पेस"
 
-#: lib/host_app_web/controllers/invitation_html/show.html.heex:20
+#: lib/host_app_web/controllers/invitation_html/show.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "as %{roles}."
 msgstr "भूमिका: %{roles}।"
 
-#: lib/host_app_web/live/workspace_live/dashboard.ex:66
+#: lib/host_app_web/live/workspace_live/dashboard.ex:58
 #, elixir-autogen, elixir-format
 msgid "belongs to this workspace."
 msgstr "इसी वर्कस्पेस का है।"
@@ -1118,7 +1117,7 @@ msgstr "बंद करें"
 msgid "expired"
 msgstr "समाप्त"
 
-#: lib/host_app_web/live/user_live/login.ex:47
+#: lib/host_app_web/live/user_live/login.ex:49
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr "या"
@@ -1132,3 +1131,11 @@ msgstr "लंबित"
 #, elixir-autogen, elixir-format
 msgid "%{name} is not enabled for this workspace. Ask an owner or admin to switch it on."
 msgstr "%{name} इस वर्कस्पेस के लिए चालू नहीं है। किसी स्वामी या एडमिन से इसे चालू करने को कहें।"
+
+#: lib/host_app_web/controllers/user_session_controller.ex:37
+#: lib/host_app_web/live/user_live/forgot_password.ex:65
+#: lib/host_app_web/live/user_live/login.ex:101
+#: lib/host_app_web/live/user_live/registration.ex:90
+#, elixir-autogen, elixir-format
+msgid "Please complete the check and try again."
+msgstr "कृपया जाँच पूरी करें और फिर से कोशिश करें।"
