@@ -225,5 +225,30 @@ defmodule Dwarpal.Auth.LiveHooksTest do
                  socket()
                )
     end
+
+    test "the platform guard needs no workspace, and the workspace guards refuse without one",
+         %{viewer: viewer} do
+      {:ok, admin} = Dwarpal.Platform.grant(viewer, "platform_admin")
+
+      socket = fn user ->
+        socket() |> Phoenix.Component.assign(:current_scope, Dwarpal.Scope.for_user(user))
+      end
+
+      assert {:cont, _} =
+               LiveHooks.on_mount(
+                 {:require_platform_permission, "platform_audit:read"},
+                 %{},
+                 %{},
+                 socket.(admin)
+               )
+
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        LiveHooks.on_mount({:require_permission, "settings:edit"}, %{}, %{}, socket.(admin))
+      end
+
+      assert_raise Dwarpal.Workspaces.NotFoundError, fn ->
+        LiveHooks.on_mount(:require_workspace, %{}, %{}, socket.(admin))
+      end
+    end
   end
 end

@@ -19,6 +19,19 @@ is under **Upgrade notes**.
   migrations, and this migration adds their foreign keys when workspaces are
   installed.
 
+### Apps without workspaces (second part)
+
+- A scope with a user and no workspace is a supported case. Its workspace
+  permission checks are `false`; platform roles work.
+- `Dwarpal.Query.owned/3`, `put_owner/3` and `user_id!/1` filter and set data
+  by `user_id` (or another column) the way `scoped/2` does for workspaces.
+- `Dwarpal.Audit.list_platform/2` reads the whole audit log, including events
+  with no workspace. It needs the platform permission `platform_audit:read`,
+  which `platform_admin` holds.
+- A test runs the sign-up, sign-in, magic link, reset, provider sign-in,
+  lockout and audit flows against a database that has only the identity
+  tables.
+
 **Upgrade notes**
 
 - Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`. If you copied the

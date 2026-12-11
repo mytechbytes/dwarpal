@@ -7,7 +7,10 @@ defmodule Dwarpal.Scope do
   `current_scope` assign. Permissions are held in memory as a `MapSet`, so a
   permission check never queries the database.
 
-  User, workspace and membership are plain terms until those schemas exist.
+  A scope may have a user and no workspace: that is the normal scope of an app
+  without workspaces, and of a signed-in user before they pick one. It holds no
+  workspace permissions, but its platform permissions (from the user's platform
+  roles) work as everywhere. See `Dwarpal.Tenancy`.
   """
 
   @type t :: %__MODULE__{

@@ -11,6 +11,37 @@ defmodule Dwarpal.ScopeTest do
     assert scope.permissions == MapSet.new()
   end
 
+  describe "a scope with a user and no workspace (an app without workspaces)" do
+    test "is signed in, outside any workspace, and holds no workspace permission" do
+      scope = Scope.for_user(%{id: "u1", platform_roles: []})
+
+      assert Scope.signed_in?(scope)
+      refute Scope.in_workspace?(scope)
+      refute Dwarpal.can?(scope, "invoice:create")
+      refute Dwarpal.platform_can?(scope, "platform_users:read")
+    end
+
+    test "holds the permissions of the user's platform roles" do
+      scope = Scope.for_user(%{id: "u1", platform_roles: ["support"]})
+
+      refute Scope.in_workspace?(scope)
+      assert Dwarpal.platform_can?(scope, "platform_users:read")
+      refute Dwarpal.platform_can?(scope, "platform_audit:read")
+      assert :ok = Dwarpal.platform_authorize!(scope, "platform_users:read")
+
+      admin = Scope.for_user(%{id: "u2", platform_roles: ["platform_admin"]})
+      assert Dwarpal.platform_can?(admin, "platform_audit:read")
+    end
+
+    test "authorize!/2 refuses a workspace permission, naming the permission" do
+      scope = Scope.for_user(%{id: "u1", platform_roles: ["platform_admin"]})
+
+      assert_raise Dwarpal.ForbiddenError, ~r/invoice:create/, fn ->
+        Dwarpal.authorize!(scope, "invoice:create")
+      end
+    end
+  end
+
   test "new/1 accepts a keyword list or a map" do
     assert %Scope{user: :u} = Scope.new(user: :u)
     assert %Scope{user: :u} = Scope.new(%{user: :u})

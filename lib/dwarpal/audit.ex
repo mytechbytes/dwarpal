@@ -25,8 +25,9 @@ defmodule Dwarpal.Audit do
   Set `config :dwarpal, audit: [enabled: false]` to turn it off, or
   `audit: [store_ip: false]` to keep sign-in events without the IP address.
 
-  Add your own events with `log/2`. Events are kept until you remove them:
-  schedule `prune/1`.
+  Add your own events with `log/2`. Read a workspace's events with `list/2`, and
+  everything, including account events, with `list_platform/2`. Events are kept
+  until you remove them: schedule `prune/1`.
   """
 
   import Ecto.Query, warn: false
@@ -92,6 +93,35 @@ defmodule Dwarpal.Audit do
 
   defp maybe_action(query, nil), do: query
   defp maybe_action(query, action), do: where(query, [e], e.action == ^action)
+
+  @doc """
+  The newest events of the whole platform: every workspace, and the account
+  events that have no workspace. For the people who run the product, and the
+  only way to read the log in an app with no workspaces.
+
+  Needs the platform permission `platform_audit:read`, which `platform_admin`
+  holds (`Dwarpal.Platform`). A workspace permission is not enough.
+
+  Options: `:limit` (default 50), `:action` (an exact action name), `:actor`
+  (a user id).
+  """
+  @spec list_platform(Scope.t(), keyword()) :: [Event.t()]
+  def list_platform(%Scope{} = scope, opts \\ []) do
+    Dwarpal.platform_authorize!(scope, "platform_audit:read")
+    limit = Keyword.get(opts, :limit, 50)
+
+    Tenant.system(fn ->
+      Event
+      |> maybe_action(opts[:action])
+      |> maybe_actor(opts[:actor])
+      |> order_by([e], desc: e.inserted_at, desc: e.id)
+      |> limit(^limit)
+      |> repo().all()
+    end)
+  end
+
+  defp maybe_actor(query, nil), do: query
+  defp maybe_actor(query, actor_id), do: where(query, [e], e.actor_id == ^actor_id)
 
   @doc "Deletes events older than `days`. Returns how many. For a scheduled job."
   @spec prune(pos_integer()) :: non_neg_integer()

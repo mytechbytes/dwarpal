@@ -365,6 +365,15 @@ defmodule Dwarpal.AuditTest do
                        %{permission: "platform_users:read"}}
     end
 
+    test "a denied permission with a user and no workspace reports the user only", %{} do
+      capture([[:permission, :denied]])
+      scope = Scope.for_user(%{id: "u-1", platform_roles: []})
+      assert_raise Dwarpal.ForbiddenError, fn -> Dwarpal.authorize!(scope, "x:y") end
+
+      assert_received {:telemetry, [:permission, :denied], _,
+                       %{user_id: "u-1", workspace_id: nil}}
+    end
+
     test "a denied permission from an anonymous scope has no user", %{} do
       capture([[:permission, :denied]])
       assert_raise Dwarpal.ForbiddenError, fn -> Dwarpal.authorize!(Scope.new(), "x:y") end

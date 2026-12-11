@@ -81,6 +81,10 @@ Dwarpal.Audit.list(scope, limit: 50, action: "member.removed")   # needs "audit:
 Dwarpal.Audit.prune(365)               # delete events older than 365 days
 ```
 
+A platform administrator reads every event, including account events that have
+no workspace, with `Dwarpal.Audit.list_platform/2`. It needs the platform
+permission `platform_audit:read`, which `platform_admin` holds.
+
 Events are kept until you remove them: schedule `Dwarpal.Audit.prune/1`. Turn
 the log off with `audit: [enabled: false]`, or keep sign-in events without the
 address with `audit: [store_ip: false]`. A viewer with filters and export is

@@ -17,6 +17,15 @@ defmodule Dwarpal do
       Dwarpal.can?(scope, "invoice:create")
       Dwarpal.authorize!(scope, "invoice:delete")   # raises a 403
 
+  ## Apps without workspaces
+
+  In an app with no workspaces (`Dwarpal.Tenancy` `:none`) the scope has a
+  user and no workspace. `can?/2` is then always `false`: workspace roles live
+  on a membership, and there is none. Use platform roles instead, with
+  `platform_can?/2` and `platform_authorize!/2`, and the `Dwarpal.Platform`
+  roles you define (`platform_admin`, `support`, or your own). Data that belongs
+  to a person is filtered with `Dwarpal.Query.owned/3`.
+
   To guard a whole route, see `Dwarpal.Workspaces.Plugs.require_permission/2`
   and the `:require_permission` hook in `Dwarpal.Auth.LiveHooks`. To show or
   hide part of a page, see `Dwarpal.Components.can/1`.
