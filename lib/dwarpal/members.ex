@@ -164,6 +164,37 @@ defmodule Dwarpal.Members do
     end
   end
 
+  @doc false
+  # Whether the acting user may hand out these roles, using their roles as saved
+  # now. Used by invitations, which grant roles the same way `change_roles/3` does.
+  @spec check_grant(Scope.t(), [String.t()]) :: :ok | {:error, :forbidden}
+  def check_grant(%Scope{} = scope, roles) do
+    {:ok, result} =
+      Tenant.transaction(scope, fn ->
+        actor = actor_permissions(scope)
+
+        if manager?(actor) and within_reach?(actor, [], roles),
+          do: :ok,
+          else: {:error, :forbidden}
+      end)
+
+    result
+  end
+
+  @doc false
+  @spec validate_roles([String.t()]) ::
+          {:ok, [String.t()]} | {:error, :roles_required | :unknown_role}
+  def validate_roles(roles) when is_list(roles) do
+    roles = Enum.uniq(roles)
+    known = Permissions.role_names()
+
+    cond do
+      roles == [] -> {:error, :roles_required}
+      not Enum.all?(roles, &(&1 in known)) -> {:error, :unknown_role}
+      true -> {:ok, roles}
+    end
+  end
+
   defp finish_removal({:ok, member}, scope, change) do
     workspace = scope.workspace
     user = Dwarpal.Accounts.get_user!(member.user_id)
@@ -187,17 +218,6 @@ defmodule Dwarpal.Members do
     case Ecto.UUID.cast(id) do
       {:ok, id} -> {:ok, id}
       :error -> {:error, :not_found}
-    end
-  end
-
-  defp validate_roles(roles) do
-    roles = Enum.uniq(roles)
-    known = Permissions.role_names()
-
-    cond do
-      roles == [] -> {:error, :roles_required}
-      not Enum.all?(roles, &(&1 in known)) -> {:error, :unknown_role}
-      true -> {:ok, roles}
     end
   end
 

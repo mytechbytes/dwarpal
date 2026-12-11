@@ -60,6 +60,18 @@ defmodule Dwarpal.Accounts do
     |> repo().insert()
   end
 
+  @doc """
+  Like `register_user/1` for an account whose email is already proven, for
+  example because the person followed an invitation link sent to that address.
+  The account is created verified.
+  """
+  def register_verified_user(attrs) do
+    %User{}
+    |> User.registration_changeset(attrs)
+    |> Ecto.Changeset.put_change(:confirmed_at, DateTime.utc_now(:second))
+    |> repo().insert()
+  end
+
   @doc "Changeset for the registration form."
   def change_user_registration(user \\ %User{}, attrs \\ %{}, opts \\ []) do
     User.registration_changeset(user, attrs, Keyword.put_new(opts, :hash_password, false))

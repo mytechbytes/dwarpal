@@ -1,0 +1,209 @@
+defmodule HostAppWeb.MembersLiveTest do
+  use HostAppWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
+  import Dwarpal.TestHelpers
+
+  alias Dwarpal.{Invitations, Members, Workspaces}
+
+  setup do
+    owner = confirmed_user_fixture()
+    workspace = workspace_fixture(owner, %{name: "Acme Traders", slug: "team-co"})
+    %{owner: owner, workspace: workspace, scope: workspace_scope(owner, workspace)}
+  end
+
+  defp add(workspace, roles) do
+    user = confirmed_user_fixture()
+    membership_fixture(workspace, user, roles)
+    user
+  end
+
+  describe "members page" do
+    test "lists members with their roles", %{conn: conn, owner: owner, workspace: workspace} do
+      member = add(workspace, ["viewer"])
+      {:ok, lv, html} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+
+      assert has_element?(lv, "#member_#{owner.id}")
+      assert has_element?(lv, "#member_#{member.id}")
+      assert html =~ member.email
+    end
+
+    test "a non-member cannot open it", %{conn: conn} do
+      stranger = confirmed_user_fixture()
+
+      # Shown as a 404, so the page does not reveal that the workspace exists.
+      assert_raise Dwarpal.Workspaces.NotFoundError, fn ->
+        conn |> log_in_user(stranger) |> live(~p"/w/team-co/members")
+      end
+    end
+
+    test "an owner changes someone's roles", %{conn: conn, owner: owner, workspace: workspace} do
+      member = add(workspace, ["viewer"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+
+      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+
+      lv
+      |> form("#roles_form", %{"roles" => ["manager", "viewer"]})
+      |> render_submit()
+
+      assert render(lv) =~ "Roles saved."
+
+      assert Workspaces.get_membership(member, workspace).roles |> Enum.sort() == [
+               "manager",
+               "viewer"
+             ]
+    end
+
+    test "saving with no role is refused", %{conn: conn, owner: owner, workspace: workspace} do
+      member = add(workspace, ["viewer"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+
+      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+      html = lv |> form("#roles_form") |> render_submit(%{"roles" => []})
+
+      assert html =~ "at least one role"
+      assert Workspaces.get_membership(member, workspace).roles == ["viewer"]
+    end
+
+    test "an owner removes a member", %{conn: conn, owner: owner, workspace: workspace} do
+      member = add(workspace, ["member"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+
+      lv |> element("#member_#{member.id} button", "Remove") |> render_click()
+
+      assert render(lv) =~ "Member removed."
+      refute has_element?(lv, "#member_#{member.id}")
+      refute Workspaces.get_membership(member, workspace)
+    end
+
+    test "someone without members:manage sees no management controls", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      viewer = add(workspace, ["viewer"])
+      {:ok, lv, _} = conn |> log_in_user(viewer) |> live(~p"/w/team-co/members")
+
+      assert has_element?(lv, "#member_#{owner.id}")
+      refute has_element?(lv, "button", "Change roles")
+      refute has_element?(lv, "button", "Remove")
+      refute has_element?(lv, "#invitations_link")
+    end
+
+    test "a member can leave", %{conn: conn, workspace: workspace} do
+      member = add(workspace, ["member"])
+      {:ok, lv, _} = conn |> log_in_user(member) |> live(~p"/w/team-co/members")
+
+      lv |> element("#leave_workspace") |> render_click()
+
+      assert_redirect(lv, ~p"/workspaces")
+      refute Workspaces.get_membership(member, workspace)
+    end
+
+    test "the last owner cannot leave", %{conn: conn, owner: owner, workspace: workspace} do
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+
+      html = lv |> element("#leave_workspace") |> render_click()
+
+      assert html =~ "at least one owner"
+      assert Workspaces.get_membership(owner, workspace)
+    end
+
+    test "an admin cannot tick roles beyond their own", %{conn: conn, workspace: workspace} do
+      admin = add(workspace, ["admin"])
+      member = add(workspace, ["viewer"])
+      {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/team-co/members")
+
+      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+
+      assert has_element?(lv, "#roles_form input[value=owner][disabled]")
+      assert has_element?(lv, "#roles_form input[value=viewer]:not([disabled])")
+    end
+  end
+
+  describe "invitations page" do
+    test "needs members:manage", %{conn: conn, workspace: workspace} do
+      viewer = add(workspace, ["viewer"])
+
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        conn |> log_in_user(viewer) |> live(~p"/w/team-co/invitations")
+      end
+    end
+
+    test "sends an invitation and lists it", %{conn: conn, owner: owner} do
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+      assert has_element?(lv, "#no_invitations")
+
+      html =
+        lv
+        |> form("#invite_form", %{"email" => "New@Example.com", "roles" => ["member"]})
+        |> render_submit()
+
+      assert html =~ "Invitation sent to New@Example.com"
+      assert html =~ "new@example.com"
+      refute has_element?(lv, "#no_invitations")
+    end
+
+    test "rejects a bad address and someone already in", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      member = add(workspace, ["member"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+
+      assert lv
+             |> form("#invite_form", %{"email" => "nope@", "roles" => ["member"]})
+             |> render_submit() =~
+               "valid email"
+
+      assert lv
+             |> form("#invite_form", %{"email" => member.email, "roles" => ["member"]})
+             |> render_submit() =~
+               "already in this workspace"
+
+      assert lv
+             |> form("#invite_form")
+             |> render_submit(%{"email" => "a@example.com", "roles" => []}) =~
+               "at least one role"
+    end
+
+    test "resends and revokes", %{conn: conn, owner: owner, scope: scope} do
+      {:ok, invitation} = Invitations.invite(scope, "pending@example.com", ["member"], & &1)
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+
+      assert lv |> element("#invitation_#{invitation.id} button", "Resend") |> render_click() =~
+               "sent again to pending@example.com"
+
+      assert lv |> element("#invitation_#{invitation.id} button", "Revoke") |> render_click() =~
+               "Invitation cancelled."
+
+      refute has_element?(lv, "#invitation_#{invitation.id}")
+      assert has_element?(lv, "#no_invitations")
+    end
+
+    test "an invitation revoked elsewhere is reported", %{conn: conn, owner: owner, scope: scope} do
+      {:ok, invitation} = Invitations.invite(scope, "gone@example.com", ["member"], & &1)
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+      {:ok, _} = Invitations.revoke(scope, invitation.id)
+
+      assert lv |> element("#invitation_#{invitation.id} button", "Revoke") |> render_click() =~
+               "no longer open"
+    end
+
+    test "a manager demoted while the page is open is sent away", %{
+      conn: conn,
+      scope: scope,
+      workspace: workspace
+    } do
+      admin = add(workspace, ["admin"])
+      {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/team-co/invitations")
+
+      {:ok, _} = Members.change_roles(scope, admin.id, ["viewer"])
+
+      {path, _flash} = assert_redirect(lv)
+      refute path =~ "/invitations"
+    end
+  end
+end

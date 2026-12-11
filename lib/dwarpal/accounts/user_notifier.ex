@@ -73,6 +73,25 @@ defmodule Dwarpal.Accounts.UserNotifier do
     """)
   end
 
+  @doc "Invites someone to a workspace (IN-01)."
+  def deliver_invitation(email, workspace, inviter, url, expires_at) do
+    who = if inviter, do: "#{greeting(inviter)} has", else: "You have been"
+    by = if inviter, do: "", else: " by the workspace"
+
+    deliver(email, "You are invited to #{workspace.name}", """
+    Hi,
+
+    #{who} invited#{by} you to join #{workspace.name}.
+
+    Accept the invitation by visiting the link below:
+
+    #{url}
+
+    The invitation is for #{email} and expires on #{Calendar.strftime(expires_at, "%d %b %Y")}.
+    If you were not expecting it, ignore this message.
+    """)
+  end
+
   defp greeting(%{name: name}) when is_binary(name) and name != "", do: name
   defp greeting(%{email: email}), do: email
 

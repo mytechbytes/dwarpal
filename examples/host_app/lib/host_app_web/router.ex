@@ -64,6 +64,8 @@ defmodule HostAppWeb.Router do
       ] do
       live "/", WorkspaceLive.Dashboard, :show
       live "/settings", WorkspaceLive.Settings, :edit
+      live "/members", WorkspaceLive.Members, :index
+      live "/invitations", WorkspaceLive.Invitations, :index
     end
   end
 
@@ -72,6 +74,10 @@ defmodule HostAppWeb.Router do
 
     get "/auth/:provider", UserOAuthController, :request
     get "/auth/:provider/callback", UserOAuthController, :callback
+
+    get "/invitations/:token", InvitationController, :show
+    post "/invitations/:token/accept", InvitationController, :accept
+    post "/invitations/:token/register", InvitationController, :register
 
     post "/users/log-in", UserSessionController, :create
     delete "/users/log-out", UserSessionController, :delete

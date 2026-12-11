@@ -12,6 +12,13 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
           You are {Enum.join(@current_scope.membership.roles, ", ")} here.
         </:subtitle>
         <:actions>
+          <.link
+            navigate={Workspaces.path(@current_scope.workspace, "/members")}
+            id="members_link"
+            class="btn btn-soft"
+          >
+            Members
+          </.link>
           <.can scope={@current_scope} permission="settings:edit">
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/settings")}
