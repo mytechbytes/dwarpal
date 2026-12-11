@@ -1,0 +1,85 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="mx-auto max-w-sm" id="invitation">
+    <%= case @state do %>
+      <% :not_found -> %>
+        <.header class="text-center">
+          {gettext("Invitation not found")}
+          <:subtitle>{gettext("The link is wrong or no longer works.")}</:subtitle>
+        </.header>
+      <% closed when closed in [:expired, :revoked, :accepted] -> %>
+        <.header class="text-center">
+          {gettext("This invitation is no longer open")}
+          <:subtitle>
+            <span id="invitation_closed">{closed_text(closed)}</span>
+          </:subtitle>
+        </.header>
+      <% open -> %>
+        <.header class="text-center">
+          {gettext("Join %{workspace}", workspace: @invitation.workspace.name)}
+          <:subtitle>
+            {gettext("Invitation for")} <strong>{@invitation.email}</strong>, {gettext(
+              "as %{roles}.",
+              roles: Enum.join(@invitation.roles, ", ")
+            )}
+          </:subtitle>
+        </.header>
+
+        <%= case open do %>
+          <% :can_accept -> %>
+            <.form for={%{}} action={~p"/invitations/#{@token}/accept"} id="accept_form">
+              <.button class="btn btn-primary w-full">{gettext("Accept invitation")}</.button>
+            </.form>
+          <% :wrong_account -> %>
+            <p id="wrong_account" class="alert alert-warning">
+              {gettext(
+                "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address.",
+                current: @current_scope.user.email,
+                invited: @invitation.email
+              )}
+            </p>
+            <.link href={~p"/users/log-out"} method="delete" class="btn btn-soft w-full">
+              {gettext("Log out")}
+            </.link>
+          <% :unverified -> %>
+            <p id="unverified" class="alert alert-warning">
+              {gettext("Confirm your email address, then come back to this link.")}
+            </p>
+          <% :visitor_has_account -> %>
+            <p class="mb-4">{gettext("You already have an account. Log in to accept.")}</p>
+            <.link id="login_to_accept" href={~p"/users/log-in"} class="btn btn-primary w-full">
+              {gettext("Log in")}
+            </.link>
+            <@@WEB_MODULE@@.AuthComponents.provider_buttons providers={@providers} />
+          <% :visitor_new -> %>
+            <.form
+              for={@form}
+              action={~p"/invitations/#{@token}/register"}
+              id="invitation_register_form"
+            >
+              <.input
+                field={@form[:name]}
+                type="text"
+                label={gettext("Your name")}
+                autocomplete="name"
+              />
+              <.input
+                field={@form[:password]}
+                type="password"
+                label={gettext("Choose a password")}
+                autocomplete="new-password"
+                required
+              />
+              <.button class="btn btn-primary w-full">
+                {gettext("Create account and join")}
+              </.button>
+            </.form>
+            <p class="mt-4 text-sm text-base-content/70">
+              {gettext("Prefer a social account? Sign in with one that uses %{email}.",
+                email: @invitation.email
+              )}
+            </p>
+            <@@WEB_MODULE@@.AuthComponents.provider_buttons providers={@providers} />
+        <% end %>
+    <% end %>
+  </div>
+</Layouts.app>

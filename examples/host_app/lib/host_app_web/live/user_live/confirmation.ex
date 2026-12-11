@@ -7,11 +7,11 @@ defmodule HostAppWeb.UserLive.Confirmation do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">Confirm your account</.header>
+        <.header class="text-center">{gettext("Confirm your account")}</.header>
 
         <%!-- Confirming needs a click, so mail scanners cannot use up the link. --%>
         <.button id="confirm_button" phx-click="confirm" class="btn btn-primary w-full">
-          Confirm my account
+          {gettext("Confirm my account")}
         </.button>
       </div>
     </Layouts.app>
@@ -31,13 +31,13 @@ defmodule HostAppWeb.UserLive.Confirmation do
       {:ok, _user} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Your account was confirmed.")
+         |> put_flash(:info, gettext("Your account was confirmed."))
          |> push_navigate(to: ~p"/users/log-in")}
 
       :error ->
         {:noreply,
          socket
-         |> put_flash(:error, "The confirmation link is invalid or it has expired.")
+         |> put_flash(:error, gettext("The confirmation link is invalid or it has expired."))
          |> redirect(to: ~p"/")}
     end
   end

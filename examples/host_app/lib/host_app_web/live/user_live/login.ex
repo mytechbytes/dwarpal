@@ -8,22 +8,21 @@ defmodule HostAppWeb.UserLive.Login do
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm space-y-4">
         <.header class="text-center">
-          Log in
+          {gettext("Log in")}
           <:subtitle>
-            Don't have an account?
+            {gettext("Don't have an account?")}
             <.link navigate={~p"/users/register"} class="font-semibold text-brand hover:underline">
-              Sign up
+              {gettext("Sign up")}
             </.link>
-            for an account now.
           </:subtitle>
         </.header>
 
         <.form :let={f} for={@form} id="login_form_password" action={~p"/users/log-in"}>
           <.input
-            readonly={!!@current_scope}
+            readonly={!!(@current_scope && @current_scope.user)}
             field={f[:email]}
             type="email"
-            label="Email"
+            label={gettext("Email")}
             autocomplete="username"
             spellcheck="false"
             required
@@ -32,31 +31,33 @@ defmodule HostAppWeb.UserLive.Login do
           <.input
             field={@form[:password]}
             type="password"
-            label="Password"
+            label={gettext("Password")}
             autocomplete="current-password"
             spellcheck="false"
           />
-          <.input field={f[:remember_me]} type="checkbox" label="Keep me logged in" />
-          <.button class="btn btn-primary w-full">Log in</.button>
+          <.input field={f[:remember_me]} type="checkbox" label={gettext("Keep me logged in")} />
+          <.button class="btn btn-primary w-full">{gettext("Log in")}</.button>
           <p class="mt-2 text-sm">
             <.link navigate={~p"/users/reset-password"} class="hover:underline">
-              Forgot your password?
+              {gettext("Forgot your password?")}
             </.link>
           </p>
         </.form>
 
-        <div class="divider">or</div>
+        <div class="divider">{gettext("or")}</div>
 
         <.form for={@form} id="login_form_magic" phx-submit="submit_magic">
           <.input
             field={@form[:email]}
             type="email"
-            label="Email"
+            label={gettext("Email")}
             autocomplete="username"
             spellcheck="false"
             required
           />
-          <.button class="btn btn-primary btn-soft w-full">Email me a login link</.button>
+          <.button class="btn btn-primary btn-soft w-full">
+            {gettext("Email me a login link")}
+          </.button>
         </.form>
 
         <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
@@ -87,13 +88,19 @@ defmodule HostAppWeb.UserLive.Login do
          socket
          |> put_flash(
            :info,
-           "If your email is in our system, you will receive instructions for logging in shortly."
+           gettext(
+             "If your email is in our system, you will receive instructions for logging in shortly."
+           )
          )
          |> push_navigate(to: ~p"/users/log-in")}
 
       {:error, {:rate_limited, seconds}} ->
         {:noreply,
-         put_flash(socket, :error, "Too many requests. Try again in #{seconds} seconds.")}
+         put_flash(
+           socket,
+           :error,
+           gettext("Too many requests. Try again in %{seconds} seconds.", seconds: seconds)
+         )}
     end
   end
 end

@@ -10,6 +10,7 @@ defmodule Dwarpal.Audit do
   | `user.sign_in_failed` | a wrong password, or a locked account |
   | `user.locked` | too many failed passwords |
   | `user.password_changed`, `user.password_reset` | |
+  | `user.session_revoked` | the user signed out one of their devices |
   | `user.email_changed` | |
   | `workspace.updated` | settings changed |
   | `member.roles_changed`, `member.removed`, `member.left` | |

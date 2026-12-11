@@ -11,17 +11,24 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Workspace settings
-        <:subtitle>Changing the URL name keeps the old address working.</:subtitle>
+        {gettext("Workspace settings")}
+        <:subtitle>{gettext("Changing the URL name keeps the old address working.")}</:subtitle>
       </.header>
 
       <.form for={@form} id="workspace_settings_form" phx-change="validate" phx-submit="save">
-        <.input field={@form[:name]} type="text" label="Name" required />
-        <.input field={@form[:slug]} type="text" label="URL name" required />
-        <.input field={@form[:logo_url]} type="url" label="Logo URL" />
-        <.input field={@form[:locale]} type="select" label="Language" options={@locales} />
-        <.input field={@form[:time_zone]} type="text" label="Time zone" />
-        <.button phx-disable-with="Saving..." class="btn btn-primary">Save settings</.button>
+        <.input field={@form[:name]} type="text" label={gettext("Name")} required />
+        <.input field={@form[:slug]} type="text" label={gettext("URL name")} required />
+        <.input field={@form[:logo_url]} type="url" label={gettext("Logo URL")} />
+        <.input
+          field={@form[:locale]}
+          type="select"
+          label={gettext("Language")}
+          options={@locales}
+        />
+        <.input field={@form[:time_zone]} type="text" label={gettext("Time zone")} />
+        <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+          {gettext("Save settings")}
+        </.button>
       </.form>
     </Layouts.app>
     """
@@ -30,7 +37,7 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(locales: Dwarpal.Config.get([:profile, :locales]))
+     |> assign(locales: locale_options())
      |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
   end
 
@@ -49,14 +56,24 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
         # The slug may have changed, so go to the workspace's new address.
         {:noreply,
          socket
-         |> put_flash(:info, "Settings saved.")
+         |> put_flash(:info, gettext("Settings saved."))
          |> push_navigate(to: Workspaces.path(workspace, "/settings"))}
 
       {:error, :forbidden} ->
-        {:noreply, put_flash(socket, :error, "You do not have access to change these settings.")}
+        {:noreply,
+         put_flash(socket, :error, gettext("You do not have access to change these settings."))}
 
       {:error, changeset} ->
         {:noreply, assign_form(socket, changeset)}
+    end
+  end
+
+  # How each language is named in its own language.
+  @locale_names %{"en" => "English", "hi" => "हिन्दी"}
+
+  defp locale_options do
+    for locale <- Dwarpal.Config.get([:profile, :locales]) do
+      {Map.get(@locale_names, Dwarpal.Locale.language(locale), locale), locale}
     end
   end
 

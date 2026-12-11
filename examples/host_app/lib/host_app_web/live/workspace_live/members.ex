@@ -7,7 +7,7 @@ defmodule HostAppWeb.WorkspaceLive.Members do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Members
+        {gettext("Members")}
         <:subtitle>{@current_scope.workspace.name}</:subtitle>
         <:actions>
           <.can scope={@current_scope} permission="members:manage">
@@ -16,16 +16,23 @@ defmodule HostAppWeb.WorkspaceLive.Members do
               id="invitations_link"
               class="btn btn-primary"
             >
-              Invite people
+              {gettext("Invite people")}
             </.link>
           </.can>
+          <.link
+            navigate={Workspaces.path(@current_scope.workspace, "/roles")}
+            id="roles_link"
+            class="btn btn-soft"
+          >
+            {gettext("Roles")}
+          </.link>
           <button
             id="leave_workspace"
             phx-click="leave"
-            data-confirm="Leave this workspace?"
+            data-confirm={gettext("Leave this workspace?")}
             class="btn btn-soft"
           >
-            Leave workspace
+            {gettext("Leave workspace")}
           </button>
         </:actions>
       </.header>
@@ -41,7 +48,7 @@ defmodule HostAppWeb.WorkspaceLive.Members do
               <p class="font-semibold">{member.user.name || member.user.email}</p>
               <p class="text-sm text-base-content/70">{member.user.email}</p>
               <p class="mt-1 text-sm">
-                <span :for={role <- member.roles} class="badge badge-sm mr-1">{role}</span>
+                <.badge :for={role <- member.roles} class="mr-1">{role}</.badge>
               </p>
             </div>
 
@@ -52,15 +59,15 @@ defmodule HostAppWeb.WorkspaceLive.Members do
                   phx-value-user-id={member.user_id}
                   class="btn btn-sm btn-soft"
                 >
-                  Change roles
+                  {gettext("Change roles")}
                 </button>
                 <button
                   phx-click="remove"
                   phx-value-user-id={member.user_id}
-                  data-confirm={"Remove #{member.user.email}?"}
+                  data-confirm={gettext("Remove %{email}?", email: member.user.email)}
                   class="btn btn-sm btn-soft btn-error"
                 >
-                  Remove
+                  {gettext("Remove")}
                 </button>
               </div>
             </.can>
@@ -85,8 +92,10 @@ defmodule HostAppWeb.WorkspaceLive.Members do
               {role.name}
             </label>
             <div>
-              <.button class="btn btn-sm btn-primary">Save roles</.button>
-              <button type="button" phx-click="cancel" class="btn btn-sm btn-ghost">Cancel</button>
+              <.button class="btn btn-sm btn-primary">{gettext("Save roles")}</.button>
+              <button type="button" phx-click="cancel" class="btn btn-sm btn-ghost">
+                {gettext("Cancel")}
+              </button>
             </div>
           </form>
         </li>
@@ -107,7 +116,8 @@ defmodule HostAppWeb.WorkspaceLive.Members do
   def handle_event("save_roles", %{"user_id" => user_id} = params, socket) do
     case Members.change_roles(socket.assigns.current_scope, user_id, params["roles"] || []) do
       {:ok, _member} ->
-        {:noreply, socket |> put_flash(:info, "Roles saved.") |> assign(editing: nil) |> load()}
+        {:noreply,
+         socket |> put_flash(:info, gettext("Roles saved.")) |> assign(editing: nil) |> load()}
 
       {:error, reason} ->
         {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
@@ -116,8 +126,11 @@ defmodule HostAppWeb.WorkspaceLive.Members do
 
   def handle_event("remove", %{"user-id" => user_id}, socket) do
     case Members.remove(socket.assigns.current_scope, user_id) do
-      {:ok, _member} -> {:noreply, socket |> put_flash(:info, "Member removed.") |> load()}
-      {:error, reason} -> {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
+      {:ok, _member} ->
+        {:noreply, socket |> put_flash(:info, gettext("Member removed.")) |> load()}
+
+      {:error, reason} ->
+        {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
     end
   end
 
@@ -127,7 +140,7 @@ defmodule HostAppWeb.WorkspaceLive.Members do
         # The page is told through PubSub too; this just gets there first.
         {:noreply,
          socket
-         |> put_flash(:info, "You left the workspace.")
+         |> put_flash(:info, gettext("You left the workspace."))
          |> push_navigate(to: ~p"/workspaces")}
 
       {:error, reason} ->
@@ -147,11 +160,11 @@ defmodule HostAppWeb.WorkspaceLive.Members do
     assign(socket, members: Members.list(scope), roles: roles)
   end
 
-  defp message(:last_owner), do: "A workspace needs at least one owner."
-  defp message(:forbidden), do: "You cannot do that."
-  defp message(:roles_required), do: "Pick at least one role."
-  defp message(:personal_workspace), do: "You cannot leave your personal workspace."
-  defp message(:cannot_remove_self), do: "Use Leave workspace to remove yourself."
-  defp message(:not_found), do: "That member is no longer in the workspace."
-  defp message(_), do: "That did not work."
+  defp message(:last_owner), do: gettext("A workspace needs at least one owner.")
+  defp message(:forbidden), do: gettext("You cannot do that.")
+  defp message(:roles_required), do: gettext("Pick at least one role.")
+  defp message(:personal_workspace), do: gettext("You cannot leave your personal workspace.")
+  defp message(:cannot_remove_self), do: gettext("Use Leave workspace to remove yourself.")
+  defp message(:not_found), do: gettext("That member is no longer in the workspace.")
+  defp message(_), do: gettext("That did not work.")
 end

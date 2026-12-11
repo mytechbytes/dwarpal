@@ -30,6 +30,21 @@ defmodule Dwarpal.Permissions do
   def subset?(:all, _allowed), do: false
   def subset?(permissions, allowed), do: MapSet.subset?(permissions, allowed)
 
+  @doc """
+  The workspace roles with what each grants, in config order, for a page that
+  explains them: `[%{name: "owner", permissions: :all}, %{name: "viewer", permissions: ["invoice:read"]}]`.
+  Permission lists are sorted.
+  """
+  @spec describe() :: [%{name: String.t(), permissions: :all | [String.t()]}]
+  def describe do
+    for {name, permissions} <- Dwarpal.Config.get(:roles) do
+      %{
+        name: Atom.to_string(name),
+        permissions: if(permissions == :all, do: :all, else: Enum.sort(permissions))
+      }
+    end
+  end
+
   @doc "The workspace role names defined in config."
   @spec role_names() :: [String.t()]
   def role_names, do: names(:roles)

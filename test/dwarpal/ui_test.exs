@@ -1,0 +1,191 @@
+defmodule Dwarpal.UITest do
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureIO
+
+  alias Dwarpal.UI
+  alias Mix.Tasks.Dwarpal.Gen.Ui, as: GenUi
+
+  @names %{app: :shop, app_module: "Shop", web_module: "ShopWeb"}
+
+  describe "templates" do
+    test "match the files they are made from" do
+      for entry <- UI.entries() do
+        template = Path.join(UI.template_root(), entry.template)
+
+        assert File.exists?(template),
+               "missing template #{entry.template}; run `mix run --no-start scripts/sync_ui.exs`"
+
+        assert File.read!(template) == UI.to_template(entry, File.read!(entry.source)),
+               "#{entry.template} is out of date; run `mix run --no-start scripts/sync_ui.exs`"
+      end
+    end
+
+    test "hold no name of the sample app" do
+      for entry <- UI.entries(), entry.template != "app/emails.ex" do
+        text = File.read!(Path.join(UI.template_root(), entry.template))
+        refute text =~ "HostApp", "#{entry.template} still names HostApp"
+        refute text =~ "host_app", "#{entry.template} still names host_app"
+      end
+    end
+
+    test "every screen file is listed, so none is forgotten" do
+      listed =
+        for %{group: g, source: s} <- UI.entries([:screens, :components]), g != nil do
+          Path.relative_to(s, "examples/host_app/lib/host_app_web")
+        end
+
+      # Files that belong to the sample app only.
+      sample_only = ~w(
+        components/core_components.ex components/layouts.ex components/layouts/root.html.heex
+        controllers/error_html.ex controllers/error_json.ex controllers/page_controller.ex
+        controllers/page_html.ex controllers/page_html/home.html.heex
+        live/invoice_live/index.ex live/report_live/index.ex
+        endpoint.ex gettext.ex router.ex telemetry.ex
+      )
+
+      root = "examples/host_app/lib/host_app_web"
+
+      on_disk =
+        root
+        |> Path.join("**/*.{ex,heex}")
+        |> Path.wildcard()
+        |> Enum.map(&Path.relative_to(&1, root))
+
+      assert Enum.sort(on_disk -- (listed ++ sample_only)) == [],
+             "files in the sample app that are neither templates nor sample-only"
+    end
+
+    test "to_template and render turn names both ways" do
+      entry = %{template: "web/x.ex"}
+
+      text =
+        "defmodule HostAppWeb.A do\n  alias HostApp.B\n  # lib/host_app_web/a.ex, :host_app\nend\n"
+
+      template = UI.to_template(entry, text)
+
+      assert template =~ "@@WEB_MODULE@@.A"
+
+      assert UI.render(template, %{
+               app: :host_app,
+               app_module: "HostApp",
+               web_module: "HostAppWeb"
+             }) == text
+
+      assert UI.render(template, @names) =~ "defmodule ShopWeb.A"
+      assert UI.render(template, @names) =~ "alias Shop.B"
+      assert UI.render(template, @names) =~ "lib/shop_web/a.ex, :shop"
+    end
+  end
+
+  describe "mix dwarpal.gen.ui" do
+    setup do
+      dir = Path.join(System.tmp_dir!(), "dwarpal_ui_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(dir) end)
+      %{dir: dir}
+    end
+
+    defp run_in(dir, args) do
+      capture_io(fn ->
+        File.cd!(dir, fn ->
+          Mix.shell(Mix.Shell.IO)
+          GenUi.run(args)
+        end)
+      end)
+    end
+
+    test "writes every file with your names", %{dir: dir} do
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
+
+      assert File.exists?(Path.join(dir, "lib/shop_web/live/user_live/login.ex"))
+      assert File.exists?(Path.join(dir, "lib/shop_web/dwarpal_router.ex"))
+      assert File.exists?(Path.join(dir, "lib/shop/emails.ex"))
+      assert File.exists?(Path.join(dir, "priv/gettext/hi/LC_MESSAGES/default.po"))
+      assert output =~ "file(s) written"
+      assert output =~ "import ShopWeb.DwarpalRouter"
+
+      login = File.read!(Path.join(dir, "lib/shop_web/live/user_live/login.ex"))
+      assert login =~ "defmodule ShopWeb.UserLive.Login"
+      assert login =~ "ShopWeb.AuthComponents.provider_buttons"
+    end
+
+    test "leaves no placeholder and no sample name, and every file parses", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
+
+      for file <- Path.wildcard(Path.join(dir, "**/*")), File.regular?(file) do
+        text = File.read!(file)
+        refute text =~ "@@", "placeholder left in #{file}"
+
+        unless file =~ "emails" do
+          refute text =~ "HostApp", "sample name in #{file}"
+          refute text =~ "host_app", "sample name in #{file}"
+        end
+
+        if String.ends_with?(file, ".ex"), do: Code.string_to_quoted!(text, file: file)
+      end
+    end
+
+    test "never overwrites a file you edited, unless forced", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"])
+      login = Path.join(dir, "lib/shop_web/live/user_live/login.ex")
+      File.write!(login, "# mine\n")
+
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"])
+      assert File.read!(login) == "# mine\n"
+      assert output =~ "left alone"
+      assert output =~ "skipped"
+
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens", "--force"])
+      assert File.read!(login) =~ "defmodule ShopWeb.UserLive.Login"
+      assert output =~ "overwritten lib/shop_web/live/user_live/login.ex"
+    end
+
+    test "--only limits what is copied", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "components,gettext"])
+
+      assert File.exists?(Path.join(dir, "lib/shop_web/components/ui_components.ex"))
+      assert File.exists?(Path.join(dir, "priv/gettext/default.pot"))
+      refute File.exists?(Path.join(dir, "lib/shop_web/live"))
+      refute File.exists?(Path.join(dir, "lib/shop"))
+    end
+
+    test "--only rejects an unknown group", %{dir: dir} do
+      assert_raise Mix.Error, ~r/Unknown group "pages"/, fn ->
+        run_in(dir, ["--only", "pages"])
+      end
+    end
+
+    test "names come from the Mix project by default" do
+      names = GenUi.names([])
+      assert names.app_module == "Dwarpal"
+      assert names.web_module == "DwarpalWeb"
+      assert GenUi.names(app: "Acme").web_module == "AcmeWeb"
+    end
+
+    test "the generated emails module renders in both languages", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "emails"])
+
+      # Stands in for the backend of the host's own Gettext module.
+      Code.compile_string("""
+      defmodule ShopWeb.Gettext do
+        use Gettext.Backend, otp_app: :dwarpal
+      end
+      """)
+
+      [{module, _}] = Code.compile_file(Path.join(dir, "lib/shop/emails.ex"))
+      assert module == Shop.Emails
+
+      {subject, text} =
+        module.render(:reset_password, %{locale: "en-IN", name: "Asha", url: "https://x.test"})
+
+      assert subject == "Reset your password"
+      assert text =~ "https://x.test"
+
+      {subject, _text} =
+        module.render(:reset_password, %{locale: "hi-IN", name: "Asha", url: "https://x.test"})
+
+      assert subject =~ ~r/\p{Devanagari}/u
+    end
+  end
+end

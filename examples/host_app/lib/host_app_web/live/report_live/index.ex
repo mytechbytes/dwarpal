@@ -5,11 +5,11 @@ defmodule HostAppWeb.ReportLive.Index do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Reports
+        {gettext("Reports")}
         <:subtitle>{@current_scope.workspace.name}</:subtitle>
       </.header>
       <p id="reports_page" class="text-base-content/70">
-        Reports are on for this workspace.
+        {gettext("Reports are on for this workspace.")}
       </p>
     </Layouts.app>
     """

@@ -7,14 +7,14 @@ defmodule HostAppWeb.UserLive.MagicLink do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">Welcome {@email}</.header>
+        <.header class="text-center">{gettext("Welcome %{email}", email: @email)}</.header>
 
         <%!-- A button, not an automatic sign-in: mail scanners that open links
               would otherwise use up the single-use link. --%>
         <.form for={@form} id="magic_link_form" action={~p"/users/log-in"}>
           <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
-          <.input field={@form[:remember_me]} type="checkbox" label="Keep me logged in" />
-          <.button class="btn btn-primary w-full">Log in</.button>
+          <.input field={@form[:remember_me]} type="checkbox" label={gettext("Keep me logged in")} />
+          <.button class="btn btn-primary w-full">{gettext("Log in")}</.button>
         </.form>
       </div>
     </Layouts.app>
@@ -27,7 +27,7 @@ defmodule HostAppWeb.UserLive.MagicLink do
     else
       {:ok,
        socket
-       |> put_flash(:error, "The link is invalid or it has expired.")
+       |> put_flash(:error, gettext("The link is invalid or it has expired."))
        |> push_navigate(to: ~p"/users/log-in")}
     end
   end

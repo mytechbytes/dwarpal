@@ -1,0 +1,147 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/dwarpal/email/default.ex:81
+#, elixir-autogen, elixir-format
+msgid "%{inviter} has invited you to join %{workspace}."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:94
+#, elixir-autogen, elixir-format
+msgid "Accept the invitation by visiting the link below:"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:58
+#, elixir-autogen, elixir-format
+msgid "Confirm this address as the new email for your account:"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:16
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:55
+#, elixir-autogen, elixir-format
+msgid "Confirm your new email address"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:65
+#, elixir-autogen, elixir-format
+msgid "Email change requested"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:121
+#, elixir-autogen, elixir-format
+msgid "Hi %{name},"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:92
+#, elixir-autogen, elixir-format
+msgid "Hi,"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:114
+#, elixir-autogen, elixir-format
+msgid "If that was you, wait and try again, or sign in with an email link. If it was not you, reset your password so only you can sign in."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:73
+#, elixir-autogen, elixir-format
+msgid "If this was not you, change your password now."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:60
+#, elixir-autogen, elixir-format
+msgid "If you did not ask for this change, ignore this message."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:47
+#, elixir-autogen, elixir-format
+msgid "If you did not ask for this, ignore this message. Your password stays the same."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:101
+#, elixir-autogen, elixir-format
+msgid "If you were not expecting it, ignore this message."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:106
+#, elixir-autogen, elixir-format
+msgid "Password sign-in paused"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:19
+#, elixir-autogen, elixir-format
+msgid "Please confirm your email address by visiting the link below:"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:42
+#, elixir-autogen, elixir-format
+msgid "Reset your password"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:45
+#, elixir-autogen, elixir-format
+msgid "Reset your password by visiting the link below:"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:68
+#, elixir-autogen, elixir-format
+msgid "Someone asked to change the email on your account to %{email}."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:109
+#, elixir-autogen, elixir-format
+msgid "Someone entered the wrong password for your account several times, so signing in with a password is paused for %{minutes} minutes."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:72
+#, elixir-autogen, elixir-format
+msgid "The change only happens after that address is confirmed."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:96
+#, elixir-autogen, elixir-format
+msgid "The invitation is for %{email} and expires on %{date}."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:34
+#, elixir-autogen, elixir-format
+msgid "The link works once and expires soon. If you did not ask for it, ignore this message."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:21
+#, elixir-autogen, elixir-format
+msgid "This link works once. If you did not create an account, ignore this message."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:32
+#, elixir-autogen, elixir-format
+msgid "Use the link below to sign in:"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:90
+#, elixir-autogen, elixir-format
+msgid "You are invited to %{workspace}"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:86
+#, elixir-autogen, elixir-format
+msgid "You have been invited by the workspace to join %{workspace}."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:29
+#, elixir-autogen, elixir-format
+msgid "Your sign-in link"
+msgstr ""

@@ -4,7 +4,55 @@ Identity, workspaces (tenants), roles and data isolation for Phoenix 1.8 apps.
 Dwarpal owns who the user is, which workspace they are in and what they may
 do. Each app keeps its own business logic.
 
-> Status: early development (Phase 0, foundation). Not yet published to Hex.
+> Status: early development. Not yet published to Hex.
+
+## Install
+
+In a Phoenix 1.8 app that uses Ecto and Swoosh:
+
+```bash
+mix igniter.install dwarpal
+mix ecto.migrate
+```
+
+The installer shows a diff before it writes anything. It sets `config :dwarpal`,
+copies the migrations, patches your router and copies the screens. Run it
+again at any time: what is already in place is left alone. Dwarpal replaces
+`mix phx.gen.auth`, so remove that code first.
+
+Without Igniter, run the steps one by one:
+
+```bash
+mix dwarpal.gen.migrations   # database tables
+mix dwarpal.gen.ui           # screens, components, translations, emails
+```
+
+then add `import MyAppWeb.DwarpalRouter` and `dwarpal_routes()` to your router
+(see the comments in `lib/my_app_web/dwarpal_router.ex`).
+
+## Screens
+
+`mix dwarpal.gen.ui` copies sign in, register, magic link, password reset,
+email verification, the workspace picker, workspace settings, members,
+invitations, roles, apps, your sessions and your profile into your app. After
+that the code is yours. A file that already exists is never overwritten unless
+you pass `--force`; `--only screens,components,gettext,emails` limits what is
+copied.
+
+- **Components:** button, input, select, checkbox, dialog, dropdown menu,
+  toast, table, badge, avatar, card and tabs, with dark mode.
+- **Theming:** everything is styled with daisyUI classes that read CSS
+  variables such as `--color-primary`. Set them in `assets/css/app.css` to
+  restyle the screens without editing a component.
+- **Languages:** English and Hindi through Gettext. Add a language with
+  `mix gettext.merge priv/gettext --locale xx`, and list it under
+  `config :dwarpal, profile: [locales: [...]]`. The Hindi text is a first
+  draft: have a native speaker review it before you ship.
+- **Accessibility:** every screen is checked with axe-core in light and dark
+  themes, in both languages, on every change (`scripts/a11y`).
+- **Emails:** set `config :dwarpal, email: [templates: MyApp.Emails]` to your
+  own copy of the wording (`Dwarpal.Email.Templates`), with an optional HTML
+  body.
 
 ## Development
 
@@ -16,6 +64,18 @@ mix deps.get
 mix test               # creates the test database if needed
 mix coveralls          # fails below 90% line coverage
 ```
+
+The screens come from `examples/host_app`, which is built and tested like any
+Phoenix app. After you change a screen or a translation there, refresh the
+templates the generator copies from:
+
+```bash
+mix run --no-start scripts/sync_ui.exs
+```
+
+`mix test` fails while they are out of date, and
+`scripts/verify_generated_ui.sh` regenerates the screens into a renamed copy of
+the sample app and runs its tests.
 
 The test database connection can be changed with `DWARPAL_DB_HOST`,
 `DWARPAL_DB_PORT`, `DWARPAL_DB_USER` and `DWARPAL_DB_PASSWORD`.

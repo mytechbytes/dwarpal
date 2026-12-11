@@ -1,0 +1,124 @@
+defmodule Dwarpal.EmailTemplatesTest do
+  use Dwarpal.DataCase, async: false
+
+  import Dwarpal.ConfigHelpers
+  import Dwarpal.TestHelpers
+
+  alias Dwarpal.Accounts
+  alias Dwarpal.Accounts.UserNotifier
+  alias Dwarpal.Email.Default
+
+  defp assigns(extra \\ %{}),
+    do: Map.merge(%{locale: "en-IN", name: "Asha", url: "https://x.test/t"}, extra)
+
+  test "every kind renders in English with its link" do
+    for kind <- [:confirmation, :magic_link, :reset_password, :change_email_instructions] do
+      {subject, text} = Default.render(kind, assigns())
+      assert subject != ""
+      assert text =~ "Hi Asha,"
+      assert text =~ "https://x.test/t"
+    end
+
+    {subject, text} = Default.render(:change_email_notice, assigns(%{new_email: "new@x.test"}))
+    assert subject == "Email change requested"
+    assert text =~ "new@x.test"
+
+    {subject, text} = Default.render(:lockout, assigns(%{minutes: 15}))
+    assert subject == "Password sign-in paused"
+    assert text =~ "15 minutes"
+  end
+
+  test "every kind renders in Hindi with no English left over" do
+    for {kind, extra} <- [
+          confirmation: %{},
+          magic_link: %{},
+          reset_password: %{},
+          change_email_instructions: %{},
+          change_email_notice: %{new_email: "new@x.test"},
+          lockout: %{minutes: 15}
+        ] do
+      {subject, text} = Default.render(kind, assigns(Map.put(extra, :locale, "hi-IN")))
+      assert subject =~ ~r/\p{Devanagari}/u
+      assert text =~ "नमस्ते Asha,"
+      refute text =~ "ignore this message"
+    end
+  end
+
+  test "the invitation names the workspace and who invited, in both languages" do
+    base = %{
+      url: "https://x.test/i",
+      workspace: "Acme",
+      inviter: "Asha",
+      email: "bo@x.test",
+      expires_at: ~U[2026-12-31 10:00:00Z]
+    }
+
+    {subject, text} = Default.render(:invitation, Map.put(base, :locale, "en-IN"))
+    assert subject == "You are invited to Acme"
+    assert text =~ "Asha has invited you to join Acme."
+    assert text =~ "31 Dec 2026"
+
+    {subject, text} =
+      Default.render(:invitation, base |> Map.put(:inviter, nil) |> Map.put(:locale, "en-IN"))
+
+    assert subject == "You are invited to Acme"
+    assert text =~ "invited by the workspace"
+
+    {subject, text} = Default.render(:invitation, Map.put(base, :locale, "hi-IN"))
+    assert subject =~ "Acme"
+    assert subject =~ ~r/\p{Devanagari}/u
+    assert text =~ "Asha ने आपको Acme"
+  end
+
+  test "an unknown locale falls back to English" do
+    {subject, _} = Default.render(:reset_password, assigns(%{locale: "xx"}))
+    assert subject == "Reset your password"
+  end
+
+  describe "through the notifier" do
+    setup do
+      put_config(email: [from: {"Acme", "no-reply@x.test"}])
+      :ok
+    end
+
+    test "uses the saved locale of the user" do
+      user = confirmed_user_fixture()
+      {:ok, user} = Accounts.update_user_profile(user, %{locale: "hi-IN"})
+
+      assert {:ok, email} =
+               UserNotifier.deliver_reset_password_instructions(user, "https://x.test")
+
+      assert email.subject == "अपना पासवर्ड रीसेट करें"
+      assert email.text_body =~ "https://x.test"
+      assert email.html_body == nil
+    end
+
+    test "sends the HTML body of a custom templates module" do
+      put_config(email: [from: {"Acme", "no-reply@x.test"}, templates: Dwarpal.TestTemplates])
+      user = confirmed_user_fixture()
+
+      assert {:ok, email} = UserNotifier.deliver_magic_link_instructions(user, "https://x.test")
+      assert email.subject == "Custom subject"
+      assert email.text_body == "Custom text https://x.test"
+      assert email.html_body == "<p>https://x.test</p>"
+
+      assert {:ok, other} = UserNotifier.deliver_confirmation_instructions(user, "https://x.test")
+      assert other.subject == "Confirm your email address"
+    end
+
+    test "an invitation without an inviter uses the default language" do
+      workspace = %{name: "Acme"}
+
+      assert {:ok, email} =
+               UserNotifier.deliver_invitation(
+                 "bo@x.test",
+                 workspace,
+                 nil,
+                 "https://x.test/i",
+                 ~U[2026-12-31 10:00:00Z]
+               )
+
+      assert email.subject == "You are invited to Acme"
+    end
+  end
+end

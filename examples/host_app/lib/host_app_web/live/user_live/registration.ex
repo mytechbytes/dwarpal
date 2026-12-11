@@ -9,13 +9,12 @@ defmodule HostAppWeb.UserLive.Registration do
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
         <.header class="text-center">
-          Register for an account
+          {gettext("Register for an account")}
           <:subtitle>
-            Already registered?
+            {gettext("Already registered?")}
             <.link navigate={~p"/users/log-in"} class="font-semibold text-brand hover:underline">
-              Log in
+              {gettext("Log in")}
             </.link>
-            to your account now.
           </:subtitle>
         </.header>
 
@@ -23,7 +22,7 @@ defmodule HostAppWeb.UserLive.Registration do
           <.input
             field={@form[:email]}
             type="email"
-            label="Email"
+            label={gettext("Email")}
             autocomplete="username"
             spellcheck="false"
             required
@@ -32,12 +31,12 @@ defmodule HostAppWeb.UserLive.Registration do
           <.input
             field={@form[:password]}
             type="password"
-            label="Password"
+            label={gettext("Password")}
             autocomplete="new-password"
             required
           />
-          <.button phx-disable-with="Creating account..." class="btn btn-primary w-full">
-            Create an account
+          <.button phx-disable-with={gettext("Creating account...")} class="btn btn-primary w-full">
+            {gettext("Create an account")}
           </.button>
         </.form>
 
@@ -64,7 +63,10 @@ defmodule HostAppWeb.UserLive.Registration do
          socket
          |> put_flash(
            :info,
-           "An email was sent to #{user.email}, please follow the link in it to confirm your account."
+           gettext(
+             "An email was sent to %{email}, please follow the link in it to confirm your account.",
+             email: user.email
+           )
          )
          |> push_navigate(to: ~p"/users/log-in")}
 

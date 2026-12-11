@@ -21,7 +21,11 @@ defmodule HostAppWeb.ErrorHTML do
   # An app that the workspace has switched off (AP-02): say which one.
   def render("403.html", %{reason: %Dwarpal.Apps.NotEnabledError{name: name}}) do
     name = name |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
-    "#{name} is not enabled for this workspace. Ask an owner or admin to switch it on."
+
+    gettext(
+      "%{name} is not enabled for this workspace. Ask an owner or admin to switch it on.",
+      name: name
+    )
   end
 
   def render(template, _assigns) do

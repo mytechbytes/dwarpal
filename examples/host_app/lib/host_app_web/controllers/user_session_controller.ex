@@ -10,12 +10,12 @@ defmodule HostAppWeb.UserSessionController do
         Auth.disconnect_sessions(revoked_tokens)
 
         conn
-        |> put_flash(:info, "Welcome back!")
+        |> put_flash(:info, gettext("Welcome back!"))
         |> Auth.log_in_user(user, user_params)
 
       {:error, _} ->
         conn
-        |> put_flash(:error, "The link is invalid or it has expired.")
+        |> put_flash(:error, gettext("The link is invalid or it has expired."))
         |> redirect(to: ~p"/users/log-in")
     end
   end
@@ -26,7 +26,7 @@ defmodule HostAppWeb.UserSessionController do
     case Accounts.authenticate(email, password, ip: Auth.client_ip(conn)) do
       {:ok, user} ->
         conn
-        |> put_flash(:info, "Welcome back!")
+        |> put_flash(:info, gettext("Welcome back!"))
         |> Auth.log_in_user(user, user_params)
 
       {:error, {:rate_limited, seconds}} ->
@@ -39,7 +39,7 @@ defmodule HostAppWeb.UserSessionController do
         # The message does not say whether the email exists or is locked. A
         # locked account is told by email.
         conn
-        |> put_flash(:error, "Invalid email or password")
+        |> put_flash(:error, gettext("Invalid email or password"))
         |> put_flash(:email, String.slice(email, 0, 160))
         |> redirect(to: ~p"/users/log-in")
     end
@@ -47,7 +47,7 @@ defmodule HostAppWeb.UserSessionController do
 
   def delete(conn, params) do
     conn
-    |> put_flash(:info, "Logged out successfully.")
+    |> put_flash(:info, gettext("Logged out successfully."))
     |> Auth.log_out_user(all_devices: params["all"] == "true")
   end
 end

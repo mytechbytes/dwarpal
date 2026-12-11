@@ -170,6 +170,13 @@ defmodule Dwarpal.Config.Schema do
           from: [
             type: {:custom, __MODULE__, :validate_from, []},
             doc: "Sender as `{name, address}`. Required when `:mailer` is set."
+          ],
+          templates: [
+            type: :atom,
+            default: Dwarpal.Email.Default,
+            doc:
+              "A module implementing `Dwarpal.Email.Templates`, to change the wording or add HTML. " <>
+                "The default is plain text in English and Hindi."
           ]
         ]
       ],

@@ -41,7 +41,8 @@ defmodule HostAppWeb.UserLive.SettingsTest do
         )
         |> render_submit()
 
-      assert html =~ "Profile updated."
+      # The page switches to the chosen language at once.
+      assert html =~ "प्रोफ़ाइल अपडेट हो गई।"
       updated = Accounts.get_user!(user.id)
 
       assert {updated.name, updated.locale, updated.time_zone} ==

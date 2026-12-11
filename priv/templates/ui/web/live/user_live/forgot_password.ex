@@ -1,0 +1,70 @@
+defmodule @@WEB_MODULE@@.UserLive.ForgotPassword do
+  use @@WEB_MODULE@@, :live_view
+
+  alias Dwarpal.Accounts
+
+  def render(assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <div class="mx-auto max-w-sm">
+        <.header class="text-center">
+          {gettext("Forgot your password?")}
+          <:subtitle>{gettext("We will send a password reset link to your inbox.")}</:subtitle>
+        </.header>
+
+        <.form for={@form} id="reset_password_form" phx-submit="send_email">
+          <.input
+            field={@form[:email]}
+            type="email"
+            label={gettext("Email")}
+            required
+            phx-mounted={JS.focus()}
+          />
+          <.button phx-disable-with={gettext("Sending...")} class="btn btn-primary w-full">
+            {gettext("Send password reset instructions")}
+          </.button>
+        </.form>
+        <p class="mt-4 text-center text-sm">
+          <.link navigate={~p"/users/log-in"} class="hover:underline">
+            {gettext("Back to log in")}
+          </.link>
+        </p>
+      </div>
+    </Layouts.app>
+    """
+  end
+
+  def mount(_params, _session, socket) do
+    {:ok,
+     assign(socket,
+       form: to_form(%{}, as: "user"),
+       # Connect info can only be read while mounting.
+       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
+     )}
+  end
+
+  def handle_event("send_email", %{"user" => %{"email" => email}}, socket) do
+    case Accounts.request_password_reset(email, &url(~p"/users/reset-password/#{&1}"),
+           ip: socket.assigns.client_ip
+         ) do
+      :ok ->
+        {:noreply,
+         socket
+         |> put_flash(
+           :info,
+           gettext(
+             "If your email is in our system, you will receive instructions to reset your password shortly."
+           )
+         )
+         |> redirect(to: ~p"/")}
+
+      {:error, {:rate_limited, seconds}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Too many requests. Try again in %{seconds} seconds.", seconds: seconds)
+         )}
+    end
+  end
+end

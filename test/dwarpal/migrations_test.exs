@@ -21,6 +21,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_storage_files",
              "v1_users_lockout",
              "v1_users_platform_roles",
+             "v1_users_session_details",
              "v1_workspace_apps",
              "v1_workspace_audit_events",
              "v1_workspace_invitations"
@@ -58,6 +59,7 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_storage_files.exs",
                "dwarpal_v1_users_lockout.exs",
                "dwarpal_v1_users_platform_roles.exs",
+               "dwarpal_v1_users_session_details.exs",
                "dwarpal_v1_workspace_apps.exs",
                "dwarpal_v1_workspace_audit_events.exs",
                "dwarpal_v1_workspace_invitations.exs"
@@ -73,7 +75,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["11 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["12 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied

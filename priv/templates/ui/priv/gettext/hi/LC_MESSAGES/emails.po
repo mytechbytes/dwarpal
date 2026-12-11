@@ -1,0 +1,147 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: hi\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/dwarpal/email/default.ex:81
+#, elixir-autogen, elixir-format
+msgid "%{inviter} has invited you to join %{workspace}."
+msgstr "%{inviter} ने आपको %{workspace} से जुड़ने के लिए आमंत्रित किया है।"
+
+#: lib/dwarpal/email/default.ex:94
+#, elixir-autogen, elixir-format
+msgid "Accept the invitation by visiting the link below:"
+msgstr "निमंत्रण स्वीकार करने के लिए नीचे दिए गए लिंक पर जाएँ:"
+
+#: lib/dwarpal/email/default.ex:58
+#, elixir-autogen, elixir-format
+msgid "Confirm this address as the new email for your account:"
+msgstr "इस पते को अपने खाते के नए ईमेल के रूप में पुष्टि करें:"
+
+#: lib/dwarpal/email/default.ex:16
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address"
+msgstr "अपने ईमेल पते की पुष्टि करें"
+
+#: lib/dwarpal/email/default.ex:55
+#, elixir-autogen, elixir-format
+msgid "Confirm your new email address"
+msgstr "अपने नए ईमेल पते की पुष्टि करें"
+
+#: lib/dwarpal/email/default.ex:65
+#, elixir-autogen, elixir-format
+msgid "Email change requested"
+msgstr "ईमेल बदलने का अनुरोध किया गया है"
+
+#: lib/dwarpal/email/default.ex:121
+#, elixir-autogen, elixir-format
+msgid "Hi %{name},"
+msgstr "नमस्ते %{name},"
+
+#: lib/dwarpal/email/default.ex:92
+#, elixir-autogen, elixir-format
+msgid "Hi,"
+msgstr "नमस्ते,"
+
+#: lib/dwarpal/email/default.ex:114
+#, elixir-autogen, elixir-format
+msgid "If that was you, wait and try again, or sign in with an email link. If it was not you, reset your password so only you can sign in."
+msgstr "यदि यह आप थे, तो कुछ देर प्रतीक्षा करके दोबारा कोशिश करें, या ईमेल लिंक से साइन इन करें। यदि यह आप नहीं थे, तो अपना पासवर्ड रीसेट करें ताकि केवल आप ही साइन इन कर सकें।"
+
+#: lib/dwarpal/email/default.ex:73
+#, elixir-autogen, elixir-format
+msgid "If this was not you, change your password now."
+msgstr "यदि यह आप नहीं थे, तो अभी अपना पासवर्ड बदलें।"
+
+#: lib/dwarpal/email/default.ex:60
+#, elixir-autogen, elixir-format
+msgid "If you did not ask for this change, ignore this message."
+msgstr "यदि आपने यह बदलाव नहीं माँगा था, तो इस संदेश को अनदेखा करें।"
+
+#: lib/dwarpal/email/default.ex:47
+#, elixir-autogen, elixir-format
+msgid "If you did not ask for this, ignore this message. Your password stays the same."
+msgstr "यदि आपने इसका अनुरोध नहीं किया था, तो इस संदेश को अनदेखा करें। आपका पासवर्ड वैसा ही रहेगा।"
+
+#: lib/dwarpal/email/default.ex:101
+#, elixir-autogen, elixir-format
+msgid "If you were not expecting it, ignore this message."
+msgstr "यदि आप इसकी उम्मीद नहीं कर रहे थे, तो इस संदेश को अनदेखा करें।"
+
+#: lib/dwarpal/email/default.ex:106
+#, elixir-autogen, elixir-format
+msgid "Password sign-in paused"
+msgstr "पासवर्ड से साइन इन रोका गया है"
+
+#: lib/dwarpal/email/default.ex:19
+#, elixir-autogen, elixir-format
+msgid "Please confirm your email address by visiting the link below:"
+msgstr "कृपया नीचे दिए गए लिंक पर जाकर अपने ईमेल पते की पुष्टि करें:"
+
+#: lib/dwarpal/email/default.ex:42
+#, elixir-autogen, elixir-format
+msgid "Reset your password"
+msgstr "अपना पासवर्ड रीसेट करें"
+
+#: lib/dwarpal/email/default.ex:45
+#, elixir-autogen, elixir-format
+msgid "Reset your password by visiting the link below:"
+msgstr "अपना पासवर्ड रीसेट करने के लिए नीचे दिए गए लिंक पर जाएँ:"
+
+#: lib/dwarpal/email/default.ex:68
+#, elixir-autogen, elixir-format
+msgid "Someone asked to change the email on your account to %{email}."
+msgstr "किसी ने आपके खाते का ईमेल बदलकर %{email} करने का अनुरोध किया है।"
+
+#: lib/dwarpal/email/default.ex:109
+#, elixir-autogen, elixir-format
+msgid "Someone entered the wrong password for your account several times, so signing in with a password is paused for %{minutes} minutes."
+msgstr "किसी ने आपके खाते के लिए कई बार गलत पासवर्ड डाला, इसलिए पासवर्ड से साइन इन %{minutes} मिनट के लिए रोक दिया गया है।"
+
+#: lib/dwarpal/email/default.ex:72
+#, elixir-autogen, elixir-format
+msgid "The change only happens after that address is confirmed."
+msgstr "यह बदलाव तभी होगा जब उस पते की पुष्टि हो जाएगी।"
+
+#: lib/dwarpal/email/default.ex:96
+#, elixir-autogen, elixir-format
+msgid "The invitation is for %{email} and expires on %{date}."
+msgstr "यह निमंत्रण %{email} के लिए है और %{date} को समाप्त हो जाएगा।"
+
+#: lib/dwarpal/email/default.ex:34
+#, elixir-autogen, elixir-format
+msgid "The link works once and expires soon. If you did not ask for it, ignore this message."
+msgstr "यह लिंक केवल एक बार काम करता है और जल्द समाप्त हो जाता है। यदि आपने इसे नहीं माँगा था, तो इस संदेश को अनदेखा करें।"
+
+#: lib/dwarpal/email/default.ex:21
+#, elixir-autogen, elixir-format
+msgid "This link works once. If you did not create an account, ignore this message."
+msgstr "यह लिंक केवल एक बार काम करता है। यदि आपने खाता नहीं बनाया था, तो इस संदेश को अनदेखा करें।"
+
+#: lib/dwarpal/email/default.ex:32
+#, elixir-autogen, elixir-format
+msgid "Use the link below to sign in:"
+msgstr "साइन इन करने के लिए नीचे दिए गए लिंक का उपयोग करें:"
+
+#: lib/dwarpal/email/default.ex:90
+#, elixir-autogen, elixir-format
+msgid "You are invited to %{workspace}"
+msgstr "आपको %{workspace} में आमंत्रित किया गया है"
+
+#: lib/dwarpal/email/default.ex:86
+#, elixir-autogen, elixir-format
+msgid "You have been invited by the workspace to join %{workspace}."
+msgstr "वर्कस्पेस ने आपको %{workspace} से जुड़ने के लिए आमंत्रित किया है।"
+
+#: lib/dwarpal/email/default.ex:29
+#, elixir-autogen, elixir-format
+msgid "Your sign-in link"
+msgstr "आपका साइन-इन लिंक"

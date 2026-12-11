@@ -89,6 +89,11 @@ defmodule HostAppWeb.CoreComponents do
   @doc """
   Renders a button with navigation support.
 
+  ## Variants
+
+  `primary`, `secondary`, `danger`, `ghost` and `outline`. With none, a soft
+  primary button.
+
   ## Examples
 
       <.button>Send!</.button>
@@ -97,11 +102,18 @@ defmodule HostAppWeb.CoreComponents do
   """
   attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
   attr :class, :any
-  attr :variant, :string, values: ~w(primary)
+  attr :variant, :string, values: ~w(primary secondary danger ghost outline)
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{
+      "primary" => "btn-primary",
+      "secondary" => "btn-secondary btn-soft",
+      "danger" => "btn-error",
+      "ghost" => "btn-ghost",
+      "outline" => "btn-outline",
+      nil => "btn-primary btn-soft"
+    }
 
     assigns =
       assign_new(assigns, :class, fn ->

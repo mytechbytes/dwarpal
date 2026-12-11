@@ -13,13 +13,16 @@ defmodule HostAppWeb.UserSettingsController do
         Auth.disconnect_sessions(revoked_tokens)
 
         conn
-        |> put_flash(:info, "Password updated successfully.")
+        |> put_flash(:info, gettext("Password updated successfully."))
         |> put_session(:user_return_to, ~p"/users/settings")
         |> Auth.log_in_user(user)
 
       {:error, changeset} ->
         conn
-        |> put_flash(:error, "Could not update the password: " <> first_error(changeset))
+        |> put_flash(
+          :error,
+          gettext("Could not update the password: %{error}", error: first_error(changeset))
+        )
         |> redirect(to: ~p"/users/settings")
     end
   end
@@ -28,12 +31,12 @@ defmodule HostAppWeb.UserSettingsController do
     case Accounts.update_user_email(conn.assigns.current_scope.user, token) do
       {:ok, _user} ->
         conn
-        |> put_flash(:info, "Email changed successfully.")
+        |> put_flash(:info, gettext("Email changed successfully."))
         |> redirect(to: ~p"/users/settings")
 
       :error ->
         conn
-        |> put_flash(:error, "The email change link is invalid or it has expired.")
+        |> put_flash(:error, gettext("The email change link is invalid or it has expired."))
         |> redirect(to: ~p"/users/settings")
     end
   end

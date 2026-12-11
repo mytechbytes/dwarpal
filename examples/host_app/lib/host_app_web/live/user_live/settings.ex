@@ -7,13 +7,15 @@ defmodule HostAppWeb.UserLive.Settings do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header class="text-center">
-        Account settings
-        <:subtitle>Manage your profile, email address and password</:subtitle>
+        {gettext("Account settings")}
+        <:subtitle>{gettext("Manage your profile, email address and password")}</:subtitle>
       </.header>
 
       <div :if={!@confirmed?} class="alert alert-warning" id="unconfirmed_notice">
-        Your email address is not confirmed yet.
-        <.link navigate={~p"/users/confirm"} class="underline">Resend the confirmation email</.link>
+        {gettext("Your email address is not confirmed yet.")}
+        <.link navigate={~p"/users/confirm"} class="underline">
+          {gettext("Resend the confirmation email")}
+        </.link>
       </div>
 
       <.form
@@ -22,11 +24,18 @@ defmodule HostAppWeb.UserLive.Settings do
         phx-change="validate_profile"
         phx-submit="update_profile"
       >
-        <.input field={@profile_form[:name]} type="text" label="Name" />
-        <.input field={@profile_form[:avatar_url]} type="url" label="Avatar URL" />
-        <.input field={@profile_form[:locale]} type="select" label="Language" options={@locales} />
-        <.input field={@profile_form[:time_zone]} type="text" label="Time zone" />
-        <.button phx-disable-with="Saving..." class="btn btn-primary">Save profile</.button>
+        <.input field={@profile_form[:name]} type="text" label={gettext("Name")} />
+        <.input field={@profile_form[:avatar_url]} type="url" label={gettext("Avatar URL")} />
+        <.input
+          field={@profile_form[:locale]}
+          type="select"
+          label={gettext("Language")}
+          options={@locales}
+        />
+        <.input field={@profile_form[:time_zone]} type="text" label={gettext("Time zone")} />
+        <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+          {gettext("Save profile")}
+        </.button>
       </.form>
 
       <div class="divider" />
@@ -35,7 +44,7 @@ defmodule HostAppWeb.UserLive.Settings do
         <.input
           field={@email_form[:email]}
           type="email"
-          label="Email"
+          label={gettext("Email")}
           autocomplete="username"
           spellcheck="false"
           required
@@ -45,13 +54,15 @@ defmodule HostAppWeb.UserLive.Settings do
           name="current_password"
           id="current_password_for_email"
           type="password"
-          label="Current password"
+          label={gettext("Current password")}
           value={@email_form_current_password}
           errors={@email_form_password_errors}
           autocomplete="current-password"
           required
         />
-        <.button phx-disable-with="Changing..." class="btn btn-primary">Change email</.button>
+        <.button phx-disable-with={gettext("Changing...")} class="btn btn-primary">
+          {gettext("Change email")}
+        </.button>
       </.form>
 
       <div class="divider" />
@@ -70,7 +81,7 @@ defmodule HostAppWeb.UserLive.Settings do
           name="current_password"
           id="current_password_for_password"
           type="password"
-          label="Current password"
+          label={gettext("Current password")}
           value={@current_password}
           autocomplete="current-password"
           required
@@ -78,23 +89,25 @@ defmodule HostAppWeb.UserLive.Settings do
         <.input
           field={@password_form[:password]}
           type="password"
-          label="New password"
+          label={gettext("New password")}
           autocomplete="new-password"
           required
         />
         <.input
           field={@password_form[:password_confirmation]}
           type="password"
-          label="Confirm new password"
+          label={gettext("Confirm new password")}
           autocomplete="new-password"
         />
         <input :if={!@has_password?} type="hidden" name="current_password" value="" />
-        <.button phx-disable-with="Saving..." class="btn btn-primary">Save password</.button>
+        <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+          {gettext("Save password")}
+        </.button>
       </.form>
 
       <div :if={@providers != []} id="sign_in_methods">
         <div class="divider" />
-        <h2 class="text-lg font-semibold">Sign-in methods</h2>
+        <h2 class="text-lg font-semibold">{gettext("Sign-in methods")}</h2>
         <ul class="mt-2 space-y-2">
           <li
             :for={provider <- @providers}
@@ -110,7 +123,7 @@ defmodule HostAppWeb.UserLive.Settings do
                 disabled={!can_unlink?(@user, provider)}
                 class="btn btn-sm btn-soft"
               >
-                Unlink
+                {gettext("Unlink")}
               </button>
             <% else %>
               <.link
@@ -118,7 +131,7 @@ defmodule HostAppWeb.UserLive.Settings do
                 href={~p"/auth/#{provider}?intent=link"}
                 class="btn btn-sm btn-primary btn-soft"
               >
-                Link
+                {gettext("Link")}
               </.link>
             <% end %>
           </li>
@@ -128,12 +141,16 @@ defmodule HostAppWeb.UserLive.Settings do
       <div class="divider" />
 
       <p class="text-sm">
+        <.link navigate={~p"/users/sessions"} id="your_sessions">
+          {gettext("Your devices and sessions")}
+        </.link>
+        ·
         <.link href={~p"/users/log-out"} method="delete" id="log_out_everywhere">
-          Log out of this device
+          {gettext("Log out of this device")}
         </.link>
         ·
         <.link href={~p"/users/log-out?all=true"} method="delete" id="log_out_all">
-          Log out of all devices
+          {gettext("Log out of all devices")}
         </.link>
       </p>
     </Layouts.app>
@@ -149,7 +166,7 @@ defmodule HostAppWeb.UserLive.Settings do
        user: user,
        confirmed?: Accounts.confirmed?(user),
        has_password?: user.hashed_password != nil,
-       locales: Dwarpal.Config.get([:profile, :locales]),
+       locales: locale_options(),
        current_password: nil,
        email_form_current_password: nil,
        email_form_password_errors: [],
@@ -171,15 +188,22 @@ defmodule HostAppWeb.UserLive.Settings do
          :ok <- Dwarpal.Identities.unlink_identity(user, provider) do
       {:noreply,
        socket
-       |> put_flash(:info, "#{provider_name(provider)} account unlinked.")
+       |> put_flash(
+         :info,
+         gettext("%{provider} account unlinked.", provider: provider_name(provider))
+       )
        |> assign(identities: Dwarpal.Identities.list_identities(user))}
     else
       {:error, :last_sign_in_method} ->
         {:noreply,
-         put_flash(socket, :error, "That is your only way to sign in, so it cannot be removed.")}
+         put_flash(
+           socket,
+           :error,
+           gettext("That is your only way to sign in, so it cannot be removed.")
+         )}
 
       _ ->
-        {:noreply, put_flash(socket, :error, "That account is not linked.")}
+        {:noreply, put_flash(socket, :error, gettext("That account is not linked."))}
     end
   end
 
@@ -193,10 +217,13 @@ defmodule HostAppWeb.UserLive.Settings do
   def handle_event("update_profile", %{"user" => params}, socket) do
     case Accounts.update_user_profile(socket.assigns.user, params) do
       {:ok, user} ->
+        # Switch the page to the chosen language before the message is built.
+        Dwarpal.Locale.set(user.locale)
+
         {:noreply,
          socket
-         |> assign(user: user)
-         |> put_flash(:info, "Profile updated.")
+         |> assign(user: user, locale: user.locale)
+         |> put_flash(:info, gettext("Profile updated."))
          |> assign_profile_form(Accounts.change_user_profile(user))}
 
       {:error, changeset} ->
@@ -231,7 +258,7 @@ defmodule HostAppWeb.UserLive.Settings do
          socket
          |> put_flash(
            :info,
-           "A link to confirm your email change has been sent to the new address."
+           gettext("A link to confirm your email change has been sent to the new address.")
          )
          |> assign(email_form_current_password: nil, email_form_password_errors: [])
          |> assign_email_form(Accounts.change_user_email(user))}
@@ -280,6 +307,15 @@ defmodule HostAppWeb.UserLive.Settings do
 
   defp field_errors(changeset, field) do
     for {^field, {message, _opts}} <- changeset.errors, do: message
+  end
+
+  # How each language is named in its own language.
+  @locale_names %{"en" => "English", "hi" => "हिन्दी"}
+
+  defp locale_options do
+    for locale <- Dwarpal.Config.get([:profile, :locales]) do
+      {Map.get(@locale_names, Dwarpal.Locale.language(locale), locale), locale}
+    end
   end
 
   defp provider_name(:google), do: "Google"

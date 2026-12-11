@@ -19,7 +19,7 @@ defmodule HostAppWeb.InvitationController do
             workspace = Workspaces.get_workspace(membership.workspace_id)
 
             conn
-            |> put_flash(:info, "You joined #{workspace.name}.")
+            |> put_flash(:info, gettext("You joined %{workspace}.", workspace: workspace.name))
             |> redirect(to: Workspaces.path(workspace))
 
           {:error, reason} ->
@@ -39,7 +39,7 @@ defmodule HostAppWeb.InvitationController do
 
         conn
         |> Auth.create_session(user)
-        |> put_flash(:info, "Welcome to #{workspace.name}.")
+        |> put_flash(:info, gettext("Welcome to %{workspace}.", workspace: workspace.name))
         |> redirect(to: Workspaces.path(workspace))
 
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -95,12 +95,15 @@ defmodule HostAppWeb.InvitationController do
       else: :visitor_new
   end
 
-  defp message(:email_mismatch), do: "This invitation is for a different email address."
-  defp message(:unconfirmed), do: "Confirm your email address first."
-  defp message(:expired), do: "This invitation has expired. Ask for a new one."
-  defp message(:revoked), do: "This invitation was cancelled."
-  defp message(:accepted), do: "This invitation was already used."
-  defp message(:already_member), do: "You are already in this workspace."
-  defp message(:account_exists), do: "That email already has an account. Log in to accept."
-  defp message(_), do: "This invitation cannot be accepted."
+  defp message(:email_mismatch), do: gettext("This invitation is for a different email address.")
+  defp message(:unconfirmed), do: gettext("Confirm your email address first.")
+  defp message(:expired), do: gettext("This invitation has expired. Ask for a new one.")
+  defp message(:revoked), do: gettext("This invitation was cancelled.")
+  defp message(:accepted), do: gettext("This invitation was already used.")
+  defp message(:already_member), do: gettext("You are already in this workspace.")
+
+  defp message(:account_exists),
+    do: gettext("That email already has an account. Log in to accept.")
+
+  defp message(_), do: gettext("This invitation cannot be accepted.")
 end

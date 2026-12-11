@@ -2,12 +2,16 @@
   <div class="mx-auto max-w-xl space-y-4 text-center">
     <h1 class="text-3xl font-bold">HostApp</h1>
     <p class="text-base-content/70">
-      A host app for developing Dwarpal: identity, workspaces and roles.
+      {gettext("A host app for developing Dwarpal: identity, workspaces and roles.")}
     </p>
 
     <div id="signed_out" class="space-x-2">
-      <.link navigate={~p"/users/log-in"} class="btn btn-primary">Log in</.link>
-      <.link navigate={~p"/users/register"} class="btn btn-soft">Register</.link>
+      <.link navigate={~p"/users/log-in"} class="btn btn-primary">
+        {gettext("Log in")}
+      </.link>
+      <.link navigate={~p"/users/register"} class="btn btn-soft">
+        {gettext("Register")}
+      </.link>
     </div>
   </div>
 </Layouts.app>

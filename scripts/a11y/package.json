@@ -1,0 +1,13 @@
+{
+  "name": "dwarpal-a11y",
+  "private": true,
+  "type": "module",
+  "description": "Runs axe-core against the screens of the sample app",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "playwright": "^1.49.0"
+  }
+}

@@ -7,20 +7,29 @@ defmodule HostAppWeb.InvoiceLive.Index do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Invoices
+        {gettext("Invoices")}
         <:subtitle>{@current_scope.workspace.name}</:subtitle>
       </.header>
 
       <.can scope={@current_scope} permission="invoice:create">
         <.form for={@form} id="invoice_form" phx-submit="save" phx-change="validate" class="mb-8">
-          <.input field={@form[:number]} label="Number" required />
-          <.input field={@form[:customer]} label="Customer" required />
-          <.input field={@form[:amount_cents]} type="number" label="Amount (cents)" required />
-          <.button phx-disable-with="Saving..." class="btn btn-primary">Add invoice</.button>
+          <.input field={@form[:number]} label={gettext("Number")} required />
+          <.input field={@form[:customer]} label={gettext("Customer")} required />
+          <.input
+            field={@form[:amount_cents]}
+            type="number"
+            label={gettext("Amount (cents)")}
+            required
+          />
+          <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+            {gettext("Add invoice")}
+          </.button>
         </.form>
       </.can>
 
-      <p :if={@invoices == []} id="no_invoices" class="text-base-content/70">No invoices yet.</p>
+      <p :if={@invoices == []} id="no_invoices" class="text-base-content/70">
+        {gettext("No invoices yet.")}
+      </p>
 
       <ul class="space-y-2">
         <li
@@ -53,7 +62,7 @@ defmodule HostAppWeb.InvoiceLive.Index do
       {:ok, _invoice} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Invoice added.")
+         |> put_flash(:info, gettext("Invoice added."))
          |> assign(form: to_form(Invoices.change_invoice(), as: "invoice"))
          |> load()}
 

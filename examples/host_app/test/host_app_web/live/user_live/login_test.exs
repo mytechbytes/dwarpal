@@ -11,6 +11,14 @@ defmodule HostAppWeb.UserLive.LoginTest do
       assert html =~ "Email me a login link"
     end
 
+    test "lets a visitor type their email", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
+
+      # An empty scope is not a signed-in user, so the field must be editable.
+      refute has_element?(lv, "#login_form_password_email[readonly]")
+      refute has_element?(lv, "#login_form_magic_email[readonly]")
+    end
+
     test "redirects signed-in users away", %{conn: conn} do
       user = confirmed_user_fixture()
 

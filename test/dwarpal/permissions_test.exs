@@ -49,4 +49,14 @@ defmodule Dwarpal.PermissionsTest do
     assert Permissions.subset?(:all, :all)
     refute Permissions.subset?(:all, b)
   end
+
+  test "describe/0 lists each role with its sorted permissions" do
+    described = Permissions.describe()
+    assert Enum.map(described, & &1.name) == Permissions.role_names() |> Enum.map(&to_string/1)
+    assert %{permissions: :all} = Enum.find(described, &(&1.name == "owner"))
+
+    for %{permissions: permissions} when is_list(permissions) <- described do
+      assert permissions == Enum.sort(permissions)
+    end
+  end
 end

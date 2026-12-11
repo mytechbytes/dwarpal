@@ -528,11 +528,55 @@ defmodule Dwarpal.Accounts do
 
     * `:remember_me` - keep the session for `session.remember_me_days` instead
       of `session.ttl_days`.
+    * `:user_agent` and `:ip` - shown in the user's list of sessions.
   """
   def generate_user_session_token(%User{} = user, opts \\ []) do
     {raw, user_token} = UserToken.build_session_token(user, opts)
     repo().insert!(user_token)
     raw
+  end
+
+  @doc """
+  The user's sessions that are still valid, newest first, for a "your devices"
+  page. Each is a map with `:id`, `:inserted_at`, `:remember_me`, `:ip`,
+  `:device` (like `"Chrome on macOS"`, or `nil`) and `:current?`, true for the
+  session whose raw token is `current_token`.
+  """
+  @spec list_user_sessions(User.t(), binary() | nil) :: [map()]
+  def list_user_sessions(%User{} = user, current_token \\ nil) do
+    current = if is_binary(current_token), do: UserToken.hash(current_token)
+
+    for token <- repo().all(UserToken.valid_sessions_query(user)) do
+      %{
+        id: token.id,
+        inserted_at: token.inserted_at,
+        remember_me: token.remember_me,
+        ip: token.ip,
+        device: Dwarpal.UserAgent.summary(token.user_agent),
+        current?: token.token == current
+      }
+    end
+  end
+
+  @doc """
+  Ends one of the user's sessions by id: signs out that device. Returns
+  `{:ok, token}` (pass `[token]` to `Dwarpal.Auth.disconnect_sessions/1` so its
+  open pages close), or `:error` when the id is not one of this user's sessions.
+  """
+  @spec revoke_user_session(User.t(), String.t()) :: {:ok, UserToken.t()} | :error
+  def revoke_user_session(%User{id: user_id} = user, id) do
+    with {:ok, id} <- Ecto.UUID.cast(id),
+         %UserToken{} = token <-
+           repo().one(
+             from t in UserToken,
+               where: t.id == ^id and t.user_id == ^user_id and t.context == "session"
+           ),
+         {:ok, token} <- repo().delete(token) do
+      Audit.log("user.session_revoked", actor: user)
+      {:ok, token}
+    else
+      _ -> :error
+    end
   end
 
   @doc "Gets the user for a session token, or `nil` if it is unknown or expired."

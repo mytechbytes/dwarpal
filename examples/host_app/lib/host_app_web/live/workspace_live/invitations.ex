@@ -11,19 +11,19 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Invitations
-        <:subtitle>Invite people by email. The link works for 7 days.</:subtitle>
+        {gettext("Invitations")}
+        <:subtitle>{gettext("Invite people by email. The link works for 7 days.")}</:subtitle>
         <:actions>
           <.link navigate={Workspaces.path(@current_scope.workspace, "/members")} class="btn btn-soft">
-            Members
+            {gettext("Members")}
           </.link>
         </:actions>
       </.header>
 
       <form id="invite_form" phx-submit="invite" class="mb-8 space-y-3">
-        <.input name="email" value={@email} type="email" label="Email" required />
+        <.input name="email" value={@email} type="email" label={gettext("Email")} required />
         <div>
-          <span class="label">Roles</span>
+          <span class="label">{gettext("Roles")}</span>
           <label :for={role <- @roles} class="mr-4 inline-flex items-center gap-2">
             <input
               type="checkbox"
@@ -36,11 +36,13 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
             {role.name}
           </label>
         </div>
-        <.button phx-disable-with="Sending..." class="btn btn-primary">Send invitation</.button>
+        <.button phx-disable-with={gettext("Sending...")} class="btn btn-primary">
+          {gettext("Send invitation")}
+        </.button>
       </form>
 
       <p :if={@invitations == []} id="no_invitations" class="text-base-content/70">
-        No open invitations.
+        {gettext("No open invitations.")}
       </p>
 
       <ul class="space-y-2">
@@ -53,22 +55,22 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
             <p class="font-semibold">{invitation.email}</p>
             <p class="text-sm text-base-content/70">
               {Enum.join(invitation.roles, ", ")} &middot;
-              <span class={["badge badge-sm", status(invitation) == :expired && "badge-warning"]}>
-                {status(invitation)}
-              </span>
+              <.badge variant={if status(invitation) == :expired, do: "warning", else: "neutral"}>
+                {status_label(status(invitation))}
+              </.badge>
             </p>
           </div>
           <div class="flex gap-2">
             <button phx-click="resend" phx-value-id={invitation.id} class="btn btn-sm btn-soft">
-              Resend
+              {gettext("Resend")}
             </button>
             <button
               phx-click="revoke"
               phx-value-id={invitation.id}
-              data-confirm={"Cancel the invitation for #{invitation.email}?"}
+              data-confirm={gettext("Cancel the invitation for %{email}?", email: invitation.email)}
               class="btn btn-sm btn-soft btn-error"
             >
-              Revoke
+              {gettext("Revoke")}
             </button>
           </div>
         </li>
@@ -101,7 +103,7 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
       {:ok, _invitation} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Invitation sent to #{String.trim(email)}.")
+         |> put_flash(:info, gettext("Invitation sent to %{email}.", email: String.trim(email)))
          |> assign(email: "")
          |> load()}
 
@@ -114,7 +116,12 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
     case Invitations.resend(socket.assigns.current_scope, id, &invite_url/1) do
       {:ok, invitation} ->
         {:noreply,
-         socket |> put_flash(:info, "Invitation sent again to #{invitation.email}.") |> load()}
+         socket
+         |> put_flash(
+           :info,
+           gettext("Invitation sent again to %{email}.", email: invitation.email)
+         )
+         |> load()}
 
       {:error, reason} ->
         {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
@@ -124,7 +131,7 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
   def handle_event("revoke", %{"id" => id}, socket) do
     case Invitations.revoke(socket.assigns.current_scope, id) do
       {:ok, _invitation} ->
-        {:noreply, socket |> put_flash(:info, "Invitation cancelled.") |> load()}
+        {:noreply, socket |> put_flash(:info, gettext("Invitation cancelled.")) |> load()}
 
       {:error, reason} ->
         {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
@@ -140,17 +147,24 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
 
   defp status(invitation), do: Invitation.status(invitation)
 
+  defp status_label(:pending), do: gettext("pending")
+  defp status_label(:expired), do: gettext("expired")
+  defp status_label(other), do: to_string(other)
+
   defp invite_url(token), do: url(~p"/invitations/#{token}")
 
-  defp message(:invalid_email), do: "Enter a valid email address."
-  defp message(:already_member), do: "That person is already in this workspace."
-  defp message(:roles_required), do: "Pick at least one role."
-  defp message(:forbidden), do: "You cannot invite with those roles."
-  defp message(:not_found), do: "That invitation is no longer open."
+  defp message(:invalid_email), do: gettext("Enter a valid email address.")
+  defp message(:already_member), do: gettext("That person is already in this workspace.")
+  defp message(:roles_required), do: gettext("Pick at least one role.")
+  defp message(:forbidden), do: gettext("You cannot invite with those roles.")
+  defp message(:not_found), do: gettext("That invitation is no longer open.")
 
   defp message({:rate_limited, seconds}),
-    do: "You are sending invitations too fast. Try again in #{seconds} seconds."
+    do:
+      gettext("You are sending invitations too fast. Try again in %{seconds} seconds.",
+        seconds: seconds
+      )
 
-  defp message({:delivery_failed, _}), do: "The email could not be sent. Try Resend."
-  defp message(_), do: "That did not work."
+  defp message({:delivery_failed, _}), do: gettext("The email could not be sent. Try Resend.")
+  defp message(_), do: gettext("That did not work.")
 end

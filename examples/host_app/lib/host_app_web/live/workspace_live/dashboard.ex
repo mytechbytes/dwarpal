@@ -1,7 +1,7 @@
 defmodule HostAppWeb.WorkspaceLive.Dashboard do
   use HostAppWeb, :live_view
 
-  alias Dwarpal.Workspaces
+  alias Dwarpal.{Apps, Workspaces}
 
   def render(assigns) do
     ~H"""
@@ -9,7 +9,9 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
       <.header>
         <span id="workspace_name">{@current_scope.workspace.name}</span>
         <:subtitle>
-          You are {Enum.join(@current_scope.membership.roles, ", ")} here.
+          {gettext("You are %{roles} here.",
+            roles: Enum.join(@current_scope.membership.roles, ", ")
+          )}
         </:subtitle>
         <:actions>
           <.link
@@ -17,33 +19,25 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
             id="members_link"
             class="btn btn-soft"
           >
-            Members
+            {gettext("Members")}
           </.link>
-          <.app_enabled scope={@current_scope} app="invoices">
-            <.link
-              navigate={Workspaces.path(@current_scope.workspace, "/invoices")}
-              id="invoices_link"
-              class="btn btn-soft"
-            >
-              Invoices
-            </.link>
-          </.app_enabled>
-          <.app_enabled scope={@current_scope} app="reports">
-            <.link
-              navigate={Workspaces.path(@current_scope.workspace, "/reports")}
-              id="reports_link"
-              class="btn btn-soft"
-            >
-              Reports
-            </.link>
-          </.app_enabled>
+          <%!-- Each app that is on gets a link to /w/:slug/<app id>. Point your
+                routes there, or change the link to suit. --%>
+          <.link
+            :for={app <- enabled_apps(@current_scope)}
+            navigate={Workspaces.path(@current_scope.workspace, "/#{app.id}")}
+            id={"#{app.id}_link"}
+            class="btn btn-soft"
+          >
+            {app.name}
+          </.link>
           <.can scope={@current_scope} permission="apps:manage">
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/apps")}
               id="apps_link"
               class="btn btn-soft"
             >
-              Apps
+              {gettext("Apps")}
             </.link>
           </.can>
           <.can scope={@current_scope} permission="settings:edit">
@@ -52,20 +46,24 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
               id="workspace_settings_link"
               class="btn btn-soft"
             >
-              Settings
+              {gettext("Settings")}
             </.link>
           </.can>
         </:actions>
       </.header>
 
       <p class="text-base-content/70">
-        This is where the workspace's apps go. Everything under
+        {gettext("This is where the workspace's apps go. Everything under")}
         <code>{Workspaces.path(@current_scope.workspace)}</code>
-        belongs to this workspace.
+        {gettext("belongs to this workspace.")}
       </p>
     </Layouts.app>
     """
   end
 
   def mount(_params, _session, socket), do: {:ok, socket}
+
+  # Read from the scope on each render, so the links follow a switch made
+  # while the page is open.
+  defp enabled_apps(scope), do: Enum.filter(Apps.registry(), &Apps.enabled?(scope, &1.id))
 end

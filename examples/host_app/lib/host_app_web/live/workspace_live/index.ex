@@ -7,17 +7,17 @@ defmodule HostAppWeb.WorkspaceLive.Index do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Your workspaces
-        <:subtitle>Pick a workspace to work in, or create a new one.</:subtitle>
+        {gettext("Your workspaces")}
+        <:subtitle>{gettext("Pick a workspace to work in, or create a new one.")}</:subtitle>
         <:actions>
           <.link navigate={~p"/workspaces/new"} id="new_workspace" class="btn btn-primary">
-            New workspace
+            {gettext("New workspace")}
           </.link>
         </:actions>
       </.header>
 
       <p :if={@workspaces == []} id="no_workspaces" class="text-base-content/70">
-        You do not belong to a workspace yet.
+        {gettext("You do not belong to a workspace yet.")}
       </p>
 
       <ul class="space-y-2">
@@ -32,12 +32,14 @@ defmodule HostAppWeb.WorkspaceLive.Index do
             </.link>
             <p class="text-sm text-base-content/70">
               {Enum.join(membership.roles, ", ")}
-              <span :if={workspace.id == @last_workspace_id} class="badge badge-sm ml-2">
-                Last used
-              </span>
+              <.badge :if={workspace.id == @last_workspace_id} class="ml-2">
+                {gettext("Last used")}
+              </.badge>
             </p>
           </div>
-          <.link navigate={Workspaces.path(workspace)} class="btn btn-sm btn-soft">Open</.link>
+          <.link navigate={Workspaces.path(workspace)} class="btn btn-sm btn-soft">
+            {gettext("Open")}
+          </.link>
         </li>
       </ul>
     </Layouts.app>

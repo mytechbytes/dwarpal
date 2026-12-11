@@ -7,7 +7,7 @@ defmodule HostAppWeb.UserLive.ResetPassword do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <div class="mx-auto max-w-sm">
-        <.header class="text-center">Reset password</.header>
+        <.header class="text-center">{gettext("Reset password")}</.header>
 
         <.form
           for={@form}
@@ -18,7 +18,7 @@ defmodule HostAppWeb.UserLive.ResetPassword do
           <.input
             field={@form[:password]}
             type="password"
-            label="New password"
+            label={gettext("New password")}
             autocomplete="new-password"
             required
             phx-mounted={JS.focus()}
@@ -26,12 +26,12 @@ defmodule HostAppWeb.UserLive.ResetPassword do
           <.input
             field={@form[:password_confirmation]}
             type="password"
-            label="Confirm new password"
+            label={gettext("Confirm new password")}
             autocomplete="new-password"
             required
           />
-          <.button phx-disable-with="Resetting..." class="btn btn-primary w-full">
-            Reset password
+          <.button phx-disable-with={gettext("Resetting...")} class="btn btn-primary w-full">
+            {gettext("Reset password")}
           </.button>
         </.form>
       </div>
@@ -46,7 +46,7 @@ defmodule HostAppWeb.UserLive.ResetPassword do
     else
       {:ok,
        socket
-       |> put_flash(:error, "Reset password link is invalid or it has expired.")
+       |> put_flash(:error, gettext("Reset password link is invalid or it has expired."))
        |> push_navigate(to: ~p"/")}
     end
   end
@@ -56,7 +56,7 @@ defmodule HostAppWeb.UserLive.ResetPassword do
       {:ok, _user} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Password reset successfully.")
+         |> put_flash(:info, gettext("Password reset successfully."))
          |> push_navigate(to: ~p"/users/log-in")}
 
       {:error, changeset} ->

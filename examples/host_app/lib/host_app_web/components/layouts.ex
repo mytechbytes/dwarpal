@@ -35,10 +35,16 @@ defmodule HostAppWeb.Layouts do
 
   def app(assigns) do
     ~H"""
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn btn-primary"
+    >
+      {gettext("Skip to content")}
+    </a>
     <header class="navbar px-4 sm:px-6 lg:px-8">
       <div class="flex-1">
         <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
+          <img src={~p"/images/logo.svg"} width="36" alt="" />
           <span class="text-sm font-semibold">HostApp</span>
         </a>
       </div>
@@ -49,23 +55,23 @@ defmodule HostAppWeb.Layouts do
               {@current_scope.workspace.name}
             </li>
             <li>
-              <.link href={~p"/workspaces"} class="btn btn-ghost">Workspaces</.link>
+              <.link href={~p"/workspaces"} class="btn btn-ghost">{gettext("Workspaces")}</.link>
             </li>
             <li class="text-sm">{@current_scope.user.email}</li>
             <li>
-              <.link href={~p"/users/settings"} class="btn btn-ghost">Settings</.link>
+              <.link href={~p"/users/settings"} class="btn btn-ghost">{gettext("Settings")}</.link>
             </li>
             <li>
               <.link href={~p"/users/log-out"} method="delete" class="btn btn-ghost">
-                Log out
+                {gettext("Log out")}
               </.link>
             </li>
           <% else %>
             <li>
-              <.link href={~p"/users/register"} class="btn btn-ghost">Register</.link>
+              <.link href={~p"/users/register"} class="btn btn-ghost">{gettext("Register")}</.link>
             </li>
             <li>
-              <.link href={~p"/users/log-in"} class="btn btn-primary">Log in</.link>
+              <.link href={~p"/users/log-in"} class="btn btn-primary">{gettext("Log in")}</.link>
             </li>
           <% end %>
           <li>
@@ -75,7 +81,7 @@ defmodule HostAppWeb.Layouts do
       </div>
     </header>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
+    <main id="main" tabindex="-1" class="px-4 py-20 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl space-y-4">
         {render_slot(@inner_block)}
       </div>
@@ -145,25 +151,31 @@ defmodule HostAppWeb.Layouts do
       <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]" />
 
       <button
+        type="button"
         class="flex p-2 cursor-pointer w-1/3"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="system"
+        aria-label={gettext("Use the system theme")}
       >
         <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
       </button>
 
       <button
+        type="button"
         class="flex p-2 cursor-pointer w-1/3"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="light"
+        aria-label={gettext("Use the light theme")}
       >
         <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
       </button>
 
       <button
+        type="button"
         class="flex p-2 cursor-pointer w-1/3"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
+        aria-label={gettext("Use the dark theme")}
       >
         <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
       </button>

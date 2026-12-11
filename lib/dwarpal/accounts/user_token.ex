@@ -20,6 +20,8 @@ defmodule Dwarpal.Accounts.UserToken do
     field :context, :string
     field :sent_to, :string
     field :remember_me, :boolean, default: false
+    field :user_agent, :string
+    field :ip, :string
     belongs_to :user, User, type: :binary_id
 
     timestamps(type: :utc_datetime, updated_at: false)
@@ -37,7 +39,9 @@ defmodule Dwarpal.Accounts.UserToken do
        token: hash(raw),
        context: "session",
        user_id: user_id,
-       remember_me: Keyword.get(opts, :remember_me, false)
+       remember_me: Keyword.get(opts, :remember_me, false),
+       user_agent: opts |> Keyword.get(:user_agent) |> truncate(255),
+       ip: opts |> Keyword.get(:ip) |> truncate(45)
      }}
   end
 
@@ -52,6 +56,22 @@ defmodule Dwarpal.Accounts.UserToken do
         (not t.remember_me and t.inserted_at > ago(^session_days, "day")) or
           (t.remember_me and t.inserted_at > ago(^remember_days, "day")),
       select: {u, t}
+  end
+
+  defp truncate(nil, _max), do: nil
+  defp truncate(value, max) when is_binary(value), do: String.slice(value, 0, max)
+
+  @doc "Query for the session tokens of a user that are still valid, newest first."
+  def valid_sessions_query(%User{id: user_id}) do
+    session_days = Dwarpal.Config.get([:session, :ttl_days])
+    remember_days = Dwarpal.Config.get([:session, :remember_me_days])
+
+    from t in UserToken,
+      where: t.user_id == ^user_id and t.context == "session",
+      where:
+        (not t.remember_me and t.inserted_at > ago(^session_days, "day")) or
+          (t.remember_me and t.inserted_at > ago(^remember_days, "day")),
+      order_by: [desc: t.inserted_at, desc: t.id]
   end
 
   @doc """

@@ -9,6 +9,9 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   Hooks:
 
+    * `:set_locale` - sets the Gettext language of the page from the user's
+      saved locale or the one `Dwarpal.Locale` kept in the session. Put it
+      after `:mount_current_scope` or `:require_authenticated`, which assign the user.
     * `:mount_current_scope` - assigns `:current_scope`, possibly anonymous.
     * `:require_authenticated` - as above, and redirects signed-out visitors
       to the sign-in page.
@@ -44,6 +47,14 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   alias Dwarpal.{Accounts, Events, ForbiddenError, Scope, Workspaces}
   alias Dwarpal.Workspaces.NotFoundError
+
+  def on_mount(:set_locale, _params, session, socket) do
+    scope = socket.assigns[:current_scope]
+    user = scope && scope.user
+    locale = Dwarpal.Locale.from_session(user, session)
+    Dwarpal.Locale.set(locale)
+    {:cont, assign(socket, :locale, locale)}
+  end
 
   def on_mount(:mount_current_scope, _params, session, socket) do
     {:cont, mount_current_scope(socket, session)}

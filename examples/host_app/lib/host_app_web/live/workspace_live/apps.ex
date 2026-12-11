@@ -10,13 +10,15 @@ defmodule HostAppWeb.WorkspaceLive.Apps do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Apps
+        {gettext("Apps")}
         <:subtitle>
-          Switch apps on or off for {@current_scope.workspace.name}. Switching one off keeps its data.
+          {gettext("Switch apps on or off for %{workspace}. Switching one off keeps its data.",
+            workspace: @current_scope.workspace.name
+          )}
         </:subtitle>
         <:actions>
           <.link navigate={Workspaces.path(@current_scope.workspace)} class="btn btn-soft">
-            Back
+            {gettext("Back")}
           </.link>
         </:actions>
       </.header>
@@ -30,7 +32,7 @@ defmodule HostAppWeb.WorkspaceLive.Apps do
           <div>
             <p class="font-semibold">{app.name}</p>
             <p class="text-sm text-base-content/70">
-              {if app.enabled?, do: "On", else: "Off"}
+              {if app.enabled?, do: gettext("On"), else: gettext("Off")}
             </p>
           </div>
           <button
@@ -39,7 +41,7 @@ defmodule HostAppWeb.WorkspaceLive.Apps do
             phx-value-to={to_string(not app.enabled?)}
             class={["btn btn-sm", (app.enabled? && "btn-soft btn-error") || "btn-primary"]}
           >
-            {if app.enabled?, do: "Switch off", else: "Switch on"}
+            {if app.enabled?, do: gettext("Switch off"), else: gettext("Switch on")}
           </button>
         </li>
       </ul>
@@ -55,14 +57,18 @@ defmodule HostAppWeb.WorkspaceLive.Apps do
 
     case result do
       {:ok, app} ->
-        message = "#{app.name} is now #{if app.enabled?, do: "on", else: "off"}."
+        message =
+          if app.enabled?,
+            do: gettext("%{app} is now on.", app: app.name),
+            else: gettext("%{app} is now off.", app: app.name)
+
         {:noreply, socket |> put_flash(:info, message) |> load()}
 
       {:error, :forbidden} ->
-        {:noreply, socket |> put_flash(:error, "You cannot change apps.") |> load()}
+        {:noreply, socket |> put_flash(:error, gettext("You cannot change apps.")) |> load()}
 
       {:error, :unknown_app} ->
-        {:noreply, socket |> put_flash(:error, "That app does not exist.") |> load()}
+        {:noreply, socket |> put_flash(:error, gettext("That app does not exist.")) |> load()}
     end
   end
 

@@ -7,13 +7,15 @@ defmodule HostAppWeb.WorkspaceLive.New do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Create a workspace
-        <:subtitle>A workspace holds your data and your team.</:subtitle>
+        {gettext("Create a workspace")}
+        <:subtitle>{gettext("A workspace holds your data and your team.")}</:subtitle>
       </.header>
 
       <div :if={!@confirmed?} id="unconfirmed_notice" class="alert alert-warning">
-        Confirm your email address before creating a workspace.
-        <.link navigate={~p"/users/confirm"} class="underline">Resend the confirmation email</.link>
+        {gettext("Confirm your email address before creating a workspace.")}
+        <.link navigate={~p"/users/confirm"} class="underline">
+          {gettext("Resend the confirmation email")}
+        </.link>
       </div>
 
       <.form
@@ -23,12 +25,22 @@ defmodule HostAppWeb.WorkspaceLive.New do
         phx-change="validate"
         phx-submit="save"
       >
-        <.input field={@form[:name]} type="text" label="Name" required phx-mounted={JS.focus()} />
-        <.input field={@form[:slug]} type="text" label="URL name" required />
+        <.input
+          field={@form[:name]}
+          type="text"
+          label={gettext("Name")}
+          required
+          phx-mounted={JS.focus()}
+        />
+        <.input field={@form[:slug]} type="text" label={gettext("URL name")} required />
         <p class="mb-4 text-sm text-base-content/70">
-          Your workspace will live at {Workspaces.path(@form[:slug].value || "your-name")}
+          {gettext("Your workspace will live at %{path}",
+            path: Workspaces.path(@form[:slug].value || "your-name")
+          )}
         </p>
-        <.button phx-disable-with="Creating..." class="btn btn-primary">Create workspace</.button>
+        <.button phx-disable-with={gettext("Creating...")} class="btn btn-primary">
+          {gettext("Create workspace")}
+        </.button>
       </.form>
     </Layouts.app>
     """
@@ -63,11 +75,11 @@ defmodule HostAppWeb.WorkspaceLive.New do
       {:ok, workspace} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Workspace created.")
+         |> put_flash(:info, gettext("Workspace created."))
          |> push_navigate(to: Workspaces.path(workspace))}
 
       {:error, :unconfirmed} ->
-        {:noreply, put_flash(socket, :error, "Confirm your email address first.")}
+        {:noreply, put_flash(socket, :error, gettext("Confirm your email address first."))}
 
       {:error, changeset} ->
         {:noreply, assign_form(socket, changeset)}

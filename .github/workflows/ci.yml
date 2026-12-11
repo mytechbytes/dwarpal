@@ -49,3 +49,142 @@ jobs:
       - run: mix compile --warnings-as-errors
       - name: Tests with 90% coverage gate
         run: mix coveralls
+
+  host_app:
+    name: Sample app
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      MIX_ENV: test
+      DWARPAL_DB_HOST: localhost
+      DWARPAL_DB_PORT: "5432"
+
+    defaults:
+      run:
+        working-directory: examples/host_app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            examples/host_app/deps
+            examples/host_app/_build
+          key: host-mix-${{ runner.os }}-${{ hashFiles('examples/host_app/mix.lock', 'mix.lock') }}
+          restore-keys: host-mix-${{ runner.os }}-
+
+      - run: mix deps.get
+      - run: mix format --check-formatted
+      - run: mix compile --warnings-as-errors
+      - run: mix test
+
+  generated_ui:
+    name: Generated screens
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      MIX_ENV: test
+      DWARPAL_DB_HOST: localhost
+      DWARPAL_DB_PORT: "5432"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      # Renames the sample app, regenerates its screens with the generator,
+      # then compiles and tests the result.
+      - run: scripts/verify_generated_ui.sh
+
+  accessibility:
+    name: Accessibility (axe)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DWARPAL_DB_HOST: localhost
+      DWARPAL_DB_PORT: "5432"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Start the sample app
+        working-directory: examples/host_app
+        run: |
+          mix setup
+          mix run priv/repo/a11y_seed.exs
+          nohup mix phx.server > /tmp/phx.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:4000/users/log-in > /dev/null && break
+            sleep 2
+          done
+
+      - name: Check every screen with axe-core
+        working-directory: scripts/a11y
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+          BASE_URL=http://localhost:4000 npm run check
+
+      - name: Server log
+        if: failure()
+        run: cat /tmp/phx.log

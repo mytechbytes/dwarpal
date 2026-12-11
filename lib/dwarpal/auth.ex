@@ -50,7 +50,13 @@ defmodule Dwarpal.Auth do
   def create_session(conn, user, remember_me? \\ false) do
     pending = get_session(conn, Dwarpal.OAuth.pending_session_key())
     delete_current_session_token(conn)
-    token = Accounts.generate_user_session_token(user, remember_me: remember_me?)
+
+    token =
+      Accounts.generate_user_session_token(user,
+        remember_me: remember_me?,
+        user_agent: conn |> get_req_header("user-agent") |> List.first(),
+        ip: client_ip(conn)
+      )
 
     # A provider sign-in that matched this account is linked now that the
     # user has proved they own it. A mismatch or expiry just leaves it unlinked.

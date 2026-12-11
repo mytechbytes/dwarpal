@@ -1,0 +1,1134 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: hi\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:63
+#, elixir-autogen, elixir-format
+msgid "%{app} is now off."
+msgstr "%{app} अब बंद है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:62
+#, elixir-autogen, elixir-format
+msgid "%{app} is now on."
+msgstr "%{app} अब चालू है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:193
+#, elixir-autogen, elixir-format
+msgid "%{provider} account unlinked."
+msgstr "%{provider} खाता अलग कर दिया गया।"
+
+#: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "A host app for developing Dwarpal: identity, workspaces and roles."
+msgstr "द्वारपाल के विकास के लिए एक होस्ट ऐप: पहचान, वर्कस्पेस और भूमिकाएँ।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:261
+#, elixir-autogen, elixir-format
+msgid "A link to confirm your email change has been sent to the new address."
+msgstr "ईमेल बदलने की पुष्टि का लिंक नए पते पर भेज दिया गया है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:11
+#, elixir-autogen, elixir-format
+msgid "A workspace holds your data and your team."
+msgstr "वर्कस्पेस में आपका डेटा और आपकी टीम रहती है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:163
+#, elixir-autogen, elixir-format
+msgid "A workspace needs at least one owner."
+msgstr "वर्कस्पेस में कम से कम एक स्वामी होना चाहिए।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "Accept invitation"
+msgstr "निमंत्रण स्वीकार करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:10
+#, elixir-autogen, elixir-format
+msgid "Account settings"
+msgstr "खाता सेटिंग"
+
+#: lib/@@WEB_PATH@@/components/core_components.ex:389
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr "कार्रवाइयाँ"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:25
+#, elixir-autogen, elixir-format
+msgid "Add invoice"
+msgstr "इनवॉइस जोड़ें"
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:14
+#, elixir-autogen, elixir-format
+msgid "Already registered?"
+msgstr "पहले से पंजीकृत हैं?"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:21
+#, elixir-autogen, elixir-format
+msgid "Amount (cents)"
+msgstr "राशि (सेंट)"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:37
+#, elixir-autogen, elixir-format
+msgid "An account for %{email} already exists. Log in to it and your account will be linked."
+msgstr "%{email} के लिए खाता पहले से मौजूद है। उसमें लॉग इन करें, आपका खाता जोड़ दिया जाएगा।"
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:66
+#, elixir-autogen, elixir-format
+msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
+msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:13
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:48
+#, elixir-autogen, elixir-format
+msgid "Apps"
+msgstr "ऐप्स"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:121
+#: lib/@@WEB_PATH@@/components/layouts.ex:136
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr "दोबारा जुड़ने की कोशिश हो रही है"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:28
+#, elixir-autogen, elixir-format
+msgid "Avatar URL"
+msgstr "अवतार का URL"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:15
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:21
+#, elixir-autogen, elixir-format
+msgid "Back"
+msgstr "वापस"
+
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:29
+#, elixir-autogen, elixir-format
+msgid "Back to log in"
+msgstr "लॉग इन पर वापस जाएँ"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:97
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr "रद्द करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:70
+#, elixir-autogen, elixir-format
+msgid "Cancel the invitation for %{email}?"
+msgstr "%{email} का निमंत्रण रद्द करें?"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:64
+#, elixir-autogen, elixir-format
+msgid "Change email"
+msgstr "ईमेल बदलें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:62
+#, elixir-autogen, elixir-format
+msgid "Change roles"
+msgstr "भूमिकाएँ बदलें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:15
+#, elixir-autogen, elixir-format
+msgid "Changing the URL name keeps the old address working."
+msgstr "URL नाम बदलने पर भी पुराना पता काम करता रहेगा।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:63
+#, elixir-autogen, elixir-format
+msgid "Changing..."
+msgstr "बदला जा रहा है..."
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Choose a password"
+msgstr "पासवर्ड चुनें"
+
+#: lib/@@WEB_PATH@@/components/ui_components.ex:198
+#, elixir-autogen, elixir-format
+msgid "Close"
+msgstr "बंद करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:14
+#, elixir-autogen, elixir-format
+msgid "Confirm my account"
+msgstr "मेरे खाते की पुष्टि करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:29
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:99
+#, elixir-autogen, elixir-format
+msgid "Confirm new password"
+msgstr "नए पासवर्ड की पुष्टि करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:10
+#, elixir-autogen, elixir-format
+msgid "Confirm your account"
+msgstr "अपने खाते की पुष्टि करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:15
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address before creating a workspace."
+msgstr "वर्कस्पेस बनाने से पहले अपने ईमेल पते की पुष्टि करें।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:99
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:82
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address first."
+msgstr "पहले अपने ईमेल पते की पुष्टि करें।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:45
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address, then come back to this link."
+msgstr "अपने ईमेल पते की पुष्टि करें, फिर इस लिंक पर लौटें।"
+
+#: lib/@@WEB_PATH@@/controllers/user_settings_controller.ex:24
+#, elixir-autogen, elixir-format
+msgid "Could not update the password: %{error}"
+msgstr "पासवर्ड नहीं बदला जा सका: %{error}"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:10
+#, elixir-autogen, elixir-format
+msgid "Create a workspace"
+msgstr "वर्कस्पेस बनाएँ"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Create account and join"
+msgstr "खाता बनाएँ और जुड़ें"
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:39
+#, elixir-autogen, elixir-format
+msgid "Create an account"
+msgstr "खाता बनाएँ"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:42
+#, elixir-autogen, elixir-format
+msgid "Create workspace"
+msgstr "वर्कस्पेस बनाएँ"
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:38
+#, elixir-autogen, elixir-format
+msgid "Creating account..."
+msgstr "खाता बनाया जा रहा है..."
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:41
+#, elixir-autogen, elixir-format
+msgid "Creating..."
+msgstr "बनाया जा रहा है..."
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:57
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:84
+#, elixir-autogen, elixir-format
+msgid "Current password"
+msgstr "वर्तमान पासवर्ड"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:17
+#, elixir-autogen, elixir-format
+msgid "Customer"
+msgstr "ग्राहक"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:63
+#, elixir-autogen, elixir-format
+msgid "Device signed out."
+msgstr "डिवाइस से साइन आउट कर दिया गया।"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:13
+#, elixir-autogen, elixir-format
+msgid "Don't have an account?"
+msgstr "खाता नहीं है?"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:19
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:19
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:25
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:53
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:25
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:47
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:24
+#, elixir-autogen, elixir-format
+msgid "Email"
+msgstr "ईमेल"
+
+#: lib/@@WEB_PATH@@/controllers/user_settings_controller.ex:34
+#, elixir-autogen, elixir-format
+msgid "Email changed successfully."
+msgstr "ईमेल सफलतापूर्वक बदल दिया गया।"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:59
+#, elixir-autogen, elixir-format
+msgid "Email me a login link"
+msgstr "मुझे लॉग इन लिंक ईमेल करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:156
+#, elixir-autogen, elixir-format
+msgid "Enter a valid email address."
+msgstr "एक मान्य ईमेल पता दर्ज करें।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/roles.ex:27
+#, elixir-autogen, elixir-format
+msgid "Everything, including permissions added later."
+msgstr "सब कुछ, बाद में जोड़ी गई अनुमतियों सहित।"
+
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:11
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:42
+#, elixir-autogen, elixir-format
+msgid "Forgot your password?"
+msgstr "पासवर्ड भूल गए?"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:46
+#, elixir-autogen, elixir-format
+msgid "If your email is in our system and not yet confirmed, you will receive instructions shortly."
+msgstr "यदि आपका ईमेल हमारे सिस्टम में है और अभी पुष्ट नहीं हुआ है, तो आपको जल्द ही निर्देश मिलेंगे।"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:91
+#, elixir-autogen, elixir-format
+msgid "If your email is in our system, you will receive instructions for logging in shortly."
+msgstr "यदि आपका ईमेल हमारे सिस्टम में है, तो आपको जल्द ही लॉग इन के निर्देश मिलेंगे।"
+
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:55
+#, elixir-autogen, elixir-format
+msgid "If your email is in our system, you will receive instructions to reset your password shortly."
+msgstr "यदि आपका ईमेल हमारे सिस्टम में है, तो आपको जल्द ही पासवर्ड रीसेट करने के निर्देश मिलेंगे।"
+
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:42
+#, elixir-autogen, elixir-format
+msgid "Invalid email or password"
+msgstr "ईमेल या पासवर्ड गलत है"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:134
+#, elixir-autogen, elixir-format
+msgid "Invitation cancelled."
+msgstr "निमंत्रण रद्द कर दिया गया।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "Invitation for"
+msgstr "निमंत्रण किसके लिए:"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "Invitation not found"
+msgstr "निमंत्रण नहीं मिला"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:122
+#, elixir-autogen, elixir-format
+msgid "Invitation sent again to %{email}."
+msgstr "%{email} को निमंत्रण दोबारा भेजा गया।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:106
+#, elixir-autogen, elixir-format
+msgid "Invitation sent to %{email}."
+msgstr "%{email} को निमंत्रण भेजा गया।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:14
+#, elixir-autogen, elixir-format
+msgid "Invitations"
+msgstr "निमंत्रण"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:19
+#, elixir-autogen, elixir-format
+msgid "Invite people"
+msgstr "लोगों को आमंत्रित करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:15
+#, elixir-autogen, elixir-format
+msgid "Invite people by email. The link works for 7 days."
+msgstr "लोगों को ईमेल से आमंत्रित करें। लिंक 7 दिन तक काम करता है।"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:65
+#, elixir-autogen, elixir-format
+msgid "Invoice added."
+msgstr "इनवॉइस जोड़ दिया गया।"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:10
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:30
+#, elixir-autogen, elixir-format
+msgid "Invoices"
+msgstr "इनवॉइस"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html.ex:10
+#, elixir-autogen, elixir-format
+msgid "It has already been used."
+msgstr "इसका उपयोग पहले ही हो चुका है।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html.ex:7
+#, elixir-autogen, elixir-format
+msgid "It has expired. Ask the person who invited you to send a new one."
+msgstr "यह समाप्त हो चुका है। जिसने आपको आमंत्रित किया था, उनसे नया भेजने को कहें।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html.ex:9
+#, elixir-autogen, elixir-format
+msgid "It was cancelled by the workspace."
+msgstr "वर्कस्पेस ने इसे रद्द कर दिया था।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:18
+#, elixir-autogen, elixir-format
+msgid "Join %{workspace}"
+msgstr "%{workspace} से जुड़ें"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:38
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:16
+#, elixir-autogen, elixir-format
+msgid "Keep me logged in"
+msgstr "मुझे लॉग इन रखें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:32
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:25
+#, elixir-autogen, elixir-format
+msgid "Language"
+msgstr "भाषा"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/index.ex:36
+#, elixir-autogen, elixir-format
+msgid "Last used"
+msgstr "पिछली बार उपयोग किया"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:32
+#, elixir-autogen, elixir-format
+msgid "Leave this workspace?"
+msgstr "इस वर्कस्पेस को छोड़ें?"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:35
+#, elixir-autogen, elixir-format
+msgid "Leave workspace"
+msgstr "वर्कस्पेस छोड़ें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:134
+#, elixir-autogen, elixir-format
+msgid "Link"
+msgstr "जोड़ें"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:74
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:50
+#: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:10
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:11
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:39
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:17
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:16
+#, elixir-autogen, elixir-format
+msgid "Log in"
+msgstr "लॉग इन"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:82
+#, elixir-autogen, elixir-format
+msgid "Log in first to link an account."
+msgstr "खाता जोड़ने के लिए पहले लॉग इन करें।"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:66
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Log out"
+msgstr "लॉग आउट"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:153
+#, elixir-autogen, elixir-format
+msgid "Log out of all devices"
+msgstr "सभी डिवाइस से लॉग आउट करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:149
+#, elixir-autogen, elixir-format
+msgid "Log out of this device"
+msgstr "इस डिवाइस से लॉग आउट करें"
+
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:50
+#, elixir-autogen, elixir-format
+msgid "Logged out successfully."
+msgstr "सफलतापूर्वक लॉग आउट हो गए।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:21
+#, elixir-autogen, elixir-format
+msgid "Logo URL"
+msgstr "लोगो का URL"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:11
+#, elixir-autogen, elixir-format
+msgid "Manage your profile, email address and password"
+msgstr "अपनी प्रोफ़ाइल, ईमेल पता और पासवर्ड प्रबंधित करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:130
+#, elixir-autogen, elixir-format
+msgid "Member removed."
+msgstr "सदस्य हटा दिया गया।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:22
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:18
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:10
+#: lib/@@WEB_PATH@@/live/workspace_live/roles.ex:16
+#, elixir-autogen, elixir-format
+msgid "Members"
+msgstr "सदस्य"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:27
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:31
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:19
+#, elixir-autogen, elixir-format
+msgid "Name"
+msgstr "नाम"
+
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:21
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:92
+#, elixir-autogen, elixir-format
+msgid "New password"
+msgstr "नया पासवर्ड"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/index.ex:14
+#, elixir-autogen, elixir-format
+msgid "New workspace"
+msgstr "नया वर्कस्पेस"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:31
+#, elixir-autogen, elixir-format
+msgid "No invoices yet."
+msgstr "अभी कोई इनवॉइस नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:45
+#, elixir-autogen, elixir-format
+msgid "No open invitations."
+msgstr "कोई खुला निमंत्रण नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/roles.ex:30
+#, elixir-autogen, elixir-format
+msgid "No special permissions."
+msgstr "कोई विशेष अनुमति नहीं।"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:16
+#, elixir-autogen, elixir-format
+msgid "Number"
+msgstr "संख्या"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:35
+#, elixir-autogen, elixir-format
+msgid "Off"
+msgstr "बंद"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:35
+#, elixir-autogen, elixir-format
+msgid "On"
+msgstr "चालू"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/index.ex:41
+#, elixir-autogen, elixir-format
+msgid "Open"
+msgstr "खोलें"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:34
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:34
+#, elixir-autogen, elixir-format
+msgid "Password"
+msgstr "पासवर्ड"
+
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:59
+#, elixir-autogen, elixir-format
+msgid "Password reset successfully."
+msgstr "पासवर्ड सफलतापूर्वक रीसेट हो गया।"
+
+#: lib/@@WEB_PATH@@/controllers/user_settings_controller.ex:16
+#, elixir-autogen, elixir-format
+msgid "Password updated successfully."
+msgstr "पासवर्ड सफलतापूर्वक बदल दिया गया।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/index.ex:11
+#, elixir-autogen, elixir-format
+msgid "Pick a workspace to work in, or create a new one."
+msgstr "काम करने के लिए कोई वर्कस्पेस चुनें, या नया बनाएँ।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:158
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:165
+#, elixir-autogen, elixir-format
+msgid "Pick at least one role."
+msgstr "कम से कम एक भूमिका चुनें।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:77
+#, elixir-autogen, elixir-format
+msgid "Prefer a social account? Sign in with one that uses %{email}."
+msgstr "सोशल खाता पसंद है? ऐसे खाते से साइन इन करें जो %{email} का उपयोग करता हो।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:226
+#, elixir-autogen, elixir-format
+msgid "Profile updated."
+msgstr "प्रोफ़ाइल अपडेट हो गई।"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:71
+#: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Register"
+msgstr "पंजीकरण करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:12
+#, elixir-autogen, elixir-format
+msgid "Register for an account"
+msgstr "खाते के लिए पंजीकरण करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:35
+#, elixir-autogen, elixir-format
+msgid "Remembered"
+msgstr "याद रखा गया"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:70
+#, elixir-autogen, elixir-format
+msgid "Remove"
+msgstr "हटाएँ"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:67
+#, elixir-autogen, elixir-format
+msgid "Remove %{email}?"
+msgstr "%{email} को हटाएँ?"
+
+#: lib/@@WEB_PATH@@/live/report_live/index.ex:8
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:39
+#, elixir-autogen, elixir-format
+msgid "Reports"
+msgstr "रिपोर्ट"
+
+#: lib/@@WEB_PATH@@/live/report_live/index.ex:12
+#, elixir-autogen, elixir-format
+msgid "Reports are on for this workspace."
+msgstr "इस वर्कस्पेस के लिए रिपोर्ट चालू हैं।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:65
+#, elixir-autogen, elixir-format
+msgid "Resend"
+msgstr "दोबारा भेजें"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:11
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:24
+#, elixir-autogen, elixir-format
+msgid "Resend confirmation instructions"
+msgstr "पुष्टि के निर्देश दोबारा भेजें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:17
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:17
+#, elixir-autogen, elixir-format
+msgid "Resend the confirmation email"
+msgstr "पुष्टि का ईमेल दोबारा भेजें"
+
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:10
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:34
+#, elixir-autogen, elixir-format
+msgid "Reset password"
+msgstr "पासवर्ड रीसेट करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:49
+#, elixir-autogen, elixir-format
+msgid "Reset password link is invalid or it has expired."
+msgstr "पासवर्ड रीसेट का लिंक अमान्य है या समाप्त हो चुका है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/reset_password.ex:33
+#, elixir-autogen, elixir-format
+msgid "Resetting..."
+msgstr "रीसेट हो रहा है..."
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:73
+#, elixir-autogen, elixir-format
+msgid "Revoke"
+msgstr "रद्द करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:26
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:27
+#: lib/@@WEB_PATH@@/live/workspace_live/roles.ex:10
+#, elixir-autogen, elixir-format
+msgid "Roles"
+msgstr "भूमिकाएँ"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:120
+#, elixir-autogen, elixir-format
+msgid "Roles saved."
+msgstr "भूमिकाएँ सहेज ली गईं।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:104
+#, elixir-autogen, elixir-format
+msgid "Save password"
+msgstr "पासवर्ड सहेजें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:37
+#, elixir-autogen, elixir-format
+msgid "Save profile"
+msgstr "प्रोफ़ाइल सहेजें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:95
+#, elixir-autogen, elixir-format
+msgid "Save roles"
+msgstr "भूमिकाएँ सहेजें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:30
+#, elixir-autogen, elixir-format
+msgid "Save settings"
+msgstr "सेटिंग सहेजें"
+
+#: lib/@@WEB_PATH@@/live/invoice_live/index.ex:24
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:36
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:103
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:29
+#, elixir-autogen, elixir-format
+msgid "Saving..."
+msgstr "सहेजा जा रहा है..."
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:40
+#, elixir-autogen, elixir-format
+msgid "Send invitation"
+msgstr "निमंत्रण भेजें"
+
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:24
+#, elixir-autogen, elixir-format
+msgid "Send password reset instructions"
+msgstr "पासवर्ड रीसेट के निर्देश भेजें"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:23
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:23
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:39
+#, elixir-autogen, elixir-format
+msgid "Sending..."
+msgstr "भेजा जा रहा है..."
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:62
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:57
+#, elixir-autogen, elixir-format
+msgid "Settings"
+msgstr "सेटिंग"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:59
+#, elixir-autogen, elixir-format
+msgid "Settings saved."
+msgstr "सेटिंग सहेज ली गईं।"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:46
+#, elixir-autogen, elixir-format
+msgid "Sign out"
+msgstr "साइन आउट"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:43
+#, elixir-autogen, elixir-format
+msgid "Sign out this device?"
+msgstr "इस डिवाइस से साइन आउट करें?"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:15
+#, elixir-autogen, elixir-format
+msgid "Sign up"
+msgstr "साइन अप करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:110
+#, elixir-autogen, elixir-format
+msgid "Sign-in methods"
+msgstr "साइन इन के तरीके"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:34
+#, elixir-autogen, elixir-format
+msgid "Signed in %{time}"
+msgstr "साइन इन: %{time}"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:42
+#, elixir-autogen, elixir-format
+msgid "Skip to content"
+msgstr "सामग्री पर जाएँ"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:128
+#, elixir-autogen, elixir-format
+msgid "Something went wrong!"
+msgstr "कुछ गलत हो गया!"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:15
+#, elixir-autogen, elixir-format
+msgid "Switch apps on or off for %{workspace}. Switching one off keeps its data."
+msgstr "%{workspace} के लिए ऐप्स चालू या बंद करें। किसी ऐप को बंद करने पर उसका डेटा बना रहता है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:44
+#, elixir-autogen, elixir-format
+msgid "Switch off"
+msgstr "बंद करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:44
+#, elixir-autogen, elixir-format
+msgid "Switch on"
+msgstr "चालू करें"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:87
+#, elixir-autogen, elixir-format
+msgid "That account is already linked to another user."
+msgstr "वह खाता पहले से किसी अन्य उपयोगकर्ता से जुड़ा है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:206
+#, elixir-autogen, elixir-format
+msgid "That account is not linked."
+msgstr "वह खाता जुड़ा हुआ नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:71
+#, elixir-autogen, elixir-format
+msgid "That app does not exist."
+msgstr "ऐसा कोई ऐप नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:169
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:169
+#, elixir-autogen, elixir-format
+msgid "That did not work."
+msgstr "यह काम नहीं किया।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:106
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Log in to accept."
+msgstr "उस ईमेल का खाता पहले से है। स्वीकार करने के लिए लॉग इन करें।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:160
+#, elixir-autogen, elixir-format
+msgid "That invitation is no longer open."
+msgstr "वह निमंत्रण अब खुला नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:202
+#, elixir-autogen, elixir-format
+msgid "That is your only way to sign in, so it cannot be removed."
+msgstr "साइन इन का यही आपका एकमात्र तरीका है, इसलिए इसे हटाया नहीं जा सकता।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:168
+#, elixir-autogen, elixir-format
+msgid "That member is no longer in the workspace."
+msgstr "वह सदस्य अब वर्कस्पेस में नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:157
+#, elixir-autogen, elixir-format
+msgid "That person is already in this workspace."
+msgstr "वह व्यक्ति पहले से इस वर्कस्पेस में है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:67
+#, elixir-autogen, elixir-format
+msgid "That session is already gone."
+msgstr "वह सत्र पहले ही समाप्त हो चुका है।"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:81
+#, elixir-autogen, elixir-format
+msgid "That sign-in method is not available."
+msgstr "साइन इन का वह तरीका उपलब्ध नहीं है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:40
+#, elixir-autogen, elixir-format
+msgid "The confirmation link is invalid or it has expired."
+msgstr "पुष्टि का लिंक अमान्य है या समाप्त हो चुका है।"
+
+#: lib/@@WEB_PATH@@/controllers/user_settings_controller.ex:39
+#, elixir-autogen, elixir-format
+msgid "The email change link is invalid or it has expired."
+msgstr "ईमेल बदलने का लिंक अमान्य है या समाप्त हो चुका है।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:168
+#, elixir-autogen, elixir-format
+msgid "The email could not be sent. Try Resend."
+msgstr "ईमेल नहीं भेजा जा सका। \"दोबारा भेजें\" आज़माएँ।"
+
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:18
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:30
+#, elixir-autogen, elixir-format
+msgid "The link is invalid or it has expired."
+msgstr "लिंक अमान्य है या समाप्त हो चुका है।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:7
+#, elixir-autogen, elixir-format
+msgid "The link is wrong or no longer works."
+msgstr "लिंक गलत है या अब काम नहीं करता।"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:85
+#, elixir-autogen, elixir-format
+msgid "The provider did not share an email address, so we cannot create an account."
+msgstr "प्रदाता ने ईमेल पता साझा नहीं किया, इसलिए हम खाता नहीं बना सकते।"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:93
+#, elixir-autogen, elixir-format
+msgid "The sign-in took too long or was started elsewhere. Please try again."
+msgstr "साइन इन में बहुत देर लगी या वह कहीं और से शुरू हुआ था। कृपया दोबारा कोशिश करें।"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:29
+#, elixir-autogen, elixir-format
+msgid "This device"
+msgstr "यह डिवाइस"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:108
+#, elixir-autogen, elixir-format
+msgid "This invitation cannot be accepted."
+msgstr "यह निमंत्रण स्वीकार नहीं किया जा सकता।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:100
+#, elixir-autogen, elixir-format
+msgid "This invitation has expired. Ask for a new one."
+msgstr "यह निमंत्रण समाप्त हो चुका है। नया माँगें।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:98
+#, elixir-autogen, elixir-format
+msgid "This invitation is for a different email address."
+msgstr "यह निमंत्रण किसी दूसरे ईमेल पते के लिए है।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:11
+#, elixir-autogen, elixir-format
+msgid "This invitation is no longer open"
+msgstr "यह निमंत्रण अब खुला नहीं है"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:102
+#, elixir-autogen, elixir-format
+msgid "This invitation was already used."
+msgstr "इस निमंत्रण का उपयोग पहले ही हो चुका है।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:101
+#, elixir-autogen, elixir-format
+msgid "This invitation was cancelled."
+msgstr "यह निमंत्रण रद्द कर दिया गया था।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:64
+#, elixir-autogen, elixir-format
+msgid "This is where the workspace's apps go. Everything under"
+msgstr "यहाँ वर्कस्पेस के ऐप्स आते हैं। इसके अंतर्गत सब कुछ"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:35
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:28
+#, elixir-autogen, elixir-format
+msgid "Time zone"
+msgstr "समय क्षेत्र"
+
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:66
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:102
+#, elixir-autogen, elixir-format
+msgid "Too many requests. Try again in %{seconds} seconds."
+msgstr "बहुत अधिक अनुरोध। %{seconds} सेकंड बाद दोबारा कोशिश करें।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:35
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:20
+#, elixir-autogen, elixir-format
+msgid "URL name"
+msgstr "URL नाम"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:27
+#, elixir-autogen, elixir-format
+msgid "Unknown device"
+msgstr "अज्ञात डिवाइस"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:126
+#, elixir-autogen, elixir-format
+msgid "Unlink"
+msgstr "अलग करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:167
+#, elixir-autogen, elixir-format
+msgid "Use Leave workspace to remove yourself."
+msgstr "खुद को हटाने के लिए \"वर्कस्पेस छोड़ें\" का उपयोग करें।"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:178
+#, elixir-autogen, elixir-format
+msgid "Use the dark theme"
+msgstr "डार्क थीम का उपयोग करें"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:168
+#, elixir-autogen, elixir-format
+msgid "Use the light theme"
+msgstr "लाइट थीम का उपयोग करें"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:158
+#, elixir-autogen, elixir-format
+msgid "Use the system theme"
+msgstr "सिस्टम थीम का उपयोग करें"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:113
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr "इंटरनेट नहीं मिल रहा"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:96
+#, elixir-autogen, elixir-format
+msgid "We could not sign you in with that provider. Please try again."
+msgstr "हम उस प्रदाता से आपको साइन इन नहीं कर सके। कृपया दोबारा कोशिश करें।"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:12
+#, elixir-autogen, elixir-format
+msgid "We will email you a new link."
+msgstr "हम आपको नया लिंक ईमेल करेंगे।"
+
+#: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:12
+#, elixir-autogen, elixir-format
+msgid "We will send a password reset link to your inbox."
+msgstr "हम आपके इनबॉक्स में पासवर्ड रीसेट का लिंक भेजेंगे।"
+
+#: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:10
+#, elixir-autogen, elixir-format
+msgid "Welcome %{email}"
+msgstr "स्वागत है %{email}"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:29
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:13
+#: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:29
+#, elixir-autogen, elixir-format
+msgid "Welcome back!"
+msgstr "वापसी पर स्वागत है!"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:42
+#, elixir-autogen, elixir-format
+msgid "Welcome to %{workspace}."
+msgstr "%{workspace} में आपका स्वागत है।"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:29
+#, elixir-autogen, elixir-format
+msgid "Welcome!"
+msgstr "स्वागत है!"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/roles.ex:12
+#, elixir-autogen, elixir-format
+msgid "What each role can do in %{workspace}."
+msgstr "%{workspace} में हर भूमिका क्या कर सकती है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:12
+#, elixir-autogen, elixir-format
+msgid "Where you are signed in. Sign out of any you do not recognise."
+msgstr "आप कहाँ साइन इन हैं। जिन्हें आप नहीं पहचानते, उनसे साइन आउट करें।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:78
+#, elixir-autogen, elixir-format
+msgid "Workspace created."
+msgstr "वर्कस्पेस बन गया।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:14
+#, elixir-autogen, elixir-format
+msgid "Workspace settings"
+msgstr "वर्कस्पेस सेटिंग"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:58
+#, elixir-autogen, elixir-format
+msgid "Workspaces"
+msgstr "वर्कस्पेस"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/roles.ex:24
+#, elixir-autogen, elixir-format
+msgid "You"
+msgstr "आप"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:48
+#, elixir-autogen, elixir-format
+msgid "You already have an account. Log in to accept."
+msgstr "आपका खाता पहले से है। स्वीकार करने के लिए लॉग इन करें।"
+
+#: lib/@@WEB_PATH@@/controllers/user_oauth_controller.ex:90
+#, elixir-autogen, elixir-format
+msgid "You already linked an account from that provider."
+msgstr "आप उस प्रदाता का खाता पहले ही जोड़ चुके हैं।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:12
+#, elixir-autogen, elixir-format
+msgid "You are %{roles} here."
+msgstr "आप यहाँ %{roles} हैं।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:103
+#, elixir-autogen, elixir-format
+msgid "You are already in this workspace."
+msgstr "आप पहले से इस वर्कस्पेस में हैं।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:164
+#, elixir-autogen, elixir-format
+msgid "You are sending invitations too fast. Try again in %{seconds} seconds."
+msgstr "आप निमंत्रण बहुत तेज़ी से भेज रहे हैं। %{seconds} सेकंड बाद दोबारा कोशिश करें।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address."
+msgstr "आप %{current} के रूप में साइन इन हैं, पर यह निमंत्रण %{invited} के लिए है। लॉग आउट करें और उसी पते से साइन इन करें।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:68
+#, elixir-autogen, elixir-format
+msgid "You cannot change apps."
+msgstr "आप ऐप्स नहीं बदल सकते।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:164
+#, elixir-autogen, elixir-format
+msgid "You cannot do that."
+msgstr "आप ऐसा नहीं कर सकते।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:159
+#, elixir-autogen, elixir-format
+msgid "You cannot invite with those roles."
+msgstr "आप उन भूमिकाओं के साथ आमंत्रित नहीं कर सकते।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:166
+#, elixir-autogen, elixir-format
+msgid "You cannot leave your personal workspace."
+msgstr "आप अपना व्यक्तिगत वर्कस्पेस नहीं छोड़ सकते।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/index.ex:20
+#, elixir-autogen, elixir-format
+msgid "You do not belong to a workspace yet."
+msgstr "आप अभी किसी वर्कस्पेस में नहीं हैं।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:64
+#, elixir-autogen, elixir-format
+msgid "You do not have access to change these settings."
+msgstr "आपको ये सेटिंग बदलने की अनुमति नहीं है।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_controller.ex:22
+#, elixir-autogen, elixir-format
+msgid "You joined %{workspace}."
+msgstr "आप %{workspace} से जुड़ गए।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/members.ex:143
+#, elixir-autogen, elixir-format
+msgid "You left the workspace."
+msgstr "आपने वर्कस्पेस छोड़ दिया।"
+
+#: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:34
+#, elixir-autogen, elixir-format
+msgid "Your account was confirmed."
+msgstr "आपके खाते की पुष्टि हो गई।"
+
+#: lib/@@WEB_PATH@@/live/user_live/sessions.ex:10
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:145
+#, elixir-autogen, elixir-format
+msgid "Your devices and sessions"
+msgstr "आपके डिवाइस और सत्र"
+
+#: lib/@@WEB_PATH@@/live/user_live/settings.ex:15
+#, elixir-autogen, elixir-format
+msgid "Your email address is not confirmed yet."
+msgstr "आपके ईमेल पते की अभी पुष्टि नहीं हुई है।"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:62
+#, elixir-autogen, elixir-format
+msgid "Your name"
+msgstr "आपका नाम"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/new.ex:37
+#, elixir-autogen, elixir-format
+msgid "Your workspace will live at %{path}"
+msgstr "आपका वर्कस्पेस %{path} पर रहेगा"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/index.ex:10
+#, elixir-autogen, elixir-format
+msgid "Your workspaces"
+msgstr "आपके वर्कस्पेस"
+
+#: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "as %{roles}."
+msgstr "भूमिका: %{roles}।"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:66
+#, elixir-autogen, elixir-format
+msgid "belongs to this workspace."
+msgstr "इसी वर्कस्पेस का है।"
+
+#: lib/@@WEB_PATH@@/components/core_components.ex:81
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr "बंद करें"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:151
+#, elixir-autogen, elixir-format
+msgid "expired"
+msgstr "समाप्त"
+
+#: lib/@@WEB_PATH@@/live/user_live/login.ex:47
+#, elixir-autogen, elixir-format
+msgid "or"
+msgstr "या"
+
+#: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:150
+#, elixir-autogen, elixir-format
+msgid "pending"
+msgstr "लंबित"
+
+#: lib/@@WEB_PATH@@/controllers/error_html.ex:25
+#, elixir-autogen, elixir-format
+msgid "%{name} is not enabled for this workspace. Ask an owner or admin to switch it on."
+msgstr "%{name} इस वर्कस्पेस के लिए चालू नहीं है। किसी स्वामी या एडमिन से इसे चालू करने को कहें।"
