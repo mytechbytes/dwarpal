@@ -8,6 +8,8 @@ defmodule Dwarpal.DataCase do
   using do
     quote do
       alias Dwarpal.TestRepo
+      import Ecto.Query
+      import Ecto.Changeset, only: [get_change: 2]
       import Dwarpal.DataCase
     end
   end
@@ -16,5 +18,18 @@ defmodule Dwarpal.DataCase do
     pid = Ecto.Adapters.SQL.Sandbox.start_owner!(Dwarpal.TestRepo, shared: not tags[:async])
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
     :ok
+  end
+
+  @doc """
+  Turns changeset errors into a map of messages.
+
+      assert %{password: ["too short"]} = errors_on(changeset)
+  """
+  def errors_on(%Ecto.Changeset{} = changeset) do
+    Ecto.Changeset.traverse_errors(changeset, fn {message, opts} ->
+      Regex.replace(~r"%{(\w+)}", message, fn _, key ->
+        opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
+      end)
+    end)
   end
 end

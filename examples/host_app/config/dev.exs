@@ -76,3 +76,6 @@ config :phoenix_live_view,
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+# Plain HTTP on localhost: allow the remember-me cookie without HTTPS.
+config :dwarpal, auth: [secure_cookies: false]

@@ -27,6 +27,8 @@ defmodule HostAppWeb.ConnCase do
       # Import conveniences for testing with connections
       import Plug.Conn
       import Phoenix.ConnTest
+      import Phoenix.LiveViewTest
+      import Dwarpal.TestHelpers
       import HostAppWeb.ConnCase
     end
   end
@@ -34,5 +36,12 @@ defmodule HostAppWeb.ConnCase do
   setup tags do
     HostApp.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
+  end
+
+  @doc "Signs in a confirmed user: `setup :register_and_log_in_user`."
+  def register_and_log_in_user(%{conn: conn} = context) do
+    user = Dwarpal.TestHelpers.confirmed_user_fixture()
+    opts = if context[:remember_me], do: [remember_me: true], else: []
+    %{conn: Dwarpal.TestHelpers.log_in_user(conn, user, opts), user: user}
   end
 end

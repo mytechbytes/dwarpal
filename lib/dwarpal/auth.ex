@@ -1,0 +1,220 @@
+defmodule Dwarpal.Auth do
+  @moduledoc """
+  Plugs and helpers for signing in with the browser session (cookie transport).
+
+  Import it in the host app's router and controllers:
+
+      import Dwarpal.Auth
+
+      pipeline :browser do
+        # ...
+        plug :fetch_current_scope_for_user
+      end
+
+      scope "/", MyAppWeb do
+        pipe_through [:browser, :require_authenticated_user]
+      end
+
+  The session token lives in the Phoenix session, and optionally in a signed
+  "remember me" cookie. Only a hash of it is stored in the database, so a
+  session can be revoked from the server.
+
+  Signing in and out rotate the session id (SE-03), so a session id set before
+  sign-in cannot be reused afterwards.
+  """
+
+  import Plug.Conn
+  import Phoenix.Controller
+
+  alias Dwarpal.{Accounts, Scope}
+  alias Dwarpal.Accounts.UserToken
+
+  @doc """
+  Signs the user in: creates a session token, rotates the session and redirects.
+
+  `params` may hold `"remember_me" => "true"`. The user is sent back to the
+  page they were trying to reach, or to `auth.signed_in_path`.
+  """
+  def log_in_user(conn, user, params \\ %{}) do
+    return_to = get_session(conn, :user_return_to)
+
+    conn
+    |> create_session(user, remember_me?(params))
+    |> redirect(to: safe_path(return_to) || Dwarpal.Config.get([:auth, :signed_in_path]))
+  end
+
+  @doc """
+  Signs the user in without redirecting. The session is rotated and any
+  session of a previous user on this connection is ended.
+  """
+  def create_session(conn, user, remember_me? \\ false) do
+    delete_current_session_token(conn)
+    token = Accounts.generate_user_session_token(user, remember_me: remember_me?)
+
+    conn
+    |> renew_session()
+    |> put_token_in_session(token)
+    |> maybe_write_remember_me_cookie(token, remember_me?)
+  end
+
+  @doc """
+  Signs out. Ends this device's session by default.
+
+  ## Options
+
+    * `:all_devices` - end every session of the user. Defaults to `false`.
+  """
+  def log_out_user(conn, opts \\ []) do
+    token = get_session(conn, :user_token)
+
+    if Keyword.get(opts, :all_devices, false) do
+      with %{user: %{} = user} <- conn.assigns[:current_scope] || Scope.new() do
+        user
+        |> Accounts.delete_all_user_session_tokens()
+        |> disconnect_sessions()
+      end
+    end
+
+    if token do
+      Accounts.delete_user_session_token(token)
+      broadcast_disconnect(live_socket_id(token))
+    end
+
+    conn
+    |> renew_session()
+    |> delete_resp_cookie(remember_me_cookie())
+    |> redirect(to: Dwarpal.Config.get([:auth, :signed_out_path]))
+  end
+
+  @doc """
+  Disconnects the live sockets of revoked sessions. Pass the tokens returned by
+  `Dwarpal.Accounts` functions that revoke sessions (password change, magic
+  link sign-in, sign out of all devices).
+  """
+  def disconnect_sessions(tokens) when is_list(tokens) do
+    for %UserToken{context: "session", token: hashed} <- tokens do
+      broadcast_disconnect(live_socket_id_for_hash(hashed))
+    end
+
+    :ok
+  end
+
+  @doc """
+  Plug that assigns `:current_scope`. The scope has no user when nobody is
+  signed in.
+  """
+  def fetch_current_scope_for_user(conn, _opts) do
+    {token, conn} = ensure_user_token(conn)
+    user = token && Accounts.get_user_by_session_token(token)
+    assign(conn, :current_scope, Scope.for_user(user))
+  end
+
+  @doc "Plug that redirects signed-in users away from sign-in pages."
+  def redirect_if_user_is_authenticated(conn, _opts) do
+    if Scope.signed_in?(conn.assigns[:current_scope] || Scope.new()) do
+      conn
+      |> redirect(to: Dwarpal.Config.get([:auth, :signed_in_path]))
+      |> halt()
+    else
+      conn
+    end
+  end
+
+  @doc "Plug that sends signed-out visitors to the sign-in page."
+  def require_authenticated_user(conn, _opts) do
+    if Scope.signed_in?(conn.assigns[:current_scope] || Scope.new()) do
+      conn
+    else
+      conn
+      |> put_flash(:error, "You must log in to access this page.")
+      |> maybe_store_return_to()
+      |> redirect(to: Dwarpal.Config.get([:auth, :sign_in_path]))
+      |> halt()
+    end
+  end
+
+  @doc """
+  Returns `path` when it is a path on this site, and `nil` otherwise. Used to
+  stop a stored return address from sending users to another host.
+  """
+  def safe_path(path) when is_binary(path) do
+    if Dwarpal.Config.Schema.local_path?(path), do: path
+  end
+
+  def safe_path(_), do: nil
+
+  @doc """
+  The live socket id for a raw session token, used to disconnect LiveViews on
+  sign-out. It is derived from the stored hash, so it can also be rebuilt from
+  a deleted token row when signing out of all devices.
+  """
+  def live_socket_id(raw_token), do: raw_token |> UserToken.hash() |> live_socket_id_for_hash()
+
+  defp live_socket_id_for_hash(hashed_token),
+    do: "dwarpal_sessions:" <> Base.url_encode64(hashed_token)
+
+  ## Internals
+
+  defp ensure_user_token(conn) do
+    if token = get_session(conn, :user_token) do
+      {token, conn}
+    else
+      conn = fetch_cookies(conn, signed: [remember_me_cookie()])
+
+      if token = conn.cookies[remember_me_cookie()] do
+        {token, put_token_in_session(conn, token)}
+      else
+        {nil, conn}
+      end
+    end
+  end
+
+  defp delete_current_session_token(conn) do
+    if token = get_session(conn, :user_token), do: Accounts.delete_user_session_token(token)
+  end
+
+  defp put_token_in_session(conn, token) do
+    conn
+    |> put_session(:user_token, token)
+    |> put_session(:live_socket_id, live_socket_id(token))
+  end
+
+  defp maybe_write_remember_me_cookie(conn, token, true) do
+    max_age = Dwarpal.Config.get([:session, :remember_me_days]) * 24 * 60 * 60
+
+    put_resp_cookie(conn, remember_me_cookie(), token,
+      sign: true,
+      max_age: max_age,
+      same_site: "Lax",
+      http_only: true,
+      secure: Dwarpal.Config.get([:auth, :secure_cookies])
+    )
+  end
+
+  defp maybe_write_remember_me_cookie(conn, _token, _remember_me?), do: conn
+
+  # Rotates the session id and drops its data, so nothing set before sign-in
+  # or sign-out survives it.
+  defp renew_session(conn) do
+    conn
+    |> configure_session(renew: true)
+    |> clear_session()
+  end
+
+  defp maybe_store_return_to(%{method: "GET"} = conn),
+    do: put_session(conn, :user_return_to, current_path(conn))
+
+  defp maybe_store_return_to(conn), do: conn
+
+  defp remember_me?(%{"remember_me" => value}), do: value in ["true", "on", true]
+  defp remember_me?(_), do: false
+
+  defp remember_me_cookie, do: Dwarpal.Config.get([:auth, :remember_me_cookie])
+
+  defp broadcast_disconnect(socket_id) do
+    case Dwarpal.Config.get(:endpoint) do
+      nil -> :ok
+      endpoint -> endpoint.broadcast(socket_id, "disconnect", %{})
+    end
+  end
+end

@@ -1,0 +1,34 @@
+defmodule HostAppWeb.UserLive.MagicLink do
+  use HostAppWeb, :live_view
+
+  alias Dwarpal.Accounts
+
+  def render(assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <div class="mx-auto max-w-sm">
+        <.header class="text-center">Welcome {@email}</.header>
+
+        <%!-- A button, not an automatic sign-in: mail scanners that open links
+              would otherwise use up the single-use link. --%>
+        <.form for={@form} id="magic_link_form" action={~p"/users/log-in"}>
+          <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
+          <.input field={@form[:remember_me]} type="checkbox" label="Keep me logged in" />
+          <.button class="btn btn-primary w-full">Log in</.button>
+        </.form>
+      </div>
+    </Layouts.app>
+    """
+  end
+
+  def mount(%{"token" => token}, _session, socket) do
+    if user = Accounts.get_user_by_magic_link_token(token) do
+      {:ok, assign(socket, email: user.email, form: to_form(%{"token" => token}, as: "user"))}
+    else
+      {:ok,
+       socket
+       |> put_flash(:error, "The link is invalid or it has expired.")
+       |> push_navigate(to: ~p"/users/log-in")}
+    end
+  end
+end

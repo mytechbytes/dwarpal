@@ -1,6 +1,8 @@
 defmodule HostAppWeb.Router do
   use HostAppWeb, :router
 
+  import Dwarpal.Auth
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -8,6 +10,7 @@ defmodule HostAppWeb.Router do
     plug :put_root_layout, html: {HostAppWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :fetch_current_scope_for_user
   end
 
   pipeline :api do
@@ -18,6 +21,46 @@ defmodule HostAppWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+  end
+
+  ## Authentication routes
+
+  scope "/", HostAppWeb do
+    pipe_through [:browser, :redirect_if_user_is_authenticated]
+
+    live_session :redirect_if_user_is_authenticated,
+      on_mount: [{Dwarpal.Auth.LiveHooks, :redirect_if_authenticated}] do
+      live "/users/register", UserLive.Registration, :new
+      live "/users/log-in", UserLive.Login, :new
+      live "/users/log-in/:token", UserLive.MagicLink, :new
+      live "/users/reset-password", UserLive.ForgotPassword, :new
+      live "/users/reset-password/:token", UserLive.ResetPassword, :edit
+    end
+  end
+
+  scope "/", HostAppWeb do
+    pipe_through [:browser, :require_authenticated_user]
+
+    live_session :require_authenticated_user,
+      on_mount: [{Dwarpal.Auth.LiveHooks, :require_authenticated}] do
+      live "/users/settings", UserLive.Settings, :edit
+    end
+
+    post "/users/settings/password", UserSettingsController, :update_password
+    get "/users/settings/confirm-email/:token", UserSettingsController, :confirm_email
+  end
+
+  scope "/", HostAppWeb do
+    pipe_through [:browser]
+
+    post "/users/log-in", UserSessionController, :create
+    delete "/users/log-out", UserSessionController, :delete
+
+    live_session :current_user,
+      on_mount: [{Dwarpal.Auth.LiveHooks, :mount_current_scope}] do
+      live "/users/confirm", UserLive.ConfirmationInstructions, :new
+      live "/users/confirm/:token", UserLive.Confirmation, :edit
+    end
   end
 
   # Other scopes may use custom stacks.

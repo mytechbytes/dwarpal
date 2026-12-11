@@ -9,6 +9,18 @@ case Ecto.Adapters.Postgres.storage_up(config) do
 end
 
 {:ok, _} = TestRepo.start_link(config)
+
+# Run the shipped migrations (the ones `mix dwarpal.gen.migrations` copies).
+migrations =
+  Dwarpal.Migrations.files()
+  |> Enum.with_index(1)
+  |> Enum.map(fn {file, version} ->
+    [{module, _}] = Code.require_file(file)
+    {version, module}
+  end)
+
+Ecto.Migrator.run(TestRepo, migrations, :up, all: true, log: false)
+
 Ecto.Adapters.SQL.Sandbox.mode(TestRepo, :manual)
 
 ExUnit.start()

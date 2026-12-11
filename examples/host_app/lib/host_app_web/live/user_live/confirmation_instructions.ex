@@ -1,0 +1,44 @@
+defmodule HostAppWeb.UserLive.ConfirmationInstructions do
+  use HostAppWeb, :live_view
+
+  alias Dwarpal.Accounts
+
+  def render(assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <div class="mx-auto max-w-sm">
+        <.header class="text-center">
+          Resend confirmation instructions
+          <:subtitle>We will email you a new link.</:subtitle>
+        </.header>
+
+        <.form for={@form} id="resend_confirmation_form" phx-submit="send_instructions">
+          <.input field={@form[:email]} type="email" label="Email" required phx-mounted={JS.focus()} />
+          <.button phx-disable-with="Sending..." class="btn btn-primary w-full">
+            Resend confirmation instructions
+          </.button>
+        </.form>
+      </div>
+    </Layouts.app>
+    """
+  end
+
+  def mount(_params, _session, socket) do
+    {:ok, assign(socket, form: to_form(%{}, as: "user"))}
+  end
+
+  def handle_event("send_instructions", %{"user" => %{"email" => email}}, socket) do
+    with user when not is_nil(user) <- Accounts.get_user_by_email(email),
+         false <- Accounts.confirmed?(user) do
+      Accounts.deliver_user_confirmation_instructions(user, &url(~p"/users/confirm/#{&1}"))
+    end
+
+    {:noreply,
+     socket
+     |> put_flash(
+       :info,
+       "If your email is in our system and not yet confirmed, you will receive instructions shortly."
+     )
+     |> redirect(to: ~p"/")}
+  end
+end

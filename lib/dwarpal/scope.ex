@@ -36,6 +36,11 @@ defmodule Dwarpal.Scope do
     }
   end
 
+  @doc "Builds the scope for a user. `nil` gives an anonymous scope."
+  @spec for_user(term() | nil) :: t()
+  def for_user(nil), do: new()
+  def for_user(user), do: new(user: user)
+
   @doc "True when the scope has a signed-in user."
   @spec signed_in?(t()) :: boolean()
   def signed_in?(%__MODULE__{user: user}), do: user != nil

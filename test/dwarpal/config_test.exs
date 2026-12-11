@@ -1,5 +1,5 @@
 defmodule Dwarpal.ConfigTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Dwarpal.Config
 
@@ -27,6 +27,22 @@ defmodule Dwarpal.ConfigTest do
       assert config[:rls][:enabled] == true
       assert config[:rls][:db_role] == "app_user"
       assert config[:rate_limits][:sign_in] == {5, :minute}
+      assert config[:auth][:sign_in_path] == "/users/log-in"
+      assert config[:auth][:signed_in_path] == "/"
+      assert config[:auth][:signed_out_path] == "/"
+      assert config[:auth][:remember_me_cookie] == "_dwarpal_remember_me"
+      assert config[:auth][:secure_cookies] == true
+
+      assert Enum.sort(config[:tokens]) ==
+               Enum.sort(
+                 confirm_ttl_days: 7,
+                 reset_password_ttl_hours: 24,
+                 change_email_ttl_days: 7
+               )
+
+      assert config[:profile][:locales] == ["en-IN", "hi-IN"]
+      assert config[:profile][:default_locale] == "en-IN"
+      assert config[:profile][:default_time_zone] == "Etc/UTC"
       assert config[:apps] == []
     end
 
@@ -120,6 +136,55 @@ defmodule Dwarpal.ConfigTest do
                Config.validate(repo: MyApp.Repo, rate_limits: [reset: {2, :hour}])
 
       assert config[:rate_limits] == [reset: {2, :hour}]
+    end
+
+    test "auth paths must be local paths" do
+      for bad <- ["users/log-in", "//evil.example", "/\\evil.example", "https://evil.example", 5] do
+        assert {:error, _} = Config.validate(repo: MyApp.Repo, auth: [sign_in_path: bad]),
+               "expected #{inspect(bad)} to be rejected"
+      end
+
+      assert {:ok, _} = Config.validate(repo: MyApp.Repo, auth: [sign_in_path: "/login"])
+    end
+
+    test "a mailer needs a sender" do
+      assert {:error, error} = Config.validate(repo: MyApp.Repo, mailer: MyApp.Mailer)
+      assert Exception.message(error) =~ ":email[:from]"
+
+      assert {:ok, _} =
+               Config.validate(
+                 repo: MyApp.Repo,
+                 mailer: MyApp.Mailer,
+                 email: [from: {"MyApp", "no-reply@example.com"}]
+               )
+    end
+
+    test "the sender must be {name, address}" do
+      for bad <- ["a@b.com", {"Name", "no-at-sign"}, {:name, "a@b.com"}] do
+        assert {:error, _} = Config.validate(repo: MyApp.Repo, email: [from: bad])
+      end
+    end
+
+    test "profile defaults must be consistent" do
+      assert {:error, error} =
+               Config.validate(repo: MyApp.Repo, profile: [default_locale: "fr-FR"])
+
+      assert Exception.message(error) =~ "default_locale"
+
+      assert {:error, error} =
+               Config.validate(repo: MyApp.Repo, profile: [default_time_zone: "nowhere"])
+
+      assert Exception.message(error) =~ "default_time_zone"
+
+      assert {:ok, _} =
+               Config.validate(
+                 repo: MyApp.Repo,
+                 profile: [
+                   locales: ["en-IN"],
+                   default_locale: "en-IN",
+                   default_time_zone: "Asia/Kolkata"
+                 ]
+               )
     end
 
     test "an enabled provider needs credentials" do

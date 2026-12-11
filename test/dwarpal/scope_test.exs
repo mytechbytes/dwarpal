@@ -31,4 +31,9 @@ defmodule Dwarpal.ScopeTest do
     assert Scope.permitted?(scope, "invoice:create")
     refute Scope.permitted?(scope, "invoice:delete")
   end
+
+  test "for_user/1 builds the scope for a user, or an anonymous one" do
+    assert %Scope{user: :u} = Scope.for_user(:u)
+    refute Scope.signed_in?(Scope.for_user(nil))
+  end
 end

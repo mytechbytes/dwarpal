@@ -46,6 +46,10 @@ defmodule Dwarpal.MixProject do
       {:ecto_sql, "~> 3.12"},
       {:postgrex, ">= 0.0.0"},
       {:nimble_options, "~> 1.1"},
+      {:argon2_elixir, "~> 4.1"},
+      {:swoosh, "~> 1.17"},
+      {:phoenix, "~> 1.8"},
+      {:phoenix_live_view, "~> 1.1"},
       {:excoveralls, "~> 0.18", only: :test},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false}
     ]
@@ -55,7 +59,7 @@ defmodule Dwarpal.MixProject do
     [
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib mix.exs README.md LICENSE)
+      files: ~w(lib priv mix.exs README.md LICENSE)
     ]
   end
 

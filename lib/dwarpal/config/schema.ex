@@ -48,6 +48,33 @@ defmodule Dwarpal.Config.Schema do
             default: [:cookie],
             doc: "`[:cookie]`, `[:bearer]` or both."
           ],
+          remember_me_cookie: [
+            type: :string,
+            default: "_dwarpal_remember_me",
+            doc: "Name of the signed \"remember me\" cookie."
+          ],
+          secure_cookies: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Send the remember-me cookie only over HTTPS. Turn off only for local HTTP development."
+          ],
+          sign_in_path: [
+            type: {:custom, __MODULE__, :validate_local_path, []},
+            default: "/users/log-in",
+            doc: "Where signed-out visitors are sent to sign in."
+          ],
+          signed_in_path: [
+            type: {:custom, __MODULE__, :validate_local_path, []},
+            default: "/",
+            doc:
+              "Where users land after signing in, unless they were sent there from another page."
+          ],
+          signed_out_path: [
+            type: {:custom, __MODULE__, :validate_local_path, []},
+            default: "/",
+            doc: "Where users land after signing out."
+          ],
           access_token_minutes: [type: :pos_integer, default: 15],
           refresh_token_days: [type: :pos_integer, default: 30]
         ]
@@ -122,6 +149,31 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      email: [
+        type: :keyword_list,
+        default: [],
+        doc: "Messages Dwarpal builds and hands to the host mailer.",
+        keys: [
+          from: [
+            type: {:custom, __MODULE__, :validate_from, []},
+            doc: "Sender as `{name, address}`. Required when `:mailer` is set."
+          ]
+        ]
+      ],
+      profile: [
+        type: :keyword_list,
+        default: [],
+        doc: "User profile defaults (ID-15).",
+        keys: [
+          locales: [
+            type: {:list, :string},
+            default: ["en-IN", "hi-IN"],
+            doc: "Locales a user can choose."
+          ],
+          default_locale: [type: :string, default: "en-IN"],
+          default_time_zone: [type: :string, default: "Etc/UTC"]
+        ]
+      ],
       session: [
         type: :keyword_list,
         default: [],
@@ -129,6 +181,29 @@ defmodule Dwarpal.Config.Schema do
         keys: [
           ttl_days: [type: :pos_integer, default: 14],
           remember_me_days: [type: :pos_integer, default: 60]
+        ]
+      ],
+      tokens: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Lifetimes of single-use emailed links. The magic link lifetime is `sign_in.magic_link.ttl_minutes`.",
+        keys: [
+          confirm_ttl_days: [
+            type: :pos_integer,
+            default: 7,
+            doc: "Email verification link (ID-06)."
+          ],
+          reset_password_ttl_hours: [
+            type: :pos_integer,
+            default: 24,
+            doc: "Password reset link (ID-07)."
+          ],
+          change_email_ttl_days: [
+            type: :pos_integer,
+            default: 7,
+            doc: "Change-email confirmation link (ID-08)."
+          ]
         ]
       ],
       invitations: [
@@ -187,6 +262,8 @@ defmodule Dwarpal.Config.Schema do
   def cross_validate(config) do
     with :ok <- check_shared_host(config),
          :ok <- check_owner_role(config),
+         :ok <- check_email_from(config),
+         :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft) do
       :ok
@@ -210,6 +287,46 @@ defmodule Dwarpal.Config.Schema do
       error("the :roles option must define an :owner role", [:roles])
     end
   end
+
+  defp check_email_from(config) do
+    if Keyword.get(config, :mailer) && is_nil(get_in(config, [:email, :from])) do
+      error(":email[:from] is required when :mailer is set", [:email])
+    else
+      :ok
+    end
+  end
+
+  defp check_profile(config) do
+    profile = Keyword.fetch!(config, :profile)
+
+    cond do
+      profile[:default_locale] not in profile[:locales] ->
+        error(":profile[:default_locale] must be one of :profile[:locales]", [:profile])
+
+      not valid_time_zone?(profile[:default_time_zone]) ->
+        error(":profile[:default_time_zone] must look like \"Area/City\"", [:profile])
+
+      true ->
+        :ok
+    end
+  end
+
+  @doc false
+  # No time zone database is bundled, so only the shape is checked.
+  def valid_time_zone?(zone) when is_binary(zone),
+    do: Regex.match?(~r/^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+)+$/, zone)
+
+  def valid_time_zone?(_), do: false
+
+  @doc false
+  def validate_from({name, address} = value) when is_binary(name) and is_binary(address) do
+    if String.contains?(address, "@"),
+      do: {:ok, value},
+      else: {:error, "expected {name, address} with an email address, got: #{inspect(value)}"}
+  end
+
+  def validate_from(other),
+    do: {:error, "expected {name, address}, got: #{inspect(other)}"}
 
   defp check_provider_credentials(config, provider) do
     enabled? = get_in(config, [:sign_in, provider, :enabled])
@@ -247,6 +364,23 @@ defmodule Dwarpal.Config.Schema do
   def validate_min_length(value),
     do:
       {:error, "expected an integer of at least #{@min_password_length}, got: #{inspect(value)}"}
+
+  @doc false
+  def validate_local_path(value) when is_binary(value) do
+    if local_path?(value),
+      do: {:ok, value},
+      else: {:error, "expected a local path such as \"/users/log-in\", got: #{inspect(value)}"}
+  end
+
+  def validate_local_path(value),
+    do: {:error, "expected a local path such as \"/users/log-in\", got: #{inspect(value)}"}
+
+  @doc """
+  True for a path on this site: starts with a single `/`, so it cannot point
+  to another host (`//evil.example`, `/\\evil.example`).
+  """
+  def local_path?("/" <> rest), do: not String.starts_with?(rest, ["/", "\\"])
+  def local_path?(_), do: false
 
   @doc false
   def validate_path_prefix("/" <> rest = value) when rest != "" do
