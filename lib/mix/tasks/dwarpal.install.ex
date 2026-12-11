@@ -24,7 +24,8 @@ if Code.ensure_loaded?(Igniter) do
         :fetch_current_scope_for_user` and `plug Dwarpal.Locale` to the
         `:browser` pipeline, and `dwarpal_routes()` before the first scope;
         with `--tenancy none`, `Dwarpal.Workspaces.Plugs` is not imported and
-        the call is `dwarpal_routes(:none)`;
+        the call is `dwarpal_routes(:none)`, and with `personal` it is
+        `dwarpal_routes(:personal)`;
       * runs `mix dwarpal.gen.ui` to copy the screens, components,
         translations and emails.
 
@@ -264,6 +265,7 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     defp routes_call(:none), do: "dwarpal_routes(:none)"
+    defp routes_call(:personal), do: "dwarpal_routes(:personal)"
     defp routes_call(_), do: "dwarpal_routes()"
 
     # Before the first scope, so the sign-in routes win over a catch-all.

@@ -130,6 +130,20 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
       ])
     end
 
+    test "personal calls the personal routes and still imports the workspace plugs", %{
+      project: project
+    } do
+      router =
+        project
+        |> install(["--tenancy", "personal"])
+        |> Map.fetch!(:rewrite)
+        |> Rewrite.source!("lib/test_web/router.ex")
+        |> Rewrite.Source.get(:content)
+
+      assert router =~ "dwarpal_routes(:personal)"
+      assert router =~ "import Dwarpal.Workspaces.Plugs"
+    end
+
     test "changes nothing when run again", %{project: project} do
       applied = project |> install(["--tenancy", "none"]) |> apply_igniter!()
       again = install(applied, ["--tenancy", "none"])

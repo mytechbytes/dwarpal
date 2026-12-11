@@ -366,17 +366,23 @@ defmodule Dwarpal.Workspaces do
   end
 
   @doc """
-  The path to a workspace, using the configured path prefix.
+  The path to a workspace, as the resolver in use builds it
+  (`Dwarpal.Workspaces.Resolver`). With the default, the configured path prefix:
 
       Dwarpal.Workspaces.path(workspace)           #=> "/w/acme"
       Dwarpal.Workspaces.path("acme", "/invoices") #=> "/w/acme/invoices"
+
+  With personal workspaces there is no workspace in the URL:
+  `path(workspace, "/invoices")` is `"/invoices"`.
   """
   @spec path(Workspace.t() | String.t(), String.t()) :: String.t()
-  def path(workspace_or_slug, rest \\ "")
-  def path(%Workspace{slug: slug}, rest), do: path(slug, rest)
-
-  def path(slug, rest) when is_binary(slug),
-    do: Dwarpal.Config.get([:workspace, :path_prefix]) <> "/" <> slug <> rest
+  def path(workspace_or_slug, rest \\ "") do
+    Dwarpal.Workspaces.Resolver.path(
+      Dwarpal.Workspaces.Resolver.current(),
+      workspace_or_slug,
+      rest
+    )
+  end
 
   ## Settings (WS-08)
 

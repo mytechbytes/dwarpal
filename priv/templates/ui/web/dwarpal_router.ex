@@ -11,19 +11,20 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
   and the `:browser` pipeline needs `plug :fetch_current_scope_for_user` and
   `plug Dwarpal.Locale`. `mix dwarpal.install` adds them.
 
-  An app that does not use workspaces calls `dwarpal_routes(:none)`: it gets
-  sign-in and the account screens only, and does not need
-  `import Dwarpal.Workspaces.Plugs`.
+  An app with no workspaces calls `dwarpal_routes(:none)`, and one with a
+  personal workspace per user `dwarpal_routes(:personal)`: both get sign-in and
+  the account screens only. A personal-workspace app builds its own pages with
+  `fetch_current_workspace`, which needs `import Dwarpal.Workspaces.Plugs`.
   """
 
   @doc """
   Defines sign-in, account, workspace, member and invitation routes.
 
-  With `:none` (see `Dwarpal.Tenancy`) the workspace, member and invitation
-  routes are left out.
+  With `:none` or `:personal` (see `Dwarpal.Tenancy`) the workspace, member and
+  invitation routes are left out.
   """
   defmacro dwarpal_routes(tenancy \\ :workspaces) do
-    workspaces? = Dwarpal.Tenancy.workspaces?(tenancy)
+    workspaces? = Dwarpal.Tenancy.workspace_screens?(tenancy)
 
     workspace_list =
       if workspaces? do

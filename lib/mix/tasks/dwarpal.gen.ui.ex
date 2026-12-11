@@ -19,7 +19,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     * `--tenancy` - `none`, `personal` or `workspaces`. Defaults to `tenancy` in
       your `config :dwarpal`, or `workspaces`. With `none`
       the workspace, member, invitation and app screens are left out, and the
-      router macro is called as `dwarpal_routes(:none)`. See `Dwarpal.Tenancy`.
+      router macro is called as `dwarpal_routes(:none)`; the same for
+      `personal`, with `dwarpal_routes(:personal)`. See `Dwarpal.Tenancy`.
     * `--force` - overwrite files that already exist.
     * `--app` - your app's module, such as `MyApp`. Defaults to the Mix project.
     * `--web` - your web module, such as `MyAppWeb`. Defaults to the app plus
@@ -143,5 +144,6 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
   end
 
   defp routes_call(:none), do: "dwarpal_routes(:none)"
+  defp routes_call(:personal), do: "dwarpal_routes(:personal)"
   defp routes_call(_), do: "dwarpal_routes()"
 end

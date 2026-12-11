@@ -100,6 +100,12 @@ defmodule Dwarpal.Config.Schema do
             type: {:list, {:in, [:slug, :subdomain, :custom_domain]}},
             default: [:slug]
           ],
+          resolver: [
+            type: :atom,
+            doc:
+              "A module that finds the workspace of a request (see `Dwarpal.Workspaces.Resolver`). " <>
+                "Default: the slug in the URL, or each user's own workspace with `tenancy: :personal`."
+          ],
           path_prefix: [
             type: {:custom, __MODULE__, :validate_path_prefix, []},
             default: "/w"

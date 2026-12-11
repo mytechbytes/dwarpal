@@ -25,7 +25,7 @@ defmodule Dwarpal.Workspaces.Plugs do
   import Plug.Conn
 
   alias Dwarpal.{Auth, Scope, Workspaces}
-  alias Dwarpal.Workspaces.NotFoundError
+  alias Dwarpal.Workspaces.{NotFoundError, Resolver}
 
   @doc """
   Requires a workspace permission, or raises `Dwarpal.ForbiddenError` (a 403).
@@ -79,20 +79,28 @@ defmodule Dwarpal.Workspaces.Plugs do
     end
   end
 
-  @doc "Assigns the workspace scope for the `:slug` path parameter."
+  @doc """
+  Assigns the workspace scope. The workspace is found by the resolver in use,
+  which by default reads the `:slug` path parameter (see
+  `Dwarpal.Workspaces.Resolver`). Pass `resolver: Module` to use another for
+  this pipeline.
+  """
   def fetch_current_workspace(conn, opts) do
     scope = conn.assigns[:current_scope] || Scope.new()
 
     if Scope.signed_in?(scope) do
-      resolve(conn, scope.user, conn.path_params["slug"])
+      request = %{params: conn.path_params, host: conn.host, path: conn.request_path}
+
+      case Resolver.resolve(Resolver.current(opts), request, scope.user) do
+        {:ok, slug} -> load(conn, scope.user, slug)
+        :none -> raise NotFoundError
+      end
     else
       Auth.require_authenticated_user(conn, opts)
     end
   end
 
-  defp resolve(_conn, _user, slug) when not is_binary(slug), do: raise(NotFoundError)
-
-  defp resolve(conn, user, slug) do
+  defp load(conn, user, slug) do
     case Workspaces.load_scope(user, slug) do
       {:ok, %Scope{} = scope} ->
         user = Workspaces.touch_last_used(user, scope.workspace)

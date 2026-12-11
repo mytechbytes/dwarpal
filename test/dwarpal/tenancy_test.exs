@@ -14,6 +14,12 @@ defmodule Dwarpal.TenancyTest do
     assert Tenancy.workspaces?(:workspaces)
   end
 
+  test "only workspaces has Dwarpal's own workspace screens" do
+    assert Tenancy.workspace_screens?(:workspaces)
+    refute Tenancy.workspace_screens?(:personal)
+    refute Tenancy.workspace_screens?(:none)
+  end
+
   test "parse!/1 reads command-line values and atoms" do
     assert Tenancy.parse!("none") == :none
     assert Tenancy.parse!("personal") == :personal

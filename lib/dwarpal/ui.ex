@@ -91,8 +91,8 @@ defmodule Dwarpal.UI do
   (relative to the Dwarpal repository) and the `:target` in your app, still
   holding placeholders.
 
-  The second argument is the tenancy mode (`Dwarpal.Tenancy`). With `:none`
-  the workspace and invitation screens are left out.
+  The second argument is the tenancy mode (`Dwarpal.Tenancy`). The workspace
+  and invitation screens belong to `:workspaces` only.
   """
   @spec entries([group()], Dwarpal.Tenancy.t()) :: [entry()]
   def entries(groups \\ groups(), tenancy \\ Dwarpal.Tenancy.default()) do
@@ -106,7 +106,7 @@ defmodule Dwarpal.UI do
 
     all
     |> Enum.filter(&(&1.group in groups))
-    |> Enum.filter(&(&1.tenancy == :core or Dwarpal.Tenancy.workspaces?(tenancy)))
+    |> Enum.filter(&(&1.tenancy == :core or Dwarpal.Tenancy.workspace_screens?(tenancy)))
   end
 
   defp web(group, file, tenancy \\ :core) do

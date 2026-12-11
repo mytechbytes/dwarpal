@@ -27,8 +27,43 @@ In LiveViews add `{Dwarpal.Auth.LiveHooks, :require_workspace}`.
 
 `Dwarpal.Workspaces.path/2` builds links: `Workspaces.path(workspace, "/members")`.
 
-Other ways to find the workspace (subdomain, custom domain) are planned for a
-later release. Version 1 resolves by slug.
+### Finding the workspace some other way
+
+A **resolver** decides which workspace a request is for. It looks at the request
+(the route parameters, the host, the path) and the signed-in user, and answers
+with a slug. Dwarpal then loads the workspace with the membership check, so a
+resolver can never let someone into a workspace they do not belong to.
+
+- `Dwarpal.Workspaces.Resolver.Slug` reads `/w/:slug`. It is the default.
+- `Dwarpal.Workspaces.Resolver.Personal` gives every user their own workspace
+  with nothing in the URL. It is the default with `tenancy: :personal`.
+- Write your own for subdomains or custom domains: a module with
+  `resolve(request, user)` returning `{:ok, slug}` or `:none`.
+
+Set one for the whole app with `workspace: [resolver: MyApp.TeamResolver]`, or
+for one set of routes:
+
+```elixir
+pipeline :personal_workspace do
+  plug :fetch_current_workspace, resolver: Dwarpal.Workspaces.Resolver.Personal
+end
+
+scope "/notes", MyAppWeb do
+  pipe_through [:browser, :require_authenticated_user, :personal_workspace]
+  get "/", NoteController, :index
+end
+```
+
+In a LiveView session, use
+`{Dwarpal.Auth.LiveHooks, {:require_workspace, resolver: Dwarpal.Workspaces.Resolver.Personal}}`.
+
+`Dwarpal.Workspaces.path/2` follows the resolver: with personal workspaces
+`path(workspace, "/notes")` is just `"/notes"`.
+
+With the personal resolver the workspace is created the first time it is
+needed, so people who signed up before you switched to personal workspaces get
+theirs on their next request. Someone whose email is not yet verified has none,
+and the request is a 404.
 
 ## Creating and managing workspaces
 

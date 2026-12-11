@@ -21,6 +21,24 @@ defmodule HostAppWeb.DwarpalRouterTest do
     dwarpal_routes(:none)
   end
 
+  defmodule PersonalRouter do
+    use HostAppWeb, :router
+
+    import Dwarpal.Auth
+    import HostAppWeb.DwarpalRouter
+
+    pipeline :browser do
+      plug :accepts, ["html"]
+      plug :fetch_session
+      plug :fetch_live_flash
+      plug :protect_from_forgery
+      plug :fetch_current_scope_for_user
+      plug Dwarpal.Locale
+    end
+
+    dwarpal_routes(:personal)
+  end
+
   defp paths(router), do: router.__routes__() |> Enum.map(& &1.path) |> MapSet.new()
 
   test "the full router has the account, workspace and invitation routes" do
@@ -45,6 +63,10 @@ defmodule HostAppWeb.DwarpalRouterTest do
     refute Enum.any?(paths, &String.starts_with?(&1, "/w/"))
     refute Enum.any?(paths, &String.starts_with?(&1, "/workspaces"))
     refute Enum.any?(paths, &String.starts_with?(&1, "/invitations"))
+  end
+
+  test "tenancy personal has the same routes as none: no workspace screens" do
+    assert paths(PersonalRouter) == paths(IdentityOnlyRouter)
   end
 
   test "dwarpal_routes() with no argument is the same as workspaces" do

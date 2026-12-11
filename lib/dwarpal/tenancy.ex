@@ -20,8 +20,13 @@ defmodule Dwarpal.Tenancy do
       `Dwarpal.TenancyError`. Row-level security is off, since there are no
       tenant tables. Config that needs workspaces (`apps`, `personal_workspace`,
       an explicit `rls: [enabled: true]`) is refused at boot.
-    * `:personal` - a personal workspace is created for every user when their
-      email is verified, whatever `workspace.personal_workspace` says.
+    * `:personal` - every user has a workspace of their own, created when their
+      email is verified (whatever `workspace.personal_workspace` says), and found
+      without anything in the URL: the default resolver is
+      `Dwarpal.Workspaces.Resolver.Personal`. Dwarpal has no screens for it,
+      since a personal workspace has no members to manage: the generators copy
+      only the account screens, and `dwarpal_routes(:personal)` has no workspace
+      routes. Your own pages use `fetch_current_workspace` and the scope.
     * `:workspaces` - as before. `workspace.personal_workspace` decides whether
       users also get a personal workspace.
   """
@@ -76,6 +81,13 @@ defmodule Dwarpal.Tenancy do
   def require_workspaces! do
     if workspaces?(current()), do: :ok, else: raise(Dwarpal.TenancyError)
   end
+
+  @doc """
+  Whether Dwarpal's own workspace screens (picker, members, invitations,
+  roles, apps) and their routes belong to the mode: only `:workspaces`.
+  """
+  @spec workspace_screens?(t()) :: boolean()
+  def workspace_screens?(mode) when mode in @modes, do: mode == :workspaces
 
   @doc """
   Whether the mode uses workspaces at all (every mode but `:none`).

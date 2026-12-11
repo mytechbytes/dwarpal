@@ -1,0 +1,136 @@
+defmodule Dwarpal.Workspaces.Resolver do
+  @moduledoc """
+  Finds out which workspace a request is for.
+
+  A resolver looks at the request and the signed-in user and answers with a
+  workspace **slug**. Dwarpal then loads that workspace with
+  `Dwarpal.Workspaces.load_scope/2`, which checks that the user belongs to it,
+  so a resolver can never give anyone access to a workspace: the worst it can
+  do is name one they cannot enter (a 404).
+
+  Two are built in:
+
+    * `Dwarpal.Workspaces.Resolver.Slug` reads the slug from the URL
+      (`/w/:slug`). It is the default.
+    * `Dwarpal.Workspaces.Resolver.Personal` gives each user their own
+      workspace, with nothing in the URL. It is the default when
+      `tenancy: :personal`.
+
+  Choose one for the whole app with `config :dwarpal, workspace: [resolver: Mod]`,
+  or for one scope of routes:
+
+      pipeline :team do
+        plug :fetch_current_workspace, resolver: MyApp.TeamResolver
+      end
+
+  and in a LiveView session
+  `{Dwarpal.Auth.LiveHooks, {:require_workspace, resolver: MyApp.TeamResolver}}`.
+
+  ## Writing one
+
+      defmodule MyApp.TeamResolver do
+        @behaviour Dwarpal.Workspaces.Resolver
+
+        @impl true
+        def resolve(%{host: host}, _user), do: {:ok, host |> String.split(".") |> hd()}
+      end
+
+  The request is a map with `:params` (the route's path parameters, or the
+  LiveView's mount parameters), `:host` and `:path` (`nil` when the request is a
+  LiveView mount, which has no path yet).
+  """
+
+  alias Dwarpal.Tenancy
+
+  @type request :: %{params: map(), host: String.t() | nil, path: String.t() | nil}
+
+  @doc "The slug of the request's workspace, or `:none`."
+  @callback resolve(request(), user :: struct()) :: {:ok, String.t()} | :none
+
+  @doc """
+  The path to a workspace's page, for `Dwarpal.Workspaces.path/2`. Without it
+  the path is `<path_prefix>/<slug><rest>`.
+  """
+  @callback path(workspace_or_slug :: struct() | String.t(), rest :: String.t()) :: String.t()
+
+  @optional_callbacks path: 2
+
+  @doc """
+  The resolver in use: the `:resolver` option if given, else
+  `workspace: [resolver: ...]` in config, else the one the tenancy mode implies.
+  """
+  @spec current(keyword()) :: module()
+  def current(opts \\ []) do
+    opts[:resolver] || Dwarpal.Config.get([:workspace, :resolver]) || default(Tenancy.current())
+  end
+
+  defp default(:personal), do: Dwarpal.Workspaces.Resolver.Personal
+  defp default(_mode), do: Dwarpal.Workspaces.Resolver.Slug
+
+  @doc "Asks `resolver` for the request's workspace slug."
+  @spec resolve(module(), request(), struct()) :: {:ok, String.t()} | :none
+  def resolve(resolver, request, user) do
+    case resolver.resolve(request, user) do
+      {:ok, slug} when is_binary(slug) and slug != "" -> {:ok, slug}
+      _ -> :none
+    end
+  end
+
+  @doc "The path to a workspace with `resolver`, falling back to the slug path."
+  @spec path(module(), struct() | String.t(), String.t()) :: String.t()
+  def path(resolver, workspace_or_slug, rest) do
+    Code.ensure_loaded(resolver)
+
+    if function_exported?(resolver, :path, 2) do
+      resolver.path(workspace_or_slug, rest)
+    else
+      Dwarpal.Workspaces.Resolver.Slug.path(workspace_or_slug, rest)
+    end
+  end
+end
+
+defmodule Dwarpal.Workspaces.Resolver.Slug do
+  @moduledoc """
+  Finds the workspace from the `:slug` path parameter: `/w/:slug/...`, with
+  the prefix set by `workspace: [path_prefix: ...]`. The default resolver.
+  """
+  @behaviour Dwarpal.Workspaces.Resolver
+
+  @impl true
+  def resolve(%{params: %{"slug" => slug}}, _user) when is_binary(slug), do: {:ok, slug}
+  def resolve(_request, _user), do: :none
+
+  @impl true
+  def path(%{slug: slug}, rest), do: path(slug, rest)
+
+  def path(slug, rest) when is_binary(slug),
+    do: Dwarpal.Config.get([:workspace, :path_prefix]) <> "/" <> slug <> rest
+end
+
+defmodule Dwarpal.Workspaces.Resolver.Personal do
+  @moduledoc """
+  Gives every signed-in user their own workspace, with nothing in the URL. The
+  default resolver when `tenancy: :personal`.
+
+  The workspace is created the first time it is needed, so a user who signed up
+  before the app switched to personal workspaces gets theirs on their next
+  request. Only a user whose email is verified has one: for anyone else the
+  request is a 404, as creating a workspace needs a verified email.
+
+  Paths have no workspace in them: `Dwarpal.Workspaces.path(workspace, "/notes")`
+  is `"/notes"`.
+  """
+  @behaviour Dwarpal.Workspaces.Resolver
+
+  @impl true
+  def resolve(_request, user) do
+    case Dwarpal.Workspaces.ensure_personal_workspace(user) do
+      {:ok, workspace} -> {:ok, workspace.slug}
+      _ -> :none
+    end
+  end
+
+  @impl true
+  def path(_workspace, ""), do: "/"
+  def path(_workspace, rest), do: rest
+end

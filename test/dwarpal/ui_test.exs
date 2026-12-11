@@ -39,6 +39,7 @@ defmodule Dwarpal.UITest do
       sample_only = ~w(
         components/core_components.ex components/layouts.ex components/layouts/root.html.heex
         controllers/error_html.ex controllers/error_json.ex controllers/page_controller.ex
+        controllers/personal_controller.ex
         controllers/page_html.ex controllers/page_html/home.html.heex
         live/invoice_live/index.ex live/report_live/index.ex
         endpoint.ex gettext.ex router.ex telemetry.ex
@@ -59,17 +60,21 @@ defmodule Dwarpal.UITest do
     test "the workspace screens are left out when there are no workspaces" do
       targets = fn mode -> mode |> then(&UI.entries(UI.groups(), &1)) |> Enum.map(& &1.target) end
 
-      for mode <- [:personal, :workspaces] do
-        assert "lib/@@WEB_PATH@@/live/workspace_live/members.ex" in targets.(mode)
-        assert "lib/@@WEB_PATH@@/controllers/invitation_controller.ex" in targets.(mode)
+      all = targets.(:workspaces)
+      assert "lib/@@WEB_PATH@@/live/workspace_live/members.ex" in all
+      assert "lib/@@WEB_PATH@@/controllers/invitation_controller.ex" in all
+
+      # A personal workspace has no members to manage, so it has no screens.
+      for mode <- [:personal, :none] do
+        screens = targets.(mode)
+        assert "lib/@@WEB_PATH@@/live/user_live/login.ex" in screens
+        assert "lib/@@WEB_PATH@@/dwarpal_router.ex" in screens
+        assert "lib/@@APP@@/emails.ex" in screens
+        refute Enum.any?(screens, &String.contains?(&1, "workspace_live"))
+        refute Enum.any?(screens, &String.contains?(&1, "invitation"))
       end
 
-      none = targets.(:none)
-      assert "lib/@@WEB_PATH@@/live/user_live/login.ex" in none
-      assert "lib/@@WEB_PATH@@/dwarpal_router.ex" in none
-      assert "lib/@@APP@@/emails.ex" in none
-      refute Enum.any?(none, &String.contains?(&1, "workspace_live"))
-      refute Enum.any?(none, &String.contains?(&1, "invitation"))
+      assert targets.(:personal) == targets.(:none)
     end
 
     test "to_template and render turn names both ways" do

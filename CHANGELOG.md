@@ -44,6 +44,20 @@ is under **Upgrade notes**.
 - With `:personal`, every user gets a personal workspace when their email is
   verified, and turning `workspace.personal_workspace` off is refused.
 
+### Workspace resolvers (fourth part)
+
+- `Dwarpal.Workspaces.Resolver` is a behaviour that finds a request's
+  workspace. `Resolver.Slug` (the default, `/w/:slug`) and `Resolver.Personal`
+  (each user's own workspace, nothing in the URL, the default with
+  `tenancy: :personal`) are built in. Set one with `workspace: [resolver: Mod]`
+  or per pipeline: `plug :fetch_current_workspace, resolver: Mod`, and per
+  LiveView session: `{Dwarpal.Auth.LiveHooks, {:require_workspace, resolver: Mod}}`.
+- A resolver only names a slug. The membership check still decides access.
+- `Dwarpal.Workspaces.path/2` follows the resolver.
+- `tenancy: :personal` no longer copies the workspace, member and invitation
+  screens, and `dwarpal_routes(:personal)` has no workspace routes: a personal
+  workspace has no members to manage. Your own pages use `fetch_current_workspace`.
+
 **Upgrade notes**
 
 - Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`. If you copied the

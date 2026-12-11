@@ -20,6 +20,11 @@ defmodule HostAppWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # A workspace with nothing in the URL: the signed-in user's own.
+  pipeline :personal_workspace do
+    plug :fetch_current_workspace, resolver: Dwarpal.Workspaces.Resolver.Personal
+  end
+
   scope "/", HostAppWeb do
     pipe_through :browser
 
@@ -57,6 +62,14 @@ defmodule HostAppWeb.Router do
       ] do
       live "/reports", ReportLive.Index, :index
     end
+  end
+
+  ## A personal workspace, found without a slug in the URL
+
+  scope "/me", HostAppWeb do
+    pipe_through [:browser, :require_authenticated_user, :personal_workspace]
+
+    get "/", PersonalController, :show
   end
 
   # Other scopes may use custom stacks.

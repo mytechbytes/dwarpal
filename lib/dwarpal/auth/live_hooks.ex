@@ -46,7 +46,7 @@ defmodule Dwarpal.Auth.LiveHooks do
   import Phoenix.LiveView
 
   alias Dwarpal.{Accounts, Events, ForbiddenError, Scope, Workspaces}
-  alias Dwarpal.Workspaces.NotFoundError
+  alias Dwarpal.Workspaces.{NotFoundError, Resolver}
 
   def on_mount(:set_locale, _params, session, socket) do
     scope = socket.assigns[:current_scope]
@@ -85,25 +85,13 @@ defmodule Dwarpal.Auth.LiveHooks do
     end
   end
 
-  def on_mount(:require_workspace, params, _session, socket) do
-    scope = socket.assigns[:current_scope] || Scope.new()
-    slug = is_map(params) && params["slug"]
+  def on_mount(:require_workspace, params, _session, socket),
+    do: require_workspace(socket, params, [])
 
-    cond do
-      not Scope.signed_in?(scope) ->
-        {:halt, redirect(socket, to: Dwarpal.Config.get([:auth, :sign_in_path]))}
-
-      not is_binary(slug) ->
-        raise NotFoundError
-
-      # The plug already loaded this workspace for the first, dead render.
-      scope.workspace && scope.workspace.slug == slug ->
-        {:cont, watch_membership(socket)}
-
-      true ->
-        load_workspace(socket, scope.user, slug)
-    end
-  end
+  # `resolver: Module` uses another resolver than the app's (see
+  # `Dwarpal.Workspaces.Resolver`).
+  def on_mount({:require_workspace, opts}, params, _session, socket),
+    do: require_workspace(socket, params, opts)
 
   def on_mount({:require_permission, permission}, _params, _session, socket),
     do: guard(socket, {:workspace, permission})
@@ -112,6 +100,28 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   def on_mount({:require_platform_permission, permission}, _params, _session, socket),
     do: guard(socket, {:platform, permission})
+
+  defp require_workspace(socket, params, opts) do
+    scope = socket.assigns[:current_scope] || Scope.new()
+
+    if Scope.signed_in?(scope) do
+      host = if match?(%URI{}, socket.host_uri), do: socket.host_uri.host
+      request = %{params: if(is_map(params), do: params, else: %{}), host: host, path: nil}
+
+      case Resolver.resolve(Resolver.current(opts), request, scope.user) do
+        # The plug already loaded this workspace for the first, dead render.
+        {:ok, slug} ->
+          if scope.workspace && scope.workspace.slug == slug,
+            do: {:cont, watch_membership(socket)},
+            else: load_workspace(socket, scope.user, slug)
+
+        :none ->
+          raise NotFoundError
+      end
+    else
+      {:halt, redirect(socket, to: Dwarpal.Config.get([:auth, :sign_in_path]))}
+    end
+  end
 
   # Raises a 403 when the permission is missing. The guard is remembered, so it
   # can be checked again if the user's roles change while the page is open.
