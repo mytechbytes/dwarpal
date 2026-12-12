@@ -8,7 +8,11 @@ defmodule Dwarpal.Application do
     Dwarpal.Config.load!()
 
     Supervisor.start_link(
-      [Dwarpal.RateLimit.ETS, {Task.Supervisor, name: Dwarpal.TaskSupervisor}],
+      [
+        Dwarpal.RateLimit.ETS,
+        Dwarpal.Settings.Cache,
+        {Task.Supervisor, name: Dwarpal.TaskSupervisor}
+      ],
       strategy: :one_for_one,
       name: Dwarpal.Supervisor
     )

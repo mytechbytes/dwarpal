@@ -1,0 +1,145 @@
+defmodule Dwarpal.SettingsTest do
+  # Not async: the settings cache and the config are global.
+  use Dwarpal.DataCase, async: false
+
+  alias Dwarpal.Settings
+  alias Dwarpal.Settings.Setting
+
+  describe "get/1" do
+    test "returns the config default when there is no override" do
+      assert Settings.get("audit.store_ip") == Dwarpal.Config.get([:audit, :store_ip])
+      assert Settings.get("audit.enabled") == Dwarpal.Config.get([:audit, :enabled])
+    end
+
+    test "returns the override once one is set" do
+      default = Dwarpal.Config.get([:audit, :store_ip])
+      assert {:ok, value} = Settings.put("audit.store_ip", not default)
+      assert value == not default
+      assert Settings.get("audit.store_ip") == not default
+    end
+
+    test "raises for an unknown key" do
+      assert_raise ArgumentError, ~r/unknown Dwarpal setting/, fn -> Settings.get("nope") end
+    end
+  end
+
+  describe "put/1 and delete/1" do
+    test "put saves a row and delete falls back to the config default" do
+      default = Dwarpal.Config.get([:audit, :store_ip])
+
+      assert {:ok, _} = Settings.put("audit.store_ip", not default)
+      assert %Setting{value: %{"v" => stored}} = TestRepo.get(Setting, "audit.store_ip")
+      assert stored == not default
+
+      assert {:ok, ^default} = Settings.delete("audit.store_ip")
+      assert TestRepo.get(Setting, "audit.store_ip") == nil
+      assert Settings.get("audit.store_ip") == default
+    end
+
+    test "put is idempotent for the same key (upsert, not a duplicate)" do
+      assert {:ok, _} = Settings.put("audit.store_ip", false)
+      assert {:ok, _} = Settings.put("audit.store_ip", true)
+      assert Settings.get("audit.store_ip") == true
+      assert TestRepo.aggregate(from(s in Setting, where: s.key == "audit.store_ip"), :count) == 1
+    end
+  end
+
+  describe "put/1 validation" do
+    test "rejects an unknown key and writes nothing" do
+      assert {:error, {:unknown_key, "nope"}} = Settings.put("nope", true)
+      assert TestRepo.aggregate(Setting, :count) == 0
+    end
+
+    test "rejects a value of the wrong type and writes nothing" do
+      assert {:error, {:invalid_value, "audit.store_ip", "yes"}} =
+               Settings.put("audit.store_ip", "yes")
+
+      assert TestRepo.get(Setting, "audit.store_ip") == nil
+    end
+  end
+
+  describe "enabled?/1" do
+    test "a feature is on when its flag is on and its required config is present" do
+      # Test config sets google enabled with a client id and secret.
+      assert Settings.enabled?("sign_in.google")
+    end
+
+    test "turning the flag off at runtime disables the feature" do
+      assert {:ok, false} = Settings.put("sign_in.google", false)
+      refute Settings.enabled?("sign_in.google")
+    end
+
+    test "stays off when the required config is missing, even with the flag on" do
+      base = Dwarpal.Config.get()
+      on_exit(fn -> Dwarpal.Config.load!(base) end)
+
+      base
+      |> Keyword.put(:google, [])
+      |> put_in([:sign_in, :google], enabled: false)
+      |> Dwarpal.Config.load!()
+
+      assert {:ok, true} = Settings.put("sign_in.google", true)
+      refute Settings.enabled?("sign_in.google")
+    end
+  end
+
+  describe "all/0" do
+    test "returns the effective value of every overridable key" do
+      all = Settings.all()
+      assert Enum.sort(Map.keys(all)) == Settings.keys()
+      assert all["audit.store_ip"] == Dwarpal.Config.get([:audit, :store_ip])
+
+      assert {:ok, _} = Settings.put("audit.store_ip", false)
+      assert Settings.all()["audit.store_ip"] == false
+    end
+  end
+
+  describe "reload/0" do
+    test "picks up a change written straight to the database" do
+      # Prime the cache so it holds the default and does not see later writes.
+      assert Settings.get("audit.store_ip") == Dwarpal.Config.get([:audit, :store_ip])
+
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      TestRepo.insert!(%Setting{
+        key: "audit.store_ip",
+        value: %{"v" => false},
+        inserted_at: now,
+        updated_at: now
+      })
+
+      # The cache has not seen the direct insert yet.
+      assert Settings.get("audit.store_ip") == Dwarpal.Config.get([:audit, :store_ip])
+
+      # A reload makes it visible.
+      Settings.reload()
+      assert Settings.get("audit.store_ip") == false
+    end
+  end
+
+  describe "Dwarpal.Settings.Cache" do
+    test "reloads the cache when it receives a settings-changed message" do
+      assert Settings.get("audit.store_ip") == Dwarpal.Config.get([:audit, :store_ip])
+
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      TestRepo.insert!(%Setting{
+        key: "audit.store_ip",
+        value: %{"v" => false},
+        inserted_at: now,
+        updated_at: now
+      })
+
+      send(Dwarpal.Settings.Cache, {:dwarpal, :settings_changed})
+      # A synchronous call flushes the mailbox, so the reload has run.
+      :sys.get_state(Dwarpal.Settings.Cache)
+
+      assert Settings.get("audit.store_ip") == false
+    end
+
+    test "ignores an unrelated message" do
+      send(Dwarpal.Settings.Cache, :something_unrelated)
+      assert %{} = :sys.get_state(Dwarpal.Settings.Cache)
+    end
+  end
+end

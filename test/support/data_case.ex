@@ -17,6 +17,10 @@ defmodule Dwarpal.DataCase do
   setup tags do
     pid = Ecto.Adapters.SQL.Sandbox.start_owner!(Dwarpal.TestRepo, shared: not tags[:async])
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
+    # The settings cache is global, but each test's rows are rolled back, so
+    # clear it before and after so a write in one test cannot leak into another.
+    Dwarpal.Settings.reset()
+    on_exit(&Dwarpal.Settings.reset/0)
     :ok
   end
 

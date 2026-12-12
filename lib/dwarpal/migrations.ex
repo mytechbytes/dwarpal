@@ -15,6 +15,7 @@ defmodule Dwarpal.Migrations do
   @core ~w(
     create_accounts
     create_identities
+    create_settings
     link_last_workspace
     users_lockout
     users_platform_roles
