@@ -152,6 +152,12 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
             {gettext("Two-factor authentication")}
           </.link>
         </span>
+        <span :if={Dwarpal.ApiTokens.enabled?()}>
+          ·
+          <.link navigate={~p"/users/settings/api-tokens"} id="api_tokens_link">
+            {gettext("API tokens")}
+          </.link>
+        </span>
         ·
         <.link href={~p"/users/log-out"} method="delete" id="log_out_everywhere">
           {gettext("Log out of this device")}

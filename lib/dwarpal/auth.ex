@@ -250,6 +250,68 @@ defmodule Dwarpal.Auth do
     assign(conn, :current_scope, Scope.for_user(user))
   end
 
+  @doc """
+  Plug that authenticates an API request from an `Authorization: Bearer` token
+  (AT-02, TK-01). On success it sets `current_scope` to the token's user and an
+  `:api_scopes` assign (a `MapSet`, or `:all` for a full-access token); on
+  failure it leaves an anonymous scope and empty scopes, so a later
+  `require_authenticated_api/2` rejects the request. Run it on an API pipeline
+  in place of `fetch_current_scope_for_user/2`, or alongside it when a pipeline
+  accepts both a cookie and a bearer token (AT-03).
+  """
+  def fetch_api_token(conn, _opts) do
+    with ["Bearer " <> raw] <- get_req_header(conn, "authorization"),
+         {:ok, user, scopes} <- Dwarpal.ApiTokens.authenticate(raw) do
+      conn
+      |> assign(:current_scope, Scope.for_user(user))
+      |> assign(:api_scopes, scopes)
+    else
+      _ ->
+        conn
+        |> assign(:current_scope, conn.assigns[:current_scope] || Scope.new())
+        |> assign(:api_scopes, conn.assigns[:api_scopes] || MapSet.new())
+    end
+  end
+
+  @doc """
+  Plug for API pipelines: responds `401` with a JSON body when there is no
+  signed-in user, instead of redirecting to a sign-in page.
+  """
+  def require_authenticated_api(conn, _opts) do
+    if Scope.signed_in?(conn.assigns[:current_scope] || Scope.new()) do
+      conn
+    else
+      halt_json(conn, 401, "unauthorized")
+    end
+  end
+
+  @doc """
+  Plug for API pipelines: responds `403` with a JSON body unless the request's
+  token carries `scope` (TK-01). A full-access token (`:all`) passes every
+  check. Use it as `plug :require_scope, "reports:read"`.
+  """
+  def require_scope(conn, scope) when is_binary(scope) do
+    case conn.assigns[:api_scopes] do
+      :all ->
+        conn
+
+      %MapSet{} = scopes ->
+        if MapSet.member?(scopes, scope),
+          do: conn,
+          else: halt_json(conn, 403, "insufficient_scope")
+
+      _ ->
+        halt_json(conn, 403, "insufficient_scope")
+    end
+  end
+
+  defp halt_json(conn, status, error) do
+    conn
+    |> put_resp_content_type("application/json")
+    |> send_resp(status, Jason.encode!(%{error: error}))
+    |> halt()
+  end
+
   @doc "Plug that redirects signed-in users away from sign-in pages."
   def redirect_if_user_is_authenticated(conn, _opts) do
     if Scope.signed_in?(conn.assigns[:current_scope] || Scope.new()) do

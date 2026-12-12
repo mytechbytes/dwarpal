@@ -18,6 +18,15 @@ defmodule HostAppWeb.DwarpalRouterTest do
       plug Dwarpal.Locale
     end
 
+    pipeline :api do
+      plug :accepts, ["json"]
+    end
+
+    pipeline :api_authenticated do
+      plug :fetch_api_token
+      plug :require_authenticated_api
+    end
+
     dwarpal_routes(:none)
   end
 
@@ -34,6 +43,15 @@ defmodule HostAppWeb.DwarpalRouterTest do
       plug :protect_from_forgery
       plug :fetch_current_scope_for_user
       plug Dwarpal.Locale
+    end
+
+    pipeline :api do
+      plug :accepts, ["json"]
+    end
+
+    pipeline :api_authenticated do
+      plug :fetch_api_token
+      plug :require_authenticated_api
     end
 
     dwarpal_routes(:personal)
@@ -55,8 +73,9 @@ defmodule HostAppWeb.DwarpalRouterTest do
     paths = paths(IdentityOnlyRouter)
 
     for path <- ~w(/users/register /users/log-in /users/log-in/:token /users/reset-password
-                   /users/settings /users/sessions /users/confirm /users/log-out
-                   /auth/:provider /auth/:provider/callback) do
+                   /users/settings /users/settings/api-tokens /users/sessions /users/confirm
+                   /users/log-out /auth/:provider /auth/:provider/callback
+                   /api/tokens /api/tokens/refresh /api/me) do
       assert path in paths, "missing #{path}"
     end
 

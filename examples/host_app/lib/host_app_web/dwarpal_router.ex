@@ -99,6 +99,7 @@ defmodule HostAppWeb.DwarpalRouter do
           ] do
           live("/users/settings", UserLive.Settings, :edit)
           live("/users/settings/two-factor", UserLive.TwoFactorSetup, :edit)
+          live("/users/settings/api-tokens", UserLive.ApiTokens, :index)
           live("/users/sessions", UserLive.Sessions, :index)
           unquote(workspace_list)
         end
@@ -135,6 +136,22 @@ defmodule HostAppWeb.DwarpalRouter do
           live("/users/confirm", UserLive.ConfirmationInstructions, :new)
           live("/users/confirm/:token", UserLive.Confirmation, :edit)
         end
+      end
+
+      ## API tokens (AT-02, TK-01). The :api and :api_authenticated pipelines
+      ## are defined in your Router; `mix dwarpal.install` adds them.
+
+      scope "/api", HostAppWeb do
+        pipe_through(:api)
+
+        post("/tokens", UserApiTokenController, :create)
+        post("/tokens/refresh", UserApiTokenController, :refresh)
+      end
+
+      scope "/api", HostAppWeb do
+        pipe_through([:api, :api_authenticated])
+
+        get("/me", UserApiTokenController, :me)
       end
     end
   end

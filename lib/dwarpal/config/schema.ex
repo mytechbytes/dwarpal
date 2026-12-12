@@ -31,6 +31,15 @@ defmodule Dwarpal.Config.Schema do
             "secrets at rest. Two-factor sign-in stays off until it is set. Keep it in a secret, " <>
             "not in source, and do not rotate it without re-encrypting stored secrets."
       ],
+      token_signing_secret: [
+        type: {:custom, __MODULE__, :validate_encryption_key, []},
+        default: nil,
+        doc:
+          "Base64-encoded 32 random bytes " <>
+            "(`:crypto.strong_rand_bytes(32) |> Base.encode64()`) used to sign API access tokens " <>
+            "(AT-02). API tokens stay off until it is set. Keep it in a secret, not in source; " <>
+            "rotating it invalidates every outstanding access token (refresh tokens still work)."
+      ],
       tenancy: [
         type: {:in, Dwarpal.Tenancy.modes()},
         default: :workspaces,
@@ -294,6 +303,22 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      api_tokens: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Bearer API access and refresh tokens, and personal access tokens " <>
+            "(AT-02, TK-01). Needs `token_signing_secret`.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Offer API tokens. Stays off while `token_signing_secret` is unset. Also a " <>
+                "runtime setting (`Dwarpal.Settings`): `api_tokens.enabled`."
+          ]
+        ]
+      ],
       email: [
         type: :keyword_list,
         default: [],
@@ -413,6 +438,18 @@ defmodule Dwarpal.Config.Schema do
             type: :pos_integer,
             default: 7,
             doc: "Change-email confirmation link (ID-08)."
+          ],
+          access_ttl_minutes: [
+            type: :pos_integer,
+            default: 15,
+            doc: "How long a signed API access token is valid (AT-02)."
+          ],
+          refresh_ttl_days: [
+            type: :pos_integer,
+            default: 30,
+            doc:
+              "How long an API refresh token is valid (AT-02). Also a runtime setting " <>
+                "(`Dwarpal.Settings`): `api_tokens.refresh_ttl_days`."
           ]
         ]
       ],

@@ -4,6 +4,34 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- **API tokens for non-browser clients (AT-02, AT-03, TK-01).** `Dwarpal.ApiTokens`
+  issues a signed, short-lived access token (`tokens.access_ttl_minutes`,
+  verified with no database hit) and an opaque, hashed refresh token
+  (`tokens.refresh_ttl_days`) that rotates on use, plus user-created **personal
+  access tokens** — named, scoped, expiring, revocable, stored hashed. New
+  `Dwarpal.Auth` plugs let each router pipeline choose its credentials (AT-03):
+  `fetch_api_token` reads an `Authorization: Bearer` token, `require_authenticated_api`
+  answers `401` as JSON instead of redirecting, and `require_scope/2` gates a
+  route on a token scope. The feature stays off until `token_signing_secret` is
+  set and `api_tokens.enabled` is on. The generated UI adds a token controller
+  (`POST /api/tokens`, `/api/tokens/refresh`, `GET /api/me`) and a personal-token
+  management screen. A new core migration, `users_api_tokens`, adds the
+  `dwarpal_api_tokens` table. New guide: **API access and tokens**.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
+  `dwarpal_api_tokens` table.
+- API tokens are off and need no action. To offer them, set
+  `token_signing_secret` (base64 of 32 random bytes), turn on
+  `api_tokens.enabled`, re-run `mix dwarpal.gen.ui` to pick up the token screen
+  and controller, and add the `:api` and `:api_authenticated` pipelines to your
+  router (`mix dwarpal.install` does this).
+
 ## 0.3.0 (2026-12-12)
 
 ### Added

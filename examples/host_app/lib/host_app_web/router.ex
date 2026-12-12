@@ -20,6 +20,14 @@ defmodule HostAppWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Bearer-authenticated API (AT-02, TK-01). A pipeline decides which
+  # credentials it accepts by which plug it runs (AT-03): :browser reads the
+  # session cookie, this one reads an Authorization: Bearer token.
+  pipeline :api_authenticated do
+    plug :fetch_api_token
+    plug :require_authenticated_api
+  end
+
   # A workspace with nothing in the URL: the signed-in user's own.
   pipeline :personal_workspace do
     plug :fetch_current_workspace, resolver: Dwarpal.Workspaces.Resolver.Personal

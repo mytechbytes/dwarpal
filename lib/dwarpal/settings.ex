@@ -69,6 +69,15 @@ defmodule Dwarpal.Settings do
       config: [:two_factor, :enabled],
       requires: [[:encryption_key]]
     },
+    "api_tokens.enabled" => %{
+      type: :boolean,
+      config: [:api_tokens, :enabled],
+      requires: [[:token_signing_secret]]
+    },
+    "api_tokens.refresh_ttl_days" => %{
+      type: :pos_integer,
+      config: [:tokens, :refresh_ttl_days]
+    },
     "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
     "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},
     "account.deletion_grace_days" => %{

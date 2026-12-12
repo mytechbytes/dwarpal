@@ -40,7 +40,9 @@ defmodule Dwarpal.ConfigTest do
                Enum.sort(
                  confirm_ttl_days: 7,
                  reset_password_ttl_hours: 24,
-                 change_email_ttl_days: 7
+                 change_email_ttl_days: 7,
+                 access_ttl_minutes: 15,
+                 refresh_ttl_days: 30
                )
 
       assert config[:profile][:locales] == ["en-IN", "hi-IN"]

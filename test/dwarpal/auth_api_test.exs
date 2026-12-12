@@ -1,0 +1,88 @@
+defmodule Dwarpal.AuthApiTest do
+  use Dwarpal.DataCase, async: false
+
+  import Plug.Test
+  import Plug.Conn
+  import Dwarpal.TestHelpers
+  import Dwarpal.ConfigHelpers
+
+  alias Dwarpal.{ApiTokens, Auth, Scope}
+
+  @key "2qbKhVXjxYdZCvNfJHa3A2b/u7AqomTXX8lRD/PsxIk="
+
+  setup do
+    put_config(token_signing_secret: @key)
+    %{user: confirmed_user_fixture()}
+  end
+
+  defp bearer(raw), do: conn(:get, "/") |> put_req_header("authorization", "Bearer " <> raw)
+
+  describe "fetch_api_token/2" do
+    test "sets the user and scopes from a personal token", %{user: user} do
+      {:ok, {_t, raw}} = ApiTokens.create_personal_token(user, %{scopes: ["reports:read"]})
+
+      conn = Auth.fetch_api_token(bearer(raw), [])
+
+      assert conn.assigns.current_scope.user.id == user.id
+      assert MapSet.member?(conn.assigns.api_scopes, "reports:read")
+    end
+
+    test "sets :all scopes from a signed access token", %{user: user} do
+      %{access: access} = ApiTokens.issue_pair(user)
+      conn = Auth.fetch_api_token(bearer(access), [])
+      assert conn.assigns.api_scopes == :all
+    end
+
+    test "leaves an anonymous scope when there is no token" do
+      conn = Auth.fetch_api_token(conn(:get, "/"), [])
+      refute Scope.signed_in?(conn.assigns.current_scope)
+    end
+  end
+
+  describe "require_authenticated_api/2" do
+    test "halts with 401 when anonymous" do
+      conn =
+        conn(:get, "/")
+        |> assign(:current_scope, Scope.new())
+        |> Auth.require_authenticated_api([])
+
+      assert conn.halted
+      assert conn.status == 401
+    end
+
+    test "passes a signed-in scope through", %{user: user} do
+      conn =
+        conn(:get, "/")
+        |> assign(:current_scope, Scope.for_user(user))
+        |> Auth.require_authenticated_api([])
+
+      refute conn.halted
+    end
+  end
+
+  describe "require_scope/2" do
+    test "passes when the scope is present" do
+      conn =
+        conn(:get, "/")
+        |> assign(:api_scopes, MapSet.new(["reports:read"]))
+        |> Auth.require_scope("reports:read")
+
+      refute conn.halted
+    end
+
+    test "a full-access (:all) token passes any scope" do
+      conn = conn(:get, "/") |> assign(:api_scopes, :all) |> Auth.require_scope("anything")
+      refute conn.halted
+    end
+
+    test "halts with 403 when the scope is missing" do
+      conn =
+        conn(:get, "/")
+        |> assign(:api_scopes, MapSet.new(["other"]))
+        |> Auth.require_scope("reports:read")
+
+      assert conn.halted
+      assert conn.status == 403
+    end
+  end
+end

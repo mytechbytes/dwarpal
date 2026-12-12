@@ -80,6 +80,7 @@ defmodule Dwarpal.MixProject do
         "guides/getting-started.md",
         "guides/tenancy.md",
         "guides/identity.md",
+        "guides/api-access.md",
         "guides/workspaces.md",
         "guides/roles-and-members.md",
         "guides/apps.md",
@@ -109,6 +110,8 @@ defmodule Dwarpal.MixProject do
         Identity: [
           Dwarpal.Accounts,
           Dwarpal.Accounts.User,
+          Dwarpal.ApiTokens,
+          Dwarpal.Accounts.ApiToken,
           Dwarpal.Identities,
           Dwarpal.OAuth,
           Dwarpal.Auth,

@@ -1,0 +1,98 @@
+defmodule HostAppWeb.UserApiTokenControllerTest do
+  # async: false — one test toggles the api_tokens setting, whose cache is global.
+  use HostAppWeb.ConnCase, async: false
+
+  alias Dwarpal.TwoFactor
+
+  setup do
+    on_exit(&Dwarpal.Settings.reset/0)
+    user = Dwarpal.TestHelpers.confirmed_user_fixture()
+    %{user: user, password: Dwarpal.TestHelpers.valid_user_password()}
+  end
+
+  defp sign_in(conn, email, password),
+    do: post(conn, ~p"/api/tokens", %{"email" => email, "password" => password})
+
+  describe "POST /api/tokens" do
+    test "returns an access/refresh pair for valid credentials", %{
+      conn: conn,
+      user: user,
+      password: password
+    } do
+      conn = sign_in(conn, user.email, password)
+
+      assert %{"access_token" => access, "refresh_token" => refresh, "token_type" => "bearer"} =
+               json_response(conn, 201)
+
+      assert is_binary(access)
+      assert String.starts_with?(refresh, "dwp_")
+    end
+
+    test "rejects a wrong password", %{conn: conn, user: user} do
+      conn = sign_in(conn, user.email, "wrong-password-123")
+      assert json_response(conn, 401) == %{"error" => "invalid_credentials"}
+    end
+
+    test "refuses an account with two-factor on", %{conn: conn, user: user, password: password} do
+      %{secret: secret} = TwoFactor.begin_enrollment(user)
+
+      {:ok, _} =
+        TwoFactor.confirm_enrollment(
+          user,
+          NimbleTOTP.verification_code(Base.decode32!(secret, padding: false))
+        )
+
+      conn = sign_in(conn, user.email, password)
+      assert json_response(conn, 403) == %{"error" => "two_factor_required"}
+    end
+
+    test "is not found when the feature is off", %{conn: conn, user: user, password: password} do
+      Dwarpal.Settings.put("api_tokens.enabled", false)
+      conn = sign_in(conn, user.email, password)
+      assert json_response(conn, 404) == %{"error" => "not_found"}
+    end
+  end
+
+  describe "POST /api/tokens/refresh" do
+    test "rotates a refresh token into a new pair", %{conn: conn, user: user, password: password} do
+      %{"refresh_token" => refresh} = conn |> sign_in(user.email, password) |> json_response(201)
+
+      conn = post(build_conn(), ~p"/api/tokens/refresh", %{"refresh" => refresh})
+      assert %{"access_token" => _, "refresh_token" => new_refresh} = json_response(conn, 200)
+
+      # the old refresh token no longer works
+      conn = post(build_conn(), ~p"/api/tokens/refresh", %{"refresh" => refresh})
+      assert json_response(conn, 401) == %{"error" => "invalid_refresh_token"}
+      assert new_refresh != refresh
+    end
+  end
+
+  describe "GET /api/me" do
+    test "returns the bearer user", %{conn: conn, user: user, password: password} do
+      %{"access_token" => access} = conn |> sign_in(user.email, password) |> json_response(201)
+
+      conn =
+        build_conn()
+        |> put_req_header("authorization", "Bearer " <> access)
+        |> get(~p"/api/me")
+
+      assert json_response(conn, 200)["email"] == user.email
+    end
+
+    test "rejects a request with no token", %{conn: conn} do
+      conn = get(conn, ~p"/api/me")
+      assert json_response(conn, 401) == %{"error" => "unauthorized"}
+    end
+
+    test "accepts a personal token as the bearer", %{user: user} do
+      {:ok, {_token, raw}} = Dwarpal.ApiTokens.create_personal_token(user, %{name: "CI"})
+
+      conn =
+        build_conn()
+        |> put_req_header("authorization", "Bearer " <> raw)
+        |> get(~p"/api/me")
+
+      assert json_response(conn, 200)["id"] == user.id
+    end
+  end
+end

@@ -54,7 +54,10 @@ config :dwarpal,
   microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"],
   # Two-factor is available in tests (key set); accounts opt in by enrolling.
   encryption_key: "2qbKhVXjxYdZCvNfJHa3A2b/u7AqomTXX8lRD/PsxIk=",
-  two_factor: [enabled: true, issuer: "HostApp", recovery_codes: 4]
+  two_factor: [enabled: true, issuer: "HostApp", recovery_codes: 4],
+  # API tokens available in tests (signing secret set).
+  token_signing_secret: "x6+3Dhi5XGzNOrfsSypouF6D+3aAgHDgIWlIFoeEuhM=",
+  api_tokens: [enabled: true]
 
 # Tests share the app's rate-limit counters, so keep the limits wide. The tests
 # of the limits themselves use their own addresses and emails.
