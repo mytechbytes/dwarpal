@@ -59,6 +59,51 @@ defmodule Dwarpal.Auth do
     Dwarpal.Settings.enabled?("two_factor.enabled") and Dwarpal.TwoFactor.enabled_for?(user)
   end
 
+  @trusted_device_cookie "_dwarpal_2fa_trusted"
+
+  @doc """
+  True when `user` must pass a second factor on this connection: two-factor is on
+  for the account and this browser is not a remembered device. Sign-in flows
+  call this two-argument form; the one-argument form ignores the
+  trusted-device cookie.
+  """
+  @spec two_factor_required?(Plug.Conn.t(), Accounts.User.t()) :: boolean()
+  def two_factor_required?(%Plug.Conn{} = conn, %Accounts.User{} = user),
+    do: two_factor_required?(user) and not device_trusted?(conn, user)
+
+  @doc "True when a \"remember this device\" choice is offered (`two_factor.remember_device_days` > 0)."
+  @spec remember_device_offered?() :: boolean()
+  def remember_device_offered?, do: remember_device_days() > 0
+
+  @doc """
+  Remembers this browser for `user`, in a signed cookie, so later sign-ins skip
+  the second factor until it expires (`two_factor.remember_device_days`). Call it
+  after the code checks out when the user asked to be remembered. The cookie only
+  skips the second factor; the first factor is still required, so a stolen cookie
+  is not enough to sign in.
+  """
+  @spec trust_device(Plug.Conn.t(), Accounts.User.t()) :: Plug.Conn.t()
+  def trust_device(conn, %Accounts.User{id: id}) do
+    put_resp_cookie(conn, @trusted_device_cookie, id,
+      sign: true,
+      max_age: remember_device_days() * 24 * 60 * 60,
+      same_site: "Lax",
+      http_only: true,
+      secure: Dwarpal.Config.get([:auth, :secure_cookies])
+    )
+  end
+
+  @doc "True when this browser holds a valid, unexpired trusted-device cookie for `user`."
+  @spec device_trusted?(Plug.Conn.t(), Accounts.User.t()) :: boolean()
+  def device_trusted?(conn, %Accounts.User{id: id}) do
+    if remember_device_offered?() do
+      conn = fetch_cookies(conn, signed: [@trusted_device_cookie])
+      conn.cookies[@trusted_device_cookie] == id
+    else
+      false
+    end
+  end
+
   @doc """
   Records, in the session, that `user` has passed the first factor and now owes a
   second one. Keeps their remember-me choice. No session token is created yet, so
@@ -306,6 +351,8 @@ defmodule Dwarpal.Auth do
   defp remember_me?(_), do: false
 
   defp remember_me_cookie, do: Dwarpal.Config.get([:auth, :remember_me_cookie])
+
+  defp remember_device_days, do: Dwarpal.Config.get([:two_factor, :remember_device_days]) || 0
 
   defp broadcast_disconnect(socket_id) do
     case Dwarpal.Config.get(:endpoint) do

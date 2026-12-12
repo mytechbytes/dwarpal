@@ -26,7 +26,7 @@ defmodule @@WEB_MODULE@@.UserOAuthController do
         # When the account has two-factor on, hold sign-in and ask for the code.
         # The pending provider link stays in the session and is applied once the
         # session is created after the code checks out.
-        if Auth.two_factor_required?(user) do
+        if Auth.two_factor_required?(conn, user) do
           conn
           |> Auth.start_two_factor(user)
           |> redirect(to: ~p"/users/two-factor")

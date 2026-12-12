@@ -101,4 +101,66 @@ defmodule HostAppWeb.UserLive.TwoFactorTest do
       assert redirected_to(conn) == ~p"/users/log-in"
     end
   end
+
+  describe "remember this device" do
+    setup do
+      user = Dwarpal.TestHelpers.confirmed_user_fixture()
+      {secret, _codes} = enroll(user)
+      %{user: user, secret: secret, password: Dwarpal.TestHelpers.valid_user_password()}
+    end
+
+    defp log_in(conn, user, password),
+      do:
+        post(conn, ~p"/users/log-in", %{
+          "user" => %{"email" => user.email, "password" => password}
+        })
+
+    test "the challenge offers the remember option", %{conn: conn, user: user, password: password} do
+      conn = log_in(conn, user, password)
+      conn = conn |> recycle() |> get(~p"/users/two-factor")
+      assert html_response(conn, 200) =~ "Remember this device"
+    end
+
+    test "a remembered device skips the challenge next time", %{
+      conn: conn,
+      user: user,
+      secret: secret,
+      password: password
+    } do
+      conn = log_in(conn, user, password)
+      assert redirected_to(conn) == ~p"/users/two-factor"
+
+      conn =
+        conn
+        |> recycle()
+        |> post(~p"/users/two-factor", %{
+          "two_factor" => %{"code" => code(secret), "remember_device" => "true"}
+        })
+
+      assert get_session(conn, :user_token)
+
+      conn = conn |> recycle() |> log_in(user, password)
+      refute redirected_to(conn) == ~p"/users/two-factor"
+      assert get_session(conn, :user_token)
+    end
+
+    test "without the option, the next sign-in is challenged again", %{
+      conn: conn,
+      user: user,
+      secret: secret,
+      password: password
+    } do
+      conn = log_in(conn, user, password)
+
+      conn =
+        conn
+        |> recycle()
+        |> post(~p"/users/two-factor", %{"two_factor" => %{"code" => code(secret)}})
+
+      assert get_session(conn, :user_token)
+
+      conn = build_conn() |> log_in(user, password)
+      assert redirected_to(conn) == ~p"/users/two-factor"
+    end
+  end
 end

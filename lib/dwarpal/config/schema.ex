@@ -244,6 +244,13 @@ defmodule Dwarpal.Config.Schema do
             type: :pos_integer,
             default: 10,
             doc: "How many one-time recovery codes to generate when two-factor is turned on."
+          ],
+          remember_device_days: [
+            type: :non_neg_integer,
+            default: 30,
+            doc:
+              "How long a \"remember this device\" choice skips the code on that browser. " <>
+                "`0` turns the choice off, so every sign-in asks for a code."
           ]
         ]
       ],

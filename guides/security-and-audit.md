@@ -133,8 +133,14 @@ When true it calls `start_two_factor/3` (which records the half-finished sign-in
 in the session without creating a session token) and sends the user to the
 challenge page; once `Dwarpal.TwoFactor.verify/2` passes, `complete_two_factor/1`
 finishes signing them in. The generated screens wire this up for all three
-sign-in methods — password, magic link and OAuth. A "remember this device"
-choice is not included yet.
+sign-in methods — password, magic link and OAuth.
+
+The challenge page offers "remember this device": `Dwarpal.Auth.trust_device/2`
+sets a signed cookie so later sign-ins on that browser skip the code for
+`two_factor.remember_device_days` (default 30; `0` turns the choice off). The
+sign-in flow checks `two_factor_required?/2` (the two-argument form, which also
+reads the cookie) instead of `/1`. The cookie only skips the *second* factor —
+the first is still required — so a stolen cookie alone cannot sign in.
 
 ## Security emails
 

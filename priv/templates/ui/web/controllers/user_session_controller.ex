@@ -52,7 +52,7 @@ defmodule @@WEB_MODULE@@.UserSessionController do
   # Finishes sign-in, or holds it for the second factor (ID-12) when the account
   # has two-factor on. Shared by the password and magic-link paths.
   defp log_in_or_challenge(conn, user, params) do
-    if Auth.two_factor_required?(user) do
+    if Auth.two_factor_required?(conn, user) do
       conn
       |> Auth.start_two_factor(user, params)
       |> redirect(to: ~p"/users/two-factor")
@@ -74,7 +74,7 @@ defmodule @@WEB_MODULE@@.UserSessionController do
   end
 
   # Check the TOTP or recovery code and finish signing in.
-  def verify_two_factor(conn, %{"two_factor" => %{"code" => code}}) do
+  def verify_two_factor(conn, %{"two_factor" => %{"code" => code} = params}) do
     case Auth.pending_two_factor_user(conn) do
       nil ->
         redirect(conn, to: ~p"/users/log-in")
@@ -83,6 +83,7 @@ defmodule @@WEB_MODULE@@.UserSessionController do
         case Dwarpal.TwoFactor.verify(user, code) do
           :ok ->
             conn
+            |> maybe_trust_device(user, params)
             |> put_flash(:info, gettext("Welcome back!"))
             |> Auth.complete_two_factor()
 
@@ -93,6 +94,11 @@ defmodule @@WEB_MODULE@@.UserSessionController do
         end
     end
   end
+
+  defp maybe_trust_device(conn, user, %{"remember_device" => "true"}),
+    do: Auth.trust_device(conn, user)
+
+  defp maybe_trust_device(conn, _user, _params), do: conn
 
   def delete(conn, params) do
     conn
