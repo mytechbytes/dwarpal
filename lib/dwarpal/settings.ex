@@ -64,6 +64,11 @@ defmodule Dwarpal.Settings do
       config: [:email, :security_notices, :password_change],
       requires: [[:mailer]]
     },
+    "two_factor.enabled" => %{
+      type: :boolean,
+      config: [:two_factor, :enabled],
+      requires: [[:encryption_key]]
+    },
     "sign_in.google" => %{
       type: :boolean,
       config: [:sign_in, :google, :enabled],

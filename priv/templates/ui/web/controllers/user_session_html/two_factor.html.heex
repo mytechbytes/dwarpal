@@ -1,0 +1,29 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="mx-auto max-w-sm space-y-4">
+    <div class="text-center">
+      <.header>
+        {gettext("Two-factor authentication")}
+        <:subtitle>
+          {gettext("Enter the code from your authenticator app, or one of your recovery codes.")}
+        </:subtitle>
+      </.header>
+    </div>
+
+    <.form :let={f} for={%{}} as={:two_factor} action={~p"/users/two-factor"} id="two_factor_form">
+      <.input
+        field={f[:code]}
+        type="text"
+        label={gettext("Code")}
+        autocomplete="one-time-code"
+        inputmode="numeric"
+        spellcheck="false"
+        required
+      />
+      <.button class="btn btn-primary w-full">{gettext("Verify")}</.button>
+    </.form>
+
+    <p class="text-sm text-center">
+      <.link href={~p"/users/log-in"} class="hover:underline">{gettext("Back to log in")}</.link>
+    </p>
+  </div>
+</Layouts.app>

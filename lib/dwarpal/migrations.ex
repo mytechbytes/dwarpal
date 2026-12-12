@@ -21,6 +21,7 @@ defmodule Dwarpal.Migrations do
     users_platform_roles
     users_session_details
     users_session_last_used
+    users_two_factor
     workspace_audit_events
   )
 

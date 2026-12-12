@@ -146,6 +146,12 @@ defmodule HostAppWeb.UserLive.Settings do
         <.link navigate={~p"/users/sessions"} id="your_sessions">
           {gettext("Your devices and sessions")}
         </.link>
+        <span :if={Dwarpal.Settings.enabled?("two_factor.enabled")}>
+          ·
+          <.link navigate={~p"/users/settings/two-factor"} id="two_factor_link">
+            {gettext("Two-factor authentication")}
+          </.link>
+        </span>
         ·
         <.link href={~p"/users/log-out"} method="delete" id="log_out_everywhere">
           {gettext("Log out of this device")}

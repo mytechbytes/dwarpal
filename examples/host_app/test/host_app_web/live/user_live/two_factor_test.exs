@@ -1,0 +1,93 @@
+defmodule HostAppWeb.UserLive.TwoFactorTest do
+  use HostAppWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest
+
+  alias Dwarpal.TwoFactor
+
+  defp code(secret_base32),
+    do: NimbleTOTP.verification_code(Base.decode32!(secret_base32, padding: false))
+
+  defp enroll(user) do
+    %{secret: secret} = TwoFactor.begin_enrollment(user)
+    {:ok, codes} = TwoFactor.confirm_enrollment(user, code(secret))
+    {secret, codes}
+  end
+
+  describe "setup page" do
+    setup :register_and_log_in_user
+
+    test "enrolls, confirms, and shows recovery codes", %{conn: conn, user: user} do
+      {:ok, lv, _} = live(conn, ~p"/users/settings/two-factor")
+
+      html = lv |> element("#enable_two_factor") |> render_click()
+      assert has_element?(lv, "#two_factor_enroll")
+      secret = Regex.run(~r/id="two_factor_secret"[^>]*>([A-Z2-7]+)</, html) |> Enum.at(1)
+      assert secret
+
+      lv |> form("#confirm_two_factor_form", totp: %{code: code(secret)}) |> render_submit()
+
+      assert has_element?(lv, "#recovery_codes")
+      assert TwoFactor.enabled_for?(user)
+    end
+
+    test "a wrong code does not confirm", %{conn: conn, user: user} do
+      {:ok, lv, _} = live(conn, ~p"/users/settings/two-factor")
+      lv |> element("#enable_two_factor") |> render_click()
+
+      html = lv |> form("#confirm_two_factor_form", totp: %{code: "000000"}) |> render_submit()
+      assert html =~ "not valid" or has_element?(lv, "#two_factor_enroll")
+      refute TwoFactor.enabled_for?(user)
+    end
+
+    test "shows the enabled state and can turn it off", %{conn: conn, user: user} do
+      enroll(user)
+      {:ok, lv, _} = live(conn, ~p"/users/settings/two-factor")
+
+      assert has_element?(lv, "#two_factor_enabled")
+      lv |> element("#disable_two_factor") |> render_click()
+
+      assert has_element?(lv, "#two_factor_idle")
+      refute TwoFactor.enabled_for?(user)
+    end
+
+    test "is linked from the settings page", %{conn: conn} do
+      {:ok, lv, _} = live(conn, ~p"/users/settings")
+      assert has_element?(lv, "#two_factor_link")
+    end
+  end
+
+  describe "sign-in challenge" do
+    test "password sign-in with two-factor asks for a code, then completes", %{conn: conn} do
+      user = Dwarpal.TestHelpers.confirmed_user_fixture()
+      {secret, _codes} = enroll(user)
+
+      conn =
+        post(conn, ~p"/users/log-in", %{
+          "user" => %{
+            "email" => user.email,
+            "password" => Dwarpal.TestHelpers.valid_user_password()
+          }
+        })
+
+      assert redirected_to(conn) == ~p"/users/two-factor"
+      refute get_session(conn, :user_token)
+
+      conn = conn |> recycle() |> get(~p"/users/two-factor")
+      assert html_response(conn, 200) =~ "Two-factor authentication"
+
+      conn =
+        conn
+        |> recycle()
+        |> post(~p"/users/two-factor", %{"two_factor" => %{"code" => code(secret)}})
+
+      assert redirected_to(conn)
+      assert get_session(conn, :user_token)
+    end
+
+    test "the challenge redirects to log in when nothing is pending", %{conn: conn} do
+      conn = get(conn, ~p"/users/two-factor")
+      assert redirected_to(conn) == ~p"/users/log-in"
+    end
+  end
+end

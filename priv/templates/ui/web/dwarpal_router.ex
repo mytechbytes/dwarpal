@@ -98,6 +98,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
           live("/users/settings", UserLive.Settings, :edit)
+          live("/users/settings/two-factor", UserLive.TwoFactorSetup, :edit)
           live("/users/sessions", UserLive.Sessions, :index)
           unquote(workspace_list)
         end
@@ -119,6 +120,8 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
         unquote(invitation_routes)
 
         post("/users/log-in", UserSessionController, :create)
+        get("/users/two-factor", UserSessionController, :two_factor)
+        post("/users/two-factor", UserSessionController, :verify_two_factor)
         delete("/users/log-out", UserSessionController, :delete)
 
         live_session :current_user,

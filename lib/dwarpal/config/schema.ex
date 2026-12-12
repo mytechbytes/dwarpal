@@ -22,6 +22,15 @@ defmodule Dwarpal.Config.Schema do
         type: :atom,
         doc: "The host app's Swoosh mailer. Dwarpal builds messages and hands them to it."
       ],
+      encryption_key: [
+        type: {:custom, __MODULE__, :validate_encryption_key, []},
+        default: nil,
+        doc:
+          "Base64-encoded 32 random bytes " <>
+            "(`:crypto.strong_rand_bytes(32) |> Base.encode64()`) used to encrypt two-factor " <>
+            "secrets at rest. Two-factor sign-in stays off until it is set. Keep it in a secret, " <>
+            "not in source, and do not rotate it without re-encrypting stored secrets."
+      ],
       tenancy: [
         type: {:in, Dwarpal.Tenancy.modes()},
         default: :workspaces,
@@ -209,6 +218,32 @@ defmodule Dwarpal.Config.Schema do
                     "which is the account's own address for personal accounts."
               ]
             ]
+          ]
+        ]
+      ],
+      two_factor: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Two-factor sign-in with an authenticator app (TOTP) and one-time recovery codes " <>
+            "(ID-12). Needs `encryption_key`.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Offer two-factor sign-in. Stays off while `encryption_key` is unset. Also a " <>
+                "runtime setting (`Dwarpal.Settings`): `two_factor.enabled`."
+          ],
+          issuer: [
+            type: :string,
+            default: "Dwarpal",
+            doc: "The account name shown in the authenticator app (the otpauth issuer)."
+          ],
+          recovery_codes: [
+            type: :pos_integer,
+            default: 10,
+            doc: "How many one-time recovery codes to generate when two-factor is turned on."
           ]
         ]
       ],
@@ -767,6 +802,24 @@ defmodule Dwarpal.Config.Schema do
   def validate_min_length(value),
     do:
       {:error, "expected an integer of at least #{@min_password_length}, got: #{inspect(value)}"}
+
+  @doc false
+  def validate_encryption_key(nil), do: {:ok, nil}
+
+  def validate_encryption_key(value) when is_binary(value) do
+    case Base.decode64(value) do
+      {:ok, <<_::binary-size(32)>>} ->
+        {:ok, value}
+
+      _ ->
+        {:error,
+         "expected base64 of exactly 32 bytes (`:crypto.strong_rand_bytes(32) " <>
+           "|> Base.encode64()`), got: #{inspect(value)}"}
+    end
+  end
+
+  def validate_encryption_key(value),
+    do: {:error, "expected a base64 string or nil, got: #{inspect(value)}"}
 
   @doc false
   def validate_local_path(value) when is_binary(value) do

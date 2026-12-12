@@ -28,9 +28,16 @@ defmodule HostAppWeb.UserSessionController do
            captcha: Dwarpal.Captcha.token(conn.params)
          ) do
       {:ok, user} ->
-        conn
-        |> put_flash(:info, gettext("Welcome back!"))
-        |> Auth.log_in_user(user, user_params)
+        # When the account has two-factor on, hold sign-in and ask for the code.
+        if Auth.two_factor_required?(user) do
+          conn
+          |> Auth.start_two_factor(user, user_params)
+          |> redirect(to: ~p"/users/two-factor")
+        else
+          conn
+          |> put_flash(:info, gettext("Welcome back!"))
+          |> Auth.log_in_user(user, user_params)
+        end
 
       {:error, :captcha} ->
         conn
@@ -51,6 +58,37 @@ defmodule HostAppWeb.UserSessionController do
         |> put_flash(:error, gettext("Invalid email or password"))
         |> put_flash(:email, String.slice(email, 0, 160))
         |> redirect(to: ~p"/users/log-in")
+    end
+  end
+
+  # Show the second-factor challenge (ID-12). Reached only part-way through
+  # sign-in: the account's password was right but it has two-factor on.
+  def two_factor(conn, _params) do
+    if Auth.pending_two_factor_user(conn) do
+      render(conn, :two_factor)
+    else
+      redirect(conn, to: ~p"/users/log-in")
+    end
+  end
+
+  # Check the TOTP or recovery code and finish signing in.
+  def verify_two_factor(conn, %{"two_factor" => %{"code" => code}}) do
+    case Auth.pending_two_factor_user(conn) do
+      nil ->
+        redirect(conn, to: ~p"/users/log-in")
+
+      user ->
+        case Dwarpal.TwoFactor.verify(user, code) do
+          :ok ->
+            conn
+            |> put_flash(:info, gettext("Welcome back!"))
+            |> Auth.complete_two_factor()
+
+          :error ->
+            conn
+            |> put_flash(:error, gettext("That code is not valid. Try again."))
+            |> render(:two_factor)
+        end
     end
   end
 

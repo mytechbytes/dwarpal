@@ -42,11 +42,27 @@ is under **Upgrade notes**.
   does not write on every request); the screen shows it as "Last active".
 - A new core migration, `users_session_last_used`, adds the `last_used_at`
   column to `dwarpal_user_tokens`.
+- **Two-factor sign-in (TOTP) with recovery codes (ID-12).** `Dwarpal.TwoFactor`
+  enrolls, confirms, verifies and disables an authenticator-app second factor,
+  plus one-time recovery codes (stored as Argon2 hashes). The TOTP secret is
+  encrypted at rest with `Dwarpal.Crypto` (AES-256-GCM) using a new
+  `encryption_key` config value, so two-factor stays off until the key is set;
+  `two_factor.enabled` is also a runtime setting. `Dwarpal.Auth` gains
+  `two_factor_required?/1`, `start_two_factor/3`, `pending_two_factor_user/1` and
+  `complete_two_factor/1` to hold a sign-in for the second factor, and the
+  generated screens add an enrollment page and a sign-in challenge for the
+  password path. A new core migration, `users_two_factor`, adds the
+  `dwarpal_user_totps` table. Needs the new `{:nimble_totp, "~> 1.0"}` dependency.
+  Magic-link/OAuth gating and "remember this device" are not included yet.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
-  `dwarpal_settings` table and the `last_used_at` column. Until you set an
-  override, every setting keeps its current config value, so nothing else
-  changes.
+  `dwarpal_settings` and `dwarpal_user_totps` tables and the `last_used_at`
+  column. Until you set an override, every setting keeps its current config
+  value, so nothing else changes.
+- Two-factor sign-in is off and needs no action. To offer it, add
+  `{:nimble_totp, "~> 1.0"}`, set `encryption_key` (base64 of 32 random bytes)
+  and turn on `two_factor.enabled`, then re-run `mix dwarpal.gen.ui` to pick up
+  the enrollment and challenge screens.
 
 ## 0.2.1 (2026-12-11)
 Fixes and small additions found while moving a real app onto `tenancy: :none`.

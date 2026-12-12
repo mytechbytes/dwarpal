@@ -43,6 +43,74 @@ defmodule Dwarpal.Auth do
     |> redirect(to: safe_path(return_to) || Dwarpal.Config.get([:auth, :signed_in_path]))
   end
 
+  @pending_two_factor_key :pending_two_factor
+  @pending_two_factor_ttl_seconds 600
+
+  @doc """
+  True when `user` must pass a second factor before being signed in (ID-12):
+  two-factor is offered (the `two_factor.enabled` setting, which needs
+  `encryption_key`) and this account has it active. A sign-in flow checks this
+  after the password (or other first factor) and, when true, calls
+  `start_two_factor/3` and sends the user to the challenge page instead of
+  `log_in_user/3`.
+  """
+  @spec two_factor_required?(Accounts.User.t()) :: boolean()
+  def two_factor_required?(%Accounts.User{} = user) do
+    Dwarpal.Settings.enabled?("two_factor.enabled") and Dwarpal.TwoFactor.enabled_for?(user)
+  end
+
+  @doc """
+  Records, in the session, that `user` has passed the first factor and now owes a
+  second one. Keeps their remember-me choice. No session token is created yet, so
+  the user is not signed in; redirect to your challenge page.
+  """
+  @spec start_two_factor(Plug.Conn.t(), Accounts.User.t(), map()) :: Plug.Conn.t()
+  def start_two_factor(conn, %Accounts.User{} = user, params \\ %{}) do
+    put_session(conn, @pending_two_factor_key, %{
+      "user_id" => user.id,
+      "remember_me" => remember_me?(params),
+      "at" => System.system_time(:second)
+    })
+  end
+
+  @doc """
+  The user part-way through two-factor sign-in on this connection, or `nil` when
+  there is none or the challenge has expired. Use it to guard the challenge page
+  and to look up whose code to check with `Dwarpal.TwoFactor.verify/2`.
+  """
+  @spec pending_two_factor_user(Plug.Conn.t()) :: Accounts.User.t() | nil
+  def pending_two_factor_user(conn) do
+    with %{"user_id" => id, "at" => at} <- get_session(conn, @pending_two_factor_key),
+         true <- System.system_time(:second) - at <= @pending_two_factor_ttl_seconds,
+         %Accounts.User{} = user <- Accounts.get_user(id) do
+      user
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Finishes sign-in once the second factor has been verified: clears the pending
+  marker, creates the session with the remembered choice, and redirects. Verify
+  the code with `Dwarpal.TwoFactor.verify/2` first; this does not re-check it.
+  """
+  @spec complete_two_factor(Plug.Conn.t()) :: Plug.Conn.t()
+  def complete_two_factor(conn) do
+    pending = get_session(conn, @pending_two_factor_key) || %{}
+    return_to = get_session(conn, :user_return_to)
+    conn = delete_session(conn, @pending_two_factor_key)
+
+    case Accounts.get_user(pending["user_id"]) do
+      %Accounts.User{} = user ->
+        conn
+        |> create_session(user, pending["remember_me"] == true)
+        |> redirect(to: safe_path(return_to) || Dwarpal.Config.get([:auth, :signed_in_path]))
+
+      _ ->
+        redirect(conn, to: Dwarpal.Config.get([:auth, :sign_in_path]))
+    end
+  end
+
   @doc """
   Signs the user in without redirecting. The session is rotated and any
   session of a previous user on this connection is ended.

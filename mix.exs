@@ -46,6 +46,7 @@ defmodule Dwarpal.MixProject do
       {:ecto_sql, "~> 3.12"},
       {:postgrex, ">= 0.0.0"},
       {:nimble_options, "~> 1.1"},
+      {:nimble_totp, "~> 1.0"},
       {:argon2_elixir, "~> 4.1"},
       {:bcrypt_elixir, "~> 3.0", optional: true},
       {:swoosh, "~> 1.17"},
@@ -143,6 +144,9 @@ defmodule Dwarpal.MixProject do
         "Security and audit": [
           Dwarpal.Audit,
           Dwarpal.Audit.Event,
+          Dwarpal.TwoFactor,
+          Dwarpal.Accounts.UserTotp,
+          Dwarpal.Crypto,
           Dwarpal.Captcha,
           Dwarpal.RateLimit,
           Dwarpal.RateLimit.Store,

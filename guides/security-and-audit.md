@@ -105,6 +105,37 @@ real owner out entirely. Show the same message ("Invalid email or password") for
 a wrong password, an unknown email and a locked account, so the page does not
 reveal which.
 
+## Two-factor sign-in
+
+Two-factor adds an authenticator-app code (TOTP) and one-time recovery codes on
+top of the password (ID-12). It is **off until you set `encryption_key`**, which
+encrypts each account's TOTP secret at rest:
+
+```elixir
+# generate once, keep it in a secret (not in source)
+:crypto.strong_rand_bytes(32) |> Base.encode64()
+
+config :dwarpal,
+  encryption_key: System.get_env("DWARPAL_ENCRYPTION_KEY"),
+  two_factor: [enabled: true, issuer: "My App"]
+```
+
+`two_factor.enabled` is also a runtime setting (`Dwarpal.Settings`), so you can
+switch it on or off without a deploy, but it stays off while `encryption_key` is
+unset. `Dwarpal.TwoFactor` is the API: `begin_enrollment/1` and
+`confirm_enrollment/2` turn it on for a user (returning the recovery codes once),
+`verify/2` checks a code or an unused recovery code on sign-in, and `disable/1`
+turns it off. Recovery codes are stored only as Argon2 hashes and each works
+once; `regenerate_recovery_codes/1` issues a fresh set.
+
+A sign-in flow checks `Dwarpal.Auth.two_factor_required?/1` after the password.
+When true it calls `start_two_factor/3` (which records the half-finished sign-in
+in the session without creating a session token) and sends the user to the
+challenge page; once `Dwarpal.TwoFactor.verify/2` passes, `complete_two_factor/1`
+finishes signing them in. The generated screens wire this up for the password
+sign-in; magic-link and OAuth sign-in, and a "remember this device" choice, are
+not gated yet.
+
 ## Security emails
 
 Dwarpal can email a user about two sensitive events (SE-04). Both are **off by

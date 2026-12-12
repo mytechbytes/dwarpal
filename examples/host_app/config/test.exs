@@ -51,7 +51,10 @@ config :dwarpal,
     microsoft: [enabled: true, strategy: Dwarpal.Test.FakeStrategy]
   ],
   google: [client_id: "test-google-id", client_secret: "test-google-secret"],
-  microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"]
+  microsoft: [client_id: "test-microsoft-id", client_secret: "test-microsoft-secret"],
+  # Two-factor is available in tests (key set); accounts opt in by enrolling.
+  encryption_key: "2qbKhVXjxYdZCvNfJHa3A2b/u7AqomTXX8lRD/PsxIk=",
+  two_factor: [enabled: true, issuer: "HostApp", recovery_codes: 4]
 
 # Tests share the app's rate-limit counters, so keep the limits wide. The tests
 # of the limits themselves use their own addresses and emails.
