@@ -107,6 +107,23 @@ defmodule Dwarpal.Settings do
   def all, do: Map.new(keys(), fn key -> {key, get(key)} end)
 
   @doc """
+  Describes every overridable key: its effective `value`, the config `default`,
+  and whether a runtime override is set. For `mix dwarpal.config.check` and the
+  admin UI.
+  """
+  @spec describe() :: [%{key: String.t(), value: term(), default: term(), overridden?: boolean()}]
+  def describe do
+    Enum.map(keys(), fn key ->
+      default = Dwarpal.Config.get(@registry[key].config)
+
+      case fetch_override(key) do
+        {:ok, value} -> %{key: key, value: value, default: default, overridden?: true}
+        :error -> %{key: key, value: default, default: default, overridden?: false}
+      end
+    end)
+  end
+
+  @doc """
   Sets a runtime override. Validates `value` against the key's type, saves it,
   and announces the change. Returns `{:ok, value}` or `{:error, reason}`.
   """

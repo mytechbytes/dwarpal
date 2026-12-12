@@ -94,6 +94,23 @@ defmodule Dwarpal.SettingsTest do
     end
   end
 
+  describe "describe/0" do
+    test "reports the value, the default and whether a key is overridden" do
+      assert Enum.map(Settings.describe(), & &1.key) == Settings.keys()
+
+      row = Enum.find(Settings.describe(), &(&1.key == "audit.store_ip"))
+      refute row.overridden?
+      assert row.value == row.default
+      assert row.default == Dwarpal.Config.get([:audit, :store_ip])
+
+      assert {:ok, _} = Settings.put("audit.store_ip", false)
+      row = Enum.find(Settings.describe(), &(&1.key == "audit.store_ip"))
+      assert row.overridden?
+      assert row.value == false
+      assert row.default == Dwarpal.Config.get([:audit, :store_ip])
+    end
+  end
+
   describe "reload/0" do
     test "picks up a change written straight to the database" do
       # Prime the cache so it holds the default and does not see later writes.
