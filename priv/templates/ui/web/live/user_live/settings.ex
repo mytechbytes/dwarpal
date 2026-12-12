@@ -161,6 +161,61 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
           {gettext("Log out of all devices")}
         </.link>
       </p>
+
+      <div
+        :if={
+          Dwarpal.Settings.enabled?("account.export_enabled") or
+            Dwarpal.Settings.enabled?("account.deletion_enabled")
+        }
+        class="divider"
+      />
+
+      <section
+        :if={
+          Dwarpal.Settings.enabled?("account.export_enabled") or
+            Dwarpal.Settings.enabled?("account.deletion_enabled")
+        }
+        id="account_data"
+        class="space-y-3"
+      >
+        <h2 class="text-sm font-semibold">{gettext("Your data")}</h2>
+
+        <p :if={Dwarpal.Settings.enabled?("account.export_enabled")} class="text-sm">
+          <.link href={~p"/users/settings/export"} id="export_data">
+            {gettext("Download a copy of your data")}
+          </.link>
+        </p>
+
+        <div :if={Dwarpal.Settings.enabled?("account.deletion_enabled")}>
+          <%= if @deletion_scheduled_at do %>
+            <p class="text-sm text-error" id="deletion_scheduled">
+              {gettext("Your account is scheduled for deletion on %{date}.",
+                date: Calendar.strftime(@deletion_scheduled_at, "%Y-%m-%d")
+              )}
+            </p>
+            <.link
+              href={~p"/users/settings/delete/cancel"}
+              method="post"
+              id="cancel_deletion"
+              class="btn btn-sm"
+            >
+              {gettext("Cancel deletion")}
+            </.link>
+          <% else %>
+            <.link
+              href={~p"/users/settings/delete"}
+              method="post"
+              id="delete_account"
+              class="btn btn-sm btn-error btn-outline"
+              data-confirm={
+                gettext("Delete your account? Sign back in during the grace window to cancel.")
+              }
+            >
+              {gettext("Delete account")}
+            </.link>
+          <% end %>
+        </div>
+      </section>
     </Layouts.app>
     """
   end
@@ -180,7 +235,8 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
        email_form_password_errors: [],
        trigger_submit: false,
        providers: Dwarpal.OAuth.enabled_providers(),
-       identities: Dwarpal.Identities.list_identities(user)
+       identities: Dwarpal.Identities.list_identities(user),
+       deletion_scheduled_at: user.deletion_scheduled_at
      )
      |> assign_profile_form(Accounts.change_user_profile(user))
      |> assign_email_form(Accounts.change_user_email(user))

@@ -28,6 +28,26 @@ defmodule HostAppWeb.UserLive.SettingsTest do
     end
   end
 
+  describe "account data (ID-16)" do
+    setup :register_and_log_in_user
+
+    test "offers an export link and a delete button", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      assert has_element?(lv, "#export_data")
+      assert has_element?(lv, "#delete_account")
+      refute has_element?(lv, "#cancel_deletion")
+    end
+
+    test "shows a cancel option once deletion is scheduled", %{user: user} do
+      {:ok, _user, _} = Accounts.request_account_deletion(user)
+      {:ok, lv, _html} = build_conn() |> log_in_user(user) |> live(~p"/users/settings")
+
+      assert has_element?(lv, "#deletion_scheduled")
+      assert has_element?(lv, "#cancel_deletion")
+      refute has_element?(lv, "#delete_account")
+    end
+  end
+
   describe "profile" do
     setup :register_and_log_in_user
 

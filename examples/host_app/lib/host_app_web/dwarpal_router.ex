@@ -105,6 +105,9 @@ defmodule HostAppWeb.DwarpalRouter do
 
         post("/users/settings/password", UserSettingsController, :update_password)
         get("/users/settings/confirm-email/:token", UserSettingsController, :confirm_email)
+        get("/users/settings/export", UserSettingsController, :export)
+        post("/users/settings/delete", UserSettingsController, :request_deletion)
+        post("/users/settings/delete/cancel", UserSettingsController, :cancel_deletion)
       end
 
       unquote(workspace_scope)

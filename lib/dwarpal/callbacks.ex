@@ -23,7 +23,25 @@ defmodule Dwarpal.Callbacks do
   @callback member_joined(workspace :: struct(), user :: struct()) :: any()
   @callback member_removed(workspace :: struct(), user :: struct()) :: any()
 
-  @optional_callbacks workspace_created: 1, member_joined: 2, member_removed: 2
+  @doc """
+  The host app's own personal data for `user`, merged into the account export
+  (ID-16) under the `"app"` key. Return a JSON-encodable map.
+  """
+  @callback export_user_data(user :: struct()) :: map()
+
+  @doc """
+  Delete the host app's own rows for `user` (ID-16). Runs inside the deletion
+  transaction, before Dwarpal removes the account, so returning `{:error, _}` or
+  raising aborts the purge and keeps the account. Return `:ok` when done (or
+  when there is nothing to delete).
+  """
+  @callback delete_user_data(user :: struct()) :: :ok | {:error, term()}
+
+  @optional_callbacks workspace_created: 1,
+                      member_joined: 2,
+                      member_removed: 2,
+                      export_user_data: 1,
+                      delete_user_data: 1
 
   @doc false
   def notify(event, args) when is_atom(event) and is_list(args) do
@@ -40,5 +58,40 @@ defmodule Dwarpal.Callbacks do
     end
 
     :ok
+  end
+
+  @doc false
+  # The host's export data, or an empty map when no module/callback is set.
+  def export_user_data(user) do
+    if exported?(:export_user_data, 1),
+      do: Dwarpal.Config.get(:callbacks).export_user_data(user),
+      else: %{}
+  end
+
+  @doc false
+  # The host's own deletion. `:ok` when there is no callback. A raised error
+  # becomes `{:error, _}` so the caller can abort the purge.
+  def delete_user_data(user) do
+    if exported?(:delete_user_data, 1) do
+      try do
+        case Dwarpal.Config.get(:callbacks).delete_user_data(user) do
+          :ok -> :ok
+          {:error, reason} -> {:error, reason}
+          other -> {:error, {:unexpected_return, other}}
+        end
+      rescue
+        error -> {:error, error}
+      end
+    else
+      :ok
+    end
+  end
+
+  defp exported?(fun, arity) do
+    with module when not is_nil(module) <- Dwarpal.Config.get(:callbacks) do
+      Code.ensure_loaded?(module) and function_exported?(module, fun, arity)
+    else
+      _ -> false
+    end
   end
 end

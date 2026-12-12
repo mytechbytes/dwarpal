@@ -897,4 +897,132 @@ defmodule Dwarpal.Accounts do
     repo().delete_all(query)
     tokens
   end
+
+  ## Account export and deletion (ID-16)
+
+  @doc """
+  A JSON-encodable map of the user's personal data: their account, linked
+  sign-in providers and active sessions, plus the host app's own data under
+  `"app"` (`c:Dwarpal.Callbacks.export_user_data/1`).
+  """
+  @spec export_user_data(User.t()) :: map()
+  def export_user_data(%User{} = user) do
+    %{
+      "account" => %{
+        "id" => user.id,
+        "email" => user.email,
+        "name" => user.name,
+        "locale" => user.locale,
+        "time_zone" => user.time_zone,
+        "confirmed_at" => user.confirmed_at,
+        "created_at" => user.inserted_at,
+        "two_factor_enabled" => Dwarpal.TwoFactor.enabled_for?(user)
+      },
+      "identities" =>
+        for identity <- Dwarpal.Identities.list_identities(user) do
+          %{"provider" => identity.provider, "created_at" => identity.inserted_at}
+        end,
+      "sessions" =>
+        for session <- list_user_sessions(user) do
+          %{
+            "device" => session.device,
+            "ip" => session.ip,
+            "last_active" => session.last_used_at,
+            "created_at" => session.inserted_at
+          }
+        end,
+      "app" => Dwarpal.Callbacks.export_user_data(user)
+    }
+  end
+
+  @doc """
+  True when the user has asked to delete their account and the grace window has
+  not yet been purged.
+  """
+  @spec deletion_scheduled?(User.t()) :: boolean()
+  def deletion_scheduled?(%User{deletion_scheduled_at: %DateTime{}}), do: true
+  def deletion_scheduled?(%User{}), do: false
+
+  @doc """
+  Schedules the user's account for deletion after the grace window
+  (`account.deletion_grace_days`), during which `cancel_account_deletion/1` can
+  still undo it. Signs the user out of every device and returns
+  `{:ok, user, revoked_tokens}` (pass the tokens to
+  `Dwarpal.Auth.disconnect_sessions/1` so open pages close). Re-requesting
+  restarts the window from now.
+  """
+  @spec request_account_deletion(User.t()) :: {:ok, User.t(), [UserToken.t()]}
+  def request_account_deletion(%User{} = user) do
+    days = Dwarpal.Settings.get("account.deletion_grace_days")
+
+    at =
+      DateTime.utc_now()
+      |> DateTime.add(days * 24 * 60 * 60, :second)
+      |> DateTime.truncate(:second)
+
+    {:ok, user} =
+      user |> Ecto.Changeset.change(deletion_scheduled_at: at) |> repo().update()
+
+    Audit.log("user.deletion_requested", actor: user)
+    tokens = delete_all_user_session_tokens(user)
+    {:ok, user, tokens}
+  end
+
+  @doc """
+  Cancels a scheduled deletion, so the account stays. Returns `{:ok, user}`.
+  """
+  @spec cancel_account_deletion(User.t()) :: {:ok, User.t()}
+  def cancel_account_deletion(%User{} = user) do
+    {:ok, user} =
+      user |> Ecto.Changeset.change(deletion_scheduled_at: nil) |> repo().update()
+
+    Audit.log("user.deletion_cancelled", actor: user)
+    {:ok, user}
+  end
+
+  @doc """
+  Purges every account whose grace window has passed: for each, runs the host's
+  `c:Dwarpal.Callbacks.delete_user_data/1` and then removes the account,
+  cascading its sessions, identities, personal workspace and two-factor rows.
+  The host schedules this (there is no built-in scheduler), e.g. a daily job.
+  Each account is purged in its own transaction, so one host failure does not
+  stop the rest. Returns `{purged, failed}`.
+  """
+  @spec purge_due_account_deletions() :: {non_neg_integer(), non_neg_integer()}
+  def purge_due_account_deletions do
+    now = DateTime.utc_now()
+
+    due =
+      repo().all(
+        from u in User,
+          where: not is_nil(u.deletion_scheduled_at) and u.deletion_scheduled_at <= ^now
+      )
+
+    Enum.reduce(due, {0, 0}, fn user, {purged, failed} ->
+      case purge_account(user) do
+        :ok -> {purged + 1, failed}
+        {:error, _} -> {purged, failed + 1}
+      end
+    end)
+  end
+
+  defp purge_account(%User{} = user) do
+    result =
+      repo().transaction(fn ->
+        case Dwarpal.Callbacks.delete_user_data(user) do
+          :ok -> repo().delete!(user)
+          {:error, reason} -> repo().rollback(reason)
+        end
+      end)
+
+    case result do
+      {:ok, _deleted} ->
+        Audit.log("user.deleted")
+        :ok
+
+      {:error, reason} ->
+        Logger.error("Dwarpal: could not purge account #{user.id}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
 end

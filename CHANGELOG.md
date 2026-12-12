@@ -56,11 +56,28 @@ is under **Upgrade notes**.
   `two_factor.remember_device_days`, default 30). A new core migration,
   `users_two_factor`, adds the `dwarpal_user_totps` table. Needs the new
   `{:nimble_totp, "~> 1.0"}` dependency.
+- **Account data export and deletion (ID-16).** `Dwarpal.Accounts.export_user_data/1`
+  returns a JSON-encodable map of the user's account, sign-in providers and
+  sessions; `request_account_deletion/1` schedules the account for deletion
+  after a grace window (`account.deletion_grace_days`, default 30) and signs the
+  user out, `cancel_account_deletion/1` undoes it, and `purge_due_account_deletions/0`
+  (which the host schedules) runs the host's delete hook and removes the account.
+  Two return-aware `Dwarpal.Callbacks` let the host join in: `export_user_data/1`
+  adds its own data to the export under `"app"`, and `delete_user_data/1` deletes
+  its own rows inside the purge transaction (returning `{:error, _}` aborts it).
+  Runtime settings `account.export_enabled`, `account.deletion_enabled` and
+  `account.deletion_grace_days`. The generated settings screen gains a data
+  download and a delete/cancel control. A new core migration,
+  `users_deletion_schedule`, adds the `deletion_scheduled_at` column to
+  `dwarpal_users`.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
-  `dwarpal_settings` and `dwarpal_user_totps` tables and the `last_used_at`
-  column. Until you set an override, every setting keeps its current config
-  value, so nothing else changes.
+  `dwarpal_settings` and `dwarpal_user_totps` tables, the `last_used_at` and
+  `deletion_scheduled_at` columns. Until you set an override, every setting
+  keeps its current config value, so nothing else changes.
+- Scheduled accounts are only purged when you call
+  `Dwarpal.Accounts.purge_due_account_deletions/0` (there is no built-in
+  scheduler); run it from a periodic job.
 - Two-factor sign-in is off and needs no action. To offer it, add
   `{:nimble_totp, "~> 1.0"}`, set `encryption_key` (base64 of 32 random bytes)
   and turn on `two_factor.enabled`, then re-run `mix dwarpal.gen.ui` to pick up

@@ -28,6 +28,7 @@ defmodule Dwarpal.Accounts.User do
     field :platform_roles, {:array, :string}, default: []
     field :failed_attempts, :integer, default: 0
     field :locked_until, :utc_datetime
+    field :deletion_scheduled_at, :utc_datetime
 
     timestamps(type: :utc_datetime)
   end

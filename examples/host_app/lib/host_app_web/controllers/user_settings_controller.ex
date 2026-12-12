@@ -27,6 +27,50 @@ defmodule HostAppWeb.UserSettingsController do
     end
   end
 
+  # Account data export (ID-16): a JSON download of the user's personal data.
+  def export(conn, _params) do
+    if Dwarpal.Settings.enabled?("account.export_enabled") do
+      data = Accounts.export_user_data(conn.assigns.current_scope.user)
+
+      conn
+      |> put_resp_content_type("application/json")
+      |> put_resp_header("content-disposition", ~s(attachment; filename="account-data.json"))
+      |> send_resp(200, Jason.encode!(data, pretty: true))
+    else
+      conn
+      |> put_flash(:error, gettext("Data export is not available."))
+      |> redirect(to: ~p"/users/settings")
+    end
+  end
+
+  # Schedule account deletion (ID-16). Signs the user out everywhere; they can
+  # sign back in during the grace window to cancel.
+  def request_deletion(conn, _params) do
+    if Dwarpal.Settings.enabled?("account.deletion_enabled") do
+      {:ok, _user, revoked} = Accounts.request_account_deletion(conn.assigns.current_scope.user)
+      Auth.disconnect_sessions(revoked)
+
+      conn
+      |> put_flash(
+        :info,
+        gettext("Your account is scheduled for deletion. Sign back in to cancel.")
+      )
+      |> redirect(to: ~p"/users/log-in")
+    else
+      conn
+      |> put_flash(:error, gettext("Account deletion is not available."))
+      |> redirect(to: ~p"/users/settings")
+    end
+  end
+
+  def cancel_deletion(conn, _params) do
+    {:ok, _user} = Accounts.cancel_account_deletion(conn.assigns.current_scope.user)
+
+    conn
+    |> put_flash(:info, gettext("Your account will no longer be deleted."))
+    |> redirect(to: ~p"/users/settings")
+  end
+
   def confirm_email(conn, %{"token" => token}) do
     case Accounts.update_user_email(conn.assigns.current_scope.user, token) do
       {:ok, _user} ->

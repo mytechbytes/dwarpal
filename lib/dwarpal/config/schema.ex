@@ -254,6 +254,46 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      account: [
+        type: :keyword_list,
+        default: [],
+        doc: "Letting a user export their personal data and delete their account (ID-16).",
+        keys: [
+          export: [
+            type: :keyword_list,
+            default: [],
+            keys: [
+              enabled: [
+                type: :boolean,
+                default: true,
+                doc:
+                  "Offer a personal-data export. Also a runtime setting (`Dwarpal.Settings`): " <>
+                    "`account.export_enabled`."
+              ]
+            ]
+          ],
+          deletion: [
+            type: :keyword_list,
+            default: [],
+            keys: [
+              enabled: [
+                type: :boolean,
+                default: true,
+                doc:
+                  "Let a user schedule deleting their account. Also a runtime setting: " <>
+                    "`account.deletion_enabled`."
+              ],
+              grace_days: [
+                type: :pos_integer,
+                default: 30,
+                doc:
+                  "Days between the request and the purge, during which the user can still " <>
+                    "cancel. Also a runtime setting: `account.deletion_grace_days`."
+              ]
+            ]
+          ]
+        ]
+      ],
       email: [
         type: :keyword_list,
         default: [],

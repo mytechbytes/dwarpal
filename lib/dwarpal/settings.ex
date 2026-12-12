@@ -69,6 +69,12 @@ defmodule Dwarpal.Settings do
       config: [:two_factor, :enabled],
       requires: [[:encryption_key]]
     },
+    "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
+    "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},
+    "account.deletion_grace_days" => %{
+      type: :pos_integer,
+      config: [:account, :deletion, :grace_days]
+    },
     "sign_in.google" => %{
       type: :boolean,
       config: [:sign_in, :google, :enabled],

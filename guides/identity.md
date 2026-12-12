@@ -111,6 +111,45 @@ already has one is sent a sign-in link (or a new verification link, if its
 email was never verified) and left as it was. Mistakes in what was typed still
 come back as form errors. The generated registration screen uses it.
 
+## Exporting and deleting a user's data
+
+`Dwarpal.Accounts.export_user_data/1` returns a JSON-encodable map of the user's
+account, linked sign-in providers and sessions. Your app's own data goes under
+the `"app"` key: implement `c:Dwarpal.Callbacks.export_user_data/1` to add it.
+
+Deletion runs on a grace window. `request_account_deletion/1` records when the
+window ends (`account.deletion_grace_days`, default 30), signs the user out of
+every device, and returns the revoked tokens so you can
+`Dwarpal.Auth.disconnect_sessions/1`. During the window the user can sign back
+in and `cancel_account_deletion/1` keeps the account.
+
+`purge_due_account_deletions/0` is what actually deletes: for each account whose
+window has passed it runs `c:Dwarpal.Callbacks.delete_user_data/1` and then
+removes the account, cascading its sessions, identities, personal workspace and
+two-factor rows. There is no built-in scheduler — call it from a periodic job
+(for example an Oban cron worker, or whatever your app already uses). Each
+account is purged in its own transaction, and a host callback that returns
+`{:error, _}` or raises aborts that one purge and leaves the account in place,
+so a transient failure is retried on the next run.
+
+    defmodule MyApp.DwarpalCallbacks do
+      @behaviour Dwarpal.Callbacks
+
+      @impl true
+      def export_user_data(user), do: %{"documents" => MyApp.Docs.export(user)}
+
+      @impl true
+      def delete_user_data(user) do
+        MyApp.Docs.delete_all(user)
+        :ok
+      end
+    end
+
+The three settings `account.export_enabled`, `account.deletion_enabled` and
+`account.deletion_grace_days` are runtime ([settings](settings.md)); the
+generated settings screen offers the data download and a delete/cancel control
+only while each is on.
+
 ## Bringing users from another system
 
 Accounts with bcrypt (or other) password hashes can come across without a
