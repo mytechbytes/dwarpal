@@ -6,7 +6,7 @@ defmodule Dwarpal.AuditTest do
   import Dwarpal.TelemetryHelpers
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Apps, Audit, Auth, Invitations, Members, Scope, Tenant, Workspaces}
+  alias Dwarpal.{Apps, Audit, Auth, Invitations, Members, Scope, Settings, Tenant, Workspaces}
   alias Dwarpal.Audit.Event
   alias Dwarpal.RateLimit.ETS
 
@@ -425,6 +425,32 @@ defmodule Dwarpal.AuditTest do
                        %{user_id: id, ip: "10.9.8.7"}}
 
       assert id == owner.id
+    end
+  end
+
+  describe "runtime toggles via Dwarpal.Settings" do
+    test "a runtime override of audit.enabled stops logging", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      assert {:ok, false} = Settings.put("audit.enabled", false)
+
+      assert :ok = Audit.log("custom.off", workspace: workspace, actor: owner)
+      assert events("custom.off") == []
+
+      assert {:ok, true} = Settings.put("audit.enabled", true)
+      assert :ok = Audit.log("custom.on", workspace: workspace, actor: owner)
+      assert [_event] = events("custom.on")
+    end
+
+    test "a runtime override of audit.store_ip drops the address", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      assert {:ok, false} = Settings.put("audit.store_ip", false)
+
+      assert :ok = Audit.log("custom.noip", workspace: workspace, actor: owner, ip: "1.2.3.4")
+      assert [%{ip: nil}] = events("custom.noip")
     end
   end
 end

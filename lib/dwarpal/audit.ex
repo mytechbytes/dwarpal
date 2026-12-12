@@ -24,6 +24,8 @@ defmodule Dwarpal.Audit do
 
   Set `config :dwarpal, audit: [enabled: false]` to turn it off, or
   `audit: [store_ip: false]` to keep sign-in events without the IP address.
+  Both are also runtime settings (`Dwarpal.Settings`): `put("audit.enabled", ...)`
+  and `put("audit.store_ip", ...)` override the config value without a deploy.
 
   Add your own events with `log/2`. Read a workspace's events with `list/2`, and
   everything, including account events, with `list_platform/2`. Events are kept
@@ -50,12 +52,12 @@ defmodule Dwarpal.Audit do
   """
   @spec log(String.t(), keyword()) :: :ok
   def log(action, opts \\ []) when is_binary(action) do
-    if Dwarpal.Config.get([:audit, :enabled]) do
+    if Dwarpal.Settings.get("audit.enabled") do
       event = %Event{
         action: action,
         workspace_id: id(opts[:workspace]),
         actor_id: id(opts[:actor]),
-        ip: if(Dwarpal.Config.get([:audit, :store_ip]), do: opts[:ip]),
+        ip: if(Dwarpal.Settings.get("audit.store_ip"), do: opts[:ip]),
         metadata: stringify(opts[:metadata] || %{})
       }
 
