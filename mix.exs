@@ -84,6 +84,7 @@ defmodule Dwarpal.MixProject do
         "guides/apps.md",
         "guides/files.md",
         "guides/security-and-audit.md",
+        "guides/settings.md",
         "guides/screens-and-translations.md",
         "guides/testing.md",
         "guides/upgrading.md",
@@ -147,6 +148,11 @@ defmodule Dwarpal.MixProject do
           Dwarpal.RateLimit.Store,
           Dwarpal.RateLimit.ETS,
           Dwarpal.Telemetry
+        ],
+        Settings: [
+          Dwarpal.Settings,
+          Dwarpal.Settings.Setting,
+          Dwarpal.Settings.Cache
         ],
         "Screens and emails": [
           Dwarpal.UI,

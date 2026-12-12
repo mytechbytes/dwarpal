@@ -4,6 +4,37 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- **Runtime settings (`Dwarpal.Settings`).** A database-backed store that
+  overrides chosen config values at runtime, so a feature can be switched on or
+  off, or a tunable changed, without a deploy. Config holds the defaults; a row
+  in `dwarpal_settings` overrides one, and a key with no row reads exactly as
+  config says. `Dwarpal.Settings.get/1`, `enabled?/1`, `put/2`, `delete/1` and
+  `describe/0`. No secret is ever stored in the table. Reads are cached, and a
+  change is broadcast over `pubsub` so every node picks it up without a deploy.
+  The pattern: secrets and setup config stay in config, the on/off flag lives in
+  the store, and a feature stays off while the config it needs is missing.
+- The audit log (`audit.enabled`, `audit.store_ip`), the OAuth providers
+  (`sign_in.google`, `sign_in.microsoft`) and the failed-sign-in lockout
+  (`lockout.max_attempts`, `lockout.duration_minutes`) now read these settings
+  through `Dwarpal.Settings`. With no override set, behaviour is unchanged.
+- `mix dwarpal.config.check` prints the effective `config :dwarpal` with secret
+  values masked, and every runtime setting with its value and whether it is a
+  database override or the config default.
+- `mix dwarpal.settings` lists, sets and unsets runtime settings from the
+  command line.
+- A new core migration, `create_settings`, adds the `dwarpal_settings` table. It
+  is part of every tenancy mode, `:none` included.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
+  `dwarpal_settings` table. Until you set an override, every setting keeps its
+  current config value, so nothing else changes.
+
 ## 0.2.1 (2026-12-11)
 Fixes and small additions found while moving a real app onto `tenancy: :none`.
 
