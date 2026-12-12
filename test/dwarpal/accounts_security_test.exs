@@ -6,7 +6,7 @@ defmodule Dwarpal.AccountsSecurityTest do
   import Dwarpal.TelemetryHelpers
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Accounts, Audit}
+  alias Dwarpal.{Accounts, Audit, Settings}
   alias Dwarpal.Accounts.User
   alias Dwarpal.Audit.Event
   alias Dwarpal.RateLimit.ETS
@@ -121,6 +121,20 @@ defmodule Dwarpal.AccountsSecurityTest do
       wrong(user)
 
       locked = Accounts.get_user!(user.id)
+      assert DateTime.diff(locked.locked_until, DateTime.utc_now()) in 3590..3601
+      assert_received {:email, %{text_body: body}}
+      assert body =~ "60 minutes"
+    end
+
+    test "a runtime override of the thresholds takes effect over config", %{user: user} do
+      # Config (from setup) allows 3 attempts for 15 minutes; override both.
+      assert {:ok, 1} = Settings.put("lockout.max_attempts", 1)
+      assert {:ok, 60} = Settings.put("lockout.duration_minutes", 60)
+
+      wrong(user)
+
+      locked = Accounts.get_user!(user.id)
+      assert Accounts.locked?(locked)
       assert DateTime.diff(locked.locked_until, DateTime.utc_now()) in 3590..3601
       assert_received {:email, %{text_body: body}}
       assert body =~ "60 minutes"

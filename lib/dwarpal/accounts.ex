@@ -172,11 +172,11 @@ defmodule Dwarpal.Accounts do
         inc: [failed_attempts: 1]
       )
 
-    if attempts >= Dwarpal.Config.get([:lockout, :max_attempts]), do: lock_account(user, ip)
+    if attempts >= Dwarpal.Settings.get("lockout.max_attempts"), do: lock_account(user, ip)
   end
 
   defp lock_account(user, ip) do
-    minutes = Dwarpal.Config.get([:lockout, :duration_minutes])
+    minutes = Dwarpal.Settings.get("lockout.duration_minutes")
     until = DateTime.utc_now(:second) |> DateTime.add(minutes * 60, :second)
 
     repo().update_all(from(u in User, where: u.id == ^user.id),
