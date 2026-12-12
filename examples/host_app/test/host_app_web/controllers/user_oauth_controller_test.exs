@@ -14,6 +14,12 @@ defmodule HostAppWeb.UserOAuthControllerTest do
     conn
   end
 
+  defp enroll_two_factor(user) do
+    %{secret: secret} = Dwarpal.TwoFactor.begin_enrollment(user)
+    code = NimbleTOTP.verification_code(Base.decode32!(secret, padding: false))
+    {:ok, _codes} = Dwarpal.TwoFactor.confirm_enrollment(user, code)
+  end
+
   describe "GET /auth/:provider" do
     test "sends the browser to the provider", %{conn: conn} do
       conn = get(conn, ~p"/auth/google")
@@ -92,6 +98,17 @@ defmodule HostAppWeb.UserOAuthControllerTest do
 
       assert redirected_to(conn) == ~p"/"
       assert [%{provider: "google"}] = Identities.list_identities(user)
+    end
+
+    test "an account with two-factor is asked for a code first", %{conn: conn} do
+      user = confirmed_user_fixture()
+      enroll_two_factor(user)
+      stub_oauth_user(oauth_claims(email: user.email))
+
+      conn = conn |> start() |> get(@google_callback)
+
+      assert redirected_to(conn) == ~p"/users/two-factor"
+      refute get_session(conn, :user_token)
     end
 
     test "an untrusted match asks the user to log in, then links", %{conn: conn} do

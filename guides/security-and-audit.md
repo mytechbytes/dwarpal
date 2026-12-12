@@ -132,9 +132,9 @@ A sign-in flow checks `Dwarpal.Auth.two_factor_required?/1` after the password.
 When true it calls `start_two_factor/3` (which records the half-finished sign-in
 in the session without creating a session token) and sends the user to the
 challenge page; once `Dwarpal.TwoFactor.verify/2` passes, `complete_two_factor/1`
-finishes signing them in. The generated screens wire this up for the password
-sign-in; magic-link and OAuth sign-in, and a "remember this device" choice, are
-not gated yet.
+finishes signing them in. The generated screens wire this up for all three
+sign-in methods — password, magic link and OAuth. A "remember this device"
+choice is not included yet.
 
 ## Security emails
 

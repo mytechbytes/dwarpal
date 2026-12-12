@@ -23,12 +23,21 @@ defmodule @@WEB_MODULE@@.UserOAuthController do
       {conn, {:signed_in, user, status}} ->
         maybe_send_confirmation(user, status)
 
-        conn
-        |> put_flash(
-          :info,
-          if(status == :created, do: gettext("Welcome!"), else: gettext("Welcome back!"))
-        )
-        |> Auth.log_in_user(user)
+        # When the account has two-factor on, hold sign-in and ask for the code.
+        # The pending provider link stays in the session and is applied once the
+        # session is created after the code checks out.
+        if Auth.two_factor_required?(user) do
+          conn
+          |> Auth.start_two_factor(user)
+          |> redirect(to: ~p"/users/two-factor")
+        else
+          conn
+          |> put_flash(
+            :info,
+            if(status == :created, do: gettext("Welcome!"), else: gettext("Welcome back!"))
+          )
+          |> Auth.log_in_user(user)
+        end
 
       {conn, {:needs_link, email}} ->
         conn

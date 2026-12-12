@@ -85,6 +85,17 @@ defmodule HostAppWeb.UserLive.TwoFactorTest do
       assert get_session(conn, :user_token)
     end
 
+    test "magic-link sign-in with two-factor asks for a code", %{conn: conn} do
+      user = Dwarpal.TestHelpers.confirmed_user_fixture()
+      enroll(user)
+      token = extract_user_token(&Dwarpal.Accounts.deliver_login_instructions(user, &1))
+
+      conn = post(conn, ~p"/users/log-in", %{"user" => %{"token" => token}})
+
+      assert redirected_to(conn) == ~p"/users/two-factor"
+      refute get_session(conn, :user_token)
+    end
+
     test "the challenge redirects to log in when nothing is pending", %{conn: conn} do
       conn = get(conn, ~p"/users/two-factor")
       assert redirected_to(conn) == ~p"/users/log-in"

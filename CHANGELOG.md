@@ -50,10 +50,11 @@ is under **Upgrade notes**.
   `two_factor.enabled` is also a runtime setting. `Dwarpal.Auth` gains
   `two_factor_required?/1`, `start_two_factor/3`, `pending_two_factor_user/1` and
   `complete_two_factor/1` to hold a sign-in for the second factor, and the
-  generated screens add an enrollment page and a sign-in challenge for the
-  password path. A new core migration, `users_two_factor`, adds the
-  `dwarpal_user_totps` table. Needs the new `{:nimble_totp, "~> 1.0"}` dependency.
-  Magic-link/OAuth gating and "remember this device" are not included yet.
+  generated screens add a management page and a sign-in challenge. All three
+  sign-in methods are gated: password, magic link and OAuth. A new core
+  migration, `users_two_factor`, adds the `dwarpal_user_totps` table. Needs the
+  new `{:nimble_totp, "~> 1.0"}` dependency. A "remember this device" choice is
+  not included yet.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
   `dwarpal_settings` and `dwarpal_user_totps` tables and the `last_used_at`

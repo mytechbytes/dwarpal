@@ -8,10 +8,7 @@ defmodule @@WEB_MODULE@@.UserSessionController do
     case Accounts.login_user_by_magic_link(token) do
       {:ok, {user, revoked_tokens}} ->
         Auth.disconnect_sessions(revoked_tokens)
-
-        conn
-        |> put_flash(:info, gettext("Welcome back!"))
-        |> Auth.log_in_user(user, user_params)
+        log_in_or_challenge(conn, user, user_params)
 
       {:error, _} ->
         conn
@@ -28,16 +25,7 @@ defmodule @@WEB_MODULE@@.UserSessionController do
            captcha: Dwarpal.Captcha.token(conn.params)
          ) do
       {:ok, user} ->
-        # When the account has two-factor on, hold sign-in and ask for the code.
-        if Auth.two_factor_required?(user) do
-          conn
-          |> Auth.start_two_factor(user, user_params)
-          |> redirect(to: ~p"/users/two-factor")
-        else
-          conn
-          |> put_flash(:info, gettext("Welcome back!"))
-          |> Auth.log_in_user(user, user_params)
-        end
+        log_in_or_challenge(conn, user, user_params)
 
       {:error, :captcha} ->
         conn
@@ -58,6 +46,20 @@ defmodule @@WEB_MODULE@@.UserSessionController do
         |> put_flash(:error, gettext("Invalid email or password"))
         |> put_flash(:email, String.slice(email, 0, 160))
         |> redirect(to: ~p"/users/log-in")
+    end
+  end
+
+  # Finishes sign-in, or holds it for the second factor (ID-12) when the account
+  # has two-factor on. Shared by the password and magic-link paths.
+  defp log_in_or_challenge(conn, user, params) do
+    if Auth.two_factor_required?(user) do
+      conn
+      |> Auth.start_two_factor(user, params)
+      |> redirect(to: ~p"/users/two-factor")
+    else
+      conn
+      |> put_flash(:info, gettext("Welcome back!"))
+      |> Auth.log_in_user(user, params)
     end
   end
 
