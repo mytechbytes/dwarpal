@@ -76,6 +76,23 @@ defmodule HostAppWeb.UserLive.SessionsTest do
       assert current
       refute has_element?(lv, "#revoke_#{current.id}")
     end
+
+    test "sign out all other devices keeps this one", %{conn: conn, user: user, other: other} do
+      {:ok, lv, _} = live(conn, ~p"/users/sessions")
+      assert has_element?(lv, "#revoke_others")
+
+      html = lv |> element("#revoke_others") |> render_click()
+
+      assert html =~ "Signed out of your other devices."
+      assert Accounts.get_user_by_session_token(other) == nil
+      assert [_only_this_one] = Accounts.list_user_sessions(user)
+      refute has_element?(lv, "#revoke_others")
+    end
+  end
+
+  test "has no sign out all other devices button when alone", %{conn: conn} do
+    {:ok, lv, _} = live(conn, ~p"/users/sessions")
+    refute has_element?(lv, "#revoke_others")
   end
 
   test "is linked from the settings page", %{conn: conn} do

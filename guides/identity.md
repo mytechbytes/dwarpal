@@ -78,10 +78,14 @@ Dwarpal.Auth.log_in_user(conn, user, %{"remember_me" => "true"})
 Dwarpal.Auth.log_out_user(conn, all_devices: true)
 ```
 
-A user can see their signed-in devices (browser, address, when) and sign one
-out with `Dwarpal.Accounts.list_user_sessions/2` and
-`revoke_user_session/2`. Changing a password signs the user out everywhere
-else.
+A user can see their signed-in devices and manage them with
+`Dwarpal.Accounts.list_user_sessions/2`, which returns each session's device,
+address, when it was created (`:inserted_at`) and when it was last seen
+(`:last_used_at`). `last_used_at` is refreshed as the session is used, at most
+once every few minutes so a read does not write on every request.
+`revoke_user_session/2` signs one device out; `revoke_other_user_sessions/2`
+signs out every other device while keeping the current one. Changing a password
+signs the user out everywhere else.
 
 ## Email verification, resets and email changes
 

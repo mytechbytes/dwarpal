@@ -34,10 +34,19 @@ is under **Upgrade notes**.
   user agent not seen on their sessions before, and a password-changed notice
   (`email.security_notices.password_change`) sent on a password change or reset.
   New email templates `:new_device` and `:password_changed` (English and Hindi).
+- **Sessions: "sign out all other devices" and last-seen (ID-10).**
+  `Dwarpal.Accounts.revoke_other_user_sessions/2` ends every session but the
+  current one, and the generated "your devices" screen gains a button for it.
+  `list_user_sessions/2` now also returns `:last_used_at` for each session,
+  refreshed as the session is used (at most once every few minutes, so a read
+  does not write on every request); the screen shows it as "Last active".
+- A new core migration, `users_session_last_used`, adds the `last_used_at`
+  column to `dwarpal_user_tokens`.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
-  `dwarpal_settings` table. Until you set an override, every setting keeps its
-  current config value, so nothing else changes.
+  `dwarpal_settings` table and the `last_used_at` column. Until you set an
+  override, every setting keeps its current config value, so nothing else
+  changes.
 
 ## 0.2.1 (2026-12-11)
 Fixes and small additions found while moving a real app onto `tenancy: :none`.

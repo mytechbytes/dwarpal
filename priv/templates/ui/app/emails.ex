@@ -152,7 +152,9 @@ defmodule @@APP_MODULE@@.Emails do
   end
 
   defp device_details(a) do
-    device = if a[:device], do: [dgettext("emails", "Device: %{device}", device: a.device)], else: []
+    device =
+      if a[:device], do: [dgettext("emails", "Device: %{device}", device: a.device)], else: []
+
     ip = if a[:ip], do: [dgettext("emails", "IP address: %{ip}", ip: a.ip)], else: []
     device ++ ip
   end

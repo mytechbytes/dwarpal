@@ -92,4 +92,68 @@ defmodule Dwarpal.AccountsSessionsTest do
       assert Accounts.revoke_user_session(user, saved.id) == :error
     end
   end
+
+  describe "revoke_other_user_sessions/2" do
+    test "ends every other session but keeps the current one", %{user: user} do
+      keep = Accounts.generate_user_session_token(user)
+      a = Accounts.generate_user_session_token(user)
+      b = Accounts.generate_user_session_token(user)
+
+      assert tokens = Accounts.revoke_other_user_sessions(user, keep)
+      assert length(tokens) == 2
+      assert Accounts.get_user_by_session_token(a) == nil
+      assert Accounts.get_user_by_session_token(b) == nil
+      assert Accounts.get_user_by_session_token(keep).id == user.id
+      assert [%{current?: true}] = Accounts.list_user_sessions(user, keep)
+    end
+
+    test "leaves other users' sessions alone", %{user: user} do
+      keep = Accounts.generate_user_session_token(user)
+      other = confirmed_user_fixture()
+      other_token = Accounts.generate_user_session_token(other)
+
+      Accounts.revoke_other_user_sessions(user, keep)
+
+      assert Accounts.get_user_by_session_token(other_token).id == other.id
+    end
+
+    test "returns an empty list when there is nothing else to revoke", %{user: user} do
+      keep = Accounts.generate_user_session_token(user)
+      assert Accounts.revoke_other_user_sessions(user, keep) == []
+    end
+  end
+
+  describe "last_used_at" do
+    test "defaults to the sign-in time", %{user: user} do
+      token = Accounts.generate_user_session_token(user)
+
+      assert [%{last_used_at: last, inserted_at: inserted}] =
+               Accounts.list_user_sessions(user, token)
+
+      assert last == inserted
+    end
+
+    test "is refreshed when a stale session is used", %{user: user} do
+      token = Accounts.generate_user_session_token(user)
+
+      TestRepo.update_all(UserToken,
+        set: [last_used_at: DateTime.add(DateTime.utc_now(:second), -3600)]
+      )
+
+      assert Accounts.get_user_by_session_token(token).id == user.id
+
+      [%{last_used_at: last}] = Accounts.list_user_sessions(user, token)
+      assert DateTime.diff(DateTime.utc_now(), last, :second) < 5
+    end
+
+    test "is not rewritten on every use", %{user: user} do
+      token = Accounts.generate_user_session_token(user)
+      [%{last_used_at: before_use}] = Accounts.list_user_sessions(user, token)
+
+      assert Accounts.get_user_by_session_token(token)
+      [%{last_used_at: after_use}] = Accounts.list_user_sessions(user, token)
+
+      assert before_use == after_use
+    end
+  end
 end

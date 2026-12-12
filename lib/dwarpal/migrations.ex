@@ -20,6 +20,7 @@ defmodule Dwarpal.Migrations do
     users_lockout
     users_platform_roles
     users_session_details
+    users_session_last_used
     workspace_audit_events
   )
 

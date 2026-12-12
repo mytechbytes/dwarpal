@@ -24,6 +24,7 @@ defmodule Dwarpal.Accounts.UserToken do
     field :remember_me, :boolean, default: false
     field :user_agent, :string
     field :ip, :string
+    field :last_used_at, :utc_datetime
     belongs_to :user, User, type: :binary_id
 
     timestamps(type: :utc_datetime, updated_at: false)

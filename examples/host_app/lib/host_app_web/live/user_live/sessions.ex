@@ -13,6 +13,15 @@ defmodule HostAppWeb.UserLive.Sessions do
         </:subtitle>
         <:actions>
           <.link navigate={~p"/users/settings"} class="btn btn-soft">{gettext("Back")}</.link>
+          <button
+            :if={Enum.any?(@sessions, &(!&1.current?))}
+            id="revoke_others"
+            phx-click="revoke_others"
+            data-confirm={gettext("Sign out of all other devices?")}
+            class="btn btn-soft btn-error"
+          >
+            {gettext("Sign out all other devices")}
+          </button>
         </:actions>
       </.header>
 
@@ -31,7 +40,7 @@ defmodule HostAppWeb.UserLive.Sessions do
             </p>
             <p class="text-sm text-base-content/70">
               <span :if={session.ip}>{session.ip} &middot;</span>
-              {gettext("Signed in %{time}", time: format_time(session.inserted_at))}
+              {gettext("Last active %{time}", time: format_time(session.last_used_at))}
               <span :if={session.remember_me}>&middot; {gettext("Remembered")}</span>
             </p>
           </div>
@@ -66,6 +75,19 @@ defmodule HostAppWeb.UserLive.Sessions do
         {:noreply,
          socket |> put_flash(:error, gettext("That session is already gone.")) |> load()}
     end
+  end
+
+  def handle_event("revoke_others", _params, socket) do
+    tokens =
+      Accounts.revoke_other_user_sessions(
+        socket.assigns.current_scope.user,
+        socket.assigns.token
+      )
+
+    # Closes any pages those devices have open.
+    Auth.disconnect_sessions(tokens)
+
+    {:noreply, socket |> put_flash(:info, gettext("Signed out of your other devices.")) |> load()}
   end
 
   defp load(socket) do

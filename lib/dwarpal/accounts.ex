@@ -776,9 +776,10 @@ defmodule Dwarpal.Accounts do
 
   @doc """
   The user's sessions that are still valid, newest first, for a "your devices"
-  page. Each is a map with `:id`, `:inserted_at`, `:remember_me`, `:ip`,
-  `:device` (like `"Chrome on macOS"`, or `nil`) and `:current?`, true for the
-  session whose raw token is `current_token`.
+  page. Each is a map with `:id`, `:inserted_at`, `:last_used_at` (when the
+  session was last seen on a request, falling back to `:inserted_at`),
+  `:remember_me`, `:ip`, `:device` (like `"Chrome on macOS"`, or `nil`) and
+  `:current?`, true for the session whose raw token is `current_token`.
   """
   @spec list_user_sessions(User.t(), binary() | nil) :: [map()]
   def list_user_sessions(%User{} = user, current_token \\ nil) do
@@ -788,6 +789,7 @@ defmodule Dwarpal.Accounts do
       %{
         id: token.id,
         inserted_at: token.inserted_at,
+        last_used_at: token.last_used_at || token.inserted_at,
         remember_me: token.remember_me,
         ip: token.ip,
         device: Dwarpal.UserAgent.summary(token.user_agent),
@@ -817,15 +819,59 @@ defmodule Dwarpal.Accounts do
     end
   end
 
+  # How stale a session's `last_used_at` must be before a read refreshes it, so
+  # the "your devices" page can show when each session was last active without a
+  # write on every authenticated request.
+  @session_touch_after_minutes 15
+
+  @doc """
+  Ends every session of the user except the one whose raw token is
+  `current_token`: "sign out all other devices" while staying signed in here.
+  Returns the deleted session tokens (newest first) so their open pages can be
+  closed with `Dwarpal.Auth.disconnect_sessions/1`.
+  """
+  @spec revoke_other_user_sessions(User.t(), binary()) :: [UserToken.t()]
+  def revoke_other_user_sessions(%User{id: user_id} = user, current_token)
+      when is_binary(current_token) do
+    current = UserToken.hash(current_token)
+
+    query =
+      from t in UserToken,
+        where: t.user_id == ^user_id and t.context == "session" and t.token != ^current
+
+    tokens = repo().all(from t in query, order_by: [desc: t.inserted_at, desc: t.id])
+    repo().delete_all(query)
+    if tokens != [], do: Audit.log("user.session_revoked", actor: user)
+    tokens
+  end
+
   @doc "Gets the user for a session token, or `nil` if it is unknown or expired."
   def get_user_by_session_token(raw) when is_binary(raw) do
     case raw |> UserToken.verify_session_token_query() |> repo().one() do
-      {user, _token} -> user
-      nil -> nil
+      {user, token} ->
+        maybe_touch_session(token)
+        user
+
+      nil ->
+        nil
     end
   end
 
   def get_user_by_session_token(_), do: nil
+
+  defp maybe_touch_session(%UserToken{} = token) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    last = token.last_used_at || token.inserted_at
+
+    if DateTime.diff(now, last, :minute) >= @session_touch_after_minutes do
+      repo().update_all(
+        from(t in UserToken, where: t.id == ^token.id),
+        set: [last_used_at: now]
+      )
+    end
+
+    :ok
+  end
 
   @doc "True when the session token was created with \"remember me\"."
   def remember_me_session?(raw) when is_binary(raw) do
