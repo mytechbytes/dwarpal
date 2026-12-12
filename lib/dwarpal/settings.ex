@@ -78,6 +78,15 @@ defmodule Dwarpal.Settings do
   @spec known?(String.t()) :: boolean()
   def known?(key) when is_binary(key), do: Map.has_key?(@registry, key)
 
+  @doc "The declared type of `key` (`:boolean` or `:pos_integer`), or `nil` if unknown."
+  @spec type(String.t()) :: atom() | nil
+  def type(key) when is_binary(key) do
+    case Map.fetch(@registry, key) do
+      {:ok, entry} -> entry.type
+      :error -> nil
+    end
+  end
+
   @doc """
   The effective value of `key`: the database override if one is set, otherwise
   the config default. Raises for an unknown key.
