@@ -78,6 +78,11 @@ defmodule Dwarpal.Settings do
       type: :pos_integer,
       config: [:tokens, :refresh_ttl_days]
     },
+    "service_tokens.enabled" => %{
+      type: :boolean,
+      config: [:service_tokens, :enabled],
+      requires: [[:token_signing_secret]]
+    },
     "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
     "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},
     "account.deletion_grace_days" => %{

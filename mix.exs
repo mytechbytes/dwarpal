@@ -112,6 +112,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Accounts.User,
           Dwarpal.ApiTokens,
           Dwarpal.Accounts.ApiToken,
+          Dwarpal.ServiceTokens,
+          Dwarpal.ServiceToken,
           Dwarpal.Identities,
           Dwarpal.OAuth,
           Dwarpal.Auth,

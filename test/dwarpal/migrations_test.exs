@@ -19,6 +19,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_create_workspaces",
              "v1_enable_workspace_rls",
              "v1_link_last_workspace",
+             "v1_service_tokens",
              "v1_storage_files",
              "v1_users_api_tokens",
              "v1_users_deletion_schedule",
@@ -43,6 +44,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_create_identities",
              "v1_create_settings",
              "v1_link_last_workspace",
+             "v1_service_tokens",
              "v1_users_api_tokens",
              "v1_users_deletion_schedule",
              "v1_users_lockout",
@@ -119,6 +121,7 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_create_workspaces.exs",
                "dwarpal_v1_enable_workspace_rls.exs",
                "dwarpal_v1_link_last_workspace.exs",
+               "dwarpal_v1_service_tokens.exs",
                "dwarpal_v1_storage_files.exs",
                "dwarpal_v1_users_api_tokens.exs",
                "dwarpal_v1_users_deletion_schedule.exs",
@@ -144,7 +147,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["19 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["20 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied
@@ -161,7 +164,7 @@ defmodule Dwarpal.MigrationsTest do
       assert "dwarpal_v1_create_accounts.exs" in copied
       refute "dwarpal_v1_create_workspaces.exs" in copied
       refute "dwarpal_v1_workspace_invitations.exs" in copied
-      assert_received {:mix_shell, :info, ["12 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["13 migration(s) copied" <> _]}
     end
 
     @tag :tmp_dir

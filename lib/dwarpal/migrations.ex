@@ -17,6 +17,7 @@ defmodule Dwarpal.Migrations do
     create_identities
     create_settings
     link_last_workspace
+    service_tokens
     users_api_tokens
     users_deletion_schedule
     users_lockout

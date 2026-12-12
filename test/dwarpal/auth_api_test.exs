@@ -6,7 +6,7 @@ defmodule Dwarpal.AuthApiTest do
   import Dwarpal.TestHelpers
   import Dwarpal.ConfigHelpers
 
-  alias Dwarpal.{ApiTokens, Auth, Scope}
+  alias Dwarpal.{ApiTokens, Auth, Scope, ServiceToken, ServiceTokens}
 
   @key "2qbKhVXjxYdZCvNfJHa3A2b/u7AqomTXX8lRD/PsxIk="
 
@@ -33,9 +33,21 @@ defmodule Dwarpal.AuthApiTest do
       assert conn.assigns.api_scopes == :all
     end
 
+    test "sets the service principal and scopes from a service token (TK-02)" do
+      {:ok, {token, raw}} = ServiceTokens.create_token("worker", %{scopes: ["reports:read"]})
+
+      conn = Auth.fetch_api_token(bearer(raw), [])
+
+      assert %ServiceToken{id: id} = conn.assigns.current_scope.service
+      assert id == token.id
+      refute Scope.signed_in?(conn.assigns.current_scope)
+      assert Scope.authenticated?(conn.assigns.current_scope)
+      assert MapSet.member?(conn.assigns.api_scopes, "reports:read")
+    end
+
     test "leaves an anonymous scope when there is no token" do
       conn = Auth.fetch_api_token(conn(:get, "/"), [])
-      refute Scope.signed_in?(conn.assigns.current_scope)
+      refute Scope.authenticated?(conn.assigns.current_scope)
     end
   end
 
@@ -54,6 +66,15 @@ defmodule Dwarpal.AuthApiTest do
       conn =
         conn(:get, "/")
         |> assign(:current_scope, Scope.for_user(user))
+        |> Auth.require_authenticated_api([])
+
+      refute conn.halted
+    end
+
+    test "passes a service scope through (TK-02)" do
+      conn =
+        conn(:get, "/")
+        |> assign(:current_scope, Scope.for_service(%ServiceToken{name: "worker"}))
         |> Auth.require_authenticated_api([])
 
       refute conn.halted

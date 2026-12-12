@@ -94,5 +94,20 @@ defmodule HostAppWeb.UserApiTokenControllerTest do
 
       assert json_response(conn, 200)["id"] == user.id
     end
+
+    test "accepts a service token as the bearer (TK-02)" do
+      {:ok, {token, raw}} = Dwarpal.ServiceTokens.create_token("worker")
+
+      conn =
+        build_conn()
+        |> put_req_header("authorization", "Bearer " <> raw)
+        |> get(~p"/api/me")
+
+      assert json_response(conn, 200) == %{
+               "type" => "service",
+               "id" => token.id,
+               "name" => "worker"
+             }
+    end
   end
 end

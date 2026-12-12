@@ -15,6 +15,7 @@ defmodule Dwarpal.Scope do
 
   @type t :: %__MODULE__{
           user: term() | nil,
+          service: term() | nil,
           workspace: term() | nil,
           membership: term() | nil,
           permissions: MapSet.t(String.t()) | :all,
@@ -23,6 +24,7 @@ defmodule Dwarpal.Scope do
         }
 
   defstruct user: nil,
+            service: nil,
             workspace: nil,
             membership: nil,
             permissions: MapSet.new(),
@@ -42,6 +44,7 @@ defmodule Dwarpal.Scope do
 
     %__MODULE__{
       user: Map.get(attrs, :user),
+      service: Map.get(attrs, :service),
       workspace: Map.get(attrs, :workspace),
       membership: Map.get(attrs, :membership),
       permissions: attrs |> Map.get(:permissions, []) |> to_permissions(),
@@ -86,9 +89,25 @@ defmodule Dwarpal.Scope do
   def for_user(nil), do: new()
   def for_user(user), do: new(user: user)
 
+  @doc """
+  Builds the scope for a service token (TK-02). The service is the principal;
+  there is no user. Used by `Dwarpal.Auth.fetch_api_token/2`.
+  """
+  @spec for_service(term()) :: t()
+  def for_service(service), do: new(service: service)
+
   @doc "True when the scope has a signed-in user."
   @spec signed_in?(t()) :: boolean()
   def signed_in?(%__MODULE__{user: user}), do: user != nil
+
+  @doc """
+  True when the scope has an authenticated principal — a signed-in user (a
+  browser session or a user API token) or a service token. Browser code wants
+  `signed_in?/1`; an API pipeline that also accepts service tokens wants this.
+  """
+  @spec authenticated?(t()) :: boolean()
+  def authenticated?(%__MODULE__{user: user, service: service}),
+    do: user != nil or service != nil
 
   @doc "True when the scope is inside a workspace."
   @spec in_workspace?(t()) :: boolean()

@@ -319,6 +319,20 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      service_tokens: [
+        type: :keyword_list,
+        default: [],
+        doc: "Service tokens for server-to-server calls (TK-02). Needs `token_signing_secret`.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Offer service tokens. Stays off while `token_signing_secret` is unset. Also a " <>
+                "runtime setting (`Dwarpal.Settings`): `service_tokens.enabled`."
+          ]
+        ]
+      ],
       email: [
         type: :keyword_list,
         default: [],

@@ -21,16 +21,29 @@ is under **Upgrade notes**.
   (`POST /api/tokens`, `/api/tokens/refresh`, `GET /api/me`) and a personal-token
   management screen. A new core migration, `users_api_tokens`, adds the
   `dwarpal_api_tokens` table. New guide: **API access and tokens**.
+- **Service tokens for server-to-server calls (TK-02).** `Dwarpal.ServiceTokens`
+  issues opaque, hashed tokens (prefix `dws_`) that authenticate a *service*
+  rather than a user — the Python/FastAPI worker case. Each has a service name
+  and its own scopes and may be non-expiring. `fetch_api_token` now accepts a
+  user token or a service token, carrying the service on `Dwarpal.Scope.service`
+  (new `Scope.authenticated?/1` is true for either principal). Provision them
+  with the new `mix dwarpal.service_token` task (create/list/revoke). The feature
+  has its own flag, `service_tokens.enabled`, off until `token_signing_secret` is
+  set. A new core migration, `service_tokens`, adds the `dwarpal_service_tokens`
+  table.
 
 ### Upgrade notes
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
-  `dwarpal_api_tokens` table.
+  `dwarpal_api_tokens` and `dwarpal_service_tokens` tables.
 - API tokens are off and need no action. To offer them, set
   `token_signing_secret` (base64 of 32 random bytes), turn on
   `api_tokens.enabled`, re-run `mix dwarpal.gen.ui` to pick up the token screen
   and controller, and add the `:api` and `:api_authenticated` pipelines to your
   router (`mix dwarpal.install` does this).
+- Service tokens are off and need no action. To offer them, set
+  `token_signing_secret`, turn on `service_tokens.enabled`, and provision tokens
+  with `mix dwarpal.service_token create <name>`.
 
 ## 0.3.0 (2026-12-12)
 

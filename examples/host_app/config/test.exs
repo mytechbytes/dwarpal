@@ -57,7 +57,8 @@ config :dwarpal,
   two_factor: [enabled: true, issuer: "HostApp", recovery_codes: 4],
   # API tokens available in tests (signing secret set).
   token_signing_secret: "x6+3Dhi5XGzNOrfsSypouF6D+3aAgHDgIWlIFoeEuhM=",
-  api_tokens: [enabled: true]
+  api_tokens: [enabled: true],
+  service_tokens: [enabled: true]
 
 # Tests share the app's rate-limit counters, so keep the limits wide. The tests
 # of the limits themselves use their own addresses and emails.

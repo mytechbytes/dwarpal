@@ -33,9 +33,14 @@ the combined state.
   `dwp_`), stored hashed, used directly as the bearer credential, with its own
   name, scopes and expiry. The generated `/users/settings/api-tokens` screen
   creates, lists and revokes them; the raw value is shown once.
+- **Service token** (TK-02) — a token for a *service*, not a user, for
+  server-to-server calls (the Python/FastAPI worker case). Opaque (prefixed
+  `dws_`), stored hashed, used directly as the bearer credential, with a service
+  name and its own scopes. It may be non-expiring. See **Service tokens** below.
 
-Nothing reversible is stored: access tokens are stateless, and refresh and
-personal tokens live in `dwarpal_api_tokens` as hashes.
+Nothing reversible is stored: access tokens are stateless, and refresh,
+personal and service tokens are stored as hashes (`dwarpal_api_tokens` for user
+tokens, `dwarpal_service_tokens` for service tokens).
 
 ## Accepting tokens on a pipeline (AT-03)
 
@@ -54,6 +59,13 @@ end
 To accept **both** a cookie and a bearer token on one pipeline, run both fetch
 plugs — the cookie sets the scope first, and `fetch_api_token` overrides it when
 a valid bearer token is present.
+
+`fetch_api_token` accepts a user token *or* a service token (TK-02), so a
+pipeline that runs it accepts either. The authenticated principal is on the
+request scope: a user token sets `current_scope.user`, a service token sets
+`current_scope.service`. `require_authenticated_api` passes for either;
+`Dwarpal.Scope.signed_in?/1` is true only for a user, so code that needs a human
+user (not a service) should check that.
 
 `require_scope/2` gates a route on a scope carried by the token (a full-access
 access token passes every check):
@@ -78,7 +90,35 @@ are plain strings your app defines; Dwarpal only stores and checks them.
   with two-factor on is refused (`403 two_factor_required`), since a token would
   skip the second factor.
 - `POST /api/tokens/refresh` — exchange `{refresh}` for a new pair.
-- `GET /api/me` — the current bearer user.
+- `GET /api/me` — the current principal, user or service.
+
+## Service tokens (TK-02)
+
+Service tokens authenticate a backend — a worker, a cron job, another service —
+rather than a person. There is no sign-in flow and no refresh: a service token
+is a single long-lived credential you provision on the server and drop into the
+service's configuration. Turn the feature on with its own flag:
+
+```elixir
+config :dwarpal,
+  token_signing_secret: System.fetch_env!("DWARPAL_TOKEN_SIGNING_SECRET"),
+  service_tokens: [enabled: true]
+```
+
+Provision them with `mix dwarpal.service_token`, run on the server:
+
+```
+mix dwarpal.service_token create worker --scopes reports:read,reports:write
+mix dwarpal.service_token create worker --expires-in-days 90
+mix dwarpal.service_token list
+mix dwarpal.service_token revoke <id>
+```
+
+`create` prints the raw `dws_…` token once; copy it into the service's
+environment. Without `--expires-in-days` the token never expires. The worker
+then calls your API with `Authorization: Bearer dws_…`, and any pipeline running
+`fetch_api_token` accepts it. (A management UI arrives with the admin console;
+until then the mix task is the surface.)
 
 ## Issuing from your own code
 
@@ -88,8 +128,11 @@ pair = Dwarpal.ApiTokens.issue_pair(user)
 
 {:ok, {token, raw}} =
   Dwarpal.ApiTokens.create_personal_token(user, %{name: "CI", scopes: ["reports:read"]})
+
+{:ok, {service_token, raw}} =
+  Dwarpal.ServiceTokens.create_token("worker", %{scopes: ["reports:read"]})
 ```
 
 Rotating `token_signing_secret` invalidates every outstanding access token;
-refresh and personal tokens keep working, because they are verified by hash, not
-signature.
+refresh, personal and service tokens keep working, because they are verified by
+hash, not signature.

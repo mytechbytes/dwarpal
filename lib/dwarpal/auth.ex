@@ -252,18 +252,19 @@ defmodule Dwarpal.Auth do
 
   @doc """
   Plug that authenticates an API request from an `Authorization: Bearer` token
-  (AT-02, TK-01). On success it sets `current_scope` to the token's user and an
-  `:api_scopes` assign (a `MapSet`, or `:all` for a full-access token); on
-  failure it leaves an anonymous scope and empty scopes, so a later
-  `require_authenticated_api/2` rejects the request. Run it on an API pipeline
-  in place of `fetch_current_scope_for_user/2`, or alongside it when a pipeline
-  accepts both a cookie and a bearer token (AT-03).
+  (AT-02, TK-01, TK-02). On success it sets `current_scope` to the authenticated
+  principal — a user (a user API token) or a service (a service token, on
+  `current_scope.service`) — and an `:api_scopes` assign (a `MapSet`, or `:all`
+  for a full-access token); on failure it leaves an anonymous scope and empty
+  scopes, so a later `require_authenticated_api/2` rejects the request. Run it on
+  an API pipeline in place of `fetch_current_scope_for_user/2`, or alongside it
+  when a pipeline accepts both a cookie and a bearer token (AT-03).
   """
   def fetch_api_token(conn, _opts) do
     with ["Bearer " <> raw] <- get_req_header(conn, "authorization"),
-         {:ok, user, scopes} <- Dwarpal.ApiTokens.authenticate(raw) do
+         {:ok, scope, scopes} <- authenticate_bearer(raw) do
       conn
-      |> assign(:current_scope, Scope.for_user(user))
+      |> assign(:current_scope, scope)
       |> assign(:api_scopes, scopes)
     else
       _ ->
@@ -273,12 +274,24 @@ defmodule Dwarpal.Auth do
     end
   end
 
+  defp authenticate_bearer(raw) do
+    case Dwarpal.ApiTokens.authenticate(raw) do
+      {:ok, user, scopes} ->
+        {:ok, Scope.for_user(user), scopes}
+
+      :error ->
+        with {:ok, service, scopes} <- Dwarpal.ServiceTokens.authenticate(raw),
+             do: {:ok, Scope.for_service(service), scopes}
+    end
+  end
+
   @doc """
   Plug for API pipelines: responds `401` with a JSON body when there is no
-  signed-in user, instead of redirecting to a sign-in page.
+  authenticated principal (user or service), instead of redirecting to a
+  sign-in page.
   """
   def require_authenticated_api(conn, _opts) do
-    if Scope.signed_in?(conn.assigns[:current_scope] || Scope.new()) do
+    if Scope.authenticated?(conn.assigns[:current_scope] || Scope.new()) do
       conn
     else
       halt_json(conn, 401, "unauthorized")

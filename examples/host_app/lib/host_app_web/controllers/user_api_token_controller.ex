@@ -1,8 +1,9 @@
 defmodule HostAppWeb.UserApiTokenController do
   @moduledoc """
   API token endpoints (AT-02): exchange credentials for an access/refresh pair,
-  refresh the pair, and read the current user. Reached through the `:api`
-  pipeline; `/me` also runs `:api_authenticated`, which reads the bearer token.
+  refresh the pair, and read the current principal. Reached through the `:api`
+  pipeline; `/me` also runs `:api_authenticated`, which reads the bearer token —
+  a user token or a service token (TK-02).
   """
   use HostAppWeb, :controller
 
@@ -42,10 +43,15 @@ defmodule HostAppWeb.UserApiTokenController do
 
   def refresh(conn, _params), do: send_error(conn, :bad_request, "refresh is required")
 
-  # The current bearer user.
+  # The current principal — a user or a service (TK-02).
   def me(conn, _params) do
-    user = conn.assigns.current_scope.user
-    json(conn, %{id: user.id, email: user.email, name: user.name})
+    case conn.assigns.current_scope do
+      %{user: %Accounts.User{} = user} ->
+        json(conn, %{type: "user", id: user.id, email: user.email, name: user.name})
+
+      %{service: %Dwarpal.ServiceToken{} = service} ->
+        json(conn, %{type: "service", id: service.id, name: service.name})
+    end
   end
 
   defp token_payload(pair) do
