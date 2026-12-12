@@ -61,15 +61,20 @@ defmodule Dwarpal.OAuth do
           | {:linked, Identities.provider()}
           | {:error, atom()}
 
-  @doc "The providers that are switched on in config."
+  @doc "The providers that are switched on now (config default, or a runtime override)."
   @spec enabled_providers() :: [Identities.provider()]
   def enabled_providers do
     Enum.filter(@providers, &enabled?/1)
   end
 
-  @doc "True when sign-in with `provider` is switched on."
+  @doc """
+  True when sign-in with `provider` is on: its `sign_in.<provider>` flag is on
+  (the config default, or a runtime override via `Dwarpal.Settings`) **and**
+  its `client_id` and `client_secret` are configured. A missing credential
+  keeps it off whatever the flag says.
+  """
   def enabled?(provider) when provider in @providers,
-    do: Dwarpal.Config.get([:sign_in, provider, :enabled]) == true
+    do: Dwarpal.Settings.enabled?("sign_in.#{provider}")
 
   def enabled?(_), do: false
 
