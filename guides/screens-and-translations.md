@@ -21,9 +21,14 @@ mix dwarpal.gen.ui
 - **Translations:** `priv/gettext` in English and Hindi.
 - **Emails:** `MyApp.Emails` and the `emails` Gettext domain.
 
-A file that already exists is never overwritten. The task lists what it left
-alone; `--force` replaces it. `--only screens,components,gettext,emails` limits
-what is copied. A later release will show a diff when you re-run it.
+On a re-run, a file you have not touched is reported as unchanged and left
+as-is. A file that now differs from the template — because you edited it, or
+because an upgrade changed the template — is shown as a diff (your copy to the
+template) and you are asked, one file at a time, whether to overwrite it; answer
+`n` to keep yours. `--force` overwrites every changed file without asking, and
+where there is no terminal to answer at (CI, a script) an unanswered prompt
+keeps your file. `--only screens,components,gettext,emails` limits what is
+copied.
 
 The screens expect `<Layouts.app flash={@flash} current_scope={@current_scope}>`
 and the `.header`, `.input`, `.button` and `.flash` components that Phoenix 1.8

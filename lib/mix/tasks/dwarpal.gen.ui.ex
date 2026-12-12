@@ -9,8 +9,14 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
       mix dwarpal.gen.ui
 
-  A file that already exists is left alone and listed, so running the task
-  again never overwrites your edits.
+  The code is yours afterwards, so the task never changes a file behind your
+  back. On a re-run, a file you have not touched is reported as unchanged and
+  left as-is. A file that now differs from the current template — because you
+  edited it, or because a Dwarpal upgrade changed the template — is shown as a
+  diff (your copy to the template) and you are asked whether to overwrite it, one
+  file at a time. Answer `n` to keep yours. With `--force` it overwrites every
+  changed file without asking; where there is no terminal to ask at (CI, a
+  script), an unanswered prompt keeps your file.
 
   ## Options
 
@@ -21,7 +27,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       the workspace, member, invitation and app screens are left out, and the
       router macro is called as `dwarpal_routes(:none)`; the same for
       `personal`, with `dwarpal_routes(:personal)`. See `Dwarpal.Tenancy`.
-    * `--force` - overwrite files that already exist.
+    * `--force` - overwrite every changed file without showing a diff or asking.
     * `--app` - your app's module, such as `MyApp`. Defaults to the Mix project.
     * `--web` - your web module, such as `MyAppWeb`. Defaults to the app plus
       `Web`.
@@ -97,30 +103,59 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     text = template |> File.read!() |> UI.render(names)
 
     cond do
-      File.exists?(target) and not force? ->
-        {:skipped, target}
+      not File.exists?(target) ->
+        write(target, text)
+        {:created, target}
+
+      File.read!(target) == text ->
+        {:unchanged, target}
+
+      force? ->
+        write(target, text)
+        {:overwritten, target}
 
       true ->
-        existed? = File.exists?(target)
-        File.mkdir_p!(Path.dirname(target))
-        File.write!(target, text)
-        {if(existed?, do: :overwritten, else: :created), target}
+        prompt_overwrite(target, text)
     end
   end
 
+  # The file exists and differs: show the diff and ask. With no terminal to
+  # answer at, the prompt defaults to keeping the file.
+  defp prompt_overwrite(target, text) do
+    Mix.shell().info("\n#{target} differs from the current template:\n")
+    Mix.shell().info(diff(File.read!(target), text))
+
+    if Mix.shell().yes?("Overwrite #{target}?", default: :no) do
+      write(target, text)
+      {:overwritten, target}
+    else
+      {:skipped, target}
+    end
+  end
+
+  defp write(target, text) do
+    File.mkdir_p!(Path.dirname(target))
+    File.write!(target, text)
+  end
+
   defp report(results, names, tenancy) do
-    for {status, target} <- results do
+    for {status, target} <- results, status != :unchanged do
       Mix.shell().info("* #{status} #{target}")
     end
 
-    created = Enum.count(results, &match?({s, _} when s in [:created, :overwritten], &1))
+    written = Enum.count(results, &match?({s, _} when s in [:created, :overwritten], &1))
+    unchanged = Enum.count(results, &match?({:unchanged, _}, &1))
     skipped = for {:skipped, target} <- results, do: target
 
-    Mix.shell().info("\n#{created} file(s) written.")
+    Mix.shell().info("\n#{written} file(s) written.")
+
+    if unchanged > 0 do
+      Mix.shell().info("#{unchanged} file(s) unchanged.")
+    end
 
     if skipped != [] do
       Mix.shell().info(
-        "#{length(skipped)} existing file(s) left alone. Use --force to replace them."
+        "#{length(skipped)} changed file(s) left alone. Use --force to replace them."
       )
     end
 
@@ -142,6 +177,76 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       3. Run `mix gettext.extract --merge` to keep the translations in step.
     """)
   end
+
+  @context 3
+
+  @doc false
+  # A unified-style diff from `old` to `new`, dependency-free (uses
+  # `List.myers_difference/2`). Long runs of unchanged lines are collapsed so
+  # only the changes and a little surrounding context are shown.
+  def diff(old, new) do
+    old
+    |> String.split("\n")
+    |> List.myers_difference(String.split(new, "\n"))
+    |> to_runs()
+    |> render_runs()
+    |> Enum.join("\n")
+  end
+
+  # Merge adjacent del/ins into one "change" run; keep eq runs on their own.
+  defp to_runs(diff) do
+    diff
+    |> Enum.reduce([], fn
+      {:eq, lines}, acc ->
+        [{:eq, lines} | acc]
+
+      {op, lines}, [{:change, prev} | rest] when op in [:del, :ins] ->
+        [{:change, prev ++ Enum.map(lines, &{op, &1})} | rest]
+
+      {op, lines}, acc when op in [:del, :ins] ->
+        [{:change, Enum.map(lines, &{op, &1})} | acc]
+    end)
+    |> Enum.reverse()
+  end
+
+  defp render_runs(runs) do
+    last = length(runs) - 1
+
+    runs
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {run, i} -> render_run(run, i, last) end)
+  end
+
+  defp render_run({:change, changes}, _i, _last) do
+    Enum.map(changes, fn
+      {:del, line} -> "- " <> line
+      {:ins, line} -> "+ " <> line
+    end)
+  end
+
+  defp render_run({:eq, lines}, i, last) do
+    cond do
+      # Before the first change, keep only the trailing context.
+      i == 0 ->
+        ellipsis(length(lines) - @context) ++ eq(Enum.take(lines, -@context))
+
+      # After the last change, keep only the leading context.
+      i == last ->
+        eq(Enum.take(lines, @context)) ++ ellipsis(length(lines) - @context)
+
+      length(lines) <= 2 * @context ->
+        eq(lines)
+
+      true ->
+        eq(Enum.take(lines, @context)) ++
+          ellipsis(length(lines) - 2 * @context) ++ eq(Enum.take(lines, -@context))
+    end
+  end
+
+  defp eq(lines), do: Enum.map(lines, &("  " <> &1))
+
+  defp ellipsis(n) when n <= 0, do: []
+  defp ellipsis(n), do: ["    ... (#{n} unchanged line#{if n == 1, do: "", else: "s"})"]
 
   defp routes_call(:none), do: "dwarpal_routes(:none)"
   defp routes_call(:personal), do: "dwarpal_routes(:personal)"

@@ -8,6 +8,27 @@ defmodule Dwarpal.UITest do
 
   @names %{app: :shop, app_module: "Shop", web_module: "ShopWeb"}
 
+  describe "diff/2" do
+    test "marks removed and added lines" do
+      out = GenUi.diff("a\nb\nc\n", "a\nB\nc\n")
+      assert out =~ "- b"
+      assert out =~ "+ B"
+      assert out =~ "  a"
+      assert out =~ "  c"
+    end
+
+    test "collapses long runs of unchanged lines around a change" do
+      old = Enum.map_join(1..20, "\n", &"line #{&1}")
+      new = String.replace(old, "line 10", "CHANGED")
+      out = GenUi.diff(old, new)
+
+      assert out =~ "- line 10"
+      assert out =~ "+ CHANGED"
+      assert out =~ "unchanged lines)"
+      refute out =~ "line 1\n"
+    end
+  end
+
   describe "templates" do
     test "match the files they are made from" do
       for entry <- UI.entries() do
@@ -107,8 +128,8 @@ defmodule Dwarpal.UITest do
       %{dir: dir}
     end
 
-    defp run_in(dir, args) do
-      capture_io(fn ->
+    defp run_in(dir, args, input \\ "") do
+      capture_io(input, fn ->
         File.cd!(dir, fn ->
           Mix.shell(Mix.Shell.IO)
           GenUi.run(args)
@@ -147,19 +168,55 @@ defmodule Dwarpal.UITest do
       end
     end
 
-    test "never overwrites a file you edited, unless forced", %{dir: dir} do
-      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"])
+    test "a re-run leaves unchanged files alone and says so", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"]
+      run_in(dir, args)
+
+      output = run_in(dir, args)
+      assert output =~ "0 file(s) written."
+      assert output =~ "file(s) unchanged."
+      refute output =~ "differs from the current template"
+    end
+
+    test "a changed file is shown as a diff and kept when you decline", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"]
+      run_in(dir, args)
       login = Path.join(dir, "lib/shop_web/live/user_live/login.ex")
       File.write!(login, "# mine\n")
 
-      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"])
-      assert File.read!(login) == "# mine\n"
-      assert output =~ "left alone"
-      assert output =~ "skipped"
+      output = run_in(dir, args, "n\n")
 
-      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "screens", "--force"])
+      assert File.read!(login) == "# mine\n"
+      assert output =~ "login.ex differs from the current template"
+      assert output =~ "- # mine"
+      assert output =~ "+ defmodule ShopWeb.UserLive.Login"
+      assert output =~ "changed file(s) left alone"
+      assert output =~ "skipped"
+    end
+
+    test "answering yes at the prompt overwrites the file", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"]
+      run_in(dir, args)
+      login = Path.join(dir, "lib/shop_web/live/user_live/login.ex")
+      File.write!(login, "# mine\n")
+
+      output = run_in(dir, args, "y\n")
+
       assert File.read!(login) =~ "defmodule ShopWeb.UserLive.Login"
       assert output =~ "overwritten lib/shop_web/live/user_live/login.ex"
+    end
+
+    test "--force overwrites a changed file without asking", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--only", "screens"]
+      run_in(dir, args)
+      login = Path.join(dir, "lib/shop_web/live/user_live/login.ex")
+      File.write!(login, "# mine\n")
+
+      output = run_in(dir, args ++ ["--force"])
+
+      assert File.read!(login) =~ "defmodule ShopWeb.UserLive.Login"
+      assert output =~ "overwritten lib/shop_web/live/user_live/login.ex"
+      refute output =~ "differs from the current template"
     end
 
     test "--tenancy none leaves out the workspace screens and says how to call the routes", %{

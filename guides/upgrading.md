@@ -76,9 +76,11 @@ nothing reads. Remove them yourself and set `tenancy: :none`.
 
 ## Screens belong to your app too
 
-`mix dwarpal.gen.ui` never overwrites a file you have. After an upgrade, run it
-with `--force` into a clean branch and compare with `git diff`, or copy the
-changes you want by hand. The changelog lists which screens changed.
+`mix dwarpal.gen.ui` never changes a file behind your back. After an upgrade,
+re-run it: each screen whose template changed is shown as a diff against your
+copy, and you choose per file whether to take the new version. To review
+everything at once instead, run it with `--force` into a clean branch and
+compare with `git diff`. The changelog lists which screens changed.
 
 ## Configuration
 

@@ -70,6 +70,12 @@ is under **Upgrade notes**.
   download and a delete/cancel control. A new core migration,
   `users_deletion_schedule`, adds the `deletion_scheduled_at` column to
   `dwarpal_users`.
+- **`mix dwarpal.gen.ui` shows a diff on re-run (UI-07).** A file you have not
+  touched is reported as unchanged; one that now differs from the template
+  (your edits, or a template an upgrade changed) is shown as a diff and you are
+  asked, per file, whether to overwrite it. `--force` still overwrites every
+  changed file without asking, and a prompt with no terminal to answer at keeps
+  your file. The diff is dependency-free.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
   `dwarpal_settings` and `dwarpal_user_totps` tables, the `last_used_at` and
