@@ -242,6 +242,26 @@ defmodule Dwarpal.Config.Schema do
               "Send the emails of `request_login_link/3`, `request_password_reset/3` and " <>
                 "`sign_up/3` in the background, so the answer does not wait for the mail server. " <>
                 "Each call can override it with `async: true | false`."
+          ],
+          security_notices: [
+            type: :keyword_list,
+            default: [],
+            doc:
+              "Opt-in security emails (SE-04). Both default off and are also runtime settings " <>
+                "(`Dwarpal.Settings`): `email.security_notices.new_device` and " <>
+                "`email.security_notices.password_change`.",
+            keys: [
+              new_device: [
+                type: :boolean,
+                default: false,
+                doc: "Email the user when they sign in from a device not seen before."
+              ],
+              password_change: [
+                type: :boolean,
+                default: false,
+                doc: "Email the user when their password is changed or reset."
+              ]
+            ]
           ]
         ]
       ],

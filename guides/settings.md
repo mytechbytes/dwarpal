@@ -39,6 +39,8 @@ Only these keys can be overridden. Everything else is config-only.
 | `lockout.duration_minutes` | integer | `lockout.duration_minutes` | How long a lock lasts. |
 | `sign_in.google` | boolean | `sign_in.google.enabled` | Google sign-in, if `google.client_id`/`client_secret` are set. |
 | `sign_in.microsoft` | boolean | `sign_in.microsoft.enabled` | Microsoft sign-in, if its credentials are set. |
+| `email.security_notices.new_device` | boolean | `email.security_notices.new_device` | Email the user on a sign-in from a device not seen before (needs a mailer). |
+| `email.security_notices.password_change` | boolean | `email.security_notices.password_change` | Email the user when their password is changed or reset (needs a mailer). |
 
 ## Reading a setting
 

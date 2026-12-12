@@ -47,6 +47,14 @@ defmodule Dwarpal.Accounts.UserNotifier do
   def deliver_lockout_notice(user, minutes),
     do: deliver(user.email, :lockout, user, %{minutes: minutes})
 
+  @doc "Tells the user about a sign-in from a device not seen before (SE-04)."
+  def deliver_new_device_notice(user, %{} = details),
+    do: deliver(user.email, :new_device, user, Map.take(details, [:device, :ip]))
+
+  @doc "Tells the user their password was changed or reset (SE-04)."
+  def deliver_password_changed_notice(user),
+    do: deliver(user.email, :password_changed, user, %{})
+
   defp greeting(%{name: name}) when is_binary(name) and name != "", do: name
   defp greeting(%{email: email}), do: email
 

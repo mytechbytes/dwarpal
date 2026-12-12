@@ -23,6 +23,11 @@ defmodule Dwarpal.Email.Templates do
   | `:change_email_notice` | `:name`, `:new_email` |
   | `:invitation` | `:workspace` (name), `:inviter` (name or `nil`), `:expires_at` |
   | `:lockout` | `:name`, `:minutes` |
+  | `:new_device` | `:name`, `:device` (like `"Chrome on macOS"`, or `nil`), `:ip` (or `nil`) |
+  | `:password_changed` | `:name` |
+
+  `:new_device` and `:password_changed` are the opt-in security notices (SE-04);
+  they have no `:url`.
   """
 
   @type kind ::
@@ -33,6 +38,8 @@ defmodule Dwarpal.Email.Templates do
           | :change_email_notice
           | :invitation
           | :lockout
+          | :new_device
+          | :password_changed
 
   @callback render(kind(), assigns :: map()) ::
               {subject :: String.t(), text :: String.t()}

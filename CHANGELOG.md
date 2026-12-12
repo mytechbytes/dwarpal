@@ -28,8 +28,12 @@ is under **Upgrade notes**.
   command line.
 - A new core migration, `create_settings`, adds the `dwarpal_settings` table. It
   is part of every tenancy mode, `:none` included.
-
-### Upgrade notes
+- **Security emails (SE-04).** Two opt-in notices, both off by default and
+  runtime-toggled: a new-device sign-in notice
+  (`email.security_notices.new_device`) sent when a user signs in from a browser
+  user agent not seen on their sessions before, and a password-changed notice
+  (`email.security_notices.password_change`) sent on a password change or reset.
+  New email templates `:new_device` and `:password_changed` (English and Hindi).
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
   `dwarpal_settings` table. Until you set an override, every setting keeps its

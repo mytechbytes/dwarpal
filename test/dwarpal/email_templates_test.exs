@@ -56,6 +56,23 @@ defmodule Dwarpal.EmailTemplatesTest do
     {subject, text} = Default.render(:lockout, assigns(%{minutes: 15}))
     assert subject == "Password sign-in paused"
     assert text =~ "15 minutes"
+
+    {subject, text} =
+      Default.render(:new_device, assigns(%{device: "Chrome on macOS", ip: "1.2.3.4"}))
+
+    assert subject == "New sign-in to your account"
+    assert text =~ "Chrome on macOS"
+    assert text =~ "1.2.3.4"
+
+    {subject, text} = Default.render(:password_changed, assigns())
+    assert subject == "Your password was changed"
+    assert text =~ "Hi Asha,"
+  end
+
+  test "new_device leaves out device and IP lines when they are unknown" do
+    {_subject, text} = Default.render(:new_device, assigns(%{device: nil, ip: nil}))
+    refute text =~ "Device:"
+    refute text =~ "IP address:"
   end
 
   test "every kind renders in Hindi with no English left over" do
@@ -65,7 +82,9 @@ defmodule Dwarpal.EmailTemplatesTest do
           reset_password: %{},
           change_email_instructions: %{},
           change_email_notice: %{new_email: "new@x.test"},
-          lockout: %{minutes: 15}
+          lockout: %{minutes: 15},
+          new_device: %{device: "Chrome on macOS", ip: "1.2.3.4"},
+          password_changed: %{}
         ] do
       {subject, text} = Default.render(kind, assigns(Map.put(extra, :locale, "hi-IN")))
       assert subject =~ ~r/\p{Devanagari}/u

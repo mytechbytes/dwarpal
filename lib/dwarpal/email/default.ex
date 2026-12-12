@@ -118,6 +118,44 @@ defmodule Dwarpal.Email.Default do
      ])}
   end
 
+  defp build(:new_device, a) do
+    {dgettext("emails", "New sign-in to your account"),
+     body(
+       [
+         hi(a),
+         dgettext(
+           "emails",
+           "We noticed a sign-in to your account from a device we had not seen before."
+         )
+       ] ++
+         device_details(a) ++
+         [
+           dgettext(
+             "emails",
+             "If this was you, no action is needed. If it was not, reset your password now."
+           )
+         ]
+     )}
+  end
+
+  defp build(:password_changed, a) do
+    {dgettext("emails", "Your password was changed"),
+     body([
+       hi(a),
+       dgettext("emails", "The password on your account was just changed."),
+       dgettext(
+         "emails",
+         "If you did not change it, reset your password now to keep your account safe."
+       )
+     ])}
+  end
+
+  defp device_details(a) do
+    device = if a[:device], do: [dgettext("emails", "Device: %{device}", device: a.device)], else: []
+    ip = if a[:ip], do: [dgettext("emails", "IP address: %{ip}", ip: a.ip)], else: []
+    device ++ ip
+  end
+
   defp hi(a), do: dgettext("emails", "Hi %{name},", name: a.name)
 
   defp body(paragraphs), do: Enum.join(paragraphs, "\n\n") <> "\n"

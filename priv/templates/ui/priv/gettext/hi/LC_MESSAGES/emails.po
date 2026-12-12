@@ -41,7 +41,7 @@ msgstr "अपने नए ईमेल पते की पुष्टि क
 msgid "Email change requested"
 msgstr "ईमेल बदलने का अनुरोध किया गया है"
 
-#: lib/dwarpal/email/default.ex:121
+#: lib/dwarpal/email/default.ex:159
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr "नमस्ते %{name},"
@@ -145,3 +145,43 @@ msgstr "वर्कस्पेस ने आपको %{workspace} से ज�
 #, elixir-autogen, elixir-format
 msgid "Your sign-in link"
 msgstr "आपका साइन-इन लिंक"
+
+#: lib/dwarpal/email/default.ex:154
+#, elixir-autogen, elixir-format
+msgid "Device: %{device}"
+msgstr "डिवाइस: %{device}"
+
+#: lib/dwarpal/email/default.ex:155
+#, elixir-autogen, elixir-format
+msgid "IP address: %{ip}"
+msgstr "आईपी पता: %{ip}"
+
+#: lib/dwarpal/email/default.ex:133
+#, elixir-autogen, elixir-format
+msgid "If this was you, no action is needed. If it was not, reset your password now."
+msgstr "यदि यह आप थे, तो कुछ करने की आवश्यकता नहीं है। यदि यह आप नहीं थे, तो अभी अपना पासवर्ड रीसेट करें।"
+
+#: lib/dwarpal/email/default.ex:146
+#, elixir-autogen, elixir-format
+msgid "If you did not change it, reset your password now to keep your account safe."
+msgstr "यदि आपने इसे नहीं बदला, तो अपने खाते को सुरक्षित रखने के लिए अभी अपना पासवर्ड रीसेट करें।"
+
+#: lib/dwarpal/email/default.ex:122
+#, elixir-autogen, elixir-format
+msgid "New sign-in to your account"
+msgstr "आपके खाते में नया साइन इन"
+
+#: lib/dwarpal/email/default.ex:145
+#, elixir-autogen, elixir-format
+msgid "The password on your account was just changed."
+msgstr "आपके खाते का पासवर्ड अभी बदला गया है।"
+
+#: lib/dwarpal/email/default.ex:126
+#, elixir-autogen, elixir-format
+msgid "We noticed a sign-in to your account from a device we had not seen before."
+msgstr "हमने आपके खाते में एक ऐसे डिवाइस से साइन इन देखा जिसे हमने पहले नहीं देखा था।"
+
+#: lib/dwarpal/email/default.ex:142
+#, elixir-autogen, elixir-format
+msgid "Your password was changed"
+msgstr "आपका पासवर्ड बदल दिया गया"

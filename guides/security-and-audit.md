@@ -105,6 +105,29 @@ real owner out entirely. Show the same message ("Invalid email or password") for
 a wrong password, an unknown email and a locked account, so the page does not
 reveal which.
 
+## Security emails
+
+Dwarpal can email a user about two sensitive events (SE-04). Both are **off by
+default** and are runtime settings (see the [settings guide](settings.md)), so
+turn them on when you want them, without a deploy:
+
+```elixir
+# in config as the default, or at runtime with mix dwarpal.settings / Dwarpal.Settings.put
+config :dwarpal, email: [security_notices: [new_device: true, password_change: true]]
+```
+
+- **New-device sign-in** (`email.security_notices.new_device`) — sent when a
+  user signs in from a device whose browser user agent has not been seen on one
+  of their sessions before. The email names the device and IP when known. The
+  very first sign-in counts as a new device; a sign-in with no user agent does
+  not trigger it.
+- **Password changed** (`email.security_notices.password_change`) — sent when a
+  password is changed from settings or reset through a reset link.
+
+The wording is the `:new_device` and `:password_changed` templates in
+`Dwarpal.Email.Templates`, in the recipient's language. A notice needs a mailer,
+so with none configured it stays off even when switched on.
+
 ## Audit log
 
 Security events are recorded in `dwarpal_audit_events` with who did it, what,

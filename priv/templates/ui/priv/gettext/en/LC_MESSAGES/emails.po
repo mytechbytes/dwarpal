@@ -41,7 +41,7 @@ msgstr ""
 msgid "Email change requested"
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:121
+#: lib/dwarpal/email/default.ex:159
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr ""
@@ -144,4 +144,44 @@ msgstr ""
 #: lib/dwarpal/email/default.ex:29
 #, elixir-autogen, elixir-format
 msgid "Your sign-in link"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:154
+#, elixir-autogen, elixir-format
+msgid "Device: %{device}"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:155
+#, elixir-autogen, elixir-format
+msgid "IP address: %{ip}"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:133
+#, elixir-autogen, elixir-format
+msgid "If this was you, no action is needed. If it was not, reset your password now."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:146
+#, elixir-autogen, elixir-format
+msgid "If you did not change it, reset your password now to keep your account safe."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:122
+#, elixir-autogen, elixir-format
+msgid "New sign-in to your account"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:145
+#, elixir-autogen, elixir-format
+msgid "The password on your account was just changed."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:126
+#, elixir-autogen, elixir-format
+msgid "We noticed a sign-in to your account from a device we had not seen before."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:142
+#, elixir-autogen, elixir-format
+msgid "Your password was changed"
 msgstr ""

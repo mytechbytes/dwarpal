@@ -578,14 +578,20 @@ defmodule Dwarpal.Accounts do
       {:error,
        changeset |> Ecto.Changeset.add_error(:current_password, "is not valid") |> to_error()}
     else
-      with {:ok, _} = ok <- update_password_and_revoke(changeset, user) do
+      with {:ok, {changed_user, _tokens}} = ok <- update_password_and_revoke(changeset, user) do
         Audit.log("user.password_changed", actor: user)
+        notify_password_changed(changed_user)
         ok
       end
     end
   end
 
   defp to_error(changeset), do: %{changeset | action: :update}
+
+  defp notify_password_changed(%User{} = user) do
+    if Dwarpal.Settings.enabled?("email.security_notices.password_change"),
+      do: UserNotifier.deliver_password_changed_notice(user)
+  end
 
   defp update_password_and_revoke(changeset, user) do
     Ecto.Multi.new()
@@ -636,6 +642,7 @@ defmodule Dwarpal.Accounts do
     |> case do
       {:ok, %{user: user}} ->
         Audit.log("user.password_reset", actor: user)
+        notify_password_changed(user)
         {:ok, user}
 
       {:error, :user, changeset, _} ->
@@ -742,8 +749,29 @@ defmodule Dwarpal.Accounts do
   """
   def generate_user_session_token(%User{} = user, opts \\ []) do
     {raw, user_token} = UserToken.build_session_token(user, opts)
+    notify_new_device? = new_device_notice?(user, user_token.user_agent)
     repo().insert!(user_token)
+
+    if notify_new_device? do
+      UserNotifier.deliver_new_device_notice(user, %{
+        device: Dwarpal.UserAgent.summary(user_token.user_agent),
+        ip: user_token.ip
+      })
+    end
+
     raw
+  end
+
+  # A device is new when the user has no other session with the same user agent.
+  # The check runs before the new token is inserted. Off unless the notice is on,
+  # and skipped when the user agent is unknown (nothing to compare).
+  defp new_device_notice?(%User{} = user, user_agent) do
+    Dwarpal.Settings.enabled?("email.security_notices.new_device") and
+      is_binary(user_agent) and user_agent != "" and
+      not repo().exists?(
+        from t in UserToken,
+          where: t.user_id == ^user.id and t.context == "session" and t.user_agent == ^user_agent
+      )
   end
 
   @doc """

@@ -54,6 +54,16 @@ defmodule Dwarpal.Settings do
     "audit.store_ip" => %{type: :boolean, config: [:audit, :store_ip]},
     "lockout.max_attempts" => %{type: :pos_integer, config: [:lockout, :max_attempts]},
     "lockout.duration_minutes" => %{type: :pos_integer, config: [:lockout, :duration_minutes]},
+    "email.security_notices.new_device" => %{
+      type: :boolean,
+      config: [:email, :security_notices, :new_device],
+      requires: [[:mailer]]
+    },
+    "email.security_notices.password_change" => %{
+      type: :boolean,
+      config: [:email, :security_notices, :password_change],
+      requires: [[:mailer]]
+    },
     "sign_in.google" => %{
       type: :boolean,
       config: [:sign_in, :google, :enabled],
