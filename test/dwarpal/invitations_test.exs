@@ -679,4 +679,74 @@ defmodule Dwarpal.InvitationsTest do
       assert user.email == "rls-new@example.com"
     end
   end
+
+  describe "seat limits (AP-03)" do
+    test "no plan means unlimited invites", %{scope: scope} do
+      for i <- 1..5, do: assert({:ok, _, _} = invite(scope, "seat#{i}@example.com"))
+    end
+
+    test "refuses a new invite once members plus open invitations fill the seats", %{
+      workspace: workspace,
+      scope: scope
+    } do
+      # The owner is one member; a two-seat plan leaves room for one invitation.
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 2)
+
+      assert {:ok, _, _} = invite(scope, "first@example.com")
+      assert {:error, :seat_limit} = invite(scope, "second@example.com")
+    end
+
+    test "re-inviting an existing invitee takes no new seat", %{
+      workspace: workspace,
+      scope: scope
+    } do
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 2)
+      assert {:ok, _, _} = invite(scope, "again@example.com")
+
+      # At the cap now (1 member + 1 invite), but re-inviting the same address
+      # reuses its seat, while a different address is refused.
+      assert {:ok, _, _} = invite(scope, "again@example.com", ["admin"])
+      assert {:error, :seat_limit} = invite(scope, "other@example.com")
+    end
+
+    test "a revoked or expired invitation frees its seat", %{workspace: workspace, scope: scope} do
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 2)
+      {:ok, invitation, _} = invite(scope, "leaving@example.com")
+      assert {:error, :seat_limit} = invite(scope, "waiting@example.com")
+
+      {:ok, _} = Invitations.revoke(scope, invitation.id)
+      assert {:ok, _, _} = invite(scope, "waiting@example.com")
+    end
+
+    test "bulk invite fills the remaining seats and refuses the rest", %{
+      workspace: workspace,
+      scope: scope
+    } do
+      # Owner + 2 seats free below the cap of 3.
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 3)
+
+      csv = "a@example.com,member\nb@example.com,member\nc@example.com,member"
+      assert {:ok, results} = Invitations.bulk_invite(scope, csv, & &1)
+
+      assert Enum.map(results, & &1.result)
+             |> Enum.map(fn
+               {:ok, _} -> :ok
+               other -> other
+             end) == [:ok, :ok, {:error, :seat_limit}]
+    end
+
+    test "accepting a reserved invitation works even when a downgrade put the workspace over", %{
+      workspace: workspace,
+      scope: scope
+    } do
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 2)
+      {:ok, _, token} = invite(scope, "reserved@example.com")
+
+      # Billing downgrades below the current usage; existing reservations hold.
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 1)
+
+      user = confirmed_user_fixture(%{email: "reserved@example.com"})
+      assert {:ok, _membership} = Invitations.accept(user, token)
+    end
+  end
 end

@@ -259,5 +259,29 @@ defmodule HostAppWeb.MembersLiveTest do
       {path, _flash} = assert_redirect(lv)
       refute path =~ "/invitations"
     end
+
+    test "shows seat usage and refuses an invite at the plan's seat limit (AP-03)", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      # Owner is one member; a two-seat plan leaves one open seat.
+      {:ok, _} = Dwarpal.Plans.put(workspace, seats: 2)
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+
+      assert has_element?(lv, "#seat_usage", "1 / 2")
+
+      html =
+        lv
+        |> form("#invite_form", %{"email" => "first@example.com", "roles" => ["member"]})
+        |> render_submit()
+
+      assert html =~ "Invitation sent"
+      assert has_element?(lv, "#seat_usage", "2 / 2")
+
+      assert lv
+             |> form("#invite_form", %{"email" => "second@example.com", "roles" => ["member"]})
+             |> render_submit() =~ "no seats left"
+    end
   end
 end

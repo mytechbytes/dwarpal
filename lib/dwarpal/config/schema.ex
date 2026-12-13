@@ -481,6 +481,31 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      plans: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Defaults for a workspace that has no plan row (AP-03). Billing writes real " <>
+            "limits with `Dwarpal.Plans.put/2`; these apply until it does.",
+        keys: [
+          default_name: [
+            type: :string,
+            default: "free",
+            doc: "The plan name reported for a workspace with no plan row."
+          ],
+          default_seats: [
+            type: :pos_integer,
+            doc:
+              "Seat limit (members plus open invitations) for a workspace with no plan row. " <>
+                "Unlimited when unset."
+          ],
+          default_apps: [
+            type: {:list, :string},
+            doc:
+              "App ids that may be switched on in a workspace with no plan row. All when unset."
+          ]
+        ]
+      ],
       roles: [
         type: :keyword_list,
         default: [

@@ -4,7 +4,7 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
   # Needs members:manage; a user demoted while the page is open is sent away.
   on_mount {Dwarpal.Auth.LiveHooks, {:require_permission, "members:manage"}}
 
-  alias Dwarpal.{Invitations, Permissions, Workspaces}
+  alias Dwarpal.{Invitations, Permissions, Plans, Workspaces}
   alias Dwarpal.Invitations.Invitation
 
   def render(assigns) do
@@ -14,6 +14,14 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
         {gettext("Invitations")}
         <:subtitle>{gettext("Invite people by email. The link works for 7 days.")}</:subtitle>
         <:actions>
+          <span id="seat_usage" class="mr-4 self-center text-sm text-base-content/70">
+            <%= case @seats do %>
+              <% {used, nil} -> %>
+                {gettext("%{used} seats used", used: used)}
+              <% {used, limit} -> %>
+                {gettext("%{used} / %{limit} seats", used: used, limit: limit)}
+            <% end %>
+          </span>
           <.link navigate={Workspaces.path(@current_scope.workspace, "/members")} class="btn btn-soft">
             {gettext("Members")}
           </.link>
@@ -189,7 +197,10 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
   end
 
   defp load(socket) do
-    case Invitations.list(socket.assigns.current_scope) do
+    scope = socket.assigns.current_scope
+    socket = assign(socket, seats: Plans.seat_usage(scope))
+
+    case Invitations.list(scope) do
       {:ok, invitations} -> assign(socket, invitations: invitations)
       {:error, _} -> assign(socket, invitations: [])
     end
@@ -210,6 +221,9 @@ defmodule HostAppWeb.WorkspaceLive.Invitations do
   defp message(:duplicate), do: gettext("A duplicate of an earlier row.")
   defp message(:forbidden), do: gettext("You cannot invite with those roles.")
   defp message(:not_found), do: gettext("That invitation is no longer open.")
+
+  defp message(:seat_limit),
+    do: gettext("This workspace has no seats left on its plan. Remove a member or upgrade.")
 
   defp message({:rate_limited, seconds}),
     do:

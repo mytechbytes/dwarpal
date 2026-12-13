@@ -69,6 +69,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
 
       {:error, :unknown_app} ->
         {:noreply, socket |> put_flash(:error, gettext("That app does not exist.")) |> load()}
+
+      {:error, :app_not_in_plan} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("This app is not included in the workspace's plan."))
+         |> load()}
     end
   end
 

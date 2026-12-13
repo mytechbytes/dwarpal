@@ -55,3 +55,7 @@ end
 A switched-off app raises `Dwarpal.Apps.NotEnabledError`, a 403 that names the
 app. Render a helpful page for it in your `ErrorHTML` (see the sample app).
 Hide links with `Dwarpal.Components.app_enabled/1`.
+
+A workspace's plan can limit which apps may be switched on: `enable/2` refuses an
+app outside the plan with `{:error, :app_not_in_plan}`. See [Plan
+limits](plans.md).

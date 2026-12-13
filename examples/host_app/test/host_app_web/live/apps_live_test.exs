@@ -60,6 +60,20 @@ defmodule HostAppWeb.AppsLiveTest do
 
       assert render_click(lv, "toggle", %{"id" => "nope", "to" => "true"}) =~ "does not exist"
     end
+
+    test "an app outside the plan is refused (AP-03)", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      {:ok, _} = Dwarpal.Plans.put(workspace, apps: ["invoices"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/apps-host/apps")
+
+      assert lv |> element("#app_reports button") |> render_click() =~
+               "not included in the"
+
+      assert has_element?(lv, "#app_reports", "Off")
+    end
   end
 
   describe "an app's routes" do

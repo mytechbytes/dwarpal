@@ -287,7 +287,10 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       assert {:error, :forbidden} = Workspaces.soft_delete_workspace(scope)
     end
 
-    test "a suspended workspace is refused with a 403 (WS-10)", %{conn: conn, workspace: workspace} do
+    test "a suspended workspace is refused with a 403 (WS-10)", %{
+      conn: conn,
+      workspace: workspace
+    } do
       {:ok, operator} = Dwarpal.Platform.grant(confirmed_user_fixture(), "platform_admin")
       {:ok, _} = Workspaces.suspend_workspace(Dwarpal.Scope.for_user(operator), workspace.id)
 

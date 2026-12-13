@@ -47,6 +47,7 @@ defmodule Dwarpal.Apps do
   import Ecto.Query, warn: false
 
   alias Dwarpal.Apps.{NotEnabledError, WorkspaceApp}
+  alias Dwarpal.Plans
   alias Dwarpal.{Events, Members, Query, Scope, Tenant}
 
   @type app :: %{
@@ -162,11 +163,13 @@ defmodule Dwarpal.Apps do
   Switches an app on for the scope's workspace. Needs `apps:manage`, checked
   against the user's roles as saved now. Open pages follow at once.
 
-  Returns `{:ok, app}` (with `:enabled?`), `{:error, :unknown_app}` or
-  `{:error, :forbidden}`.
+  Returns `{:ok, app}` (with `:enabled?`), `{:error, :unknown_app}`,
+  `{:error, :forbidden}`, or `{:error, :app_not_in_plan}` when the workspace's
+  plan does not allow this app (AP-03). Apps already on when a plan is
+  downgraded keep running; only switching on a disallowed app is refused.
   """
   @spec enable(Scope.t(), atom() | String.t()) ::
-          {:ok, map()} | {:error, :unknown_app | :forbidden}
+          {:ok, map()} | {:error, :unknown_app | :forbidden | :app_not_in_plan}
   def enable(scope, id), do: set(scope, id, true)
 
   @doc "Switches an app off. Its data is kept. See `enable/2`."
@@ -179,29 +182,41 @@ defmodule Dwarpal.Apps do
 
     with %{} = app <- get(id) || {:error, :unknown_app},
          :ok <- Members.check_permission(scope, "apps:manage") do
-      {:ok, _} =
+      result =
         Tenant.transaction(scope, fn ->
-          repo().insert!(
-            %WorkspaceApp{
-              workspace_id: workspace_id,
-              app: app.id,
-              enabled: enabled?,
-              updated_by_id: scope.user && scope.user.id
-            },
-            on_conflict: {:replace, [:enabled, :updated_by_id, :updated_at]},
-            conflict_target: [:workspace_id, :app]
-          )
+          # The plan's app allowlist is checked in the same transaction as the
+          # write. Only switching an app on is gated; disabling is always allowed.
+          if enabled? and not Plans.app_allowed?(workspace_id, app.id) do
+            repo().rollback(:app_not_in_plan)
+          else
+            repo().insert!(
+              %WorkspaceApp{
+                workspace_id: workspace_id,
+                app: app.id,
+                enabled: enabled?,
+                updated_by_id: scope.user && scope.user.id
+              },
+              on_conflict: {:replace, [:enabled, :updated_by_id, :updated_at]},
+              conflict_target: [:workspace_id, :app]
+            )
+          end
         end)
 
-      Events.apps_changed(workspace_id, app.id, enabled?)
+      case result do
+        {:ok, _} ->
+          Events.apps_changed(workspace_id, app.id, enabled?)
 
-      Dwarpal.Audit.log(if(enabled?, do: "app.enabled", else: "app.disabled"),
-        workspace: workspace_id,
-        actor: scope.user,
-        metadata: %{app: app.id}
-      )
+          Dwarpal.Audit.log(if(enabled?, do: "app.enabled", else: "app.disabled"),
+            workspace: workspace_id,
+            actor: scope.user,
+            metadata: %{app: app.id}
+          )
 
-      {:ok, Map.put(app, :enabled?, enabled?)}
+          {:ok, Map.put(app, :enabled?, enabled?)}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
     end
   end
 end

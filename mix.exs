@@ -84,6 +84,7 @@ defmodule Dwarpal.MixProject do
         "guides/workspaces.md",
         "guides/roles-and-members.md",
         "guides/apps.md",
+        "guides/plans.md",
         "guides/files.md",
         "guides/security-and-audit.md",
         "guides/settings.md",
@@ -142,6 +143,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Invitations.Invitation,
           Dwarpal.Platform,
           Dwarpal.Apps,
+          Dwarpal.Plans,
+          Dwarpal.Plans.WorkspacePlan,
           Dwarpal.Components,
           Dwarpal.Events
         ],
@@ -176,7 +179,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.ForbiddenError,
           Dwarpal.MissingScopeError,
           Dwarpal.Apps.NotEnabledError,
-          Dwarpal.Workspaces.NotFoundError
+          Dwarpal.Workspaces.NotFoundError,
+          Dwarpal.Workspaces.SuspendedError
         ]
       ]
     ]

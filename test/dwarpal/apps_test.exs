@@ -193,6 +193,36 @@ defmodule Dwarpal.AppsTest do
       assert {:error, :unknown_app} = Apps.disable(scope, "nope")
     end
 
+    test "the plan's app list gates which apps may be switched on (AP-03)", %{
+      scope: scope,
+      workspace: workspace
+    } do
+      {:ok, _} = Dwarpal.Plans.put(workspace, apps: ["gst", "quotes"])
+
+      assert {:ok, %{enabled?: true}} = Apps.enable(scope, :quotes)
+      assert {:error, :app_not_in_plan} = Apps.enable(scope, :notes)
+    end
+
+    test "a downgrade keeps enabled apps running; only new ones are refused (AP-03)", %{
+      scope: scope,
+      workspace: workspace
+    } do
+      {:ok, _} = Apps.enable(scope, :quotes)
+      {:ok, _} = Apps.enable(scope, :notes)
+
+      # Billing downgrades to a plan without quotes/notes.
+      {:ok, _} = Dwarpal.Plans.put(workspace, apps: ["gst"])
+      fresh = workspace_scope(scope.user, workspace)
+
+      # Already-on apps stay on, and disabling one still works.
+      assert Apps.enabled?(fresh, :quotes)
+      assert {:ok, %{enabled?: false}} = Apps.disable(scope, :quotes)
+
+      # But it cannot be switched back on, nor any other disallowed app.
+      assert {:error, :app_not_in_plan} = Apps.enable(scope, :quotes)
+      assert {:ok, %{enabled?: true}} = Apps.enable(scope, :gst)
+    end
+
     test "a choice for an app that left the config is ignored", %{
       scope: scope,
       workspace: workspace

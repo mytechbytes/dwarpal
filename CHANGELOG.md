@@ -8,6 +8,22 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Plan limits (AP-03).** `Dwarpal.Plans` stores a workspace's plan — `name`,
+  `seats`, `apps` (an allowlist of app ids) and host-defined `quotas` — and
+  enforces the two Dwarpal owns. **Dwarpal does not bill:** the host's billing
+  calls `Dwarpal.Plans.put/2` (a system write) and Dwarpal reads it.
+  `Dwarpal.Invitations` refuses an invite past the seat cap with
+  `{:error, :seat_limit}`, counting members plus open invitations so a burst of
+  invites cannot overshoot; re-invites reuse a seat and revoked/expired invites
+  free one, and accepting a reserved invitation never fails on seats.
+  `Dwarpal.Apps.enable/2` refuses an app outside the plan with
+  `{:error, :app_not_in_plan}`. Usage quotas are stored and read
+  (`Dwarpal.Plans.quota/2`) but enforced by the host. Downgrades are soft:
+  nothing already there is removed; only new adds are refused. A workspace with
+  no plan row uses a configured default (`config :dwarpal, plans: [...]`),
+  unlimited unless set. The generated UI shows seat usage on the invitations
+  screen and surfaces both errors. A new migration, `workspace_plans`, adds the
+  `dwarpal_workspace_plans` table. New guide: **Plan limits**.
 - **Workspace lifecycle: suspend, delete, restore, purge (WS-10).** A workspace
   now has a `status` and a soft-delete timestamp. The owner (the new
   `workspace:delete` permission, held by the `owner` role) soft-deletes their
@@ -43,12 +59,16 @@ is under **Upgrade notes**.
 
 ### Upgrade notes
 
-- Run `mix dwarpal.gen.migrations` to copy the new `workspace_lifecycle`
-  migration, then `mix ecto.migrate`. It adds a `status` column (default
-  `"active"`) and a nullable `deleted_at` to `dwarpal_workspaces`; existing rows
-  become active workspaces. Schedule `Dwarpal.Workspaces.purge_due_workspaces/0`
-  (e.g. a daily job) to remove soft-deleted workspaces after their retention
-  period — nothing runs it automatically.
+- Run `mix dwarpal.gen.migrations` to copy the new `workspace_lifecycle` and
+  `workspace_plans` migrations, then `mix ecto.migrate`. `workspace_lifecycle`
+  adds a `status` column (default `"active"`) and a nullable `deleted_at` to
+  `dwarpal_workspaces`; existing rows become active workspaces. `workspace_plans`
+  adds the `dwarpal_workspace_plans` table; workspaces with no row are unlimited
+  (or the `config :dwarpal, plans:` default). Both are tenancy migrations, so an
+  identity-only (`:none`) app is unaffected. Schedule
+  `Dwarpal.Workspaces.purge_due_workspaces/0` (e.g. a daily job) to remove
+  soft-deleted workspaces after their retention period — nothing runs it
+  automatically.
 
 ## 0.4.0 (2026-12-13)
 

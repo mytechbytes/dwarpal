@@ -38,6 +38,7 @@ defmodule Dwarpal.Invitations do
     Callbacks,
     Members,
     Permissions,
+    Plans,
     Query,
     RateLimit,
     Scope,
@@ -56,6 +57,7 @@ defmodule Dwarpal.Invitations do
           | :not_found
           | :not_open
           | :duplicate
+          | :seat_limit
           | {:rate_limited, pos_integer()}
           | {:delivery_failed, term()}
 
@@ -178,22 +180,37 @@ defmodule Dwarpal.Invitations do
       expires_at: expiry()
     }
 
-    {:ok, invitation} =
+    result =
       Tenant.transaction(scope, fn ->
-        # One statement, so two invites at once cannot both insert.
-        repo().insert!(
-          struct!(Invitation, attrs),
-          on_conflict:
-            {:replace, [:roles, :token_hash, :invited_by_id, :expires_at, :updated_at]},
-          conflict_target:
-            {:unsafe_fragment,
-             "(workspace_id, email) WHERE accepted_at IS NULL AND revoked_at IS NULL"},
-          returning: true
-        )
+        # The seat gate and the insert share one transaction, so a check cannot
+        # go stale before the row lands. Counting members plus open invitations
+        # (this email excluded) means re-inviting someone takes no new seat.
+        case Plans.check_seat(workspace_id, email) do
+          :ok ->
+            # One statement, so two invites at once cannot both insert.
+            repo().insert!(
+              struct!(Invitation, attrs),
+              on_conflict:
+                {:replace, [:roles, :token_hash, :invited_by_id, :expires_at, :updated_at]},
+              conflict_target:
+                {:unsafe_fragment,
+                 "(workspace_id, email) WHERE accepted_at IS NULL AND revoked_at IS NULL"},
+              returning: true
+            )
+
+          {:error, reason} ->
+            repo().rollback(reason)
+        end
       end)
 
-    audit("invitation.sent", scope, invitation)
-    deliver(invitation, scope, token, url_fun)
+    case result do
+      {:ok, invitation} ->
+        audit("invitation.sent", scope, invitation)
+        deliver(invitation, scope, token, url_fun)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   # Lines to {line_number, email_cell, [role_cells]}, keeping file line numbers,
