@@ -481,6 +481,35 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      domains: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Join a workspace by verified email domain (IN-04). Off until `domains.enabled` is " <>
+            "set. A claimed domain must pass a DNS TXT check before it admits anyone.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc: "Turns the feature on. Also a runtime setting: `domains.enabled`."
+          ],
+          blocklist: [
+            type: {:list, :string},
+            default:
+              ~w(gmail.com googlemail.com outlook.com hotmail.com live.com msn.com yahoo.com
+                 ymail.com icloud.com me.com mac.com aol.com proton.me protonmail.com gmx.com
+                 zoho.com),
+            doc: "Public email providers that may never be claimed as a workspace domain."
+          ],
+          dns: [
+            type: {:or, [{:fun, 1}, :mfa]},
+            doc:
+              "How to read a domain's TXT records: a 1-arity function (or MFA) taking the " <>
+                "domain and returning a list of TXT strings. Defaults to a live DNS lookup; " <>
+                "override it in tests."
+          ]
+        ]
+      ],
       plans: [
         type: :keyword_list,
         default: [],

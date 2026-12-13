@@ -8,6 +8,22 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Join by email domain (IN-04).** A workspace can admit people by their email
+  domain instead of inviting each one. With `Dwarpal.Workspaces.Domains` it
+  claims a domain, verifies control with a DNS TXT record
+  (`dwarpal-verify=<token>`), and sets a policy (`auto_join`, `join_role` —
+  never `owner` — and `include_subdomains`). On every sign-in,
+  `join_by_domain/1` (called from `Dwarpal.Auth.create_session/3`, wrapped so it
+  can never block a login) adds an account whose confirmed email matches a
+  verified, auto-join domain. A pending invitation wins over auto-join; a
+  suspended, soft-deleted or seat-capped workspace admits no one; and someone
+  already a member keeps their role. Public email providers cannot be claimed
+  (`domains.blocklist`), and a verified domain belongs to one workspace only.
+  The whole feature is off until `domains.enabled` (config and a runtime
+  setting). DNS lookups are injectable for tests
+  (`config :dwarpal, domains: [dns: ...]`). The generated UI adds a **Domains**
+  screen. A new migration, `workspace_domains`, adds the
+  `dwarpal_workspace_domains` table. New guide: **Join by email domain**.
 - **Plan limits (AP-03).** `Dwarpal.Plans` stores a workspace's plan — `name`,
   `seats`, `apps` (an allowlist of app ids) and host-defined `quotas` — and
   enforces the two Dwarpal owns. **Dwarpal does not bill:** the host's billing
@@ -59,12 +75,15 @@ is under **Upgrade notes**.
 
 ### Upgrade notes
 
-- Run `mix dwarpal.gen.migrations` to copy the new `workspace_lifecycle` and
-  `workspace_plans` migrations, then `mix ecto.migrate`. `workspace_lifecycle`
+- Run `mix dwarpal.gen.migrations` to copy the new `workspace_lifecycle`,
+  `workspace_plans` and `workspace_domains` migrations, then `mix ecto.migrate`.
+  `workspace_lifecycle`
   adds a `status` column (default `"active"`) and a nullable `deleted_at` to
   `dwarpal_workspaces`; existing rows become active workspaces. `workspace_plans`
   adds the `dwarpal_workspace_plans` table; workspaces with no row are unlimited
-  (or the `config :dwarpal, plans:` default). Both are tenancy migrations, so an
+  (or the `config :dwarpal, plans:` default). `workspace_domains` adds the
+  `dwarpal_workspace_domains` table for join-by-domain, which stays off until you
+  set `domains.enabled`. All three are tenancy migrations, so an
   identity-only (`:none`) app is unaffected. Schedule
   `Dwarpal.Workspaces.purge_due_workspaces/0` (e.g. a daily job) to remove
   soft-deleted workspaces after their retention period — nothing runs it

@@ -179,6 +179,10 @@ defmodule Dwarpal.Auth do
     Dwarpal.Audit.log("user.signed_in", actor: user, ip: ip)
     Dwarpal.Telemetry.count([:sign_in, :success], %{user_id: user.id, ip: ip})
 
+    # Join any workspace whose verified domain matches this account (IN-04). A
+    # failure here must never block a sign-in, so it is contained.
+    join_by_domain(user)
+
     conn
     |> renew_session()
     |> put_token_in_session(token)
@@ -197,6 +201,15 @@ defmodule Dwarpal.Auth do
 
   defp format_ip(ip) when is_tuple(ip), do: ip |> :inet.ntoa() |> to_string()
   defp format_ip(_), do: nil
+
+  defp join_by_domain(user) do
+    Dwarpal.Workspaces.Domains.join_by_domain(user)
+  rescue
+    error ->
+      require Logger
+      Logger.error("Dwarpal: join_by_domain failed at sign-in: #{Exception.message(error)}")
+      []
+  end
 
   @doc """
   Signs out. Ends this device's session by default.

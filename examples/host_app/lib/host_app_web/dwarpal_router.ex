@@ -53,6 +53,7 @@ defmodule HostAppWeb.DwarpalRouter do
               live("/members", WorkspaceLive.Members, :index)
               live("/roles", WorkspaceLive.Roles, :index)
               live("/invitations", WorkspaceLive.Invitations, :index)
+              live("/domains", WorkspaceLive.Domains, :index)
               live("/apps", WorkspaceLive.Apps, :index)
             end
           end
