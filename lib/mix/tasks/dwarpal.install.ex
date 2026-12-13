@@ -22,7 +22,9 @@ if Code.ensure_loaded?(Igniter) do
       * adds `import Dwarpal.Auth`, `import Dwarpal.Workspaces.Plugs` and
         `import MyAppWeb.DwarpalRouter` to your router, `plug
         :fetch_current_scope_for_user` and `plug Dwarpal.Locale` to the
-        `:browser` pipeline, and `dwarpal_routes()` before the first scope;
+        `:browser` pipeline, an `:api_authenticated` pipeline (and `:api` if
+        missing) for the API-token routes, and `dwarpal_routes()` before the
+        first scope;
         with `--tenancy none`, `Dwarpal.Workspaces.Plugs` is not imported and
         the call is `dwarpal_routes(:none)`, and with `personal` it is
         `dwarpal_routes(:personal)`;
@@ -223,6 +225,7 @@ if Code.ensure_loaded?(Igniter) do
         igniter
         |> add_imports(router, web_module, tenancy, routes?)
         |> add_browser_plugs(router)
+        |> add_api_pipelines(router)
         |> add_routes_call(router, tenancy, routes?)
       else
         Igniter.add_warning(
@@ -299,6 +302,34 @@ if Code.ensure_loaded?(Igniter) do
           igniter,
           "No :browser pipeline in your router. Add `plug :fetch_current_scope_for_user` (and `plug Dwarpal.Locale`, unless you have your own locale plug) to the pipeline your screens use."
         )
+      end
+    end
+
+    # The API-token routes (AT-02) pipe through `:api` and `:api_authenticated`
+    # in every tenancy mode, so both pipelines must exist. `mix phx.new` already
+    # defines `:api`; `:api_authenticated` reads a bearer token (its plugs come
+    # from the `Dwarpal.Auth` import added above). Each is added only when
+    # absent, so re-running the installer changes nothing.
+    defp add_api_pipelines(igniter, router) do
+      igniter
+      |> ensure_pipeline(router, :api, "plug :accepts, [\"json\"]")
+      |> ensure_pipeline(
+        router,
+        :api_authenticated,
+        "plug :fetch_api_token\nplug :require_authenticated_api"
+      )
+    end
+
+    defp ensure_pipeline(igniter, router, name, contents) do
+      case IgniterPhoenix.has_pipeline(igniter, router, name) do
+        {igniter, true} ->
+          igniter
+
+        {igniter, false} ->
+          IgniterPhoenix.add_pipeline(igniter, name, contents,
+            router: router,
+            warn_on_present?: false
+          )
       end
     end
 
