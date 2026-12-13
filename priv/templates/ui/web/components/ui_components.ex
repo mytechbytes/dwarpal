@@ -23,13 +23,14 @@ defmodule @@WEB_MODULE@@.UIComponents do
       <.badge>owner</.badge>
       <.badge variant="success">Enabled</.badge>
   """
-  attr :variant, :string,
+  attr(:variant, :string,
     default: "neutral",
     values: ~w(neutral primary success warning error info)
+  )
 
-  attr :class, :any, default: nil
-  attr :rest, :global
-  slot :inner_block, required: true
+  attr(:class, :any, default: nil)
+  attr(:rest, :global)
+  slot(:inner_block, required: true)
 
   def badge(assigns) do
     ~H"""
@@ -54,11 +55,11 @@ defmodule @@WEB_MODULE@@.UIComponents do
 
       <.avatar name={@user.name} email={@user.email} src={@user.avatar_url} />
   """
-  attr :name, :string, default: nil
-  attr :email, :string, default: nil
-  attr :src, :string, default: nil
-  attr :size, :string, default: "md", values: ~w(sm md lg)
-  attr :rest, :global
+  attr(:name, :string, default: nil)
+  attr(:email, :string, default: nil)
+  attr(:src, :string, default: nil)
+  attr(:size, :string, default: "md", values: ~w(sm md lg))
+  attr(:rest, :global)
 
   def avatar(assigns) do
     assigns = assign(assigns, :initials, initials(assigns.name, assigns.email))
@@ -103,12 +104,12 @@ defmodule @@WEB_MODULE@@.UIComponents do
         <:actions><.button>Save</.button></:actions>
       </.card>
   """
-  attr :id, :string, default: nil
-  attr :class, :any, default: nil
-  attr :rest, :global
-  slot :title
-  slot :inner_block, required: true
-  slot :actions
+  attr(:id, :string, default: nil)
+  attr(:class, :any, default: nil)
+  attr(:rest, :global)
+  slot(:title)
+  slot(:inner_block, required: true)
+  slot(:actions)
 
   def card(assigns) do
     ~H"""
@@ -131,11 +132,11 @@ defmodule @@WEB_MODULE@@.UIComponents do
         <:tab navigate={~p"/users/sessions"}>Devices</:tab>
       </.tabs>
   """
-  attr :label, :string, required: true, doc: "Names the group for screen readers."
+  attr(:label, :string, required: true, doc: "Names the group for screen readers.")
 
   slot :tab, required: true do
-    attr :navigate, :string, required: true
-    attr :active, :boolean
+    attr(:navigate, :string, required: true)
+    attr(:active, :boolean)
   end
 
   def tabs(assigns) do
@@ -168,12 +169,12 @@ defmodule @@WEB_MODULE@@.UIComponents do
         </:actions>
       </.dialog>
   """
-  attr :id, :string, required: true
-  attr :show, :boolean, default: false
-  attr :on_cancel, JS, default: %JS{}
-  slot :title, required: true
-  slot :inner_block, required: true
-  slot :actions
+  attr(:id, :string, required: true)
+  attr(:show, :boolean, default: false)
+  attr(:on_cancel, JS, default: %JS{})
+  slot(:title, required: true)
+  slot(:inner_block, required: true)
+  slot(:actions)
 
   def dialog(assigns) do
     ~H"""
@@ -232,14 +233,14 @@ defmodule @@WEB_MODULE@@.UIComponents do
         <:item phx-click="remove" phx-value-id="1">Remove</:item>
       </.dropdown>
   """
-  attr :id, :string, required: true
-  attr :label, :string, required: true, doc: "The accessible name of the button."
-  slot :trigger, doc: "What the button shows. Defaults to three dots."
+  attr(:id, :string, required: true)
+  attr(:label, :string, required: true, doc: "The accessible name of the button.")
+  slot(:trigger, doc: "What the button shows. Defaults to three dots.")
 
   slot :item, required: true do
-    attr :navigate, :string
-    attr :"phx-click", :string
-    attr :"phx-value-id", :string
+    attr(:navigate, :string)
+    attr(:"phx-click", :string)
+    attr(:"phx-value-id", :string)
   end
 
   def dropdown(assigns) do

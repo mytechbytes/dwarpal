@@ -9,7 +9,7 @@ defmodule @@WEB_MODULE@@.UserApiTokenController do
 
   alias Dwarpal.{Accounts, ApiTokens, Auth}
 
-  plug :require_api_tokens_enabled
+  plug(:require_api_tokens_enabled)
 
   # Sign in with email + password and receive a token pair.
   def create(conn, %{"email" => email, "password" => password})

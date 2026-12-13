@@ -2,7 +2,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
   use @@WEB_MODULE@@, :live_view
 
   # Needs members:manage; a user demoted while the page is open is sent away.
-  on_mount {Dwarpal.Auth.LiveHooks, {:require_permission, "members:manage"}}
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "members:manage"}})
 
   alias Dwarpal.{Invitations, Permissions, Plans, Workspaces}
   alias Dwarpal.Invitations.Invitation

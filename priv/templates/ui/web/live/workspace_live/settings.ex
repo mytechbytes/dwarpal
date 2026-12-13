@@ -3,7 +3,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Settings do
 
   # Anyone without this permission gets a 403, and an open page is closed if
   # the user's role changes.
-  on_mount {Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}}
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}})
 
   alias Dwarpal.{Settings, Workspaces}
 

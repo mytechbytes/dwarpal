@@ -5,7 +5,7 @@ defmodule @@WEB_MODULE@@.AuthComponents do
 
   @labels %{google: "Google", microsoft: "Microsoft"}
 
-  attr :providers, :list, required: true
+  attr(:providers, :list, required: true)
 
   def provider_buttons(assigns) do
     assigns = assign(assigns, :labels, @labels)
