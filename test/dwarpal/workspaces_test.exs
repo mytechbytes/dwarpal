@@ -404,4 +404,151 @@ defmodule Dwarpal.WorkspacesTest do
       assert changeset.valid?
     end
   end
+
+  describe "soft_delete_workspace/1 (WS-10)" do
+    setup do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "lifecycle-co", name: "Lifecycle Co"})
+      %{owner: owner, workspace: workspace, scope: workspace_scope(owner, workspace)}
+    end
+
+    test "an owner soft-deletes it, and it stops resolving and leaves the list", %{
+      scope: scope,
+      owner: owner,
+      workspace: workspace
+    } do
+      assert {:ok, deleted} = Workspaces.soft_delete_workspace(scope)
+      assert deleted.deleted_at
+
+      assert :error = Workspaces.load_scope(owner, workspace.slug)
+      assert Workspaces.list_workspaces(owner) == []
+    end
+
+    test "a non-owner member cannot", %{workspace: workspace} do
+      member = confirmed_user_fixture()
+      membership_fixture(workspace, member, ["admin"])
+      scope = workspace_scope(member, workspace)
+
+      assert {:error, :forbidden} = Workspaces.soft_delete_workspace(scope)
+    end
+
+    test "a personal workspace cannot be deleted", %{owner: owner} do
+      {:ok, personal} = Workspaces.ensure_personal_workspace(owner)
+      scope = workspace_scope(owner, personal)
+
+      assert {:error, :personal_workspace} = Workspaces.soft_delete_workspace(scope)
+    end
+
+    test "a scope already pointing at a deleted workspace is reported", %{scope: scope} do
+      {:ok, deleted} = Workspaces.soft_delete_workspace(scope)
+      stale = %{scope | workspace: deleted}
+      assert {:error, :already_deleted} = Workspaces.soft_delete_workspace(stale)
+    end
+  end
+
+  describe "restore_workspace/2 and list_deleted_workspaces/1 (WS-10)" do
+    setup do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "restore-co", name: "Restore Co"})
+      {:ok, _} = Workspaces.soft_delete_workspace(workspace_scope(owner, workspace))
+      %{owner: owner, workspace: workspace}
+    end
+
+    test "the owner sees and restores it within retention", %{owner: owner, workspace: workspace} do
+      assert [%{id: id}] = Workspaces.list_deleted_workspaces(owner)
+      assert id == workspace.id
+
+      assert {:ok, restored} = Workspaces.restore_workspace(owner, workspace.id)
+      assert is_nil(restored.deleted_at)
+
+      assert {:ok, _} = Workspaces.load_scope(owner, workspace.slug)
+      assert Workspaces.list_deleted_workspaces(owner) == []
+    end
+
+    test "a non-owner cannot restore it", %{workspace: workspace} do
+      member = confirmed_user_fixture()
+      membership_fixture(workspace, member, ["admin"])
+      assert {:error, :forbidden} = Workspaces.restore_workspace(member, workspace.id)
+
+      stranger = confirmed_user_fixture()
+      assert {:error, :forbidden} = Workspaces.restore_workspace(stranger, workspace.id)
+    end
+
+    test "it cannot be restored once the retention window has passed", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      backdate_deletion(workspace, 31)
+
+      assert Workspaces.list_deleted_workspaces(owner) == []
+      assert {:error, :expired} = Workspaces.restore_workspace(owner, workspace.id)
+    end
+
+    test "restoring a workspace that was never deleted is not found", %{owner: owner} do
+      live = workspace_fixture(owner, %{slug: "still-here"})
+      assert {:error, :not_found} = Workspaces.restore_workspace(owner, live.id)
+      assert {:error, :not_found} = Workspaces.restore_workspace(owner, Ecto.UUID.generate())
+    end
+  end
+
+  describe "suspend_workspace/2 and unsuspend_workspace/2 (WS-10)" do
+    setup do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "suspend-co", name: "Suspend Co"})
+
+      operator = confirmed_user_fixture()
+      {:ok, operator} = Dwarpal.Platform.grant(operator, "platform_admin")
+
+      %{owner: owner, workspace: workspace, operator: Scope.for_user(operator)}
+    end
+
+    test "a platform operator suspends and lifts it", %{operator: operator, workspace: workspace} do
+      assert {:ok, suspended} = Workspaces.suspend_workspace(operator, workspace.id)
+      assert Workspace.suspended?(suspended)
+
+      assert {:ok, active} = Workspaces.unsuspend_workspace(operator, workspace.id)
+      assert Workspace.active?(active)
+    end
+
+    test "a member without the platform permission cannot", %{owner: owner, workspace: workspace} do
+      assert {:error, :forbidden} =
+               Workspaces.suspend_workspace(Scope.for_user(owner), workspace.id)
+    end
+
+    test "suspending a soft-deleted workspace is not found", %{
+      operator: operator,
+      owner: owner,
+      workspace: workspace
+    } do
+      {:ok, _} = Workspaces.soft_delete_workspace(workspace_scope(owner, workspace))
+      assert {:error, :not_found} = Workspaces.suspend_workspace(operator, workspace.id)
+    end
+  end
+
+  describe "purge_due_workspaces/0 (WS-10)" do
+    test "removes only soft-deletes past the retention window" do
+      owner = confirmed_user_fixture()
+      due = workspace_fixture(owner, %{slug: "due-co"})
+      recent = workspace_fixture(owner, %{slug: "recent-co"})
+
+      {:ok, _} = Workspaces.soft_delete_workspace(workspace_scope(owner, due))
+      {:ok, _} = Workspaces.soft_delete_workspace(workspace_scope(owner, recent))
+      backdate_deletion(due, 31)
+
+      assert {1, 0} = Workspaces.purge_due_workspaces()
+
+      repo = Dwarpal.Config.get(:repo)
+      assert Dwarpal.Tenant.system(fn -> repo.get(Workspace, due.id) end) == nil
+      assert Dwarpal.Tenant.system(fn -> repo.get(Workspace, recent.id) end)
+    end
+  end
+
+  defp backdate_deletion(workspace, days) do
+    repo = Dwarpal.Config.get(:repo)
+    at = DateTime.add(DateTime.utc_now(:second), -days * 86_400, :second)
+
+    Dwarpal.Tenant.system(fn ->
+      workspace |> Ecto.Changeset.change(deleted_at: at) |> repo.update!()
+    end)
+  end
 end

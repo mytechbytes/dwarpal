@@ -25,7 +25,7 @@ defmodule Dwarpal.Workspaces.Plugs do
   import Plug.Conn
 
   alias Dwarpal.{Auth, Scope, Workspaces}
-  alias Dwarpal.Workspaces.{NotFoundError, Resolver}
+  alias Dwarpal.Workspaces.{NotFoundError, Resolver, SuspendedError, Workspace}
 
   @doc """
   Requires a workspace permission, or raises `Dwarpal.ForbiddenError` (a 403).
@@ -103,6 +103,7 @@ defmodule Dwarpal.Workspaces.Plugs do
   defp load(conn, user, slug) do
     case Workspaces.load_scope(user, slug) do
       {:ok, %Scope{} = scope} ->
+        if Workspace.suspended?(scope.workspace), do: raise(SuspendedError)
         user = Workspaces.touch_last_used(user, scope.workspace)
         assign(conn, :current_scope, %{scope | user: user})
 

@@ -37,11 +37,20 @@ defmodule Dwarpal.Callbacks do
   """
   @callback delete_user_data(user :: struct()) :: :ok | {:error, term()}
 
+  @doc """
+  Delete the host app's own rows for `workspace` (WS-10). Runs inside the purge
+  transaction, before Dwarpal removes the workspace, so returning `{:error, _}`
+  or raising aborts the purge and keeps the workspace for the next run. Return
+  `:ok` when done (or when there is nothing to delete).
+  """
+  @callback delete_workspace_data(workspace :: struct()) :: :ok | {:error, term()}
+
   @optional_callbacks workspace_created: 1,
                       member_joined: 2,
                       member_removed: 2,
                       export_user_data: 1,
-                      delete_user_data: 1
+                      delete_user_data: 1,
+                      delete_workspace_data: 1
 
   @doc false
   def notify(event, args) when is_atom(event) and is_list(args) do
@@ -75,6 +84,25 @@ defmodule Dwarpal.Callbacks do
     if exported?(:delete_user_data, 1) do
       try do
         case Dwarpal.Config.get(:callbacks).delete_user_data(user) do
+          :ok -> :ok
+          {:error, reason} -> {:error, reason}
+          other -> {:error, {:unexpected_return, other}}
+        end
+      rescue
+        error -> {:error, error}
+      end
+    else
+      :ok
+    end
+  end
+
+  @doc false
+  # The host's own workspace deletion. `:ok` when there is no callback. A raised
+  # error becomes `{:error, _}` so the caller can abort the purge.
+  def delete_workspace_data(workspace) do
+    if exported?(:delete_workspace_data, 1) do
+      try do
+        case Dwarpal.Config.get(:callbacks).delete_workspace_data(workspace) do
           :ok -> :ok
           {:error, reason} -> {:error, reason}
           other -> {:error, {:unexpected_return, other}}

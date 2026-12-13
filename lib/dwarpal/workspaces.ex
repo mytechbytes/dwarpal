@@ -10,6 +10,7 @@ defmodule Dwarpal.Workspaces do
   """
 
   import Ecto.Query, warn: false
+  require Logger
 
   alias Dwarpal.{Accounts, Callbacks, Scope, Tenant}
   alias Dwarpal.Accounts.User
@@ -318,6 +319,7 @@ defmodule Dwarpal.Workspaces do
       from w in Workspace,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
+        where: is_nil(w.deleted_at),
         select: {w, m}
 
     query =
@@ -348,7 +350,7 @@ defmodule Dwarpal.Workspaces do
       from w in Workspace,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: w.slug == ^slug,
+        where: w.slug == ^slug and is_nil(w.deleted_at),
         select: {w, m}
 
     started = System.monotonic_time()
@@ -388,7 +390,7 @@ defmodule Dwarpal.Workspaces do
         on: w.id == r.workspace_id,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: r.slug == ^slug,
+        where: r.slug == ^slug and is_nil(w.deleted_at),
         select: w.slug
 
     case repo().one(query) do
@@ -426,7 +428,7 @@ defmodule Dwarpal.Workspaces do
       from w in Workspace,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: w.id == ^workspace_id,
+        where: w.id == ^workspace_id and is_nil(w.deleted_at),
         select: w.slug
 
     case sys(fn -> repo().one(query) end) do
@@ -489,6 +491,203 @@ defmodule Dwarpal.Workspaces do
   end
 
   def update_workspace(%Scope{}, _attrs), do: {:error, :forbidden}
+
+  ## Lifecycle (WS-10, CF-08)
+
+  @doc """
+  Soft-deletes the scope's workspace. The owner only: it needs the
+  `workspace:delete` permission, which the `owner` role holds by default. A
+  personal workspace cannot be deleted. The workspace is hidden at once (it
+  stops resolving) and purged after `workspace.deleted_retention_days`;
+  `restore_workspace/2` brings it back until then.
+  """
+  @spec soft_delete_workspace(Scope.t()) ::
+          {:ok, Workspace.t()} | {:error, :forbidden | :personal_workspace | :already_deleted}
+  def soft_delete_workspace(%Scope{workspace: %Workspace{} = workspace} = scope) do
+    cond do
+      not Scope.permitted?(scope, "workspace:delete") ->
+        {:error, :forbidden}
+
+      workspace.personal_user_id != nil ->
+        {:error, :personal_workspace}
+
+      not is_nil(workspace.deleted_at) ->
+        {:error, :already_deleted}
+
+      true ->
+        updated =
+          sys(fn -> workspace |> Ecto.Changeset.change(deleted_at: now()) |> repo().update!() end)
+
+        Dwarpal.Audit.log("workspace.deleted", workspace: updated, actor: scope.user)
+        {:ok, updated}
+    end
+  end
+
+  def soft_delete_workspace(%Scope{}), do: {:error, :forbidden}
+
+  @doc """
+  The user's soft-deleted workspaces that they own and that are still within
+  the retention window, newest deletion first. These are what `restore_workspace/2`
+  can bring back.
+  """
+  @spec list_deleted_workspaces(User.t()) :: [Workspace.t()]
+  def list_deleted_workspaces(%User{id: user_id}) do
+    cutoff = retention_cutoff()
+
+    sys(fn ->
+      repo().all(
+        from w in Workspace,
+          join: m in Membership,
+          on: m.workspace_id == w.id and m.user_id == ^user_id,
+          where:
+            not is_nil(w.deleted_at) and w.deleted_at > ^cutoff and
+              fragment("? = ANY(?)", ^@owner_role, m.roles),
+          order_by: [desc: w.deleted_at]
+      )
+    end)
+  end
+
+  @doc """
+  Restores a soft-deleted workspace the user owns, if it is still within the
+  retention window. Returns `{:error, :expired}` once the window has passed (the
+  workspace is then only waiting to be purged).
+  """
+  @spec restore_workspace(User.t(), Ecto.UUID.t()) ::
+          {:ok, Workspace.t()} | {:error, :not_found | :forbidden | :expired}
+  def restore_workspace(%User{} = user, workspace_id) do
+    with {:ok, id} <- cast_uuid(workspace_id),
+         %Workspace{deleted_at: deleted_at} = workspace when not is_nil(deleted_at) <-
+           sys(fn -> repo().get(Workspace, id) end),
+         :ok <- ensure_owner(user, workspace),
+         :ok <- ensure_within_retention(workspace) do
+      updated =
+        sys(fn -> workspace |> Ecto.Changeset.change(deleted_at: nil) |> repo().update!() end)
+
+      Dwarpal.Audit.log("workspace.restored", workspace: updated, actor: user)
+      {:ok, updated}
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Suspends a workspace. A platform operation: it needs the
+  `platform_workspaces:suspend` platform permission (the `platform_admin` role
+  holds it). A suspended workspace still exists, but access is refused with
+  `Dwarpal.Workspaces.SuspendedError` until `unsuspend_workspace/2`.
+  """
+  @spec suspend_workspace(Scope.t(), Ecto.UUID.t()) ::
+          {:ok, Workspace.t()} | {:error, :forbidden | :not_found}
+  def suspend_workspace(%Scope{} = scope, workspace_id),
+    do: set_status(scope, workspace_id, "suspended", "workspace.suspended")
+
+  @doc "Lifts a suspension (WS-10). Needs `platform_workspaces:suspend`."
+  @spec unsuspend_workspace(Scope.t(), Ecto.UUID.t()) ::
+          {:ok, Workspace.t()} | {:error, :forbidden | :not_found}
+  def unsuspend_workspace(%Scope{} = scope, workspace_id),
+    do: set_status(scope, workspace_id, "active", "workspace.unsuspended")
+
+  @doc """
+  Hard-deletes soft-deleted workspaces whose retention window has passed. Calls
+  `c:Dwarpal.Callbacks.delete_workspace_data/1` first, then removes the
+  workspace (its memberships, invitations and other workspace rows cascade). The
+  host schedules this; there is no built-in scheduler. Each workspace is purged
+  in its own transaction, so one host failure does not stop the rest. Returns
+  `{purged, failed}`.
+  """
+  @spec purge_due_workspaces() :: {non_neg_integer(), non_neg_integer()}
+  def purge_due_workspaces do
+    cutoff = retention_cutoff()
+
+    due =
+      sys(fn ->
+        repo().all(
+          from w in Workspace, where: not is_nil(w.deleted_at) and w.deleted_at <= ^cutoff
+        )
+      end)
+
+    Enum.reduce(due, {0, 0}, fn workspace, {purged, failed} ->
+      case purge_workspace(workspace) do
+        :ok -> {purged + 1, failed}
+        {:error, _} -> {purged, failed + 1}
+      end
+    end)
+  end
+
+  defp set_status(%Scope{} = scope, workspace_id, status, action) do
+    with :ok <- ensure_platform(scope, "platform_workspaces:suspend"),
+         {:ok, id} <- cast_uuid(workspace_id),
+         %Workspace{deleted_at: nil} = workspace <- sys(fn -> repo().get(Workspace, id) end) do
+      updated =
+        sys(fn -> workspace |> Ecto.Changeset.change(status: status) |> repo().update!() end)
+
+      Dwarpal.Audit.log(action, workspace: updated, actor: scope.user)
+      {:ok, updated}
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp purge_workspace(workspace) do
+    result =
+      Tenant.system(fn ->
+        repo().transaction(fn ->
+          case Callbacks.delete_workspace_data(workspace) do
+            :ok -> repo().delete!(workspace)
+            {:error, reason} -> repo().rollback(reason)
+          end
+        end)
+      end)
+
+    case result do
+      {:ok, _deleted} ->
+        # The workspace row is gone now, so record its id in metadata rather
+        # than as the (foreign-keyed) workspace.
+        Dwarpal.Audit.log("workspace.purged", metadata: %{workspace_id: workspace.id})
+        :ok
+
+      {:error, reason} ->
+        Logger.error("Dwarpal: could not purge workspace #{workspace.id}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp ensure_platform(scope, permission),
+    do: if(Scope.platform_permitted?(scope, permission), do: :ok, else: {:error, :forbidden})
+
+  defp ensure_owner(%User{id: user_id}, %Workspace{id: workspace_id}) do
+    owner? =
+      sys(fn ->
+        repo().exists?(
+          from m in Membership,
+            where:
+              m.workspace_id == ^workspace_id and m.user_id == ^user_id and
+                fragment("? = ANY(?)", ^@owner_role, m.roles)
+        )
+      end)
+
+    if owner?, do: :ok, else: {:error, :forbidden}
+  end
+
+  defp ensure_within_retention(%Workspace{deleted_at: at}) do
+    if DateTime.compare(at, retention_cutoff()) == :gt, do: :ok, else: {:error, :expired}
+  end
+
+  defp retention_cutoff do
+    days = Dwarpal.Settings.get("workspace.deleted_retention_days")
+    DateTime.add(DateTime.utc_now(:second), -days * 86_400, :second)
+  end
+
+  defp cast_uuid(id) do
+    case Ecto.UUID.cast(id) do
+      {:ok, id} -> {:ok, id}
+      :error -> {:error, :not_found}
+    end
+  end
+
+  defp now, do: DateTime.utc_now(:second)
 
   defp update_settings(workspace, changeset) do
     old_slug = workspace.slug

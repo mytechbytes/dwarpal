@@ -8,6 +8,22 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Workspace lifecycle: suspend, delete, restore, purge (WS-10).** A workspace
+  now has a `status` and a soft-delete timestamp. The owner (the new
+  `workspace:delete` permission, held by the `owner` role) soft-deletes their
+  workspace with `Dwarpal.Workspaces.soft_delete_workspace/1`: it is hidden at
+  once (it stops resolving and leaves `list_workspaces/1`) and can be listed and
+  restored — `list_deleted_workspaces/1`, `restore_workspace/2` — until
+  `workspace.deleted_retention_days` (a runtime setting, 30 by default) have
+  passed. `suspend_workspace/2` and `unsuspend_workspace/2` are platform
+  operations (the `platform_workspaces:suspend` platform permission); a
+  suspended workspace is refused with `Dwarpal.Workspaces.SuspendedError` (403).
+  `purge_due_workspaces/0` hard-deletes expired soft-deletes, running the new
+  `c:Dwarpal.Callbacks.delete_workspace_data/1` callback first so the host can
+  remove its own rows. The generated UI adds a "Delete workspace" action to
+  workspace settings and a "Recently deleted" area with restore to the picker. A
+  new migration, `workspace_lifecycle`, adds the `status` and `deleted_at`
+  columns.
 - **Bulk invite from CSV (IN-03).** `Dwarpal.Invitations.bulk_invite/3` invites
   many people from a CSV (one per line, email then roles), skipping a header and
   blank lines. It returns a per-row report in file order — `{:ok, invitation}`
@@ -24,6 +40,15 @@ is under **Upgrade notes**.
   owner left, so the last-owner rule (RP-07) is never tripped. The generated
   members screen gains a "Make owner" action, shown to owners on other members.
   No migration.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` to copy the new `workspace_lifecycle`
+  migration, then `mix ecto.migrate`. It adds a `status` column (default
+  `"active"`) and a nullable `deleted_at` to `dwarpal_workspaces`; existing rows
+  become active workspaces. Schedule `Dwarpal.Workspaces.purge_due_workspaces/0`
+  (e.g. a daily job) to remove soft-deleted workspaces after their retention
+  period — nothing runs it automatically.
 
 ## 0.4.0 (2026-12-13)
 

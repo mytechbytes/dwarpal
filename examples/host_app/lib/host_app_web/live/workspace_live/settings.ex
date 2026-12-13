@@ -30,6 +30,25 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
           {gettext("Save settings")}
         </.button>
       </.form>
+
+      <.can scope={@current_scope} permission="workspace:delete">
+        <section id="danger_zone" class="mt-10 rounded-box border border-error/40 p-4">
+          <h2 class="font-semibold text-error">{gettext("Delete workspace")}</h2>
+          <p class="mt-1 text-sm text-base-content/70">
+            {gettext(
+              "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
+            )}
+          </p>
+          <button
+            id="delete_workspace"
+            phx-click="delete"
+            data-confirm={gettext("Delete %{name}?", name: @current_scope.workspace.name)}
+            class="btn btn-sm btn-error mt-3"
+          >
+            {gettext("Delete workspace")}
+          </button>
+        </section>
+      </.can>
     </Layouts.app>
     """
   end
@@ -65,6 +84,22 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
 
       {:error, changeset} ->
         {:noreply, assign_form(socket, changeset)}
+    end
+  end
+
+  def handle_event("delete", _params, socket) do
+    case Workspaces.soft_delete_workspace(socket.assigns.current_scope) do
+      {:ok, _workspace} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Workspace deleted. You can restore it from your list."))
+         |> push_navigate(to: ~p"/workspaces")}
+
+      {:error, :personal_workspace} ->
+        {:noreply, put_flash(socket, :error, gettext("A personal workspace cannot be deleted."))}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, gettext("You cannot delete this workspace."))}
     end
   end
 

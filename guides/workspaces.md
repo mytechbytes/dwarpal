@@ -82,6 +82,39 @@ React to events with `config :dwarpal, callbacks: MyApp.DwarpalCallbacks`
 (`Dwarpal.Callbacks`): workspace created, member joined, member removed. A
 callback that raises is logged and does not undo the change.
 
+## Lifecycle: suspend, delete, restore, purge
+
+A workspace has a `status` (`"active"` or `"suspended"`) and a soft-delete
+timestamp.
+
+```elixir
+# The owner (the `workspace:delete` permission) soft-deletes their workspace.
+{:ok, _} = Dwarpal.Workspaces.soft_delete_workspace(scope)
+
+# It is hidden at once: it stops resolving and leaves list_workspaces/1. The
+# owner can still see and restore it within the retention window.
+Dwarpal.Workspaces.list_deleted_workspaces(user)
+{:ok, _} = Dwarpal.Workspaces.restore_workspace(user, workspace_id)
+
+# Suspend/unsuspend is a platform operation (the `platform_workspaces:suspend`
+# platform permission). A suspended workspace still exists, but every request
+# for it is refused with Dwarpal.Workspaces.SuspendedError (a 403).
+{:ok, _} = Dwarpal.Workspaces.suspend_workspace(platform_scope, workspace_id)
+{:ok, _} = Dwarpal.Workspaces.unsuspend_workspace(platform_scope, workspace_id)
+```
+
+A soft-deleted workspace is removed for good once
+`workspace.deleted_retention_days` (default 30, a runtime setting) have passed.
+Schedule the purge yourself — there is no built-in scheduler:
+
+```elixir
+{purged, failed} = Dwarpal.Workspaces.purge_due_workspaces()
+```
+
+Purge runs the `delete_workspace_data/1` callback first, inside the same
+transaction, so you can remove your own workspace-scoped rows; returning
+`{:error, _}` or raising keeps the workspace for the next run.
+
 ## Keeping tenant data apart
 
 There are two layers, and you should use both.

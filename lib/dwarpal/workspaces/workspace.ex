@@ -30,12 +30,27 @@ defmodule Dwarpal.Workspaces.Workspace do
     field :logo_url, :string
     field :locale, :string
     field :time_zone, :string
+    # Lifecycle (WS-10): "active" or "suspended"; `deleted_at` marks a
+    # soft-delete that a purge job later removes.
+    field :status, :string, default: "active"
+    field :deleted_at, :utc_datetime
     belongs_to :personal_user, User, type: :binary_id
 
     has_many :memberships, Dwarpal.Workspaces.Membership
 
     timestamps(type: :utc_datetime)
   end
+
+  @doc "True when the workspace is neither suspended nor soft-deleted."
+  def active?(%__MODULE__{status: status, deleted_at: deleted_at}),
+    do: status == "active" and is_nil(deleted_at)
+
+  @doc "True when the workspace is suspended (and not deleted)."
+  def suspended?(%__MODULE__{status: status, deleted_at: nil}), do: status == "suspended"
+  def suspended?(%__MODULE__{}), do: false
+
+  @doc "True when the workspace is soft-deleted."
+  def deleted?(%__MODULE__{deleted_at: deleted_at}), do: not is_nil(deleted_at)
 
   @doc "Words that cannot be a slug."
   def reserved_slugs do

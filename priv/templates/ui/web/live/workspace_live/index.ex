@@ -42,17 +42,64 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Index do
           </.link>
         </li>
       </ul>
+
+      <section :if={@deleted != []} id="deleted_workspaces" class="mt-10">
+        <.header>
+          {gettext("Recently deleted")}
+          <:subtitle>{gettext("Restore a workspace before it is permanently removed.")}</:subtitle>
+        </.header>
+
+        <ul class="space-y-2">
+          <li
+            :for={workspace <- @deleted}
+            id={"deleted_workspace_#{workspace.slug}"}
+            class="flex items-center justify-between rounded-box border border-base-300 p-4"
+          >
+            <span class="font-semibold text-base-content/70">{workspace.name}</span>
+            <button
+              phx-click="restore"
+              phx-value-id={workspace.id}
+              class="btn btn-sm btn-soft"
+            >
+              {gettext("Restore")}
+            </button>
+          </li>
+        </ul>
+      </section>
     </Layouts.app>
     """
   end
 
   def mount(_params, _session, socket) do
+    {:ok, load(socket)}
+  end
+
+  def handle_event("restore", %{"id" => id}, socket) do
+    case Workspaces.restore_workspace(socket.assigns.current_scope.user, id) do
+      {:ok, workspace} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("%{name} restored.", name: workspace.name))
+         |> load()}
+
+      {:error, :expired} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("That workspace can no longer be restored."))
+         |> load()}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, gettext("That workspace could not be restored."))}
+    end
+  end
+
+  defp load(socket) do
     user = socket.assigns.current_scope.user
 
-    {:ok,
-     assign(socket,
-       workspaces: Workspaces.list_workspaces(user),
-       last_workspace_id: user.last_workspace_id
-     )}
+    assign(socket,
+      workspaces: Workspaces.list_workspaces(user),
+      deleted: Workspaces.list_deleted_workspaces(user),
+      last_workspace_id: user.last_workspace_id
+    )
   end
 end

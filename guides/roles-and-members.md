@@ -6,7 +6,9 @@ A permission is a string shaped `resource:action`, such as `"invoice:create"`.
 A role is a name that stands for a set of permissions. You define both in
 config; there are no permissions inside Dwarpal's code other than the few it
 checks for its own screens (`members:manage`, `apps:manage`, `settings:edit`,
-`audit:read`).
+`audit:read`, and `workspace:delete` for soft-deleting a workspace). Because the
+`owner` role is `:all`, it holds `workspace:delete` without listing it; grant it
+to another role to let non-owners delete a workspace.
 
 ```elixir
 config :dwarpal,

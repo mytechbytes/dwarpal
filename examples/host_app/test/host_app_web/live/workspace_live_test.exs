@@ -255,5 +255,63 @@ defmodule HostAppWeb.WorkspaceLiveTest do
 
       assert_error_sent 404, fn -> get(log_in_user(build_conn(), member), ~p"/w/team-co") end
     end
+
+    test "settings: the owner deletes the workspace (WS-10)", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      assert has_element?(lv, "#delete_workspace")
+
+      lv |> element("#delete_workspace") |> render_click()
+
+      {path, flash} = assert_redirect(lv)
+      assert path == ~p"/workspaces"
+      assert flash["info"] =~ "deleted"
+
+      # It is hidden and no longer resolves.
+      assert :error = Workspaces.load_scope(owner, workspace.slug)
+      assert_error_sent 404, fn -> get(conn, ~p"/w/team-co") end
+    end
+
+    test "settings: an admin cannot delete (no button, no permission)", %{workspace: workspace} do
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      conn = log_in_user(build_conn(), admin)
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      refute has_element?(lv, "#delete_workspace")
+
+      scope = workspace_scope(admin, workspace)
+      assert {:error, :forbidden} = Workspaces.soft_delete_workspace(scope)
+    end
+
+    test "a suspended workspace is refused with a 403 (WS-10)", %{conn: conn, workspace: workspace} do
+      {:ok, operator} = Dwarpal.Platform.grant(confirmed_user_fixture(), "platform_admin")
+      {:ok, _} = Workspaces.suspend_workspace(Dwarpal.Scope.for_user(operator), workspace.id)
+
+      assert_error_sent 403, fn -> get(conn, ~p"/w/team-co") end
+      assert_error_sent 403, fn -> get(conn, ~p"/w/team-co/settings") end
+    end
+  end
+
+  describe "picker: restore (WS-10)" do
+    test "the owner restores a soft-deleted workspace", %{conn: conn} do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "gone-co", name: "Gone Co"})
+      {:ok, _} = Workspaces.soft_delete_workspace(workspace_scope(owner, workspace))
+      conn = log_in_user(conn, owner)
+
+      {:ok, lv, _} = live(conn, ~p"/workspaces")
+      refute has_element?(lv, "#workspace_gone-co")
+      assert has_element?(lv, "#deleted_workspace_gone-co")
+
+      lv |> element("#deleted_workspace_gone-co button") |> render_click()
+
+      refute has_element?(lv, "#deleted_workspace_gone-co")
+      assert has_element?(lv, "#workspace_gone-co")
+      assert {:ok, _} = Workspaces.load_scope(owner, "gone-co")
+    end
   end
 end

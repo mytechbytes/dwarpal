@@ -219,6 +219,9 @@ defmodule Dwarpal.Auth.LiveHooks do
   defp load_workspace(socket, user, slug) do
     case Workspaces.load_scope(user, slug) do
       {:ok, %Scope{} = scope} ->
+        if Dwarpal.Workspaces.Workspace.suspended?(scope.workspace),
+          do: raise(Dwarpal.Workspaces.SuspendedError)
+
         user = Workspaces.touch_last_used(user, scope.workspace)
         {:cont, socket |> assign(:current_scope, %{scope | user: user}) |> watch_membership()}
 

@@ -87,6 +87,10 @@ defmodule Dwarpal.Settings do
       type: :pos_integer,
       config: [:invitations, :max_bulk_rows]
     },
+    "workspace.deleted_retention_days" => %{
+      type: :pos_integer,
+      config: [:workspace, :deleted_retention_days]
+    },
     "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
     "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},
     "account.deletion_grace_days" => %{
