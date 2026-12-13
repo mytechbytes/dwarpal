@@ -2,6 +2,8 @@ defmodule Dwarpal.SettingsTest do
   # Not async: the settings cache and the config are global.
   use Dwarpal.DataCase, async: false
 
+  import Dwarpal.TestHelpers
+
   alias Dwarpal.Settings
   alias Dwarpal.Settings.Setting
 
@@ -157,6 +159,84 @@ defmodule Dwarpal.SettingsTest do
     test "ignores an unrelated message" do
       send(Dwarpal.Settings.Cache, :something_unrelated)
       assert %{} = :sys.get_state(Dwarpal.Settings.Cache)
+    end
+  end
+
+  describe "per-workspace overrides (CF-10)" do
+    setup do
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "cf10-co"})
+      %{owner: owner, workspace: workspace, scope: workspace_scope(owner, workspace)}
+    end
+
+    test "only invitations.max_bulk_rows is workspace-overridable" do
+      assert Settings.workspace_keys() == ["invitations.max_bulk_rows"]
+      assert Settings.workspace_overridable?("invitations.max_bulk_rows")
+      refute Settings.workspace_overridable?("audit.store_ip")
+    end
+
+    test "get/2 falls back to the global value until the workspace overrides it", %{
+      scope: scope
+    } do
+      global = Settings.get("invitations.max_bulk_rows")
+      assert Settings.get("invitations.max_bulk_rows", scope) == global
+
+      assert {:ok, 500} = Settings.put(scope, "invitations.max_bulk_rows", 500)
+      assert Settings.get("invitations.max_bulk_rows", scope) == 500
+      # The global value is untouched.
+      assert Settings.get("invitations.max_bulk_rows") == global
+    end
+
+    test "delete/2 reverts to the global value", %{scope: scope} do
+      global = Settings.get("invitations.max_bulk_rows")
+      {:ok, _} = Settings.put(scope, "invitations.max_bulk_rows", 7)
+      assert {:ok, ^global} = Settings.delete(scope, "invitations.max_bulk_rows")
+      assert Settings.get("invitations.max_bulk_rows", scope) == global
+    end
+
+    test "one workspace's override does not leak to another", %{scope: scope} do
+      other_owner = confirmed_user_fixture()
+      other = workspace_fixture(other_owner, %{slug: "cf10-other"})
+      other_scope = workspace_scope(other_owner, other)
+
+      {:ok, _} = Settings.put(scope, "invitations.max_bulk_rows", 999)
+
+      assert Settings.get("invitations.max_bulk_rows", other_scope) ==
+               Settings.get("invitations.max_bulk_rows")
+    end
+
+    test "refuses a non-overridable key, an unknown key and a bad value", %{scope: scope} do
+      assert {:error, :not_overridable} = Settings.put(scope, "audit.store_ip", true)
+      assert {:error, {:unknown_key, "nope"}} = Settings.put(scope, "nope", 1)
+
+      assert {:error, {:invalid_value, _, _}} =
+               Settings.put(scope, "invitations.max_bulk_rows", 0)
+    end
+
+    test "needs settings:edit", %{workspace: workspace} do
+      viewer = confirmed_user_fixture()
+      membership_fixture(workspace, viewer, ["viewer"])
+      scope = workspace_scope(viewer, workspace)
+
+      assert {:error, :forbidden} = Settings.put(scope, "invitations.max_bulk_rows", 10)
+      assert {:error, :forbidden} = Settings.delete(scope, "invitations.max_bulk_rows")
+    end
+
+    test "describe/1 reports the effective value and whether it is overridden", %{scope: scope} do
+      global = Settings.get("invitations.max_bulk_rows")
+
+      assert [%{key: "invitations.max_bulk_rows", value: ^global, overridden?: false}] =
+               Settings.describe(scope)
+
+      {:ok, _} = Settings.put(scope, "invitations.max_bulk_rows", 42)
+
+      assert [%{value: 42, default: ^global, overridden?: true}] = Settings.describe(scope)
+    end
+
+    test "get/2 with a workspaceless scope reads the global value" do
+      user = confirmed_user_fixture()
+      global = Settings.get("invitations.max_bulk_rows")
+      assert Settings.get("invitations.max_bulk_rows", %Dwarpal.Scope{user: user}) == global
     end
   end
 end

@@ -149,6 +149,30 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       assert conn |> get("/w/team-co/settings") |> redirected_to(301) == "/w/renamed-co/settings"
     end
 
+    test "settings: a workspace can override and reset a setting (CF-10)", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      scope = workspace_scope(owner, workspace)
+      global = Dwarpal.Settings.get("invitations.max_bulk_rows")
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      assert has_element?(lv, "#override_invitations-max_bulk_rows")
+
+      lv
+      |> form("#override_invitations-max_bulk_rows form", value: "250")
+      |> render_submit()
+
+      assert Dwarpal.Settings.get("invitations.max_bulk_rows", scope) == 250
+
+      lv
+      |> element("#override_invitations-max_bulk_rows button", "Use default")
+      |> render_click()
+
+      assert Dwarpal.Settings.get("invitations.max_bulk_rows", scope) == global
+    end
+
     test "settings: saving changes the name and logo", %{conn: conn, workspace: workspace} do
       {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
 

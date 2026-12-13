@@ -35,12 +35,30 @@ defmodule Dwarpal.Settings do
   `pubsub` configured) broadcast so every node drops its cached copy and the
   change takes effect at once. Reads are served from an ETS cache, so they cost
   no query on the hot path.
+
+  ## Per-workspace overrides (CF-10)
+
+  A key marked `workspace?: true` in the registry can also be overridden for a
+  single workspace, which an admin with `settings:edit` changes from the
+  workspace's own settings screen. The read then resolves
+
+      workspace override → global override → config default
+
+  so a workspace keeps the global value until it sets its own, and reverts to it
+  when the override is cleared. These rows live in a separate, RLS-protected
+  `dwarpal_workspace_settings` table and never exist in an identity-only
+  (`:none`) app, which has no workspaces.
+
+      Dwarpal.Settings.get("invitations.max_bulk_rows", scope)  # workspace-aware
+      Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 500)
+      Dwarpal.Settings.delete(scope, "invitations.max_bulk_rows")  # back to global
   """
 
   import Ecto.Query, warn: false
 
-  alias Dwarpal.Settings.Setting
-  alias Dwarpal.Tenant
+  alias Dwarpal.{Members, Query, Scope, Tenant}
+  alias Dwarpal.Settings.{Setting, WorkspaceSetting}
+  alias Dwarpal.Workspaces.Workspace
 
   @table __MODULE__
   @loaded :__loaded__
@@ -85,7 +103,8 @@ defmodule Dwarpal.Settings do
     },
     "invitations.max_bulk_rows" => %{
       type: :pos_integer,
-      config: [:invitations, :max_bulk_rows]
+      config: [:invitations, :max_bulk_rows],
+      workspace?: true
     },
     "workspace.deleted_retention_days" => %{
       type: :pos_integer,
@@ -131,6 +150,20 @@ defmodule Dwarpal.Settings do
     end
   end
 
+  @doc "The keys a workspace may override (`workspace?: true`), sorted."
+  @spec workspace_keys() :: [String.t()]
+  def workspace_keys do
+    @registry
+    |> Enum.filter(fn {_key, entry} -> entry[:workspace?] end)
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.sort()
+  end
+
+  @doc "Whether `key` may be overridden per workspace."
+  @spec workspace_overridable?(String.t()) :: boolean()
+  def workspace_overridable?(key) when is_binary(key),
+    do: match?(%{workspace?: true}, Map.get(@registry, key, %{}))
+
   @doc """
   The effective value of `key`: the database override if one is set, otherwise
   the config default. Raises for an unknown key.
@@ -142,6 +175,28 @@ defmodule Dwarpal.Settings do
     case fetch_override(key) do
       {:ok, value} -> value
       :error -> Dwarpal.Config.get(entry.config)
+    end
+  end
+
+  @doc """
+  Like `get/1`, but a value `scope`'s workspace has overridden wins over the
+  global value. Only a workspace-overridable key can differ per workspace; any
+  other key, and a scope with no workspace, reads exactly as `get/1`.
+  """
+  @spec get(String.t(), Scope.t() | Workspace.t() | nil) :: term()
+  def get(key, %Scope{workspace: workspace}), do: get(key, workspace)
+  def get(key, nil) when is_binary(key), do: get(key)
+
+  def get(key, %Workspace{id: workspace_id}) when is_binary(key) do
+    _entry = fetch_entry!(key)
+
+    if workspace_overridable?(key) do
+      case fetch_workspace_override(workspace_id, key) do
+        {:ok, value} -> value
+        :error -> get(key)
+      end
+    else
+      get(key)
     end
   end
 
@@ -227,6 +282,98 @@ defmodule Dwarpal.Settings do
   def reset do
     if cache_available?(), do: :ets.delete_all_objects(@table)
     :ok
+  end
+
+  # --- per-workspace overrides (CF-10) ---
+
+  @doc """
+  Overrides a workspace-overridable `key` for `scope`'s workspace. Needs
+  `settings:edit`. Validates the value against the key's type. Returns
+  `{:ok, value}` or `{:error, reason}` — `:forbidden`, `{:unknown_key, key}`,
+  `:not_overridable` or `{:invalid_value, key, value}`.
+  """
+  @spec put(Scope.t(), String.t(), term()) :: {:ok, term()} | {:error, term()}
+  def put(%Scope{} = scope, key, value) when is_binary(key) do
+    with :ok <- Members.check_permission(scope, "settings:edit"),
+         :ok <- ensure_overridable(key),
+         {:ok, _entry} <- validate(key, value) do
+      workspace_id = Query.workspace_id!(scope)
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      Tenant.system(fn ->
+        repo().insert!(
+          %WorkspaceSetting{
+            workspace_id: workspace_id,
+            key: key,
+            value: %{"v" => value},
+            inserted_at: now,
+            updated_at: now
+          },
+          on_conflict: {:replace, [:value, :updated_at]},
+          conflict_target: [:workspace_id, :key]
+        )
+      end)
+
+      {:ok, value}
+    end
+  end
+
+  @doc """
+  Clears a workspace's override for `key`, so it falls back to the global value.
+  Needs `settings:edit`. Returns `{:ok, global_value}`.
+  """
+  @spec delete(Scope.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  def delete(%Scope{} = scope, key) when is_binary(key) do
+    with :ok <- Members.check_permission(scope, "settings:edit"),
+         :ok <- ensure_overridable(key) do
+      workspace_id = Query.workspace_id!(scope)
+
+      Tenant.system(fn ->
+        repo().delete_all(
+          from s in WorkspaceSetting, where: s.workspace_id == ^workspace_id and s.key == ^key
+        )
+      end)
+
+      {:ok, get(key)}
+    end
+  end
+
+  @doc """
+  Describes every workspace-overridable key for `scope`'s workspace: its
+  effective `value`, the inherited global `default`, and whether this workspace
+  has set its own override. For the workspace settings screen.
+  """
+  @spec describe(Scope.t()) :: [
+          %{key: String.t(), value: term(), default: term(), overridden?: boolean()}
+        ]
+  def describe(%Scope{workspace: workspace}) do
+    Enum.map(workspace_keys(), fn key ->
+      global = get(key)
+
+      case workspace && fetch_workspace_override(workspace.id, key) do
+        {:ok, value} -> %{key: key, value: value, default: global, overridden?: true}
+        _ -> %{key: key, value: global, default: global, overridden?: false}
+      end
+    end)
+  end
+
+  defp ensure_overridable(key) do
+    cond do
+      not known?(key) -> {:error, {:unknown_key, key}}
+      not workspace_overridable?(key) -> {:error, :not_overridable}
+      true -> :ok
+    end
+  end
+
+  # Read in the system context, filtered by workspace_id — the table is RLS
+  # (system-bypass), and the read happens off the hot path (infrequent writes).
+  defp fetch_workspace_override(workspace_id, key) do
+    case Tenant.system(fn ->
+           repo().get_by(WorkspaceSetting, workspace_id: workspace_id, key: key)
+         end) do
+      %WorkspaceSetting{value: %{"v" => value}} -> {:ok, value}
+      nil -> :error
+    end
   end
 
   # --- validation ---

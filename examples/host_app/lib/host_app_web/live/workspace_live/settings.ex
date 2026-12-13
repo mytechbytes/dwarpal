@@ -5,7 +5,7 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
   # the user's role changes.
   on_mount {Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}}
 
-  alias Dwarpal.Workspaces
+  alias Dwarpal.{Settings, Workspaces}
 
   def render(assigns) do
     ~H"""
@@ -30,6 +30,46 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
           {gettext("Save settings")}
         </.button>
       </.form>
+
+      <section :if={@workspace_settings != []} id="workspace_overrides" class="mt-10">
+        <h2 class="font-semibold">{gettext("Overrides for this workspace")}</h2>
+        <p class="mt-1 text-sm text-base-content/70">
+          {gettext("Each replaces the site default for this workspace only.")}
+        </p>
+
+        <div
+          :for={setting <- @workspace_settings}
+          id={"override_#{dom_id(setting.key)}"}
+          class="mt-4"
+        >
+          <form phx-submit="save_override" class="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="key" value={setting.key} />
+            <.input
+              name="value"
+              type="number"
+              label={setting.key}
+              value={to_string(setting.value)}
+            />
+            <.button class="btn btn-sm btn-primary">{gettext("Save")}</.button>
+            <button
+              :if={setting.overridden?}
+              type="button"
+              phx-click="reset_override"
+              phx-value-key={setting.key}
+              class="btn btn-sm btn-soft"
+            >
+              {gettext("Use default (%{default})", default: setting.default)}
+            </button>
+          </form>
+          <p class="mt-1 text-xs text-base-content/60">
+            <%= if setting.overridden? do %>
+              {gettext("Custom for this workspace.")}
+            <% else %>
+              {gettext("Using the site default.")}
+            <% end %>
+          </p>
+        </div>
+      </section>
 
       <.can scope={@current_scope} permission="workspace:delete">
         <section id="danger_zone" class="mt-10 rounded-box border border-error/40 p-4">
@@ -57,6 +97,7 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
     {:ok,
      socket
      |> assign(locales: locale_options())
+     |> assign(workspace_settings: Settings.describe(socket.assigns.current_scope))
      |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
   end
 
@@ -102,6 +143,37 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
         {:noreply, put_flash(socket, :error, gettext("You cannot delete this workspace."))}
     end
   end
+
+  def handle_event("save_override", %{"key" => key, "value" => value}, socket) do
+    with {n, ""} <- Integer.parse(String.trim(value)),
+         {:ok, _} <- Settings.put(socket.assigns.current_scope, key, n) do
+      {:noreply, socket |> put_flash(:info, gettext("Override saved.")) |> refresh_overrides()}
+    else
+      {:error, :forbidden} ->
+        {:noreply, put_flash(socket, :error, gettext("You cannot change these settings."))}
+
+      _ ->
+        {:noreply, put_flash(socket, :error, gettext("Enter a whole number greater than zero."))}
+    end
+  end
+
+  def handle_event("reset_override", %{"key" => key}, socket) do
+    case Settings.delete(socket.assigns.current_scope, key) do
+      {:ok, _} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Reverted to the site default."))
+         |> refresh_overrides()}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Could not reset that setting."))}
+    end
+  end
+
+  defp refresh_overrides(socket),
+    do: assign(socket, workspace_settings: Settings.describe(socket.assigns.current_scope))
+
+  defp dom_id(key), do: String.replace(key, ".", "-")
 
   # How each language is named in its own language.
   @locale_names %{"en" => "English", "hi" => "हिन्दी"}

@@ -8,6 +8,19 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Per-workspace settings (CF-10).** A runtime setting marked
+  `workspace?: true` can now be overridden for a single workspace.
+  `Dwarpal.Settings.get/2` resolves **workspace override → global override →
+  config default**, so a workspace keeps the global value until it sets its own
+  and reverts when it is cleared. `Dwarpal.Settings.put/3` and `delete/2` are
+  permission-gated (`settings:edit`) workspace actions; `describe/1` lists each
+  overridable key with its effective value, inherited default and whether it is
+  overridden. Overrides live in a separate, RLS-protected
+  `dwarpal_workspace_settings` table that never exists in an identity-only
+  (`:none`) app. In this first cut only `invitations.max_bulk_rows` is
+  workspace-overridable (`workspace_keys/0`), and the generated workspace
+  settings screen surfaces it. A new migration, `workspace_settings`, adds the
+  table.
 - **Join by email domain (IN-04).** A workspace can admit people by their email
   domain instead of inviting each one. With `Dwarpal.Workspaces.Domains` it
   claims a domain, verifies control with a DNS TXT record
@@ -76,15 +89,18 @@ is under **Upgrade notes**.
 ### Upgrade notes
 
 - Run `mix dwarpal.gen.migrations` to copy the new `workspace_lifecycle`,
-  `workspace_plans` and `workspace_domains` migrations, then `mix ecto.migrate`.
+  `workspace_plans`, `workspace_domains` and `workspace_settings` migrations,
+  then `mix ecto.migrate`.
   `workspace_lifecycle`
   adds a `status` column (default `"active"`) and a nullable `deleted_at` to
   `dwarpal_workspaces`; existing rows become active workspaces. `workspace_plans`
   adds the `dwarpal_workspace_plans` table; workspaces with no row are unlimited
   (or the `config :dwarpal, plans:` default). `workspace_domains` adds the
   `dwarpal_workspace_domains` table for join-by-domain, which stays off until you
-  set `domains.enabled`. All three are tenancy migrations, so an
-  identity-only (`:none`) app is unaffected. Schedule
+  set `domains.enabled`. `workspace_settings` adds the
+  `dwarpal_workspace_settings` table for per-workspace setting overrides. All
+  four are tenancy migrations, so an identity-only (`:none`) app is unaffected.
+  Schedule
   `Dwarpal.Workspaces.purge_due_workspaces/0` (e.g. a daily job) to remove
   soft-deleted workspaces after their retention period — nothing runs it
   automatically.

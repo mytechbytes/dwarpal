@@ -167,6 +167,7 @@ defmodule Dwarpal.MixProject do
         Settings: [
           Dwarpal.Settings,
           Dwarpal.Settings.Setting,
+          Dwarpal.Settings.WorkspaceSetting,
           Dwarpal.Settings.Cache
         ],
         "Screens and emails": [

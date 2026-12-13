@@ -254,6 +254,15 @@ defmodule Dwarpal.InvitationsTest do
       assert {:ok, []} = Invitations.list(scope)
     end
 
+    test "a workspace's own row cap (CF-10) applies", %{scope: scope} do
+      {:ok, _} = Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 1)
+
+      csv = "a@example.com,member\nb@example.com,member\n"
+
+      assert {:error, {:too_many_rows, 1}} = bulk(scope, csv)
+      assert {:ok, []} = Invitations.list(scope)
+    end
+
     test "a non-manager cannot bulk invite", %{workspace: workspace} do
       viewer = confirmed_user_fixture()
       membership_fixture(workspace, viewer, ["viewer"])

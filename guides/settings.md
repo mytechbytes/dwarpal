@@ -101,9 +101,38 @@ effect across the cluster without a deploy. With no `pubsub` set, a single node
 still updates at once; other nodes pick the change up when their cache next
 reloads.
 
+## Per-workspace overrides
+
+Some settings make sense to vary by workspace. A key marked
+`workspace?: true` in the registry can be overridden for one workspace, and the
+read then resolves
+
+    workspace override → global override → config default
+
+so a workspace keeps the global value until it sets its own, and reverts to it
+when the override is cleared. In the first cut only `invitations.max_bulk_rows`
+is workspace-overridable (`Dwarpal.Settings.workspace_keys/0` lists them).
+
+These are permission-gated user actions, not system writes: each needs
+`settings:edit`, takes a `Dwarpal.Scope`, and writes to a separate,
+RLS-protected `dwarpal_workspace_settings` table that never exists in an
+identity-only (`:none`) app.
+
+```elixir
+Dwarpal.Settings.get("invitations.max_bulk_rows", scope)   # workspace-aware read
+Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 500)
+Dwarpal.Settings.delete(scope, "invitations.max_bulk_rows")  # back to the global value
+Dwarpal.Settings.describe(scope)   # each overridable key: effective value, inherited default, overridden?
+```
+
+The generated workspace settings screen surfaces these for an admin. Reading a
+key without a scope — or for a workspace that has set no override — returns
+exactly what `get/1` would.
+
 ## Scope and secrets
 
-Settings are global: they apply to the whole app, which is what an app with
-`tenancy: :none` needs. Per-workspace overrides are a later addition. No secret
-is ever stored in `dwarpal_settings`, so the table needs no encryption; secrets
-stay in config.
+The global settings apply to the whole app, which is what an app with
+`tenancy: :none` needs; per-workspace overrides (above) layer on top in a
+workspace app. No secret is ever stored in `dwarpal_settings` or
+`dwarpal_workspace_settings`, so neither table needs encryption; secrets stay in
+config.

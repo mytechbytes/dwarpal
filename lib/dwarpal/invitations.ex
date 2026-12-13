@@ -119,7 +119,7 @@ defmodule Dwarpal.Invitations do
   def bulk_invite(%Scope{} = scope, csv, url_fun)
       when is_binary(csv) and is_function(url_fun, 1) do
     workspace_id = Query.workspace_id!(scope)
-    max = Dwarpal.Settings.get("invitations.max_bulk_rows")
+    max = Dwarpal.Settings.get("invitations.max_bulk_rows", scope)
     rows = parse_csv(csv)
 
     cond do
