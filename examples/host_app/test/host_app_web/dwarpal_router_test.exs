@@ -10,21 +10,21 @@ defmodule HostAppWeb.DwarpalRouterTest do
     import HostAppWeb.DwarpalRouter
 
     pipeline :browser do
-      plug :accepts, ["html"]
-      plug :fetch_session
-      plug :fetch_live_flash
-      plug :protect_from_forgery
-      plug :fetch_current_scope_for_user
-      plug Dwarpal.Locale
+      plug(:accepts, ["html"])
+      plug(:fetch_session)
+      plug(:fetch_live_flash)
+      plug(:protect_from_forgery)
+      plug(:fetch_current_scope_for_user)
+      plug(Dwarpal.Locale)
     end
 
     pipeline :api do
-      plug :accepts, ["json"]
+      plug(:accepts, ["json"])
     end
 
     pipeline :api_authenticated do
-      plug :fetch_api_token
-      plug :require_authenticated_api
+      plug(:fetch_api_token)
+      plug(:require_authenticated_api)
     end
 
     dwarpal_routes(:none)
@@ -37,21 +37,21 @@ defmodule HostAppWeb.DwarpalRouterTest do
     import HostAppWeb.DwarpalRouter
 
     pipeline :browser do
-      plug :accepts, ["html"]
-      plug :fetch_session
-      plug :fetch_live_flash
-      plug :protect_from_forgery
-      plug :fetch_current_scope_for_user
-      plug Dwarpal.Locale
+      plug(:accepts, ["html"])
+      plug(:fetch_session)
+      plug(:fetch_live_flash)
+      plug(:protect_from_forgery)
+      plug(:fetch_current_scope_for_user)
+      plug(Dwarpal.Locale)
     end
 
     pipeline :api do
-      plug :accepts, ["json"]
+      plug(:accepts, ["json"])
     end
 
     pipeline :api_authenticated do
-      plug :fetch_api_token
-      plug :require_authenticated_api
+      plug(:fetch_api_token)
+      plug(:require_authenticated_api)
     end
 
     dwarpal_routes(:personal)

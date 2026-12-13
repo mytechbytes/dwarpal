@@ -51,6 +51,6 @@ defmodule HostAppWeb.PersonalControllerTest do
 
   test "a user whose email is not verified has no workspace there", %{conn: conn} do
     conn = log_in_user(conn, user_fixture())
-    assert_error_sent 404, fn -> get(conn, ~p"/me") end
+    assert_error_sent(404, fn -> get(conn, ~p"/me") end)
   end
 end

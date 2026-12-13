@@ -94,9 +94,9 @@ defmodule HostAppWeb.AppsLiveTest do
       end
 
       {status, _headers, body} =
-        assert_error_sent 403, fn ->
+        assert_error_sent(403, fn ->
           conn |> log_in_user(owner) |> get(~p"/w/apps-host/invoices")
-        end
+        end)
 
       assert status == 403
       assert body =~ "Invoices is not enabled for this workspace"

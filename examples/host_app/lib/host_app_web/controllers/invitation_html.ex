@@ -1,7 +1,7 @@
 defmodule HostAppWeb.InvitationHTML do
   use HostAppWeb, :html
 
-  embed_templates "invitation_html/*"
+  embed_templates("invitation_html/*")
 
   defp closed_text(:expired),
     do: gettext("It has expired. Ask the person who invited you to send a new one.")

@@ -2,7 +2,7 @@ defmodule HostAppWeb.WorkspaceLive.Apps do
   use HostAppWeb, :live_view
 
   # Needs apps:manage; a user demoted while the page is open is sent away.
-  on_mount {Dwarpal.Auth.LiveHooks, {:require_permission, "apps:manage"}}
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "apps:manage"}})
 
   alias Dwarpal.{Apps, Workspaces}
 

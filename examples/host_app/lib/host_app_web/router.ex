@@ -6,37 +6,37 @@ defmodule HostAppWeb.Router do
   import HostAppWeb.DwarpalRouter
 
   pipeline :browser do
-    plug :accepts, ["html"]
-    plug :fetch_session
-    plug :fetch_live_flash
-    plug :put_root_layout, html: {HostAppWeb.Layouts, :root}
-    plug :protect_from_forgery
-    plug :put_secure_browser_headers
-    plug :fetch_current_scope_for_user
-    plug Dwarpal.Locale
+    plug(:accepts, ["html"])
+    plug(:fetch_session)
+    plug(:fetch_live_flash)
+    plug(:put_root_layout, html: {HostAppWeb.Layouts, :root})
+    plug(:protect_from_forgery)
+    plug(:put_secure_browser_headers)
+    plug(:fetch_current_scope_for_user)
+    plug(Dwarpal.Locale)
   end
 
   pipeline :api do
-    plug :accepts, ["json"]
+    plug(:accepts, ["json"])
   end
 
   # Bearer-authenticated API (AT-02, TK-01). A pipeline decides which
   # credentials it accepts by which plug it runs (AT-03): :browser reads the
   # session cookie, this one reads an Authorization: Bearer token.
   pipeline :api_authenticated do
-    plug :fetch_api_token
-    plug :require_authenticated_api
+    plug(:fetch_api_token)
+    plug(:require_authenticated_api)
   end
 
   # A workspace with nothing in the URL: the signed-in user's own.
   pipeline :personal_workspace do
-    plug :fetch_current_workspace, resolver: Dwarpal.Workspaces.Resolver.Personal
+    plug(:fetch_current_workspace, resolver: Dwarpal.Workspaces.Resolver.Personal)
   end
 
   scope "/", HostAppWeb do
-    pipe_through :browser
+    pipe_through(:browser)
 
-    get "/", PageController, :home
+    get("/", PageController, :home)
   end
 
   # Sign in, account, workspace, member and invitation screens.
@@ -45,7 +45,7 @@ defmodule HostAppWeb.Router do
   ## The apps of this host
 
   scope "/w/:slug", HostAppWeb do
-    pipe_through [:browser, :require_authenticated_user, :fetch_current_workspace]
+    pipe_through([:browser, :require_authenticated_user, :fetch_current_workspace])
 
     # Each app's routes are guarded by the app, so a workspace that has it
     # switched off gets a clear "not enabled" page.
@@ -57,7 +57,7 @@ defmodule HostAppWeb.Router do
         {Dwarpal.Auth.LiveHooks, {:require_permission, "invoice:read"}},
         {Dwarpal.Auth.LiveHooks, :set_locale}
       ] do
-      live "/invoices", InvoiceLive.Index, :index
+      live("/invoices", InvoiceLive.Index, :index)
     end
 
     live_session :reports_app,
@@ -68,16 +68,16 @@ defmodule HostAppWeb.Router do
         {Dwarpal.Auth.LiveHooks, {:require_permission, "report:read"}},
         {Dwarpal.Auth.LiveHooks, :set_locale}
       ] do
-      live "/reports", ReportLive.Index, :index
+      live("/reports", ReportLive.Index, :index)
     end
   end
 
   ## A personal workspace, found without a slug in the URL
 
   scope "/me", HostAppWeb do
-    pipe_through [:browser, :require_authenticated_user, :personal_workspace]
+    pipe_through([:browser, :require_authenticated_user, :personal_workspace])
 
-    get "/", PersonalController, :show
+    get("/", PersonalController, :show)
   end
 
   # Other scopes may use custom stacks.
@@ -95,10 +95,10 @@ defmodule HostAppWeb.Router do
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do
-      pipe_through :browser
+      pipe_through(:browser)
 
-      live_dashboard "/dashboard", metrics: HostAppWeb.Telemetry
-      forward "/mailbox", Plug.Swoosh.MailboxPreview
+      live_dashboard("/dashboard", metrics: HostAppWeb.Telemetry)
+      forward("/mailbox", Plug.Swoosh.MailboxPreview)
     end
   end
 end

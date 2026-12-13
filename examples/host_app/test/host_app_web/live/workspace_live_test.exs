@@ -133,7 +133,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       stranger_conn = log_in_user(build_conn(), confirmed_user_fixture())
 
       for slug <- [workspace.slug, "nothing-here"] do
-        assert_error_sent 404, fn -> get(stranger_conn, "/w/#{slug}") end
+        assert_error_sent(404, fn -> get(stranger_conn, "/w/#{slug}") end)
       end
     end
 
@@ -221,7 +221,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       {:ok, dash, _} = live(conn, ~p"/w/team-co")
       refute has_element?(dash, "#workspace_settings_link")
 
-      assert_error_sent 403, fn -> get(conn, ~p"/w/team-co/settings") end
+      assert_error_sent(403, fn -> get(conn, ~p"/w/team-co/settings") end)
     end
 
     test "settings: an admin has the link and the page", %{workspace: workspace} do
@@ -277,7 +277,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       assert path == "/"
       assert flash["error"] =~ "no longer a member"
 
-      assert_error_sent 404, fn -> get(log_in_user(build_conn(), member), ~p"/w/team-co") end
+      assert_error_sent(404, fn -> get(log_in_user(build_conn(), member), ~p"/w/team-co") end)
     end
 
     test "settings: the owner deletes the workspace (WS-10)", %{
@@ -296,7 +296,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
 
       # It is hidden and no longer resolves.
       assert :error = Workspaces.load_scope(owner, workspace.slug)
-      assert_error_sent 404, fn -> get(conn, ~p"/w/team-co") end
+      assert_error_sent(404, fn -> get(conn, ~p"/w/team-co") end)
     end
 
     test "settings: an admin cannot delete (no button, no permission)", %{workspace: workspace} do
@@ -318,8 +318,8 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       {:ok, operator} = Dwarpal.Platform.grant(confirmed_user_fixture(), "platform_admin")
       {:ok, _} = Workspaces.suspend_workspace(Dwarpal.Scope.for_user(operator), workspace.id)
 
-      assert_error_sent 403, fn -> get(conn, ~p"/w/team-co") end
-      assert_error_sent 403, fn -> get(conn, ~p"/w/team-co/settings") end
+      assert_error_sent(403, fn -> get(conn, ~p"/w/team-co") end)
+      assert_error_sent(403, fn -> get(conn, ~p"/w/team-co/settings") end)
     end
   end
 
