@@ -10,12 +10,39 @@ defmodule Dwarpal.Permissions do
 
   @type t :: MapSet.t(String.t()) | :all
 
+  # Permissions Dwarpal itself checks, so they belong in the catalog even if a
+  # config role happens not to list them. Kept in step with the schema's
+  # `@core_permissions` plus `settings:edit`.
+  @dwarpal_permissions ["members:manage", "apps:manage", "roles:manage", "settings:edit"]
+
   @doc """
   The permissions of a list of workspace role names: `:all` when any role is
   `:all`, otherwise a `MapSet` of permission strings.
+
+  `custom` is a workspace's custom roles as `%{name => [permission]}` (RP-08,
+  see `Dwarpal.Roles`); a name in it that is not a config role is resolved from
+  it. Config role names always win, but `Dwarpal.Roles` forbids a custom role
+  from taking a config name, so the two never overlap.
   """
-  @spec for_roles([String.t()]) :: t()
-  def for_roles(roles) when is_list(roles), do: resolve(roles, :roles)
+  @spec for_roles([String.t()], %{String.t() => [String.t()]}) :: t()
+  def for_roles(roles, custom \\ %{}) when is_list(roles) and is_map(custom),
+    do: resolve(roles, :roles, custom)
+
+  @doc """
+  Every permission string that exists — named in any config role, owned by any
+  app, or checked by Dwarpal itself. The set a custom role may draw from
+  (`Dwarpal.Roles` further limits it to what the author holds). Sorted.
+  """
+  @spec catalog() :: [String.t()]
+  def catalog do
+    from_roles =
+      Dwarpal.Config.get(:roles)
+      |> Enum.flat_map(fn {_name, perms} -> if perms == :all, do: [], else: perms end)
+
+    from_apps = Enum.flat_map(Dwarpal.Apps.registry(), & &1.permissions)
+
+    (@dwarpal_permissions ++ from_roles ++ from_apps) |> Enum.uniq() |> Enum.sort()
+  end
 
   @doc "Like `for_roles/1`, for platform roles (`config :dwarpal, :platform_roles`)."
   @spec for_platform_roles([String.t()]) :: t()
@@ -35,14 +62,25 @@ defmodule Dwarpal.Permissions do
   explains them: `[%{name: "owner", permissions: :all}, %{name: "viewer", permissions: ["invoice:read"]}]`.
   Permission lists are sorted.
   """
-  @spec describe() :: [%{name: String.t(), permissions: :all | [String.t()]}]
-  def describe do
-    for {name, permissions} <- Dwarpal.Config.get(:roles) do
-      %{
-        name: Atom.to_string(name),
-        permissions: if(permissions == :all, do: :all, else: Enum.sort(permissions))
-      }
-    end
+  @spec describe(%{String.t() => [String.t()]}) :: [
+          %{name: String.t(), permissions: :all | [String.t()], custom: boolean()}
+        ]
+  def describe(custom \\ %{}) do
+    config =
+      for {name, permissions} <- Dwarpal.Config.get(:roles) do
+        %{
+          name: Atom.to_string(name),
+          permissions: if(permissions == :all, do: :all, else: Enum.sort(permissions)),
+          custom: false
+        }
+      end
+
+    custom_rows =
+      for {name, permissions} <- Enum.sort_by(custom, &elem(&1, 0)) do
+        %{name: name, permissions: Enum.sort(permissions), custom: true}
+      end
+
+    config ++ custom_rows
   end
 
   @doc "The workspace role names defined in config."
@@ -55,11 +93,11 @@ defmodule Dwarpal.Permissions do
 
   defp names(key), do: Dwarpal.Config.get(key) |> Keyword.keys() |> Enum.map(&Atom.to_string/1)
 
-  defp resolve(roles, config_key) do
+  defp resolve(roles, config_key, custom \\ %{}) do
     table =
-      Map.new(Dwarpal.Config.get(config_key), fn {name, perms} ->
-        {Atom.to_string(name), perms}
-      end)
+      Dwarpal.Config.get(config_key)
+      |> Map.new(fn {name, perms} -> {Atom.to_string(name), perms} end)
+      |> Map.merge(custom)
 
     roles
     |> Enum.map(&Map.get(table, &1, []))

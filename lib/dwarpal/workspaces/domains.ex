@@ -224,7 +224,7 @@ defmodule Dwarpal.Workspaces.Domains do
         repo().transaction(fn ->
           workspace = repo().get(Workspace, record.workspace_id)
 
-          with {:ok, roles} <- Members.validate_roles([record.join_role]),
+          with {:ok, roles} <- Members.validate_roles(record.workspace_id, [record.join_role]),
                true <- not is_nil(workspace) and Workspace.active?(workspace),
                false <- already_member?(record.workspace_id, user.id),
                false <- open_invitation?(record.workspace_id, email),
@@ -313,7 +313,7 @@ defmodule Dwarpal.Workspaces.Domains do
   defp ensure_grantable_role(_scope, @owner_role), do: {:error, :owner_role}
 
   defp ensure_grantable_role(scope, role) do
-    case Members.validate_roles([role]) do
+    case Members.validate_roles(scope, [role]) do
       {:ok, _} -> Members.check_grant(scope, [role])
       {:error, _} -> {:error, :unknown_role}
     end

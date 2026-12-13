@@ -359,7 +359,8 @@ defmodule Dwarpal.Workspaces do
       sys(fn ->
         case repo().one(query) do
           {workspace, membership} ->
-            scope = Scope.for_membership(user, workspace, membership)
+            custom = Dwarpal.Roles.permission_table(workspace.id)
+            scope = Scope.for_membership(user, workspace, membership, custom)
             {:ok, %{scope | apps: Dwarpal.Apps.load_enabled(workspace.id)}}
 
           nil ->

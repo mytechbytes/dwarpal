@@ -72,15 +72,18 @@ defmodule Dwarpal.Scope do
 
   @doc """
   Builds the scope for a user inside a workspace. The permissions are the
-  union of the membership's roles (see `Dwarpal.Permissions`).
+  union of the membership's roles (see `Dwarpal.Permissions`). `custom` is the
+  workspace's custom roles as `%{name => [permission]}` (RP-08); pass it so a
+  member holding a custom role gets its permissions.
   """
-  @spec for_membership(term(), term(), %{roles: [String.t()]}) :: t()
-  def for_membership(user, workspace, %{roles: roles} = membership) do
+  @spec for_membership(term(), term(), %{roles: [String.t()]}, %{String.t() => [String.t()]}) ::
+          t()
+  def for_membership(user, workspace, %{roles: roles} = membership, custom \\ %{}) do
     new(
       user: user,
       workspace: workspace,
       membership: membership,
-      permissions: Dwarpal.Permissions.for_roles(roles)
+      permissions: Dwarpal.Permissions.for_roles(roles, custom)
     )
   end
 

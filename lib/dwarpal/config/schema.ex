@@ -582,7 +582,7 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         default: [
           owner: :all,
-          admin: ["members:manage", "apps:manage", "settings:edit"],
+          admin: ["members:manage", "apps:manage", "settings:edit", "roles:manage"],
           manager: [],
           member: [],
           viewer: []
@@ -591,6 +591,23 @@ defmodule Dwarpal.Config.Schema do
           "Role name to `:all` or a list of permission strings such as `\"invoice:create\"` (CF-06). " <>
             "A role named `:owner` is required.",
         keys: [*: [type: {:custom, __MODULE__, :validate_role_permissions, []}]]
+      ],
+      custom_roles: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Per-workspace custom roles (RP-08): roles a workspace defines for itself in the " <>
+            "database, on top of the config `:roles`. Off until enabled; only meaningful with " <>
+            "workspaces.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Turns custom roles on. When on, a member with `roles:manage` can create roles " <>
+                "granting any permission they themselves hold (never `:all`)."
+          ]
+        ]
       ],
       platform_roles: [
         type: :keyword_list,
@@ -848,7 +865,7 @@ defmodule Dwarpal.Config.Schema do
 
   # Permissions Dwarpal itself checks. An app may not own them: switching the
   # app off would then lock people out of switching it back on.
-  @core_permissions ["members:manage", "apps:manage"]
+  @core_permissions ["members:manage", "apps:manage", "roles:manage"]
 
   defp check_apps(config) do
     apps = Keyword.fetch!(config, :apps)

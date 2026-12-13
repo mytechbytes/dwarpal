@@ -10,12 +10,21 @@ defmodule Dwarpal.PermissionsTest do
 
   test "a role has the permissions listed for it in config" do
     assert Permissions.for_roles(["admin"]) ==
-             MapSet.new(["members:manage", "apps:manage", "settings:edit"])
+             MapSet.new(["members:manage", "apps:manage", "settings:edit", "roles:manage"])
   end
 
   test "several roles give the union of their permissions" do
     assert Permissions.for_roles(["admin", "viewer", "manager"]) ==
-             MapSet.new(["members:manage", "apps:manage", "settings:edit"])
+             MapSet.new(["members:manage", "apps:manage", "settings:edit", "roles:manage"])
+  end
+
+  test "custom roles merge in and config role names still win" do
+    custom = %{"billing" => ["invoice:pay"]}
+
+    assert Permissions.for_roles(["billing"], custom) == MapSet.new(["invoice:pay"])
+
+    assert Permissions.for_roles(["viewer", "billing"], custom) ==
+             MapSet.new(["invoice:pay"])
   end
 
   test "roles with no permissions, unknown roles and no roles grant nothing" do
@@ -26,6 +35,23 @@ defmodule Dwarpal.PermissionsTest do
 
   test "role_names/0 lists the configured roles" do
     assert Permissions.role_names() == ["owner", "admin", "manager", "member", "viewer"]
+  end
+
+  test "catalog/0 lists every permission named in config roles, plus Dwarpal's own" do
+    catalog = Permissions.catalog()
+
+    assert "members:manage" in catalog
+    assert "roles:manage" in catalog
+    assert "settings:edit" in catalog
+    assert catalog == Enum.sort(catalog)
+    assert catalog == Enum.uniq(catalog)
+  end
+
+  test "describe/1 lists config roles, then custom roles, flagged" do
+    rows = Permissions.describe(%{"billing" => ["invoice:pay"]})
+
+    assert %{name: "owner", permissions: :all, custom: false} in rows
+    assert %{name: "billing", permissions: ["invoice:pay"], custom: true} in rows
   end
 
   test "platform roles resolve the same way" do

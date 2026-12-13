@@ -78,7 +78,7 @@ defmodule Dwarpal.Invitations do
     workspace_id = Query.workspace_id!(scope)
 
     with {:ok, email} <- normalize_email(email),
-         {:ok, roles} <- Members.validate_roles(roles),
+         {:ok, roles} <- Members.validate_roles(scope, roles),
          :ok <- Members.check_grant(scope, roles),
          :ok <- ensure_not_member(scope, email),
          :ok <- rate_limit(scope, workspace_id) do
@@ -155,7 +155,7 @@ defmodule Dwarpal.Invitations do
           {{:error, :duplicate}, seen}
         else
           result =
-            with {:ok, roles} <- Members.validate_roles(roles),
+            with {:ok, roles} <- Members.validate_roles(scope, roles),
                  :ok <- Members.check_grant(scope, roles),
                  :ok <- ensure_not_member(scope, email) do
               insert_and_deliver(scope, workspace_id, email, roles, url_fun)
@@ -460,9 +460,14 @@ defmodule Dwarpal.Invitations do
        else: :ok
   end
 
-  # A role may have been removed from config after the invitation was sent.
+  # A role may have been removed (from config, or a deleted custom role) after
+  # the invitation was sent. Custom roles (RP-08) count as known too.
   defp ensure_roles_exist(invitation) do
-    case Enum.filter(invitation.roles, &(&1 in Permissions.role_names())) do
+    known =
+      Permissions.role_names() ++
+        Map.keys(Dwarpal.Roles.permission_table(invitation.workspace_id))
+
+    case Enum.filter(invitation.roles, &(&1 in known)) do
       [] -> {:error, :unknown_role}
       roles -> {:ok, roles}
     end

@@ -138,6 +138,43 @@ others; a `:duplicate` result marks an address repeated in the file. The row
 count may not exceed `invitations: [max_bulk_rows: 100]` (also the runtime
 setting `invitations.max_bulk_rows`); over it, nothing is sent.
 
+## Custom roles (RP-08)
+
+The config `:roles` are the same for every workspace. A workspace can also
+define **its own roles** in the database, on top of the config ones, once you
+turn the feature on:
+
+```elixir
+config :dwarpal, custom_roles: [enabled: true]
+```
+
+Custom roles are managed with `Dwarpal.Roles` and need the `roles:manage`
+permission (the owner holds it through `:all`; the default `admin` role has it):
+
+```elixir
+{:ok, role} = Dwarpal.Roles.create(scope, %{name: "billing", permissions: ["invoice:read", "invoice:pay"]})
+Dwarpal.Roles.update(scope, role.id, %{permissions: ["invoice:read"]})
+Dwarpal.Roles.delete(scope, role.id)
+```
+
+The rules that keep this safe:
+
+- **Additive, never overriding.** A custom role is a new name. It may not reuse
+  a config role name (`owner`, `admin`, …) — those are reserved.
+- **Within reach.** A custom role may grant only permissions the person creating
+  it already holds, and never `:all`. So a custom role can't hand out more access
+  than its author has. `Dwarpal.Roles.grantable_permissions/1` lists what the
+  acting user may grant, for a management screen.
+- **Assignable like any role.** Once created, a custom role goes to members and
+  invitations exactly as a config role does.
+- **Deleting strips it.** Deleting a role in use removes it from the members who
+  hold it; they keep their other roles, matching how a removed config role
+  grants nothing.
+
+Changing or deleting a custom role publishes a `roles_changed` event (see below),
+so open pages re-resolve the permissions of anyone holding it. Custom roles only
+exist where there are workspaces.
+
 ## Events
 
 ```elixir

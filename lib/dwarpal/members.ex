@@ -85,7 +85,7 @@ defmodule Dwarpal.Members do
     workspace_id = Query.workspace_id!(scope)
 
     with :ok <- require_manage(scope),
-         {:ok, roles} <- validate_roles(roles),
+         {:ok, roles} <- validate_roles(scope, roles),
          {:ok, user_id} <- cast_id(user_id) do
       result =
         Tenant.transaction(scope, fn ->
@@ -95,7 +95,7 @@ defmodule Dwarpal.Members do
           cond do
             not manager?(actor) -> repo().rollback(:forbidden)
             is_nil(member) -> repo().rollback(:not_found)
-            not within_reach?(actor, member.roles, roles) -> repo().rollback(:forbidden)
+            not within_reach?(scope, actor, member.roles, roles) -> repo().rollback(:forbidden)
             drops_last_owner?(member, roles, owners) -> repo().rollback(:last_owner)
             true -> member |> Ecto.Changeset.change(roles: roles) |> repo().update!()
           end
@@ -142,7 +142,7 @@ defmodule Dwarpal.Members do
           cond do
             is_nil(actor) -> repo().rollback(:forbidden)
             is_nil(target) -> repo().rollback(:not_found)
-            true -> do_transfer(actor, target, opts)
+            true -> do_transfer(scope, actor, target, opts)
           end
         end)
 
@@ -162,10 +162,10 @@ defmodule Dwarpal.Members do
   end
 
   # Inside the locked transaction: promote the target and step the actor down.
-  defp do_transfer(actor, target, opts) do
+  defp do_transfer(scope, actor, target, opts) do
     kept = opts[:outgoing_roles] || actor.roles -- [@owner]
 
-    case validate_roles(kept) do
+    case validate_roles(scope, kept) do
       {:ok, kept} ->
         new_owner =
           target
@@ -196,7 +196,7 @@ defmodule Dwarpal.Members do
           cond do
             not manager?(actor) -> repo().rollback(:forbidden)
             is_nil(member) -> repo().rollback(:not_found)
-            not within_reach?(actor, member.roles, []) -> repo().rollback(:forbidden)
+            not within_reach?(scope, actor, member.roles, []) -> repo().rollback(:forbidden)
             drops_last_owner?(member, [], owners) -> repo().rollback(:last_owner)
             true -> repo().delete!(member)
           end
@@ -246,7 +246,7 @@ defmodule Dwarpal.Members do
       Tenant.transaction(scope, fn ->
         actor = actor_permissions(scope)
 
-        if manager?(actor) and within_reach?(actor, [], roles),
+        if manager?(actor) and within_reach?(scope, actor, [], roles),
           do: :ok,
           else: {:error, :forbidden}
       end)
@@ -271,11 +271,14 @@ defmodule Dwarpal.Members do
   end
 
   @doc false
-  @spec validate_roles([String.t()]) ::
+  # Role names are valid when they are config roles or the workspace's own custom
+  # roles (RP-08). `context` is the acting scope or a workspace id; `nil` checks
+  # config roles only.
+  @spec validate_roles(Scope.t() | Ecto.UUID.t() | nil, [String.t()]) ::
           {:ok, [String.t()]} | {:error, :roles_required | :unknown_role}
-  def validate_roles(roles) when is_list(roles) do
+  def validate_roles(context, roles) when is_list(roles) do
     roles = Enum.uniq(roles)
-    known = Permissions.role_names()
+    known = Permissions.role_names() ++ custom_role_names(context)
 
     cond do
       roles == [] -> {:error, :roles_required}
@@ -325,7 +328,7 @@ defmodule Dwarpal.Members do
 
   # The acting user's permissions as saved now, not as they were when the scope
   # was built, so someone demoted a moment ago cannot still act as before.
-  defp actor_permissions(%Scope{user: %{id: user_id}, workspace: %{id: workspace_id}}) do
+  defp actor_permissions(%Scope{user: %{id: user_id}, workspace: %{id: workspace_id}} = scope) do
     from(m in Membership,
       where: m.workspace_id == ^workspace_id and m.user_id == ^user_id,
       select: m.roles
@@ -333,7 +336,7 @@ defmodule Dwarpal.Members do
     |> repo().one()
     |> case do
       nil -> nil
-      roles -> Permissions.for_roles(roles)
+      roles -> Permissions.for_roles(roles, custom_table(scope))
     end
   end
 
@@ -344,11 +347,28 @@ defmodule Dwarpal.Members do
   defp manager?(permissions), do: MapSet.member?(permissions, "members:manage")
 
   # The actor may only touch a member whose current roles, and the roles being
-  # given, both fit inside the actor's own permissions.
-  defp within_reach?(actor, current_roles, new_roles) do
-    Permissions.subset?(Permissions.for_roles(current_roles), actor) and
-      Permissions.subset?(Permissions.for_roles(new_roles), actor)
+  # given, both fit inside the actor's own permissions. Custom roles (RP-08) are
+  # resolved too, or a custom role's permissions would read as empty and slip
+  # past the reach check.
+  defp within_reach?(scope, actor, current_roles, new_roles) do
+    table = custom_table(scope)
+
+    Permissions.subset?(Permissions.for_roles(current_roles, table), actor) and
+      Permissions.subset?(Permissions.for_roles(new_roles, table), actor)
   end
+
+  # The scope's workspace custom roles as `%{name => [permission]}` (empty when
+  # the feature is off or there is no workspace).
+  defp custom_table(%Scope{workspace: %{id: id}}) when is_binary(id),
+    do: Dwarpal.Roles.permission_table(id)
+
+  defp custom_table(_scope), do: %{}
+
+  defp custom_role_names(%Scope{workspace: %{id: id}}) when is_binary(id),
+    do: Map.keys(Dwarpal.Roles.permission_table(id))
+
+  defp custom_role_names(id) when is_binary(id), do: Map.keys(Dwarpal.Roles.permission_table(id))
+  defp custom_role_names(_context), do: []
 
   defp drops_last_owner?(member, new_roles, owners) do
     @owner in member.roles and @owner not in new_roles and

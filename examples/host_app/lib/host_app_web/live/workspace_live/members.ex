@@ -176,10 +176,11 @@ defmodule HostAppWeb.WorkspaceLive.Members do
 
   defp load(socket) do
     scope = socket.assigns.current_scope
+    custom = Dwarpal.Roles.permission_table(scope.workspace.id)
 
     roles =
-      for name <- Permissions.role_names() do
-        grantable? = Permissions.subset?(Permissions.for_roles([name]), scope.permissions)
+      for name <- Permissions.role_names() ++ Map.keys(custom) do
+        grantable? = Permissions.subset?(Permissions.for_roles([name], custom), scope.permissions)
         %{name: name, grantable?: grantable?}
       end
 

@@ -141,6 +141,8 @@ defmodule Dwarpal.MixProject do
         ],
         "Members, roles and apps": [
           Dwarpal.Members,
+          Dwarpal.Roles,
+          Dwarpal.Roles.WorkspaceRole,
           Dwarpal.Invitations,
           Dwarpal.Invitations.Invitation,
           Dwarpal.Workspaces.Domains,

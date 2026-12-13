@@ -45,6 +45,23 @@ defmodule Dwarpal.Events do
     end
   end
 
+  @doc """
+  Announces that a workspace's custom roles changed (RP-08), as
+  `{:dwarpal, :roles_changed, %{workspace_id: id}}`, so open pages re-resolve
+  the permissions of anyone holding a custom role. No-op without `pubsub`.
+  """
+  @spec roles_changed(Ecto.UUID.t()) :: :ok
+  def roles_changed(workspace_id) do
+    case pubsub() do
+      nil ->
+        :ok
+
+      server ->
+        message = {:dwarpal, :roles_changed, %{workspace_id: workspace_id}}
+        Phoenix.PubSub.broadcast(server, topic(workspace_id), message)
+    end
+  end
+
   @doc "Announces a change. No-op without `pubsub`."
   @spec membership_changed(Ecto.UUID.t(), Ecto.UUID.t(), change()) :: :ok
   def membership_changed(workspace_id, user_id, change) do

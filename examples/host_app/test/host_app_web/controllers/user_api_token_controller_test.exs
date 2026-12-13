@@ -132,7 +132,10 @@ defmodule HostAppWeb.UserApiTokenControllerTest do
       on_exit(fn -> Dwarpal.Config.load!(original) end)
 
       body = conn |> get(~p"/api/jwks") |> json_response(200)
-      assert [%{"kty" => "RSA", "use" => "sig", "alg" => "RS256", "kid" => _} = key] = body["keys"]
+
+      assert [%{"kty" => "RSA", "use" => "sig", "alg" => "RS256", "kid" => _} = key] =
+               body["keys"]
+
       # The private exponent is never exposed.
       refute key["d"]
     end

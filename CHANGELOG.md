@@ -8,6 +8,20 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Custom roles per workspace (RP-08).** With `config :dwarpal, custom_roles:
+  [enabled: true]`, a workspace can define its own roles in the database, on top
+  of the global config `:roles`, through the new `Dwarpal.Roles` context
+  (`create/2`, `update/3`, `delete/2`, `list/1`, `grantable_permissions/1`).
+  Managing them needs the new `roles:manage` permission (the default `admin` role
+  has it). Custom roles are **additive and safe**: a custom name may not reuse a
+  config role name, a role may grant only permissions its author already holds
+  and never `:all`, and deleting a role in use strips it from the members who
+  hold it (they keep their other roles). Custom roles are assigned to members and
+  invitations exactly like config roles. Changing one publishes a `roles_changed`
+  event so open pages re-resolve. The generated **Roles** screen gains create /
+  edit / delete when the feature is on. Off by default, so nothing changes until
+  you opt in. Adds a `dwarpal_workspace_roles` migration.
+
 - **JWT access tokens (TK-03).** API access tokens can now be issued as standard
   **RS256 JWTs** instead of Dwarpal's internal token, so any client, API gateway
   or sidecar can verify them with an off-the-shelf JWT library and the public
@@ -20,6 +34,12 @@ is under **Upgrade notes**.
   before, and `extra_public_keys` keeps old keys valid across a rotation. The
   default stays `:internal`, so nothing changes until you opt in. Refresh and
   personal tokens are unaffected. Adds a `jose` dependency.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
+  `workspace_roles` table (RP-08). It is a workspace table, so an app without
+  workspaces (`tenancy: :none`) copies nothing new.
 
 ## 0.5.0 (2026-12-13)
 
