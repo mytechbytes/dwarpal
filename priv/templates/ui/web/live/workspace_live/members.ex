@@ -55,6 +55,20 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             <.can scope={@current_scope} permission="members:manage">
               <div :if={member.user_id != @current_scope.user.id} class="flex gap-2">
                 <button
+                  :if={@is_owner and "owner" not in member.roles}
+                  phx-click="make_owner"
+                  phx-value-user-id={member.user_id}
+                  data-confirm={
+                    gettext(
+                      "Make %{email} an owner and step down? You keep your other roles.",
+                      email: member.user.email
+                    )
+                  }
+                  class="btn btn-sm btn-soft"
+                >
+                  {gettext("Make owner")}
+                </button>
+                <button
                   phx-click="edit"
                   phx-value-user-id={member.user_id}
                   class="btn btn-sm btn-soft"
@@ -124,6 +138,18 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     end
   end
 
+  def handle_event("make_owner", %{"user-id" => user_id}, socket) do
+    scope = socket.assigns.current_scope
+
+    case Members.transfer_ownership(scope, user_id, transfer_opts(scope)) do
+      {:ok, _member} ->
+        {:noreply, socket |> put_flash(:info, gettext("Ownership transferred.")) |> load()}
+
+      {:error, reason} ->
+        {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
+    end
+  end
+
   def handle_event("remove", %{"user-id" => user_id}, socket) do
     case Members.remove(socket.assigns.current_scope, user_id) do
       {:ok, _member} ->
@@ -157,7 +183,25 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         %{name: name, grantable?: grantable?}
       end
 
-    assign(socket, members: Members.list(scope), roles: roles)
+    is_owner = scope.membership != nil and "owner" in scope.membership.roles
+    assign(socket, members: Members.list(scope), roles: roles, is_owner: is_owner)
+  end
+
+  # What the outgoing owner keeps. The library keeps their other roles by
+  # default; it only needs this when "owner" is their only role, so fall back to
+  # the most privileged non-owner role (usually admin).
+  defp transfer_opts(%{membership: %{roles: roles}}) do
+    case roles -- ["owner"] do
+      [] -> [outgoing_roles: [most_privileged_non_owner_role()]]
+      _ -> []
+    end
+  end
+
+  defp transfer_opts(_scope), do: []
+
+  defp most_privileged_non_owner_role do
+    (Permissions.role_names() -- ["owner"])
+    |> Enum.max_by(fn name -> MapSet.size(Permissions.for_roles([name])) end, fn -> "member" end)
   end
 
   defp message(:last_owner), do: gettext("A workspace needs at least one owner.")
@@ -165,6 +209,10 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   defp message(:roles_required), do: gettext("Pick at least one role.")
   defp message(:personal_workspace), do: gettext("You cannot leave your personal workspace.")
   defp message(:cannot_remove_self), do: gettext("Use Leave workspace to remove yourself.")
+
+  defp message(:cannot_transfer_to_self),
+    do: gettext("You are already an owner.")
+
   defp message(:not_found), do: gettext("That member is no longer in the workspace.")
   defp message(_), do: gettext("That did not work.")
 end

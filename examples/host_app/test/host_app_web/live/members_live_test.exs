@@ -77,6 +77,41 @@ defmodule HostAppWeb.MembersLiveTest do
       refute Workspaces.get_membership(member, workspace)
     end
 
+    test "an owner transfers ownership and steps down", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      member = add(workspace, ["member"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+
+      lv |> element("#member_#{member.id} button", "Make owner") |> render_click()
+
+      assert render(lv) =~ "Ownership transferred."
+      assert "owner" in Workspaces.get_membership(member, workspace).roles
+      # The outgoing owner stepped down to the most privileged non-owner role.
+      refute "owner" in Workspaces.get_membership(owner, workspace).roles
+      assert "admin" in Workspaces.get_membership(owner, workspace).roles
+    end
+
+    test "Make owner is hidden from a non-owner manager and for existing owners", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      admin = add(workspace, ["admin"])
+      {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/team-co/members")
+
+      # An admin manages members but is not an owner, so cannot hand ownership over.
+      refute has_element?(lv, "button", "Make owner")
+
+      # An owner sees no "Make owner" on a fellow owner's row (already an owner).
+      co_owner = add(workspace, ["owner"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
+      refute has_element?(lv, "#member_#{co_owner.id} button", "Make owner")
+      assert has_element?(lv, "#member_#{co_owner.id} button", "Change roles")
+    end
+
     test "someone without members:manage sees no management controls", %{
       conn: conn,
       owner: owner,

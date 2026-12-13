@@ -37,6 +37,7 @@ defmodule Dwarpal.Members do
           | :roles_required
           | :last_owner
           | :cannot_remove_self
+          | :cannot_transfer_to_self
           | :personal_workspace
 
   defp repo, do: Dwarpal.Config.get(:repo)
@@ -111,6 +112,71 @@ defmodule Dwarpal.Members do
 
         {:ok, member}
       end
+    end
+  end
+
+  @doc """
+  Transfers ownership to another member (WS-09).
+
+  Only an owner may call this. The target gains the `owner` role; the acting
+  owner steps down, keeping their other roles. If `owner` was the acting user's
+  only role, pass `:outgoing_roles` with the role(s) they keep (for example
+  `outgoing_roles: ["admin"]`); otherwise it is `:roles_required`. There is
+  always an owner afterwards, so the last-owner rule is never tripped.
+
+  Returns `{:ok, new_owner_membership}`.
+  """
+  @spec transfer_ownership(Scope.t(), Ecto.UUID.t(), keyword()) ::
+          {:ok, Membership.t()} | {:error, error()}
+  def transfer_ownership(%Scope{} = scope, new_owner_user_id, opts \\ []) do
+    workspace_id = Query.workspace_id!(scope)
+
+    with :ok <- require_user(scope),
+         {:ok, new_owner_id} <- cast_id(new_owner_user_id),
+         :ok <- not_self_transfer(scope, new_owner_id) do
+      result =
+        Tenant.transaction(scope, fn ->
+          {target, owners} = lock_member(workspace_id, new_owner_id)
+          actor = Enum.find(owners, &(&1.user_id == scope.user.id))
+
+          cond do
+            is_nil(actor) -> repo().rollback(:forbidden)
+            is_nil(target) -> repo().rollback(:not_found)
+            true -> do_transfer(actor, target, opts)
+          end
+        end)
+
+      with {:ok, {new_owner, old_owner}} <- result do
+        Events.membership_changed(workspace_id, new_owner.user_id, :roles)
+        Events.membership_changed(workspace_id, old_owner.user_id, :roles)
+
+        Dwarpal.Audit.log("member.ownership_transferred",
+          workspace: workspace_id,
+          actor: scope.user,
+          metadata: %{from_user_id: old_owner.user_id, to_user_id: new_owner.user_id}
+        )
+
+        {:ok, new_owner}
+      end
+    end
+  end
+
+  # Inside the locked transaction: promote the target and step the actor down.
+  defp do_transfer(actor, target, opts) do
+    kept = opts[:outgoing_roles] || actor.roles -- [@owner]
+
+    case validate_roles(kept) do
+      {:ok, kept} ->
+        new_owner =
+          target
+          |> Ecto.Changeset.change(roles: Enum.uniq([@owner | target.roles]))
+          |> repo().update!()
+
+        old_owner = actor |> Ecto.Changeset.change(roles: kept) |> repo().update!()
+        {new_owner, old_owner}
+
+      {:error, reason} ->
+        repo().rollback(reason)
     end
   end
 
@@ -243,6 +309,12 @@ defmodule Dwarpal.Members do
 
   defp not_self(%Scope{user: %{id: id}}, id), do: {:error, :cannot_remove_self}
   defp not_self(_scope, _user_id), do: :ok
+
+  defp require_user(%Scope{user: %{id: _}}), do: :ok
+  defp require_user(_scope), do: {:error, :forbidden}
+
+  defp not_self_transfer(%Scope{user: %{id: id}}, id), do: {:error, :cannot_transfer_to_self}
+  defp not_self_transfer(_scope, _user_id), do: :ok
 
   defp cast_id(id) do
     case Ecto.UUID.cast(id) do

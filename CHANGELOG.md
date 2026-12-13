@@ -4,6 +4,19 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- **Transfer workspace ownership (WS-09).** `Dwarpal.Members.transfer_ownership/3`
+  hands ownership to another member: the target gains the `owner` role and the
+  acting owner steps down, keeping their other roles (or an explicit
+  `outgoing_roles:` when `owner` was their only role). Only an owner may do it,
+  and because the target is promoted in the same locked step there is always an
+  owner left, so the last-owner rule (RP-07) is never tripped. The generated
+  members screen gains a "Make owner" action, shown to owners on other members.
+  No migration.
+
 ## 0.4.0 (2026-12-13)
 
 ### Added

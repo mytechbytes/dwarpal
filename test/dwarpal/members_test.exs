@@ -212,6 +212,80 @@ defmodule Dwarpal.MembersTest do
     end
   end
 
+  describe "transfer_ownership/3 (WS-09)" do
+    test "promotes the target and steps the owner down, keeping other roles",
+         %{workspace: workspace} do
+      # An owner who also holds "manager" hands ownership to a member.
+      actor = add(workspace, ["owner", "manager"])
+      member = add(workspace, ["member"])
+
+      assert {:ok, new_owner} = Members.transfer_ownership(scope(actor, workspace), member.id)
+
+      assert "owner" in new_owner.roles
+      assert "owner" in roles_of(workspace, member)
+      assert roles_of(workspace, actor) == ["manager"]
+    end
+
+    test "keeps the target's existing roles alongside owner", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      member = add(workspace, ["manager"])
+
+      assert {:ok, _} =
+               Members.transfer_ownership(scope(owner, workspace), member.id,
+                 outgoing_roles: ["admin"]
+               )
+
+      assert Enum.sort(roles_of(workspace, member)) == ["manager", "owner"]
+    end
+
+    test "needs outgoing_roles when owner is the actor's only role",
+         %{owner: owner, workspace: workspace} do
+      member = add(workspace, ["member"])
+
+      assert {:error, :roles_required} =
+               Members.transfer_ownership(scope(owner, workspace), member.id)
+
+      assert {:ok, _} =
+               Members.transfer_ownership(scope(owner, workspace), member.id,
+                 outgoing_roles: ["admin"]
+               )
+
+      assert roles_of(workspace, owner) == ["admin"]
+      assert "owner" in roles_of(workspace, member)
+    end
+
+    test "a non-owner with members:manage cannot transfer", %{workspace: workspace} do
+      admin = add(workspace, ["admin"])
+      member = add(workspace, ["member"])
+
+      assert {:error, :forbidden} =
+               Members.transfer_ownership(scope(admin, workspace), member.id)
+    end
+
+    test "rejects transferring to yourself", %{owner: owner, workspace: workspace} do
+      assert {:error, :cannot_transfer_to_self} =
+               Members.transfer_ownership(scope(owner, workspace), owner.id)
+    end
+
+    test "rejects an unknown or non-member target", %{owner: owner, workspace: workspace} do
+      assert {:error, :not_found} =
+               Members.transfer_ownership(scope(owner, workspace), Ecto.UUID.generate(),
+                 outgoing_roles: ["admin"]
+               )
+    end
+
+    test "rejects an unknown outgoing role", %{owner: owner, workspace: workspace} do
+      member = add(workspace, ["member"])
+
+      assert {:error, :unknown_role} =
+               Members.transfer_ownership(scope(owner, workspace), member.id,
+                 outgoing_roles: ["wizard"]
+               )
+    end
+  end
+
   describe "remove/2" do
     test "an owner removes a member", %{owner: owner, workspace: workspace} do
       member = add(workspace, ["member"])
@@ -377,6 +451,21 @@ defmodule Dwarpal.MembersTest do
                       %{user_id: user_id, change: :roles, workspace_id: wid}}
 
       assert {user_id, wid} == {member.id, workspace.id}
+    end
+
+    test "an ownership transfer is announced to both members", %{
+      owner: owner,
+      workspace: workspace
+    } do
+      member = add(workspace, ["member"])
+      Events.subscribe(workspace.id)
+
+      {:ok, _} =
+        Members.transfer_ownership(scope(owner, workspace), member.id, outgoing_roles: ["admin"])
+
+      assert_receive {:dwarpal, :membership_changed, %{user_id: a, change: :roles}}
+      assert_receive {:dwarpal, :membership_changed, %{user_id: b, change: :roles}}
+      assert Enum.sort([a, b]) == Enum.sort([owner.id, member.id])
     end
 
     test "a removal is announced and the callback runs", %{owner: owner, workspace: workspace} do

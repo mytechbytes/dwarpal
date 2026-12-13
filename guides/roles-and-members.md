@@ -67,6 +67,7 @@ Dwarpal.Members.list(scope)
 Dwarpal.Members.change_roles(scope, user_id, ["admin"])
 Dwarpal.Members.remove(scope, user_id)
 Dwarpal.Members.leave(scope)
+Dwarpal.Members.transfer_ownership(scope, user_id)
 ```
 
 These rules are enforced for you:
@@ -78,6 +79,21 @@ These rules are enforced for you:
 - The last owner cannot be demoted, removed or leave, even when two people try
   at the same moment.
 - A personal workspace cannot be left.
+
+### Transferring ownership (WS-09)
+
+```elixir
+# The acting owner keeps their other roles and the target becomes an owner.
+Dwarpal.Members.transfer_ownership(scope, user_id)
+
+# When "owner" is the acting owner's only role, say what they keep.
+Dwarpal.Members.transfer_ownership(scope, user_id, outgoing_roles: ["admin"])
+```
+
+Only an owner may transfer ownership. The target gains the `owner` role and the
+acting owner steps down, keeping their other roles (or the `outgoing_roles` you
+pass). Because the target is made an owner in the same step, there is always an
+owner afterwards, so the last-owner rule is never tripped.
 
 ## Invitations
 
