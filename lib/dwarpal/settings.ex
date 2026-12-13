@@ -83,6 +83,10 @@ defmodule Dwarpal.Settings do
       config: [:service_tokens, :enabled],
       requires: [[:token_signing_secret]]
     },
+    "invitations.max_bulk_rows" => %{
+      type: :pos_integer,
+      config: [:invitations, :max_bulk_rows]
+    },
     "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
     "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},
     "account.deletion_grace_days" => %{

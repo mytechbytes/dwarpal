@@ -55,6 +55,7 @@ defmodule Dwarpal.Invitations do
           | :roles_required
           | :not_found
           | :not_open
+          | :duplicate
           | {:rate_limited, pos_integer()}
           | {:delivery_failed, term()}
 
@@ -79,35 +80,142 @@ defmodule Dwarpal.Invitations do
          :ok <- Members.check_grant(scope, roles),
          :ok <- ensure_not_member(scope, email),
          :ok <- rate_limit(scope, workspace_id) do
-      {token, hash} = Invitation.build_token()
-
-      attrs = %{
-        workspace_id: workspace_id,
-        email: email,
-        roles: roles,
-        token_hash: hash,
-        invited_by_id: scope.user && scope.user.id,
-        expires_at: expiry()
-      }
-
-      {:ok, invitation} =
-        Tenant.transaction(scope, fn ->
-          # One statement, so two invites at once cannot both insert.
-          repo().insert!(
-            struct!(Invitation, attrs),
-            on_conflict:
-              {:replace, [:roles, :token_hash, :invited_by_id, :expires_at, :updated_at]},
-            conflict_target:
-              {:unsafe_fragment,
-               "(workspace_id, email) WHERE accepted_at IS NULL AND revoked_at IS NULL"},
-            returning: true
-          )
-        end)
-
-      audit("invitation.sent", scope, invitation)
-      deliver(invitation, scope, token, url_fun)
+      insert_and_deliver(scope, workspace_id, email, roles, url_fun)
     end
   end
+
+  @doc """
+  Invites many people from a CSV (IN-03). One invitation per line, the email
+  first and the roles after it, for example:
+
+      alice@example.com,admin
+      bob@example.com,manager,viewer
+
+  A header line (a first cell of `email`) is skipped. Blank lines are ignored.
+  The number of rows may not exceed `invitations.max_bulk_rows` (a runtime
+  setting, 100 by default); over it nothing is sent.
+
+  Returns `{:ok, results}`, a per-row report in file order — each a map with
+  `:line`, `:email` (as written) and `:result` (`{:ok, invitation}` or
+  `{:error, reason}`, including `:duplicate` for an address repeated in the
+  file). A bad row never stops the others. Whole-batch failures are
+  `{:error, :forbidden}` (not a manager), `{:error, :no_rows}`,
+  `{:error, {:too_many_rows, max}}` and `{:error, {:rate_limited, seconds}}`.
+  """
+  @type row_result :: %{
+          line: pos_integer(),
+          email: String.t(),
+          result: {:ok, Invitation.t()} | {:error, error()}
+        }
+  @spec bulk_invite(Scope.t(), String.t(), (String.t() -> String.t())) ::
+          {:ok, [row_result()]}
+          | {:error,
+             :forbidden
+             | :no_rows
+             | {:too_many_rows, pos_integer()}
+             | {:rate_limited, pos_integer()}}
+  def bulk_invite(%Scope{} = scope, csv, url_fun)
+      when is_binary(csv) and is_function(url_fun, 1) do
+    workspace_id = Query.workspace_id!(scope)
+    max = Dwarpal.Settings.get("invitations.max_bulk_rows")
+    rows = parse_csv(csv)
+
+    cond do
+      rows == [] ->
+        {:error, :no_rows}
+
+      length(rows) > max ->
+        {:error, {:too_many_rows, max}}
+
+      true ->
+        with :ok <- Members.check_grant(scope, []),
+             :ok <- rate_limit(scope, workspace_id) do
+          {results, _seen} =
+            Enum.map_reduce(rows, MapSet.new(), fn {line, raw_email, roles}, seen ->
+              {result, seen} = invite_row(scope, workspace_id, raw_email, roles, url_fun, seen)
+              {%{line: line, email: raw_email, result: result}, seen}
+            end)
+
+          {:ok, results}
+        end
+    end
+  end
+
+  # One CSV row: skip a repeat of an address already seen in this file, else run
+  # the same checks as invite/4 (minus the per-row rate limit).
+  defp invite_row(scope, workspace_id, raw_email, roles, url_fun, seen) do
+    case normalize_email(raw_email) do
+      {:error, reason} ->
+        {{:error, reason}, seen}
+
+      {:ok, email} ->
+        if MapSet.member?(seen, email) do
+          {{:error, :duplicate}, seen}
+        else
+          result =
+            with {:ok, roles} <- Members.validate_roles(roles),
+                 :ok <- Members.check_grant(scope, roles),
+                 :ok <- ensure_not_member(scope, email) do
+              insert_and_deliver(scope, workspace_id, email, roles, url_fun)
+            end
+
+          {result, MapSet.put(seen, email)}
+        end
+    end
+  end
+
+  # Upserts the invitation and emails the link. The email is already normalized
+  # and the roles validated and allowed.
+  defp insert_and_deliver(scope, workspace_id, email, roles, url_fun) do
+    {token, hash} = Invitation.build_token()
+
+    attrs = %{
+      workspace_id: workspace_id,
+      email: email,
+      roles: roles,
+      token_hash: hash,
+      invited_by_id: scope.user && scope.user.id,
+      expires_at: expiry()
+    }
+
+    {:ok, invitation} =
+      Tenant.transaction(scope, fn ->
+        # One statement, so two invites at once cannot both insert.
+        repo().insert!(
+          struct!(Invitation, attrs),
+          on_conflict:
+            {:replace, [:roles, :token_hash, :invited_by_id, :expires_at, :updated_at]},
+          conflict_target:
+            {:unsafe_fragment,
+             "(workspace_id, email) WHERE accepted_at IS NULL AND revoked_at IS NULL"},
+          returning: true
+        )
+      end)
+
+    audit("invitation.sent", scope, invitation)
+    deliver(invitation, scope, token, url_fun)
+  end
+
+  # Lines to {line_number, email_cell, [role_cells]}, keeping file line numbers,
+  # dropping blank lines and an optional `email,...` header.
+  defp parse_csv(csv) do
+    csv
+    |> String.split(~r/\r\n|\r|\n/)
+    |> Enum.with_index(1)
+    |> Enum.reject(fn {line, _n} -> String.trim(line) == "" end)
+    |> drop_header()
+    |> Enum.map(fn {line, n} ->
+      [email | roles] = line |> String.split(",") |> Enum.map(&String.trim/1)
+      {n, email, Enum.reject(roles, &(&1 == ""))}
+    end)
+  end
+
+  defp drop_header([{line, _n} | rest] = rows) do
+    first = line |> String.split(",") |> List.first() |> String.trim() |> String.downcase()
+    if first == "email", do: rest, else: rows
+  end
+
+  defp drop_header([]), do: []
 
   @doc "Sends an open invitation again, with a new link and expiry."
   @spec resend(Scope.t(), Ecto.UUID.t(), (String.t() -> String.t())) ::

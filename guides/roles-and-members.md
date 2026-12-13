@@ -117,6 +117,25 @@ account starts verified.
 Nobody can invite with roles beyond their own, and sending is rate limited
 (see [Security and audit](security-and-audit.md)).
 
+### Bulk invite from CSV (IN-03)
+
+```elixir
+csv = """
+alice@example.com,member
+bob@example.com,manager,viewer
+"""
+
+{:ok, results} = Dwarpal.Invitations.bulk_invite(scope, csv, &url(~p"/invitations/#{&1}"))
+```
+
+One invitation per line: the email first, then the roles. A header line (a
+first cell of `email`) is skipped and blank lines are ignored. The result is a
+per-row report in file order — each `%{line:, email:, result:}` where `result`
+is `{:ok, invitation}` or `{:error, reason}` — so a bad row never stops the
+others; a `:duplicate` result marks an address repeated in the file. The row
+count may not exceed `invitations: [max_bulk_rows: 100]` (also the runtime
+setting `invitations.max_bulk_rows`); over it, nothing is sent.
+
 ## Events
 
 ```elixir

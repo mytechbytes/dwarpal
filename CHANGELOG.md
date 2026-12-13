@@ -8,6 +8,14 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Bulk invite from CSV (IN-03).** `Dwarpal.Invitations.bulk_invite/3` invites
+  many people from a CSV (one per line, email then roles), skipping a header and
+  blank lines. It returns a per-row report in file order — `{:ok, invitation}`
+  or `{:error, reason}` per line, including `:duplicate` for an address repeated
+  in the file — so a bad row never stops the others. The row count is capped by
+  the new `invitations.max_bulk_rows` setting (100 by default). The generated
+  invitations screen gains a "Invite many from CSV" form with a per-row result.
+  No migration.
 - **Transfer workspace ownership (WS-09).** `Dwarpal.Members.transfer_ownership/3`
   hands ownership to another member: the target gains the `owner` role and the
   acting owner steps down, keeping their other roles (or an explicit

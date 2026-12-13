@@ -41,6 +41,40 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
         </.button>
       </form>
 
+      <details class="mb-8">
+        <summary class="cursor-pointer font-semibold">{gettext("Invite many from CSV")}</summary>
+        <form id="bulk_invite_form" phx-submit="bulk_invite" class="mt-3 space-y-3">
+          <p class="text-sm text-base-content/70">
+            {gettext("One per line: email first, then roles. For example")}
+            <code phx-no-curly-interpolation>alice@example.com,member</code>
+          </p>
+          <textarea
+            name="csv"
+            rows="5"
+            class="textarea textarea-bordered w-full font-mono text-sm"
+            placeholder="alice@example.com,member&#10;bob@example.com,manager,viewer"
+          ></textarea>
+          <.button phx-disable-with={gettext("Sending...")} class="btn btn-soft">
+            {gettext("Send bulk invitations")}
+          </.button>
+        </form>
+
+        <div :if={@bulk_report} id="bulk_report" class="mt-3 rounded-box border border-base-300 p-3">
+          <p id="bulk_sent" class="font-semibold">
+            {gettext("Sent %{n} invitation(s).", n: @bulk_report.sent)}
+          </p>
+          <ul :if={@bulk_report.failed != []} id="bulk_failures" class="mt-1 text-sm text-error">
+            <li :for={f <- @bulk_report.failed}>
+              {gettext("Line %{line}: %{email} — %{reason}",
+                line: f.line,
+                email: f.email,
+                reason: message(f.reason)
+              )}
+            </li>
+          </ul>
+        </div>
+      </details>
+
       <p :if={@invitations == []} id="no_invitations" class="text-base-content/70">
         {gettext("No open invitations.")}
       </p>
@@ -90,7 +124,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
         }
       end
 
-    {:ok, socket |> assign(roles: roles, email: "") |> load()}
+    {:ok, socket |> assign(roles: roles, email: "", bulk_report: nil) |> load()}
   end
 
   def handle_event("invite", %{"email" => email} = params, socket) do
@@ -109,6 +143,22 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
 
       {:error, reason} ->
         {:noreply, socket |> assign(email: email) |> put_flash(:error, message(reason)) |> load()}
+    end
+  end
+
+  def handle_event("bulk_invite", %{"csv" => csv}, socket) do
+    case Invitations.bulk_invite(socket.assigns.current_scope, csv, &invite_url/1) do
+      {:ok, results} ->
+        sent = Enum.count(results, &match?({:ok, _}, &1.result))
+
+        failed =
+          for %{line: line, email: email, result: {:error, reason}} <- results,
+              do: %{line: line, email: email, reason: reason}
+
+        {:noreply, socket |> assign(bulk_report: %{sent: sent, failed: failed}) |> load()}
+
+      {:error, reason} ->
+        {:noreply, socket |> assign(bulk_report: nil) |> put_flash(:error, bulk_message(reason))}
     end
   end
 
@@ -156,6 +206,8 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
   defp message(:invalid_email), do: gettext("Enter a valid email address.")
   defp message(:already_member), do: gettext("That person is already in this workspace.")
   defp message(:roles_required), do: gettext("Pick at least one role.")
+  defp message(:unknown_role), do: gettext("Unknown role.")
+  defp message(:duplicate), do: gettext("A duplicate of an earlier row.")
   defp message(:forbidden), do: gettext("You cannot invite with those roles.")
   defp message(:not_found), do: gettext("That invitation is no longer open.")
 
@@ -167,4 +219,11 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
 
   defp message({:delivery_failed, _}), do: gettext("The email could not be sent. Try Resend.")
   defp message(_), do: gettext("That did not work.")
+
+  defp bulk_message(:no_rows), do: gettext("Add at least one row.")
+
+  defp bulk_message({:too_many_rows, max}),
+    do: gettext("Too many rows. The most allowed is %{max}.", max: max)
+
+  defp bulk_message(other), do: message(other)
 end

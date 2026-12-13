@@ -204,6 +204,25 @@ defmodule HostAppWeb.MembersLiveTest do
                "at least one role"
     end
 
+    test "bulk invites from CSV and reports per row", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      member = add(workspace, ["member"])
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+
+      csv = "new1@example.com,member\n#{member.email},member\nnope@,member\n"
+      lv |> form("#bulk_invite_form", %{"csv" => csv}) |> render_submit()
+
+      assert has_element?(lv, "#bulk_sent", "Sent 1 invitation")
+      assert has_element?(lv, "#bulk_failures", "already")
+      assert has_element?(lv, "#bulk_failures", "valid email")
+      # The sent invitation now shows in the open list.
+      assert render(lv) =~ "new1@example.com"
+      refute has_element?(lv, "#no_invitations")
+    end
+
     test "resends and revokes", %{conn: conn, owner: owner, scope: scope} do
       {:ok, invitation} = Invitations.invite(scope, "pending@example.com", ["member"], & &1)
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")

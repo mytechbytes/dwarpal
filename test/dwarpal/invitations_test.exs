@@ -193,6 +193,87 @@ defmodule Dwarpal.InvitationsTest do
     end
   end
 
+  describe "bulk_invite/3 (IN-03)" do
+    defp bulk(scope, csv), do: Invitations.bulk_invite(scope, csv, & &1)
+    defp outcomes(results), do: Enum.map(results, fn %{result: r} -> r end)
+
+    test "invites every valid row and reports each", %{scope: scope} do
+      csv = "alice@example.com,member\nbob@example.com,manager,viewer\n"
+
+      assert {:ok, results} = bulk(scope, csv)
+
+      assert [%{line: 1, email: "alice@example.com"}, %{line: 2, email: "bob@example.com"}] =
+               Enum.map(results, &Map.take(&1, [:line, :email]))
+
+      assert Enum.all?(outcomes(results), &match?({:ok, %Invitation{}}, &1))
+      {:ok, open} = Invitations.list(scope)
+      assert Enum.map(open, & &1.email) |> Enum.sort() == ["alice@example.com", "bob@example.com"]
+    end
+
+    test "skips a header and blank lines, keeping file line numbers", %{scope: scope} do
+      csv = "email,roles\n\nalice@example.com,member\n\nbob@example.com,member\n"
+
+      assert {:ok, [a, b]} = bulk(scope, csv)
+      assert a.line == 3 and a.email == "alice@example.com"
+      assert b.line == 5 and b.email == "bob@example.com"
+    end
+
+    test "a bad row never stops the others", %{owner: owner, scope: scope} do
+      csv = """
+      good@example.com,member
+      not-an-email,member
+      noroles@example.com
+      wizard@example.com,wizard
+      #{owner.email},member
+      good@example.com,viewer
+      """
+
+      assert {:ok, results} = bulk(scope, csv)
+
+      assert [
+               {:ok, %Invitation{}},
+               {:error, :invalid_email},
+               {:error, :roles_required},
+               {:error, :unknown_role},
+               {:error, :already_member},
+               {:error, :duplicate}
+             ] = outcomes(results)
+    end
+
+    test "an empty file is rejected", %{scope: scope} do
+      assert {:error, :no_rows} = bulk(scope, "\n  \n")
+    end
+
+    test "too many rows sends nothing", %{scope: scope} do
+      on_exit(&Dwarpal.Settings.reset/0)
+      Dwarpal.Settings.put("invitations.max_bulk_rows", 2)
+
+      csv = "a@example.com,member\nb@example.com,member\nc@example.com,member\n"
+
+      assert {:error, {:too_many_rows, 2}} = bulk(scope, csv)
+      assert {:ok, []} = Invitations.list(scope)
+    end
+
+    test "a non-manager cannot bulk invite", %{workspace: workspace} do
+      viewer = confirmed_user_fixture()
+      membership_fixture(workspace, viewer, ["viewer"])
+      scope = workspace_scope(viewer, workspace)
+
+      assert {:error, :forbidden} = bulk(scope, "a@example.com,member\n")
+    end
+
+    test "a row with roles beyond the actor's reach is refused on that row", %{
+      workspace: workspace
+    } do
+      admin = confirmed_user_fixture()
+      membership_fixture(workspace, admin, ["admin"])
+      scope = workspace_scope(admin, workspace)
+
+      assert {:ok, [%{result: {:ok, _}}, %{result: {:error, :forbidden}}]} =
+               bulk(scope, "ok@example.com,member\nboss@example.com,owner\n")
+    end
+  end
+
   describe "list/1, resend/3 and revoke/2" do
     test "list shows open invitations only, newest first", %{scope: scope} do
       {:ok, first, _} = invite(scope, "first@example.com")

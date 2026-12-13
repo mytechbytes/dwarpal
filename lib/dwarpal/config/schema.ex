@@ -470,7 +470,16 @@ defmodule Dwarpal.Config.Schema do
       invitations: [
         type: :keyword_list,
         default: [],
-        keys: [ttl_days: [type: :pos_integer, default: 7]]
+        keys: [
+          ttl_days: [type: :pos_integer, default: 7],
+          max_bulk_rows: [
+            type: :pos_integer,
+            default: 100,
+            doc:
+              "Most rows a single bulk CSV invite may carry (IN-03). Also a runtime setting " <>
+                "(`Dwarpal.Settings`): `invitations.max_bulk_rows`."
+          ]
+        ]
       ],
       roles: [
         type: :keyword_list,
