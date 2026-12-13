@@ -73,7 +73,7 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
 
       <.can scope={@current_scope} permission="workspace:delete">
         <section id="danger_zone" class="mt-10 rounded-box border border-error/40 p-4">
-          <h2 class="font-semibold text-error">{gettext("Delete workspace")}</h2>
+          <h2 class="font-semibold text-base-content">{gettext("Delete workspace")}</h2>
           <p class="mt-1 text-sm text-base-content/70">
             {gettext(
               "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
