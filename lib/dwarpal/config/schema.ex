@@ -464,6 +464,49 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "How long an API refresh token is valid (AT-02). Also a runtime setting " <>
                 "(`Dwarpal.Settings`): `api_tokens.refresh_ttl_days`."
+          ],
+          access_format: [
+            type: {:in, [:internal, :jwt]},
+            default: :internal,
+            doc:
+              "The format of API access tokens (TK-03). `:internal` (default) is Dwarpal's own " <>
+                "signed token, verifiable only here. `:jwt` issues standard RS256 JWTs that any " <>
+                "client or gateway can verify against the JWKS endpoint with the public key. " <>
+                "Chosen in config, not at runtime, because the signing keys live in config; " <>
+                "`:jwt` requires `tokens.jwt.signing_key`. Verification accepts both formats, so " <>
+                "switching never rejects a token issued in the last few minutes."
+          ],
+          jwt: [
+            type: :keyword_list,
+            default: [],
+            doc: "RS256 JWT access-token settings, used when `access_format` is `:jwt` (TK-03).",
+            keys: [
+              issuer: [
+                type: :string,
+                default: "dwarpal",
+                doc: "The `iss` claim, and what the JWKS is published under."
+              ],
+              audience: [
+                type: :string,
+                default: "dwarpal",
+                doc: "The `aud` claim; verification requires it to match."
+              ],
+              signing_key: [
+                type: :string,
+                doc:
+                  "The RSA private key (PEM) that signs access tokens. Keep it in a secret, not " <>
+                    "in source. Its public half is published in the JWKS; its RFC-7638 thumbprint " <>
+                    "is the `kid`. Required when `access_format` is `:jwt`."
+              ],
+              extra_public_keys: [
+                type: {:list, :string},
+                default: [],
+                doc:
+                  "Public-key PEMs of recently rotated-out signing keys. Still accepted on " <>
+                    "verification and published in the JWKS, so tokens stay valid across a key " <>
+                    "rotation's overlap."
+              ]
+            ]
           ]
         ]
       ],
@@ -741,7 +784,23 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft),
          :ok <- check_storage(config),
+         :ok <- check_jwt(config),
          :ok <- check_apps(config) do
+      :ok
+    end
+  end
+
+  # JWT access tokens (TK-03) need a signing key to sign with.
+  defp check_jwt(config) do
+    tokens = Keyword.get(config, :tokens, [])
+
+    if tokens[:access_format] == :jwt and is_nil(get_in(tokens, [:jwt, :signing_key])) do
+      error(
+        "tokens.access_format is :jwt but tokens.jwt.signing_key is not set; " <>
+          "add the RSA private key PEM, or use access_format: :internal",
+        [:tokens, :jwt, :signing_key]
+      )
+    else
       :ok
     end
   end

@@ -4,11 +4,15 @@ defmodule Dwarpal.ApiTokens do
 
   Three token types:
 
-    * **Access** — a short-lived, signed token (`Plug.Crypto`, HMAC with
-      `token_signing_secret`) carrying the user id and scopes. Verified with no
-      database hit, so it cannot be revoked before it expires
+    * **Access** — a short-lived, signed token carrying the user id and scopes.
+      Verified with no database hit, so it cannot be revoked before it expires
       (`tokens.access_ttl_minutes`). Minted at sign-in and on refresh; carries
-      full user access.
+      full user access. Its format is set by `tokens.access_format`: the default
+      `:internal` is Dwarpal's own `Plug.Crypto` HMAC token (verifiable only
+      here); `:jwt` is a standard RS256 JWT any client or gateway can verify
+      against the JWKS endpoint (`jwks/0`) with the public key (TK-03).
+      Verification accepts **both** formats, so changing the format never
+      rejects a token minted in the last few minutes.
     * **Refresh** — a long-lived, opaque token stored as a SHA-256 hash
       (`tokens.refresh_ttl_days`). `refresh/1` exchanges it for a new pair and
       rotates it, so a leaked refresh token is good only until first reuse.
@@ -79,15 +83,47 @@ defmodule Dwarpal.ApiTokens do
     end
   end
 
-  @doc "Verifies a signed access token. Returns `{:ok, %{user_id:, scopes:}}` or `:error`."
+  @doc """
+  Verifies a signed access token, in either format (TK-03): a three-segment
+  value is read as a JWT, anything else as the internal token. Returns
+  `{:ok, %{user_id:, scopes:}}` or `:error`.
+  """
   @spec verify_access(String.t()) :: {:ok, %{user_id: binary(), scopes: [String.t()]}} | :error
   def verify_access(token) when is_binary(token) do
+    # Both formats are three base64 segments, so there is no cheap way to tell
+    # them apart; try the internal token first, then the JWT. A token of one
+    # format never verifies as the other (the signatures differ), so trying both
+    # is safe and lets a format switch accept tokens minted just before it.
+    case verify_internal(token) do
+      {:ok, result} -> {:ok, result}
+      :error -> verify_jwt(token)
+    end
+  end
+
+  defp verify_internal(token) do
     max_age = Dwarpal.Config.get([:tokens, :access_ttl_minutes]) * 60
 
     case Plug.Crypto.verify(secret(), @access_salt, token, max_age: max_age) do
       {:ok, %{"uid" => uid, "scopes" => scopes}} -> {:ok, %{user_id: uid, scopes: scopes}}
       _ -> :error
     end
+  end
+
+  @doc """
+  The JSON Web Key Set for the RS256 access tokens (TK-03): the public half of
+  the signing key plus any `extra_public_keys`, each under its RFC-7638
+  thumbprint `kid`. Serve it at a public endpoint so clients and gateways can
+  verify tokens. Empty until `tokens.jwt.signing_key` is set.
+  """
+  @spec jwks() :: %{String.t() => [map()]}
+  def jwks do
+    keys =
+      Enum.map(public_jwks(), fn {kid, jwk} ->
+        {_, map} = JOSE.JWK.to_map(jwk)
+        Map.merge(map, %{"kid" => kid, "use" => "sig", "alg" => "RS256"})
+      end)
+
+    %{"keys" => keys}
   end
 
   ## Personal tokens (TK-01)
@@ -178,8 +214,104 @@ defmodule Dwarpal.ApiTokens do
   ## Helpers
 
   defp sign_access(uid, scopes) do
-    Plug.Crypto.sign(secret(), @access_salt, %{"uid" => uid, "scopes" => scopes})
+    case Dwarpal.Config.get([:tokens, :access_format]) do
+      :jwt -> sign_jwt(uid, scopes)
+      _ -> Plug.Crypto.sign(secret(), @access_salt, %{"uid" => uid, "scopes" => scopes})
+    end
   end
+
+  ## JWT access tokens (TK-03)
+
+  defp sign_jwt(uid, scopes) do
+    jwk = signing_jwk()
+    cfg = jwt_config()
+    now = System.system_time(:second)
+    ttl = Dwarpal.Config.get([:tokens, :access_ttl_minutes]) * 60
+
+    claims = %{
+      "iss" => cfg[:issuer],
+      "aud" => cfg[:audience],
+      "sub" => uid,
+      "iat" => now,
+      "nbf" => now,
+      "exp" => now + ttl,
+      "jti" => Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false),
+      "scope" => Enum.join(scopes, " ")
+    }
+
+    header = %{"alg" => "RS256", "typ" => "JWT", "kid" => thumbprint(jwk)}
+    {_, token} = JOSE.JWS.compact(JOSE.JWT.sign(jwk, header, claims))
+    token
+  end
+
+  defp verify_jwt(token) do
+    with {:ok, kid} <- jwt_kid(token),
+         %JOSE.JWK{} = jwk <- verification_jwk(kid),
+         {true, %JOSE.JWT{fields: claims}, _} <- JOSE.JWT.verify_strict(jwk, ["RS256"], token),
+         :ok <- check_claims(claims) do
+      {:ok, %{user_id: claims["sub"], scopes: parse_scope(claims["scope"])}}
+    else
+      _ -> :error
+    end
+  end
+
+  # The `kid` from the (as yet unverified) header, only to pick which key to
+  # verify against; the signature is then checked with RS256 enforced, so a
+  # forged header cannot downgrade the algorithm.
+  defp jwt_kid(token) do
+    with [header, _, _] <- String.split(token, "."),
+         {:ok, json} <- Base.url_decode64(header, padding: false),
+         {:ok, %{"kid" => kid}} <- Jason.decode(json) do
+      {:ok, kid}
+    else
+      _ -> :error
+    end
+  end
+
+  defp check_claims(claims) do
+    now = System.system_time(:second)
+    cfg = jwt_config()
+
+    cond do
+      not is_integer(claims["exp"]) or claims["exp"] <= now -> :error
+      is_integer(claims["nbf"]) and claims["nbf"] > now -> :error
+      claims["iss"] != cfg[:issuer] -> :error
+      claims["aud"] != cfg[:audience] -> :error
+      true -> :ok
+    end
+  end
+
+  defp verification_jwk(kid) do
+    case Enum.find(public_jwks(), fn {k, _jwk} -> k == kid end) do
+      {^kid, jwk} -> jwk
+      nil -> :error
+    end
+  end
+
+  # The public keys to publish and to verify against: the signing key's public
+  # half plus any rotated-out `extra_public_keys`, each under its thumbprint.
+  defp public_jwks do
+    signing =
+      case jwt_config()[:signing_key] do
+        nil -> []
+        pem -> [public_entry(JOSE.JWK.from_pem(pem))]
+      end
+
+    extra = Enum.map(jwt_config()[:extra_public_keys] || [], &public_entry(JOSE.JWK.from_pem(&1)))
+
+    signing ++ extra
+  end
+
+  defp public_entry(jwk) do
+    public = JOSE.JWK.to_public(jwk)
+    {thumbprint(public), public}
+  end
+
+  defp signing_jwk, do: JOSE.JWK.from_pem(jwt_config()[:signing_key])
+  defp thumbprint(jwk), do: JOSE.JWK.thumbprint(jwk)
+  defp jwt_config, do: Dwarpal.Config.get([:tokens, :jwt]) || []
+  defp parse_scope(nil), do: []
+  defp parse_scope(scope) when is_binary(scope), do: String.split(scope, " ", trim: true)
 
   defp build_opaque(%User{id: user_id}, kind, scopes, name, expires_at) do
     raw = @prefix <> Base.url_encode64(:crypto.strong_rand_bytes(@rand_size), padding: false)

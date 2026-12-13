@@ -54,6 +54,12 @@ defmodule HostAppWeb.UserApiTokenController do
     end
   end
 
+  # The JSON Web Key Set for verifying RS256 access tokens (TK-03). Public — no
+  # bearer needed — so clients and gateways can fetch the public keys.
+  def jwks(conn, _params) do
+    json(conn, ApiTokens.jwks())
+  end
+
   defp token_payload(pair) do
     %{
       access_token: pair.access,

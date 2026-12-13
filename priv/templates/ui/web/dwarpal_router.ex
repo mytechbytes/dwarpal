@@ -147,6 +147,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
 
         post("/tokens", UserApiTokenController, :create)
         post("/tokens/refresh", UserApiTokenController, :refresh)
+        get("/jwks", UserApiTokenController, :jwks)
       end
 
       scope "/api", @@WEB_MODULE@@ do

@@ -6,6 +6,21 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+### Added
+
+- **JWT access tokens (TK-03).** API access tokens can now be issued as standard
+  **RS256 JWTs** instead of Dwarpal's internal token, so any client, API gateway
+  or sidecar can verify them with an off-the-shelf JWT library and the public
+  key. Set `tokens.access_format: :jwt` and give `tokens.jwt.signing_key` (an RSA
+  private key PEM); the public half is published at `GET /api/jwks` under its
+  RFC-7638 thumbprint `kid`. Tokens carry `iss`, `aud`, `sub`, `iat`, `nbf`,
+  `exp`, `jti` and a `scope` claim. The format is chosen in config (the keys live
+  there); `:jwt` without a signing key refuses to boot. `Dwarpal.ApiTokens.verify_access/1`
+  accepts **both** formats, so switching never rejects a token minted moments
+  before, and `extra_public_keys` keeps old keys valid across a rotation. The
+  default stays `:internal`, so nothing changes until you opt in. Refresh and
+  personal tokens are unaffected. Adds a `jose` dependency.
+
 ## 0.5.0 (2026-12-13)
 
 The workspace-lifecycle release: transfer ownership, the suspend/soft-delete/

@@ -91,6 +91,46 @@ are plain strings your app defines; Dwarpal only stores and checks them.
   skip the second factor.
 - `POST /api/tokens/refresh` — exchange `{refresh}` for a new pair.
 - `GET /api/me` — the current principal, user or service.
+- `GET /api/jwks` — the JSON Web Key Set, when access tokens are JWTs (below).
+
+## JWT access tokens (TK-03)
+
+By default an access token is Dwarpal's own signed token, verifiable only here.
+Set `tokens.access_format: :jwt` to issue **standard RS256 JWTs** instead, so any
+client, API gateway or sidecar can verify a token with an off-the-shelf JWT
+library and the public key — without holding your secret:
+
+```elixir
+config :dwarpal,
+  tokens: [
+    access_format: :jwt,
+    jwt: [
+      issuer: "your-app",
+      audience: "your-api",
+      signing_key: System.fetch_env!("DWARPAL_JWT_SIGNING_KEY"),  # RSA private key PEM
+      extra_public_keys: []                                        # for key rotation
+    ]
+  ]
+```
+
+The JWT carries `iss`, `aud`, `sub` (user id), `iat`, `nbf`, `exp`, `jti` and a
+`scope` claim; its header `kid` is the signing key's RFC-7638 thumbprint. The
+public half is published at `GET /api/jwks` so verifiers need only that endpoint.
+
+- **The format is chosen in config, not at runtime**, because the signing keys
+  live in config. `access_format: :jwt` requires `tokens.jwt.signing_key`, or the
+  app refuses to boot.
+- **Verification accepts both formats**, so flipping the flag never rejects a
+  token minted in the last few minutes.
+- **Revocation is unchanged** — a JWT, like the internal token, is stateless and
+  valid until it expires; short lifetimes plus refresh-token rotation remain the
+  model.
+- **Key rotation**: move the new private key into `signing_key` and keep the
+  previous key's public PEM in `extra_public_keys`. The JWKS then serves both, so
+  tokens signed by the old key stay valid until they expire.
+
+Refresh and personal tokens are unaffected — they are opaque and sent back to
+Dwarpal, so they need no interoperable format.
 
 ## Service tokens (TK-02)
 

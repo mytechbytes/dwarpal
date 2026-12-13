@@ -147,6 +147,7 @@ defmodule HostAppWeb.DwarpalRouter do
 
         post("/tokens", UserApiTokenController, :create)
         post("/tokens/refresh", UserApiTokenController, :refresh)
+        get("/jwks", UserApiTokenController, :jwks)
       end
 
       scope "/api", HostAppWeb do

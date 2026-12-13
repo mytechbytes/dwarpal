@@ -51,6 +51,7 @@ defmodule Dwarpal.MixProject do
       {:bcrypt_elixir, "~> 3.0", optional: true},
       {:swoosh, "~> 1.17"},
       {:assent, "~> 0.3"},
+      {:jose, "~> 1.11"},
       {:req, "~> 0.5"},
       {:telemetry, "~> 1.0"},
       {:gettext, "~> 1.0"},

@@ -110,4 +110,31 @@ defmodule HostAppWeb.UserApiTokenControllerTest do
              }
     end
   end
+
+  describe "GET /api/jwks (TK-03)" do
+    test "returns an empty key set until a JWT signing key is configured", %{conn: conn} do
+      assert conn |> get(~p"/api/jwks") |> json_response(200) == %{"keys" => []}
+    end
+
+    test "publishes the signing key's public half when JWT is configured", %{conn: conn} do
+      jwk = JOSE.JWK.generate_key({:rsa, 2048})
+      {_, private} = JOSE.JWK.to_pem(jwk)
+
+      original = Dwarpal.Config.get()
+
+      tokens =
+        Keyword.merge(original[:tokens] || [],
+          access_format: :jwt,
+          jwt: [issuer: "dwarpal", audience: "dwarpal", signing_key: private]
+        )
+
+      Dwarpal.Config.load!(Keyword.put(original, :tokens, tokens))
+      on_exit(fn -> Dwarpal.Config.load!(original) end)
+
+      body = conn |> get(~p"/api/jwks") |> json_response(200)
+      assert [%{"kty" => "RSA", "use" => "sig", "alg" => "RS256", "kid" => _} = key] = body["keys"]
+      # The private exponent is never exposed.
+      refute key["d"]
+    end
+  end
 end

@@ -36,14 +36,18 @@ defmodule Dwarpal.ConfigTest do
       assert config[:auth][:remember_me_cookie] == "_dwarpal_remember_me"
       assert config[:auth][:secure_cookies] == true
 
-      assert Enum.sort(config[:tokens]) ==
+      assert Enum.sort(Keyword.delete(config[:tokens], :jwt)) ==
                Enum.sort(
                  confirm_ttl_days: 7,
                  reset_password_ttl_hours: 24,
                  change_email_ttl_days: 7,
                  access_ttl_minutes: 15,
-                 refresh_ttl_days: 30
+                 refresh_ttl_days: 30,
+                 access_format: :internal
                )
+
+      assert Enum.sort(config[:tokens][:jwt]) ==
+               Enum.sort(issuer: "dwarpal", audience: "dwarpal", extra_public_keys: [])
 
       assert config[:profile][:locales] == ["en-IN", "hi-IN"]
       assert config[:profile][:default_locale] == "en-IN"
