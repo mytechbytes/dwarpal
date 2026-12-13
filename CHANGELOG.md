@@ -6,6 +6,12 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-13)
+
+The workspace-lifecycle release: transfer ownership, the suspend/soft-delete/
+restore/purge lifecycle, bulk invite from CSV, plan limits, join by verified
+email domain, and per-workspace settings.
+
 ### Added
 
 - **Per-workspace settings (CF-10).** A runtime setting marked
