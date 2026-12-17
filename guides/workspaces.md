@@ -115,6 +115,35 @@ Purge runs the `delete_workspace_data/1` callback first, inside the same
 transaction, so you can remove your own workspace-scoped rows; returning
 `{:error, _}` or raising keeps the workspace for the next run.
 
+## Exporting a workspace (WS-16)
+
+`Dwarpal.Workspaces.export_workspace/1` returns a JSON-encodable map of a
+workspace's data — its profile, members, custom roles, setting overrides,
+domains, enabled apps, pending invitations and plan — plus the host app's own
+data under the `"app"` key:
+
+```elixir
+case Dwarpal.Workspaces.export_workspace(scope) do
+  {:ok, data} -> send_download(conn, Jason.encode!(data))
+  {:error, :forbidden} -> ...  # not the owner
+  {:error, :disabled} -> ...   # the feature is off
+end
+```
+
+Only an **owner** may export, and only while the `workspace.export_enabled`
+setting is on (off by default; set `config :dwarpal, workspace: [export_enabled:
+true]` or flip it at runtime with `Dwarpal.Settings`). The generated workspace
+settings screen shows a **Download workspace data** button under those
+conditions. To add your own data to the `"app"` key, implement the callback:
+
+```elixir
+@impl true
+def export_workspace_data(workspace), do: %{"invoices" => MyApp.Invoices.export(workspace)}
+```
+
+The audit log is deliberately left out of the export. It is unbounded and has
+its own tooling.
+
 ## Keeping tenant data apart
 
 There are two layers, and you should use both.

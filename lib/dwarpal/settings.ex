@@ -112,6 +112,7 @@ defmodule Dwarpal.Settings do
     },
     "domains.enabled" => %{type: :boolean, config: [:domains, :enabled]},
     "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
+    "workspace.export_enabled" => %{type: :boolean, config: [:workspace, :export_enabled]},
     "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},
     "account.deletion_grace_days" => %{
       type: :pos_integer,

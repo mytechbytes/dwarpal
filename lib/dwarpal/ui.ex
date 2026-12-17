@@ -65,6 +65,7 @@ defmodule Dwarpal.UI do
     controllers/invitation_controller.ex
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex
+    controllers/workspace_controller.ex
   )
 
   @components ~w(components/ui_components.ex components/auth_components.ex)

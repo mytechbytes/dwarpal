@@ -8,6 +8,18 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Workspace data export (WS-16).** An owner can download a JSON file of a
+  workspace's data — its profile, members, custom roles, setting overrides,
+  domains, enabled apps, pending invitations and plan — through the new
+  `Dwarpal.Workspaces.export_workspace/1`, which returns `{:ok, map}`,
+  `{:error, :forbidden}` (not the owner) or `{:error, :disabled}` (the feature is
+  off). Add your own data under the `"app"` key with the new
+  `c:Dwarpal.Callbacks.export_workspace_data/1` callback. Gated by the new
+  `workspace.export_enabled` setting (off by default; set in config or flip it at
+  runtime with `Dwarpal.Settings`). The generated workspace **Settings** screen
+  shows a **Download workspace data** button under those conditions. The audit
+  log is not included. No migration.
+
 - **Custom roles per workspace (RP-08).** With `config :dwarpal, custom_roles:
   [enabled: true]`, a workspace can define its own roles in the database, on top
   of the global config `:roles`, through the new `Dwarpal.Roles` context

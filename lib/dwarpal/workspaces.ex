@@ -590,6 +590,28 @@ defmodule Dwarpal.Workspaces do
     do: set_status(scope, workspace_id, "active", "workspace.unsuspended")
 
   @doc """
+  A JSON-encodable map of the workspace's data (WS-16): its profile, members,
+  custom roles, setting overrides, domains, enabled apps, pending invitations
+  and plan, plus the host app's own data under `"app"`
+  (`c:Dwarpal.Callbacks.export_workspace_data/1`).
+
+  Only an owner may export, and only while `workspace.export_enabled` is on.
+  Returns `{:ok, map}`, `{:error, :forbidden}` (not the owner) or
+  `{:error, :disabled}` (the feature is off). The audit log is not included.
+  """
+  @spec export_workspace(Scope.t()) :: {:ok, map()} | {:error, :forbidden | :disabled}
+  def export_workspace(
+        %Scope{user: %User{} = user, workspace: %Workspace{} = workspace} = scope
+      ) do
+    with :ok <- ensure_export_enabled(),
+         :ok <- ensure_owner(user, workspace) do
+      {:ok, build_export(scope, workspace)}
+    end
+  end
+
+  def export_workspace(%Scope{}), do: {:error, :forbidden}
+
+  @doc """
   Hard-deletes soft-deleted workspaces whose retention window has passed. Calls
   `c:Dwarpal.Callbacks.delete_workspace_data/1` first, then removes the
   workspace (its memberships, invitations and other workspace rows cascade). The
@@ -653,6 +675,91 @@ defmodule Dwarpal.Workspaces do
         Logger.error("Dwarpal: could not purge workspace #{workspace.id}: #{inspect(reason)}")
         {:error, reason}
     end
+  end
+
+  defp ensure_export_enabled do
+    if Dwarpal.Settings.enabled?("workspace.export_enabled"),
+      do: :ok,
+      else: {:error, :disabled}
+  end
+
+  defp build_export(scope, workspace) do
+    %{
+      "workspace" => %{
+        "id" => workspace.id,
+        "name" => workspace.name,
+        "slug" => workspace.slug,
+        "status" => workspace.status,
+        "locale" => workspace.locale,
+        "time_zone" => workspace.time_zone,
+        "created_at" => workspace.inserted_at,
+        "deleted_at" => workspace.deleted_at
+      },
+      "members" =>
+        for member <- Dwarpal.Members.list(scope) do
+          %{
+            "user_id" => member.user_id,
+            "email" => member.user.email,
+            "name" => member.user.name,
+            "roles" => member.roles,
+            "joined_at" => member.inserted_at
+          }
+        end,
+      "roles" =>
+        for role <- Dwarpal.Roles.list(scope) do
+          %{"name" => role.name, "permissions" => role.permissions}
+        end,
+      "settings" =>
+        for setting <- Dwarpal.Settings.describe(scope), setting.overridden? do
+          %{"key" => setting.key, "value" => setting.value}
+        end,
+      "domains" =>
+        for domain <- unwrap(Dwarpal.Workspaces.Domains.list(scope)) do
+          %{
+            "domain" => domain.domain,
+            "verified" => not is_nil(domain.verified_at),
+            "auto_join" => domain.auto_join,
+            "join_role" => domain.join_role,
+            "include_subdomains" => domain.include_subdomains
+          }
+        end,
+      "apps" =>
+        for app <- Dwarpal.Apps.list(scope), app.enabled? do
+          %{"id" => app.id, "name" => app.name}
+        end,
+      "invitations" =>
+        for invitation <- unwrap(Dwarpal.Invitations.list(scope)), pending_invitation?(invitation) do
+          %{
+            "email" => invitation.email,
+            "roles" => invitation.roles,
+            "sent_at" => invitation.inserted_at,
+            "expires_at" => invitation.expires_at
+          }
+        end,
+      "plan" => plan_export(scope),
+      "app" => Callbacks.export_workspace_data(workspace)
+    }
+  end
+
+  defp unwrap({:ok, list}), do: list
+  defp unwrap(_), do: []
+
+  defp pending_invitation?(invitation) do
+    is_nil(invitation.accepted_at) and is_nil(invitation.revoked_at) and
+      DateTime.compare(invitation.expires_at, DateTime.utc_now()) == :gt
+  end
+
+  defp plan_export(scope) do
+    limits = Dwarpal.Plans.get(scope)
+    {used, limit} = Dwarpal.Plans.seat_usage(scope)
+
+    %{
+      "name" => limits.name,
+      "seats" => limits.seats,
+      "seats_used" => used,
+      "seats_limit" => limit,
+      "quotas" => limits.quotas
+    }
   end
 
   defp ensure_platform(scope, permission),

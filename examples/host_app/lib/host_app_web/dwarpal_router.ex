@@ -56,6 +56,9 @@ defmodule HostAppWeb.DwarpalRouter do
               live("/domains", WorkspaceLive.Domains, :index)
               live("/apps", WorkspaceLive.Apps, :index)
             end
+
+            # A file download, so a plain controller route rather than a LiveView.
+            get("/settings/export", WorkspaceController, :export)
           end
         end
       end

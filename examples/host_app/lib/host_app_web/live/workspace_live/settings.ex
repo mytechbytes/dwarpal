@@ -71,6 +71,23 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
         </div>
       </section>
 
+      <section :if={@can_export} id="export" class="mt-10">
+        <h2 class="font-semibold text-base-content">{gettext("Export workspace data")}</h2>
+        <p class="mt-1 text-sm text-base-content/70">
+          {gettext(
+            "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
+          )}
+        </p>
+        <.link
+          id="export_workspace"
+          href={Workspaces.path(@current_scope.workspace, "/settings/export")}
+          download
+          class="btn btn-sm btn-soft mt-3"
+        >
+          {gettext("Download workspace data")}
+        </.link>
+      </section>
+
       <.can scope={@current_scope} permission="workspace:delete">
         <section id="danger_zone" class="mt-10 rounded-box border border-error/40 p-4">
           <h2 class="font-semibold text-base-content">{gettext("Delete workspace")}</h2>
@@ -98,7 +115,14 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
      socket
      |> assign(locales: locale_options())
      |> assign(workspace_settings: Settings.describe(socket.assigns.current_scope))
+     |> assign(can_export: can_export?(socket.assigns.current_scope))
      |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
+  end
+
+  # WS-16: only an owner may export, and only while the feature is on.
+  defp can_export?(scope) do
+    Settings.enabled?("workspace.export_enabled") and
+      scope.membership != nil and "owner" in scope.membership.roles
   end
 
   def handle_event("validate", %{"workspace" => params}, socket) do

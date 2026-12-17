@@ -38,6 +38,12 @@ defmodule Dwarpal.Callbacks do
   @callback delete_user_data(user :: struct()) :: :ok | {:error, term()}
 
   @doc """
+  The host app's own data for `workspace`, merged into the workspace export
+  (WS-16) under the `"app"` key. Return a JSON-encodable map.
+  """
+  @callback export_workspace_data(workspace :: struct()) :: map()
+
+  @doc """
   Delete the host app's own rows for `workspace` (WS-10). Runs inside the purge
   transaction, before Dwarpal removes the workspace, so returning `{:error, _}`
   or raising aborts the purge and keeps the workspace for the next run. Return
@@ -50,6 +56,7 @@ defmodule Dwarpal.Callbacks do
                       member_removed: 2,
                       export_user_data: 1,
                       delete_user_data: 1,
+                      export_workspace_data: 1,
                       delete_workspace_data: 1
 
   @doc false
@@ -74,6 +81,14 @@ defmodule Dwarpal.Callbacks do
   def export_user_data(user) do
     if exported?(:export_user_data, 1),
       do: Dwarpal.Config.get(:callbacks).export_user_data(user),
+      else: %{}
+  end
+
+  @doc false
+  # The host's workspace export data, or an empty map when no callback is set.
+  def export_workspace_data(workspace) do
+    if exported?(:export_workspace_data, 1),
+      do: Dwarpal.Config.get(:callbacks).export_workspace_data(workspace),
       else: %{}
   end
 

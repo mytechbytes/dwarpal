@@ -137,6 +137,13 @@ defmodule Dwarpal.Config.Schema do
             type: :non_neg_integer,
             default: 30,
             doc: "Days before a deleted workspace is purged."
+          ],
+          export_enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Lets an owner download a JSON export of the workspace's data (WS-16). Off by " <>
+                "default. Also a runtime setting (`Dwarpal.Settings`): `workspace.export_enabled`."
           ]
         ]
       ],
