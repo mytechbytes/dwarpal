@@ -40,7 +40,9 @@ defmodule Dwarpal.Workspaces.CustomDomainsTest do
       assert domain.host == "app.example.com"
       assert domain.verification_token
       refute CustomDomain.verified?(domain)
-      assert CustomDomains.verification_record(domain) == "dwarpal-verify=#{domain.verification_token}"
+
+      assert CustomDomains.verification_record(domain) ==
+               "dwarpal-verify=#{domain.verification_token}"
     end
 
     test "re-claiming the same host is idempotent", %{scope: scope} do

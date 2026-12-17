@@ -16,7 +16,10 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.CustomDomains do
           {gettext("Serve this workspace on your own hostname once you've verified it.")}
         </:subtitle>
         <:actions>
-          <.link navigate={Workspaces.path(@current_scope.workspace, "/settings")} class="btn btn-soft">
+          <.link
+            navigate={Workspaces.path(@current_scope.workspace, "/settings")}
+            class="btn btn-soft"
+          >
             {gettext("Settings")}
           </.link>
         </:actions>
