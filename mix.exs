@@ -12,6 +12,7 @@ defmodule Dwarpal.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      aliases: aliases(),
       test_coverage: [tool: ExCoveralls],
       description: "Identity, workspaces (tenants), roles and data isolation for Phoenix apps.",
       package: package(),
@@ -23,6 +24,7 @@ defmodule Dwarpal.MixProject do
   def cli do
     [
       preferred_envs: [
+        precommit: :test,
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.html": :test,
@@ -35,6 +37,14 @@ defmodule Dwarpal.MixProject do
     [
       extra_applications: [:logger],
       mod: {Dwarpal.Application, []}
+    ]
+  end
+
+  # Run `mix precommit` before committing: it mirrors the CI quality gates so a
+  # formatting slip (or a warning) is caught here instead of on CI.
+  defp aliases do
+    [
+      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
   end
 
