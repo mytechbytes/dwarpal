@@ -1,7 +1,7 @@
 defmodule @@WEB_MODULE@@.UserLive.Login do
   use @@WEB_MODULE@@, :live_view
 
-  alias Dwarpal.Accounts
+  alias Dwarpal.{Accounts, Passkeys}
 
   def render(assigns) do
     ~H"""
@@ -63,7 +63,82 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
         </.form>
 
         <@@WEB_MODULE@@.AuthComponents.provider_buttons providers={@providers} />
+
+        <div :if={@passkeys_enabled?} id="passkey_login" phx-hook=".PasskeyLogin">
+          <div class="divider">{gettext("or")}</div>
+          <.form for={@form} id="login_form_passkey" phx-submit="passkey_login">
+            <.input
+              field={@form[:email]}
+              id="login_form_passkey_email"
+              type="email"
+              label={gettext("Email")}
+              autocomplete="username webauthn"
+              spellcheck="false"
+              required
+            />
+            <.button class="btn btn-soft w-full" id="passkey_login_button">
+              {gettext("Sign in with a passkey")}
+            </.button>
+          </.form>
+        </div>
       </div>
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".PasskeyLogin">
+        const toBuf = (s) => {
+          s = s.replace(/-/g, "+").replace(/_/g, "/");
+          const pad = s.length % 4 ? "=".repeat(4 - (s.length % 4)) : "";
+          const bin = atob(s + pad);
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out.buffer;
+        };
+        const toB64 = (buf) => {
+          const bytes = new Uint8Array(buf);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        };
+        export default {
+          mounted() {
+            this.handleEvent("passkey-authenticate", async (opts) => {
+              try {
+                const publicKey = {
+                  challenge: toBuf(opts.challenge),
+                  rpId: opts.rpId,
+                  timeout: opts.timeout,
+                  userVerification: opts.userVerification,
+                  allowCredentials: (opts.allowCredentials || []).map((c) => ({ ...c, id: toBuf(c.id) })),
+                };
+                const cred = await navigator.credentials.get({ publicKey });
+                this.pushEvent("passkey_result", {
+                  credentialId: toB64(cred.rawId),
+                  authenticatorData: toB64(cred.response.authenticatorData),
+                  signature: toB64(cred.response.signature),
+                  clientDataJSON: toB64(cred.response.clientDataJSON),
+                });
+              } catch (e) {
+                this.pushEvent("passkey_failed", { message: (e && e.message) || "error" });
+              }
+            });
+            this.handleEvent("passkey-complete", ({ token }) => {
+              const form = document.createElement("form");
+              form.method = "POST";
+              form.action = "/users/passkey";
+              const add = (n, v) => {
+                const i = document.createElement("input");
+                i.type = "hidden";
+                i.name = n;
+                i.value = v;
+                form.appendChild(i);
+              };
+              const csrf = document.querySelector("meta[name='csrf-token']");
+              if (csrf) add("_csrf_token", csrf.content);
+              add("token", token);
+              document.body.appendChild(form);
+              form.submit();
+            });
+          },
+        };
+      </script>
     </Layouts.app>
     """
   end
@@ -75,9 +150,47 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
      assign(socket,
        form: to_form(%{"email" => email}, as: "user"),
        providers: Dwarpal.OAuth.enabled_providers(),
+       passkeys_enabled?: Passkeys.enabled?(),
+       passkey_user_id: nil,
+       passkey_challenge: nil,
        # Connect info can only be read while mounting.
        client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
      )}
+  end
+
+  # Passwordless sign-in with a passkey (ID-13): the user names the account by
+  # email, the browser signs the challenge, and a short-lived token hands the
+  # verified sign-in to the session controller, which sets the cookie.
+  def handle_event("passkey_login", %{"user" => %{"email" => email}}, socket) do
+    user = Accounts.get_user_by_email(email)
+
+    case user && Passkeys.authentication_options(user) do
+      {:ok, challenge, options} ->
+        {:noreply,
+         socket
+         |> assign(passkey_user_id: user.id, passkey_challenge: challenge)
+         |> push_event("passkey-authenticate", options)}
+
+      _ ->
+        {:noreply, put_flash(socket, :error, gettext("No passkey was found for that email."))}
+    end
+  end
+
+  def handle_event("passkey_result", response, socket) do
+    user = socket.assigns.passkey_user_id && Accounts.get_user(socket.assigns.passkey_user_id)
+
+    case user && Passkeys.authenticate(user, response, socket.assigns.passkey_challenge) do
+      {:ok, _passkey} ->
+        token = Phoenix.Token.sign(socket.endpoint, "passkey login", user.id)
+        {:noreply, push_event(socket, "passkey-complete", %{token: token})}
+
+      _ ->
+        {:noreply, put_flash(socket, :error, gettext("That passkey could not be verified."))}
+    end
+  end
+
+  def handle_event("passkey_failed", %{"message" => _}, socket) do
+    {:noreply, put_flash(socket, :error, gettext("Passkey sign-in was cancelled or failed."))}
   end
 
   def handle_event("submit_magic", %{"user" => %{"email" => email}} = params, socket) do

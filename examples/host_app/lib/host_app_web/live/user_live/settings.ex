@@ -152,6 +152,12 @@ defmodule HostAppWeb.UserLive.Settings do
             {gettext("Two-factor authentication")}
           </.link>
         </span>
+        <span :if={Dwarpal.Passkeys.enabled?()}>
+          ·
+          <.link navigate={~p"/users/settings/passkeys"} id="passkeys_link">
+            {gettext("Passkeys")}
+          </.link>
+        </span>
         <span :if={Dwarpal.ApiTokens.enabled?()}>
           ·
           <.link navigate={~p"/users/settings/api-tokens"} id="api_tokens_link">

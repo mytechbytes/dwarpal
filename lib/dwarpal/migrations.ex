@@ -21,6 +21,7 @@ defmodule Dwarpal.Migrations do
     users_api_tokens
     users_deletion_schedule
     users_lockout
+    users_passkeys
     users_platform_roles
     users_session_details
     users_session_last_used

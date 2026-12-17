@@ -100,6 +100,27 @@ defmodule HostAppWeb.UserSessionController do
 
   defp maybe_trust_device(conn, _user, _params), do: conn
 
+  # Finish a passwordless passkey sign-in (ID-13). The login LiveView verified
+  # the authenticator's assertion and signed this short-lived token; here we
+  # exchange it for a session. A passkey is strong, phishing-resistant proof, so
+  # this path does not also ask for a second factor.
+  def passkey(conn, %{"token" => token}) do
+    endpoint = Phoenix.Controller.endpoint_module(conn)
+
+    with true <- Dwarpal.Passkeys.enabled?(),
+         {:ok, user_id} <- Phoenix.Token.verify(endpoint, "passkey login", token, max_age: 60),
+         %Accounts.User{} = user <- Accounts.get_user(user_id) do
+      conn
+      |> put_flash(:info, gettext("Welcome back!"))
+      |> Auth.log_in_user(user)
+    else
+      _ ->
+        conn
+        |> put_flash(:error, gettext("That passkey sign-in could not be completed."))
+        |> redirect(to: ~p"/users/log-in")
+    end
+  end
+
   def delete(conn, params) do
     conn
     |> put_flash(:info, gettext("Logged out successfully."))

@@ -87,6 +87,11 @@ defmodule Dwarpal.Settings do
       config: [:two_factor, :enabled],
       requires: [[:encryption_key]]
     },
+    "passkeys.enabled" => %{
+      type: :boolean,
+      config: [:passkeys, :enabled],
+      requires: [[:passkeys, :rp_id], [:passkeys, :origin]]
+    },
     "api_tokens.enabled" => %{
       type: :boolean,
       config: [:api_tokens, :enabled],

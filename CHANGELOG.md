@@ -8,6 +8,20 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Passkeys (ID-13).** Passwordless sign-in with WebAuthn / FIDO2: a user
+  registers passkeys from account settings and signs in with one (device,
+  fingerprint or security key) instead of a password. The private key never
+  leaves the authenticator; only the public key and a signature counter are
+  stored (`Dwarpal.Accounts.Passkey`), and sign-in is a phishing-resistant
+  challenge–response. Adds the `Dwarpal.Passkeys` context (`registration_options/2`,
+  `register/4`, `authentication_options/1`, `authenticate/3`, `list/1`,
+  `delete/2`), built on the [Wax](https://hex.pm/packages/wax_) library (new
+  dependency). Off until the new `passkeys.enabled` setting is on and `rp_id` and
+  `origin` are configured. Adds a generated **Passkeys** settings screen, a
+  "Sign in with a passkey" option on the sign-in page (email-first), a
+  `POST /users/passkey` finalize route, and a `dwarpal_user_passkeys` migration.
+  The browser ceremonies run in colocated LiveView JavaScript hooks.
+
 - **Impersonation for support (AD-03).** A platform operator can view the app as
   another user. The operator stays signed in as themselves; the impersonation is
   an overlay on their session, so leaving it restores them at once and there is
@@ -82,9 +96,15 @@ is under **Upgrade notes**.
 ### Upgrade notes
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
-  `workspace_roles` table (RP-08) and the `workspace_custom_domains` table
-  (WS-06, the `dwarpal_custom_domains` table). Both are workspace tables, so an
-  app without workspaces (`tenancy: :none`) copies nothing new.
+  `workspace_roles` table (RP-08), the `workspace_custom_domains` table
+  (WS-06, the `dwarpal_custom_domains` table) and the `users_passkeys` table
+  (ID-13, the `dwarpal_user_passkeys` table). The passkeys table is an identity
+  table, so every app gets it, workspaces or not; the two workspace tables are
+  skipped by an app without workspaces (`tenancy: :none`).
+- Passkeys (ID-13) are off until you set `passkeys.enabled`, with `rp_id` and
+  `origin` configured. To offer them, re-run `mix dwarpal.gen.ui` to pick up the
+  new **Passkeys** settings screen and the sign-in option. This release adds the
+  `wax_` dependency.
 - Impersonation (AD-03) needs no migration and is off until you set
   `impersonation.enabled`. To offer it, re-run `mix dwarpal.gen.ui` to pick up the
   new `ImpersonationController` and routes, and add the banner to your app layout:

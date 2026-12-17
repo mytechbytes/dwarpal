@@ -104,6 +104,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
           ] do
           live("/users/settings", UserLive.Settings, :edit)
           live("/users/settings/two-factor", UserLive.TwoFactorSetup, :edit)
+          live("/users/settings/passkeys", UserLive.Passkeys, :index)
           live("/users/settings/api-tokens", UserLive.ApiTokens, :index)
           live("/users/sessions", UserLive.Sessions, :index)
           unquote(workspace_list)
@@ -135,6 +136,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
         post("/users/log-in", UserSessionController, :create)
         get("/users/two-factor", UserSessionController, :two_factor)
         post("/users/two-factor", UserSessionController, :verify_two_factor)
+        post("/users/passkey", UserSessionController, :passkey)
         delete("/users/log-out", UserSessionController, :delete)
 
         live_session :current_user,

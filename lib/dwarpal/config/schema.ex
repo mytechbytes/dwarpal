@@ -270,6 +270,65 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      passkeys: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Passwordless sign-in with passkeys (WebAuthn / FIDO2, ID-13). Stays off until " <>
+            "`enabled`, `rp_id` and `origin` are all set, because WebAuthn is bound to an exact " <>
+            "relying party and origin.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Offer passkeys. Stays off while `rp_id` or `origin` is unset. Also a runtime " <>
+                "setting (`Dwarpal.Settings`): `passkeys.enabled`."
+          ],
+          rp_id: [
+            type: {:or, [:string, nil]},
+            default: nil,
+            doc:
+              "The WebAuthn relying-party id: your site's registrable domain, such as " <>
+                "`\"example.com\"` (or `\"localhost\"` in development). No scheme or port."
+          ],
+          rp_name: [
+            type: :string,
+            default: "Dwarpal",
+            doc: "The relying-party name the authenticator shows the user."
+          ],
+          origin: [
+            type: {:or, [:string, {:list, :string}, nil]},
+            default: nil,
+            doc:
+              "The exact page origin passkeys are used from, such as `\"https://example.com\"` " <>
+                "(or `\"http://localhost:4000\"` in development). A list allows several."
+          ],
+          user_verification: [
+            type: :string,
+            default: "preferred",
+            doc:
+              "WebAuthn user-verification requirement: `\"preferred\"`, `\"required\"` or `\"discouraged\"`."
+          ],
+          timeout: [
+            type: :pos_integer,
+            default: 60_000,
+            doc: "How long the browser waits for the authenticator, in milliseconds."
+          ],
+          register_verify: [
+            type: {:or, [{:fun, 3}, :mfa]},
+            doc:
+              "Override the registration ceremony verification (the Wax call). For tests; " <>
+                "defaults to `Wax.register/3`."
+          ],
+          authenticate_verify: [
+            type: {:or, [{:fun, 6}, :mfa]},
+            doc:
+              "Override the authentication ceremony verification (the Wax call). For tests; " <>
+                "defaults to `Wax.authenticate/6`."
+          ]
+        ]
+      ],
       account: [
         type: :keyword_list,
         default: [],

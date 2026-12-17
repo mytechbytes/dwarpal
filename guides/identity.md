@@ -87,6 +87,37 @@ once every few minutes so a read does not write on every request.
 signs out every other device while keeping the current one. Changing a password
 signs the user out everywhere else.
 
+## Passkeys (ID-13)
+
+Passkeys let a user sign in without a password, using their device, fingerprint
+or a security key (WebAuthn / FIDO2). The private key never leaves the
+authenticator; Dwarpal stores only the public key and a signature counter
+(`Dwarpal.Accounts.Passkey`), so there is no secret to phish or leak. Signing in
+is a challenge–response, which makes it phishing-resistant.
+
+Turn it on with the `passkeys.enabled` setting, once `rp_id` and `origin` are
+set — WebAuthn is bound to an exact relying-party id (your registrable domain)
+and page origin:
+
+```elixir
+config :dwarpal,
+  passkeys: [enabled: true, rp_id: "example.com", origin: "https://example.com"]
+```
+
+The generated screens cover both halves. From **Settings → Passkeys** a user
+registers and removes passkeys. On the sign-in page a **Sign in with a passkey**
+option lets them enter their email and authenticate; the browser signs the
+challenge and a short-lived token hands the verified sign-in to the session
+controller. A passkey is strong proof, so that path does not also ask for a
+second factor.
+
+The server side is `Dwarpal.Passkeys`: `registration_options/2` and `register/4`
+for the registration ceremony, `authentication_options/1` and `authenticate/3`
+for the authentication one, plus `list/1` and `delete/2`. Each ceremony is two
+requests — keep the `Wax.Challenge` the `*_options` function returns (in the
+LiveView's socket assigns) and pass it back to `register/4` or `authenticate/3`.
+The browser work runs in a colocated JavaScript hook on the generated screens.
+
 ## Email verification, resets and email changes
 
 - Registration sends a confirmation link (`tokens: [confirm_ttl_days: ...]`).
