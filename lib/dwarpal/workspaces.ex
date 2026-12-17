@@ -600,9 +600,7 @@ defmodule Dwarpal.Workspaces do
   `{:error, :disabled}` (the feature is off). The audit log is not included.
   """
   @spec export_workspace(Scope.t()) :: {:ok, map()} | {:error, :forbidden | :disabled}
-  def export_workspace(
-        %Scope{user: %User{} = user, workspace: %Workspace{} = workspace} = scope
-      ) do
+  def export_workspace(%Scope{user: %User{} = user, workspace: %Workspace{} = workspace} = scope) do
     with :ok <- ensure_export_enabled(),
          :ok <- ensure_owner(user, workspace) do
       {:ok, build_export(scope, workspace)}
@@ -728,7 +726,8 @@ defmodule Dwarpal.Workspaces do
           %{"id" => app.id, "name" => app.name}
         end,
       "invitations" =>
-        for invitation <- unwrap(Dwarpal.Invitations.list(scope)), pending_invitation?(invitation) do
+        for invitation <- unwrap(Dwarpal.Invitations.list(scope)),
+            pending_invitation?(invitation) do
           %{
             "email" => invitation.email,
             "roles" => invitation.roles,
