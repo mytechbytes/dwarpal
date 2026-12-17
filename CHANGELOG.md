@@ -8,6 +8,20 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Custom domains per workspace (WS-06).** A workspace can serve on its own
+  hostname (e.g. `app.acme.com`) instead of `/w/:slug`. A member with
+  `members:manage` claims the host through the new `Dwarpal.Workspaces.CustomDomains`
+  context (`claim/2`, `verify/2`, `remove/2`, `list/1`), proves control with a
+  DNS TXT record (`dwarpal-verify=<token>`), and from then on requests on that
+  host resolve to the workspace via the new `Dwarpal.Workspaces.Resolver.CustomDomain`
+  (chain it ahead of the slug resolver). A host routes nothing until verified,
+  and a verified host belongs to exactly one workspace. Resolution still runs the
+  membership check, so a custom host never grants access on its own. The feature
+  is off until `custom_domains.enabled` (config or `Dwarpal.Settings`); turning it
+  off stops routing. Adds a generated **Custom domains** screen and a
+  `dwarpal_custom_domains` migration. Distinct from IN-04 join-by-domain, which
+  matches *email* domains. TLS is left to your proxy/CDN.
+
 - **Workspace data export (WS-16).** An owner can download a JSON file of a
   workspace's data — its profile, members, custom roles, setting overrides,
   domains, enabled apps, pending invitations and plan — through the new
@@ -50,8 +64,9 @@ is under **Upgrade notes**.
 ### Upgrade notes
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
-  `workspace_roles` table (RP-08). It is a workspace table, so an app without
-  workspaces (`tenancy: :none`) copies nothing new.
+  `workspace_roles` table (RP-08) and the `workspace_custom_domains` table
+  (WS-06, the `dwarpal_custom_domains` table). Both are workspace tables, so an
+  app without workspaces (`tenancy: :none`) copies nothing new.
 
 ## 0.5.0 (2026-12-13)
 

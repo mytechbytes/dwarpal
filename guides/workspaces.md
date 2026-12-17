@@ -37,7 +37,9 @@ resolver can never let someone into a workspace they do not belong to.
 - `Dwarpal.Workspaces.Resolver.Slug` reads `/w/:slug`. It is the default.
 - `Dwarpal.Workspaces.Resolver.Personal` gives every user their own workspace
   with nothing in the URL. It is the default with `tenancy: :personal`.
-- Write your own for subdomains or custom domains: a module with
+- `Dwarpal.Workspaces.Resolver.CustomDomain` maps the request's host to the
+  workspace that has verified it (WS-06, see below).
+- Write your own for anything else (a subdomain scheme, say): a module with
   `resolve(request, user)` returning `{:ok, slug}` or `:none`.
 
 Set one for the whole app with `workspace: [resolver: MyApp.TeamResolver]`, or
@@ -64,6 +66,53 @@ With the personal resolver the workspace is created the first time it is
 needed, so people who signed up before you switched to personal workspaces get
 theirs on their next request. Someone whose email is not yet verified has none,
 and the request is a 404.
+
+### Custom domains (WS-06)
+
+A workspace can serve on its own hostname, e.g. `app.acme.com` instead of
+`/w/acme`. A member with `members:manage` claims the host, proves control with a
+DNS TXT record, and from then on requests on that host resolve to the workspace:
+
+```elixir
+{:ok, d} = Dwarpal.Workspaces.CustomDomains.claim(scope, "app.acme.com")
+# Publish a DNS TXT record on app.acme.com: dwarpal-verify=<d.verification_token>
+{:ok, d} = Dwarpal.Workspaces.CustomDomains.verify(scope, d.id)
+```
+
+A host routes nothing until it is verified, and a verified host belongs to
+exactly one workspace (several may claim it; first to prove control wins). The
+feature is off until `custom_domains.enabled` (config, or the `Dwarpal.Settings`
+flag); turning it off stops routing. The generated **Custom domains** screen
+(`/w/:slug/custom-domains`) does the claim/verify/remove. This is **not**
+join-by-domain (IN-04): that matches *email* domains to admit users; this maps
+*hosts* to workspaces for routing. See [the domains guide](domains.md) for IN-04.
+
+`Dwarpal.Workspaces.Resolver.CustomDomain` resolves a verified host to its
+workspace and answers `:none` for any other host, so you chain it ahead of the
+slug resolver, which keeps serving your primary host:
+
+```elixir
+defmodule MyAppWeb.WorkspaceResolver do
+  @behaviour Dwarpal.Workspaces.Resolver
+  alias Dwarpal.Workspaces.Resolver.{CustomDomain, Slug}
+
+  @impl true
+  def resolve(request, user) do
+    case CustomDomain.resolve(request, user) do
+      {:ok, slug} -> {:ok, slug}
+      :none -> Slug.resolve(request, user)
+    end
+  end
+
+  @impl true
+  def path(workspace, rest), do: Slug.path(workspace, rest)
+end
+```
+
+Set it with `workspace: [resolver: MyAppWeb.WorkspaceResolver]`. Dwarpal does not
+issue TLS certificates — point the host at your app and let your proxy or CDN
+terminate TLS. Membership is still checked when the scope loads, so mapping a
+host to a workspace never grants access on its own.
 
 ## Creating and managing workspaces
 

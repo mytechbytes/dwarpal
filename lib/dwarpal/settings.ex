@@ -111,6 +111,7 @@ defmodule Dwarpal.Settings do
       config: [:workspace, :deleted_retention_days]
     },
     "domains.enabled" => %{type: :boolean, config: [:domains, :enabled]},
+    "custom_domains.enabled" => %{type: :boolean, config: [:custom_domains, :enabled]},
     "account.export_enabled" => %{type: :boolean, config: [:account, :export, :enabled]},
     "workspace.export_enabled" => %{type: :boolean, config: [:workspace, :export_enabled]},
     "account.deletion_enabled" => %{type: :boolean, config: [:account, :deletion, :enabled]},

@@ -8,13 +8,17 @@ defmodule Dwarpal.Workspaces.Resolver do
   so a resolver can never give anyone access to a workspace: the worst it can
   do is name one they cannot enter (a 404).
 
-  Two are built in:
+  Three are built in:
 
     * `Dwarpal.Workspaces.Resolver.Slug` reads the slug from the URL
       (`/w/:slug`). It is the default.
     * `Dwarpal.Workspaces.Resolver.Personal` gives each user their own
       workspace, with nothing in the URL. It is the default when
       `tenancy: :personal`.
+    * `Dwarpal.Workspaces.Resolver.CustomDomain` maps the request's host to the
+      workspace that has verified it (WS-06), and answers `:none` for any other
+      host — so you chain it ahead of another resolver (usually `Slug`) that
+      handles your primary host. Its own docs show the chaining resolver.
 
   Choose one for the whole app with `config :dwarpal, workspace: [resolver: Mod]`,
   or for one scope of routes:
@@ -129,6 +133,49 @@ defmodule Dwarpal.Workspaces.Resolver.Personal do
       _ -> :none
     end
   end
+
+  @impl true
+  def path(_workspace, ""), do: "/"
+  def path(_workspace, rest), do: rest
+end
+
+defmodule Dwarpal.Workspaces.Resolver.CustomDomain do
+  @moduledoc """
+  Finds the workspace from the request's **host**: the workspace that has claimed
+  and verified that hostname (WS-06). Answers `:none` for any host no workspace
+  has verified, and whenever custom domains are switched off
+  (`custom_domains.enabled`).
+
+  Because it answers `:none` for unknown hosts, it does not stand alone — your
+  primary host (where `/w/:slug` lives) needs another resolver. Chain them in a
+  tiny resolver of your own, custom host first:
+
+      defmodule MyAppWeb.WorkspaceResolver do
+        @behaviour Dwarpal.Workspaces.Resolver
+        alias Dwarpal.Workspaces.Resolver.{CustomDomain, Slug}
+
+        @impl true
+        def resolve(request, user) do
+          case CustomDomain.resolve(request, user) do
+            {:ok, slug} -> {:ok, slug}
+            :none -> Slug.resolve(request, user)
+          end
+        end
+
+        @impl true
+        def path(workspace, rest), do: Slug.path(workspace, rest)
+      end
+
+  On a verified custom host the workspace is served at the root, so links are
+  host-relative: `Dwarpal.Workspaces.path(workspace, "/members")` is `"/members"`.
+  Membership is still checked when the scope loads, so mapping a host to a
+  workspace never grants access on its own.
+  """
+  @behaviour Dwarpal.Workspaces.Resolver
+
+  @impl true
+  def resolve(%{host: host}, _user), do: Dwarpal.Workspaces.CustomDomains.resolve_host(host)
+  def resolve(_request, _user), do: :none
 
   @impl true
   def path(_workspace, ""), do: "/"

@@ -54,6 +54,7 @@ defmodule Dwarpal.UI do
 
   @workspace_screens ~w(
     live/workspace_live/apps.ex
+    live/workspace_live/custom_domains.ex
     live/workspace_live/dashboard.ex
     live/workspace_live/domains.ex
     live/workspace_live/index.ex

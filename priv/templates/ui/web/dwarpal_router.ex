@@ -54,6 +54,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
               live("/roles", WorkspaceLive.Roles, :index)
               live("/invitations", WorkspaceLive.Invitations, :index)
               live("/domains", WorkspaceLive.Domains, :index)
+              live("/custom-domains", WorkspaceLive.CustomDomains, :index)
               live("/apps", WorkspaceLive.Apps, :index)
             end
 

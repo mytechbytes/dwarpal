@@ -560,6 +560,28 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      custom_domains: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Custom routing domains per workspace (WS-06). A workspace claims a hostname, proves " <>
+            "control with a DNS TXT record, and requests on that host resolve to it. Off until " <>
+            "`custom_domains.enabled`. Only meaningful with workspaces.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc: "Turns the feature on. Also a runtime setting: `custom_domains.enabled`."
+          ],
+          dns: [
+            type: {:or, [{:fun, 1}, :mfa]},
+            doc:
+              "How to read a host's TXT records: a 1-arity function (or MFA) taking the host " <>
+                "and returning a list of TXT strings. Defaults to a live DNS lookup; override " <>
+                "it in tests."
+          ]
+        ]
+      ],
       plans: [
         type: :keyword_list,
         default: [],
