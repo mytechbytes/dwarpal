@@ -260,7 +260,69 @@ defmodule Dwarpal.Auth do
   def fetch_current_scope_for_user(conn, _opts) do
     {token, conn} = ensure_user_token(conn)
     user = token && Accounts.get_user_by_session_token(token)
-    assign(conn, :current_scope, Scope.for_user(user))
+    scope = Dwarpal.Impersonation.apply(Scope.for_user(user), get_session(conn))
+    assign(conn, :current_scope, scope)
+  end
+
+  @doc """
+  Starts viewing the app as `target` (AD-03): records an overlay in the session
+  and writes `user.impersonation_started` to the audit log. The operator stays
+  signed in as themselves; the next request resolves `current_scope` to the
+  target with the operator as `impersonator`.
+
+  Does no permission check of its own — gate the route with the platform
+  permission `Dwarpal.Impersonation.permission/0` and validate the target with
+  `Dwarpal.Impersonation.ensure_allowed/2` first. Redirect after calling it.
+  """
+  @spec impersonate(Plug.Conn.t(), Accounts.User.t()) :: Plug.Conn.t()
+  def impersonate(conn, %Accounts.User{} = target) do
+    operator = operator_user(conn)
+
+    Dwarpal.Audit.log("user.impersonation_started",
+      actor: operator,
+      ip: client_ip(conn),
+      metadata: %{"target_id" => target.id}
+    )
+
+    put_session(
+      conn,
+      Dwarpal.Impersonation.session_key(),
+      Dwarpal.Impersonation.overlay(operator, target)
+    )
+  end
+
+  @doc """
+  Leaves an impersonation (AD-03): drops the overlay from the session and writes
+  `user.impersonation_stopped` to the audit log. The operator is their own self
+  again on the next request. Does nothing when none is active.
+  """
+  @spec stop_impersonating(Plug.Conn.t()) :: Plug.Conn.t()
+  def stop_impersonating(conn) do
+    key = Dwarpal.Impersonation.session_key()
+
+    case get_session(conn, key) do
+      %{"impersonator_id" => operator_id, "user_id" => target_id} ->
+        Dwarpal.Audit.log("user.impersonation_stopped",
+          actor: operator_id,
+          ip: client_ip(conn),
+          metadata: %{"target_id" => target_id}
+        )
+
+        delete_session(conn, key)
+
+      _ ->
+        conn
+    end
+  end
+
+  # The operator behind the connection: the impersonator when one is active,
+  # otherwise the signed-in user.
+  defp operator_user(conn) do
+    case conn.assigns[:current_scope] do
+      %Scope{impersonator: %{} = operator} -> operator
+      %Scope{user: user} -> user
+      _ -> nil
+    end
   end
 
   @doc """

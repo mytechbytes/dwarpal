@@ -58,7 +58,11 @@ defmodule Dwarpal.PermissionsTest do
     assert Permissions.for_platform_roles(["platform_admin"]) == :all
 
     assert Permissions.for_platform_roles(["support"]) ==
-             MapSet.new(["platform_workspaces:read", "platform_users:read"])
+             MapSet.new([
+               "platform_workspaces:read",
+               "platform_users:read",
+               "platform_users:impersonate"
+             ])
 
     assert Permissions.for_platform_roles(["nope"]) == MapSet.new()
     assert Permissions.platform_role_names() == ["platform_admin", "support"]

@@ -240,7 +240,9 @@ defmodule Dwarpal.Auth.LiveHooks do
           Accounts.get_user_by_session_token(token)
         end
 
-      Scope.for_user(user)
+      # Overlay an active impersonation (AD-03), so a LiveView sees the app as
+      # the person being viewed, just as the plug does for a controller.
+      Dwarpal.Impersonation.apply(Scope.for_user(user), session)
     end)
   end
 end

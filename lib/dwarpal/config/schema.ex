@@ -642,12 +642,35 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         default: [
           platform_admin: :all,
-          support: ["platform_workspaces:read", "platform_users:read"]
+          support: [
+            "platform_workspaces:read",
+            "platform_users:read",
+            "platform_users:impersonate"
+          ]
         ],
         doc:
           "Roles for the people who run the platform, kept apart from workspace roles (RP-06). " <>
             "Holding one gives no access to any workspace's data. Grant them with `Dwarpal.Platform`.",
         keys: [*: [type: {:custom, __MODULE__, :validate_role_permissions, []}]]
+      ],
+      impersonation: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Viewing the app as another user for support (AD-03). Off until the `impersonation.enabled` " <>
+            "setting turns it on; starting one needs the platform permission `platform_users:impersonate`.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc: "The default for the `impersonation.enabled` runtime setting."
+          ],
+          ttl_seconds: [
+            type: :pos_integer,
+            default: 1800,
+            doc: "How long an impersonation lasts before it lapses. Default 30 minutes."
+          ]
+        ]
       ],
       apps: [
         type: :keyword_list,

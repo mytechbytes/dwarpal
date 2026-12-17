@@ -11,6 +11,11 @@ defmodule Dwarpal.Scope do
   without workspaces, and of a signed-in user before they pick one. It holds no
   workspace permissions, but its platform permissions (from the user's platform
   roles) work as everywhere. See `Dwarpal.Tenancy`.
+
+  While a platform operator is impersonating someone (AD-03), `user` is the
+  person being viewed and `impersonator` is the operator doing the viewing;
+  `impersonating?/1` is true. Permission checks run against `user`, so the
+  operator sees exactly what that person sees. See `Dwarpal.Impersonation`.
   """
 
   @type t :: %__MODULE__{
@@ -18,6 +23,7 @@ defmodule Dwarpal.Scope do
           service: term() | nil,
           workspace: term() | nil,
           membership: term() | nil,
+          impersonator: term() | nil,
           permissions: MapSet.t(String.t()) | :all,
           platform_permissions: MapSet.t(String.t()) | :all,
           apps: MapSet.t(String.t()) | :all
@@ -27,6 +33,7 @@ defmodule Dwarpal.Scope do
             service: nil,
             workspace: nil,
             membership: nil,
+            impersonator: nil,
             permissions: MapSet.new(),
             platform_permissions: MapSet.new(),
             apps: MapSet.new()
@@ -102,6 +109,13 @@ defmodule Dwarpal.Scope do
   @doc "True when the scope has a signed-in user."
   @spec signed_in?(t()) :: boolean()
   def signed_in?(%__MODULE__{user: user}), do: user != nil
+
+  @doc """
+  True when the scope is a platform operator impersonating someone (AD-03). The
+  operator is `impersonator`; the person being viewed is `user`.
+  """
+  @spec impersonating?(t()) :: boolean()
+  def impersonating?(%__MODULE__{impersonator: impersonator}), do: impersonator != nil
 
   @doc """
   True when the scope has an authenticated principal — a signed-in user (a

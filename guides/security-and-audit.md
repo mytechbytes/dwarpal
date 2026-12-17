@@ -205,6 +205,45 @@ the log off with `audit: [enabled: false]`, or keep sign-in events without the
 address with `audit: [store_ip: false]`. A viewer with filters and export is
 planned for a later release.
 
+## Impersonation (AD-03)
+
+For support, a platform operator can view the app as another user. The operator
+stays signed in as themselves; the impersonation is an overlay on their session,
+so leaving it restores them at once and there is no server-side state to keep in
+step across nodes. While it is active `current_scope.user` is the person being
+viewed and `current_scope.impersonator` is the operator
+(`Dwarpal.Scope.impersonating?/1`), so every permission check runs as that
+person — the operator sees exactly what they see.
+
+It is off until the `impersonation.enabled` setting turns it on (config or
+`Dwarpal.Settings`), and starting one needs the platform permission
+`platform_users:impersonate`, which `platform_admin` holds and which the default
+`support` role is also given. An operator cannot impersonate themselves or
+another platform operator, so support cannot borrow admin powers. Each one is
+time-limited (`impersonation.ttl_seconds`, 30 minutes by default); once it lapses
+the operator is simply themselves again.
+
+    config :dwarpal,
+      impersonation: [enabled: true, ttl_seconds: 1800]
+
+The generated `ImpersonationController` and its routes drive it:
+
+    # start, from your platform admin tooling (guard this route yourself too)
+    POST /impersonate/:user_id
+    # leave, from the banner
+    DELETE /impersonation
+
+and the plug helpers `Dwarpal.Auth.impersonate/2` and
+`Dwarpal.Auth.stop_impersonating/1` do the work. Both are written to the audit
+log (`user.impersonation_started`, `user.impersonation_stopped`) with the
+operator as the actor. So the operator always knows, put the banner at the top of
+your app layout — `mix dwarpal.install` adds this line:
+
+    <Dwarpal.Components.impersonation_banner current_scope={@current_scope} />
+
+It shows whose view is on screen and a **Stop impersonating** button, and renders
+nothing when no impersonation is active.
+
 ## Telemetry
 
 Attach with `:telemetry.attach/4`, or turn the events into metrics with

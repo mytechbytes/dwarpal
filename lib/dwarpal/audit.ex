@@ -12,6 +12,7 @@ defmodule Dwarpal.Audit do
   | `user.password_changed`, `user.password_reset` | |
   | `user.session_revoked` | the user signed out one of their devices |
   | `user.email_changed` | |
+  | `user.impersonation_started`, `user.impersonation_stopped` | a platform operator started or left viewing the app as another user (AD-03) |
   | `workspace.updated` | settings changed |
   | `member.roles_changed`, `member.removed`, `member.left` | |
   | `invitation.sent`, `invitation.resent`, `invitation.revoked`, `invitation.accepted` | |

@@ -42,6 +42,7 @@ defmodule HostAppWeb.Layouts do
     >
       {gettext("Skip to content")}
     </a>
+    <Dwarpal.Components.impersonation_banner current_scope={@current_scope} />
     <header class="navbar px-4 sm:px-6 lg:px-8">
       <div class="flex-1">
         <a href="/" class="flex-1 flex w-fit items-center gap-2">

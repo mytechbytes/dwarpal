@@ -59,4 +59,40 @@ defmodule Dwarpal.Components do
     <% end %>
     """
   end
+
+  attr(:current_scope, :any, required: true, doc: "The `current_scope` assign.")
+
+  attr(:stop_path, :string,
+    default: "/impersonation",
+    doc: "Where the \"Stop\" button leaves the impersonation (a `DELETE`)."
+  )
+
+  @doc """
+  A banner shown on every page while a platform operator is impersonating
+  someone (AD-03), so the operator always knows whose view they are seeing and
+  can leave it. Renders nothing when no impersonation is active.
+
+  Put it at the top of your app layout:
+
+      <Dwarpal.Components.impersonation_banner current_scope={@current_scope} />
+
+  The "Stop" button sends a `DELETE` to `stop_path` (by default `/impersonation`,
+  the route `mix dwarpal.install` adds), which calls
+  `Dwarpal.Auth.stop_impersonating/1`.
+  """
+  def impersonation_banner(assigns) do
+    ~H"""
+    <div
+      :if={@current_scope && Dwarpal.Scope.impersonating?(@current_scope)}
+      id="impersonation_banner"
+      role="alert"
+      class="flex items-center justify-center gap-3 bg-warning px-4 py-2 text-sm font-medium text-warning-content"
+    >
+      <span>You are viewing the app as {@current_scope.user.email}.</span>
+      <.link href={@stop_path} method="delete" class="btn btn-xs btn-neutral">
+        Stop impersonating
+      </.link>
+    </div>
+    """
+  end
 end

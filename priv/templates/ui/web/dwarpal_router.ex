@@ -114,6 +114,10 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
         get("/users/settings/export", UserSettingsController, :export)
         post("/users/settings/delete", UserSettingsController, :request_deletion)
         post("/users/settings/delete/cancel", UserSettingsController, :cancel_deletion)
+
+        # Viewing the app as another user, for support (AD-03).
+        post("/impersonate/:user_id", ImpersonationController, :create)
+        delete("/impersonation", ImpersonationController, :delete)
       end
 
       unquote(workspace_scope)

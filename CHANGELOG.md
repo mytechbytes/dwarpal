@@ -8,6 +8,24 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Impersonation for support (AD-03).** A platform operator can view the app as
+  another user. The operator stays signed in as themselves; the impersonation is
+  an overlay on their session, so leaving it restores them at once and there is
+  no server-side state to keep in step across nodes. While it is active
+  `current_scope.user` is the person being viewed and `current_scope.impersonator`
+  is the operator (`Dwarpal.Scope.impersonating?/1`), so every permission check
+  runs as that person. Off until the new `impersonation.enabled` setting (config
+  or `Dwarpal.Settings`); starting one needs the new platform permission
+  `platform_users:impersonate`, which `platform_admin` holds and the default
+  `support` role is also given. An operator cannot impersonate themselves or
+  another platform operator. Each one is time-limited
+  (`impersonation.ttl_seconds`, 30 minutes by default). Both starting and leaving
+  are audited (`user.impersonation_started`, `user.impersonation_stopped`). Adds
+  the `Dwarpal.Impersonation` context, the `Dwarpal.Auth.impersonate/2` and
+  `stop_impersonating/1` plug helpers, a generated `ImpersonationController` with
+  `POST /impersonate/:user_id` and `DELETE /impersonation`, and a
+  `Dwarpal.Components.impersonation_banner/1` shown on every page. No migration.
+
 - **Custom domains per workspace (WS-06).** A workspace can serve on its own
   hostname (e.g. `app.acme.com`) instead of `/w/:slug`. A member with
   `members:manage` claims the host through the new `Dwarpal.Workspaces.CustomDomains`
@@ -67,6 +85,13 @@ is under **Upgrade notes**.
   `workspace_roles` table (RP-08) and the `workspace_custom_domains` table
   (WS-06, the `dwarpal_custom_domains` table). Both are workspace tables, so an
   app without workspaces (`tenancy: :none`) copies nothing new.
+- Impersonation (AD-03) needs no migration and is off until you set
+  `impersonation.enabled`. To offer it, re-run `mix dwarpal.gen.ui` to pick up the
+  new `ImpersonationController` and routes, and add the banner to your app layout:
+  `<Dwarpal.Components.impersonation_banner current_scope={@current_scope} />`
+  (`mix dwarpal.install` does both). The default `support` platform role now also
+  holds `platform_users:impersonate`; override `config :dwarpal, platform_roles:`
+  if you do not want that.
 
 ## 0.5.0 (2026-12-13)
 

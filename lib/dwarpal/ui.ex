@@ -50,6 +50,7 @@ defmodule Dwarpal.UI do
     controllers/user_session_html/two_factor.html.heex
     controllers/user_settings_controller.ex
     controllers/user_api_token_controller.ex
+    controllers/impersonation_controller.ex
   )
 
   @workspace_screens ~w(

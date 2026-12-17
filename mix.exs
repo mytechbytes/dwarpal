@@ -131,6 +131,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.OAuth,
           Dwarpal.Auth,
           Dwarpal.Auth.LiveHooks,
+          Dwarpal.Impersonation,
           Dwarpal.LegacyHasher,
           Dwarpal.LegacyHasher.Bcrypt,
           Dwarpal.Import,

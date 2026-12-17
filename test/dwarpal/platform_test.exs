@@ -47,7 +47,11 @@ defmodule Dwarpal.PlatformTest do
     {:ok, support} = Platform.grant(confirmed_user_fixture(), "support")
 
     assert Platform.permissions(support) ==
-             MapSet.new(["platform_workspaces:read", "platform_users:read"])
+             MapSet.new([
+               "platform_workspaces:read",
+               "platform_users:read",
+               "platform_users:impersonate"
+             ])
 
     {:ok, admin} = Platform.grant(confirmed_user_fixture(), "platform_admin")
     assert Platform.permissions(admin) == :all
