@@ -123,6 +123,7 @@ defmodule Dwarpal.UI do
         for(f <- @workspace_screens, do: web(:screens, f, :workspaces)) ++
         for(f <- @components, do: web(:components, f)) ++
         [theme()] ++
+        font() ++
         for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
@@ -151,6 +152,20 @@ defmodule Dwarpal.UI do
       source: "#{@sample}/assets/css/theme.css",
       target: "assets/css/theme.css"
     }
+  end
+
+  # Inter, served from the app's own static folder, with its licence. Binary
+  # files go through the same copy; they hold no placeholders.
+  defp font do
+    for file <- ~w(InterVariable.woff2 Inter-LICENSE.txt) do
+      %{
+        group: :components,
+        tenancy: :core,
+        template: "static/fonts/#{file}",
+        source: "#{@sample}/priv/static/fonts/#{file}",
+        target: "priv/static/fonts/#{file}"
+      }
+    end
   end
 
   defp gettext(group, file, source) do
@@ -196,7 +211,14 @@ defmodule Dwarpal.UI do
     )
   end
 
-  def to_template(_entry, text) do
+  def to_template(entry, text) do
+    if binary?(entry), do: text, else: replace_names(text)
+  end
+
+  @doc "Whether the entry is a binary file (a font), copied as it is, with no placeholders."
+  def binary?(%{template: template}), do: Path.extname(template) in ~w(.woff2)
+
+  defp replace_names(text) do
     Enum.reduce(@placeholders, text, fn {name, token}, acc -> String.replace(acc, name, token) end)
   end
 

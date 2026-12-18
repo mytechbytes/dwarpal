@@ -57,8 +57,10 @@ component edited:
 }
 ```
 
-Inter is the default font but is not bundled: load it yourself (self-host the
-files or add your own `@font-face`), or leave it and the system font is used.
+Inter is the default font. `mix dwarpal.gen.ui` copies the variable font to
+`priv/static/fonts` (with its SIL Open Font License) and `theme.css` declares
+it, so nothing is fetched from another site. To use another font, change
+`--font-sans`, and delete the `@font-face` rule and the two files.
 Keep contrast at 4.5:1 or better between a colour and its `on-` pair: the
 accessibility check fails below that.
 

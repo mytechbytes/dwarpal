@@ -10,10 +10,19 @@
  * (see the theme toggle in the layout); with no choice stored it follows the
  * system setting.
  *
- * Font: set `--font-sans` below. Inter is first in the stack. It is used when
- * the app loads it (self-host it, or add a font link in root.html.heex);
- * without it the system font is used.
+ * Font: set `--font-sans` below. Inter is first in the stack and is served from
+ * `priv/static/fonts` (the @font-face rule below; SIL Open Font License, see
+ * Inter-LICENSE.txt there). To use another font, change `--font-sans` and
+ * delete the rule and the files.
  */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+}
 
 /* 1. Raw values, one block per theme. */
 :root,

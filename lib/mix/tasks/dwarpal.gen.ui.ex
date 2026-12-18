@@ -100,7 +100,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
   defp copy(entry, names, force?) do
     target = entry.target |> UI.render(names)
     template = Path.join(UI.template_root(), entry.template)
-    text = template |> File.read!() |> UI.render(names)
+    raw = File.read!(template)
+    text = if UI.binary?(entry), do: raw, else: UI.render(raw, names)
 
     cond do
       not File.exists?(target) ->

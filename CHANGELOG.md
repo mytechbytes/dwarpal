@@ -8,6 +8,11 @@ is under **Upgrade notes**.
 
 ### Changed
 
+- **Inter is bundled.** `mix dwarpal.gen.ui` copies `InterVariable.woff2` (Inter
+  4.1, about 350 KB) and its licence to `priv/static/fonts`, and `theme.css`
+  declares it with `font-display: swap`. Before, the font was named but never
+  loaded, so every screen used the system font.
+
 - **Phone tables and menus.** Row actions in the roles, domains, custom domains
   and token tables, and the members row menu, open as a bottom sheet on a phone
   (a popover, so a table's scroll box can no longer clip it). The roles table

@@ -155,7 +155,14 @@ defmodule Dwarpal.UITest do
     test "leaves no placeholder and no sample name, and every file parses", %{dir: dir} do
       run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
 
-      for file <- Path.wildcard(Path.join(dir, "**/*")), File.regular?(file) do
+      # A font is copied as it is; its bytes may hold anything.
+      files =
+        for file <- Path.wildcard(Path.join(dir, "**/*")),
+            File.regular?(file),
+            Path.extname(file) != ".woff2",
+            do: file
+
+      for file <- files do
         text = File.read!(file)
         refute text =~ "@@", "placeholder left in #{file}"
 
@@ -166,6 +173,11 @@ defmodule Dwarpal.UITest do
 
         if String.ends_with?(file, ".ex"), do: Code.string_to_quoted!(text, file: file)
       end
+
+      font = Path.join(dir, "priv/static/fonts/InterVariable.woff2")
+
+      assert File.read!(font) ==
+               File.read!("examples/host_app/priv/static/fonts/InterVariable.woff2")
     end
 
     test "a re-run leaves unchanged files alone and says so", %{dir: dir} do
