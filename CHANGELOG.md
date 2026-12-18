@@ -213,7 +213,8 @@ is under **Upgrade notes**.
   daisyUI `@plugin` lines and add `@import "./theme.css";` after Tailwind; drop
   `:daisyui` from `mix.exs`. Copy the sidebar script from
   `root.html.heex` and use the new `Layouts.app` if you want the sidebar. Inter
-  is the default font but is not bundled: load it or leave the system font.
+  is bundled: `mix dwarpal.gen.ui` copies it to `priv/static/fonts`, and
+  `"fonts"` must be in your `static_paths`.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
   `workspace_roles` table (RP-08), the `workspace_custom_domains` table
