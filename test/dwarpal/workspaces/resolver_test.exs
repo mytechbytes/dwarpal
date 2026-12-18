@@ -139,6 +139,58 @@ defmodule Dwarpal.Workspaces.ResolverTest do
     end
   end
 
+  describe "Dedicated (WS-15)" do
+    alias Dwarpal.Workspaces.Resolver.Dedicated
+
+    test "always resolves to the configured workspace, ignoring the request" do
+      put_config(workspace: [dedicated: "acme"])
+
+      assert Dedicated.resolve(%{params: %{"slug" => "other"}, host: "x.example.com"}, nil) ==
+               {:ok, "acme"}
+
+      assert Dedicated.resolve(%{}, nil) == {:ok, "acme"}
+    end
+
+    test "answers nothing when dedicated mode is off" do
+      assert Dedicated.resolve(%{params: %{}}, nil) == :none
+    end
+
+    test "current/1 picks it from config, and keeps slug paths" do
+      put_config(workspace: [dedicated: "acme"])
+      assert Resolver.current() == Dedicated
+      assert Workspaces.dedicated?() and Workspaces.dedicated() == "acme"
+
+      # No path/2, so links keep the usual slug paths and the router is unchanged.
+      assert Resolver.path(Dedicated, "acme", "/members") == "/w/acme/members"
+      assert Workspaces.path("acme", "/members") == "/w/acme/members"
+    end
+
+    test "an explicit resolver still wins over dedicated config" do
+      put_config(workspace: [dedicated: "acme", resolver: HostResolver])
+      assert Resolver.current() == HostResolver
+    end
+
+    test "dedicated?/0 is false by default" do
+      refute Workspaces.dedicated?()
+      assert Workspaces.dedicated() == nil
+    end
+
+    test "the plug loads the one workspace for any request, membership enforced" do
+      put_config(workspace: [dedicated: "only-tenant"])
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "only-tenant"})
+
+      conn = Plugs.fetch_current_workspace(conn_for(owner, %{"slug" => "ignored"}), [])
+      assert conn.assigns.current_scope.workspace.id == workspace.id
+
+      outsider = confirmed_user_fixture()
+
+      assert_raise NotFoundError, fn ->
+        Plugs.fetch_current_workspace(conn_for(outsider, %{}), [])
+      end
+    end
+  end
+
   describe "resolve/3 and path/3" do
     test "an answer that is not a slug is no answer" do
       defmodule Odd do

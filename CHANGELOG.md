@@ -8,6 +8,17 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Dedicated-instance mode (WS-15).** The same code runs as shared,
+  many-workspace SaaS or as a one-tenant deployment — config alone decides.
+  `workspace: [dedicated: "acme"]` makes every request resolve to that workspace
+  via a new built-in `Dwarpal.Workspaces.Resolver.Dedicated` (selected
+  automatically by `Resolver.current`, regardless of URL slug or host), and
+  `Dwarpal.Workspaces.dedicated?/0` / `dedicated/0` let the UI hide the workspace
+  switcher and creation (the generated workspace-list and new-workspace screens
+  redirect into the one workspace). Links keep the usual `/w/:slug` paths, so the
+  router is unchanged. Membership is still enforced when the scope loads. No
+  migration.
+
 - **Resolve a workspace from a subdomain (WS-05).** A built-in
   `Dwarpal.Workspaces.Resolver.Subdomain` that reads the workspace from the
   leftmost label of the request host — under a base domain of `app.com`,

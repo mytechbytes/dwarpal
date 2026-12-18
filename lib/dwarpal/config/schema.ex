@@ -153,6 +153,15 @@ defmodule Dwarpal.Config.Schema do
             default: false,
             doc: "Create a personal workspace on sign-up."
           ],
+          dedicated: [
+            type: {:or, [:string, nil]},
+            default: nil,
+            doc:
+              "Dedicated-instance mode (WS-15): the slug of the one workspace this deployment " <>
+                "serves. When set, every request resolves to it (see " <>
+                "`Dwarpal.Workspaces.Resolver.Dedicated`) and the UI hides the workspace " <>
+                "switcher and creation. `nil` (the default) is shared, many-workspace SaaS."
+          ],
           deleted_retention_days: [
             type: :non_neg_integer,
             default: 30,

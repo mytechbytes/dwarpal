@@ -56,7 +56,7 @@ defmodule HostAppWeb.Layouts do
             <li :if={@current_scope.workspace} id="current_workspace" class="text-sm font-semibold">
               {@current_scope.workspace.name}
             </li>
-            <li>
+            <li :if={not Dwarpal.Workspaces.dedicated?()}>
               <.link href={~p"/workspaces"} class="btn btn-ghost">{gettext("Workspaces")}</.link>
             </li>
             <li class="text-sm">{@current_scope.user.email}</li>

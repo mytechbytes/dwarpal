@@ -49,10 +49,15 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.New do
   def mount(_params, _session, socket) do
     user = socket.assigns.current_scope.user
 
-    {:ok,
-     socket
-     |> assign(confirmed?: Accounts.confirmed?(user), slug_edited?: false)
-     |> assign_form(Workspaces.change_new_workspace())}
+    # A dedicated instance (WS-15) serves one workspace; creation is off.
+    if Workspaces.dedicated?() do
+      {:ok, push_navigate(socket, to: Workspaces.path(Workspaces.dedicated()))}
+    else
+      {:ok,
+       socket
+       |> assign(confirmed?: Accounts.confirmed?(user), slug_edited?: false)
+       |> assign_form(Workspaces.change_new_workspace())}
+    end
   end
 
   def handle_event("validate", %{"workspace" => params} = event, socket) do

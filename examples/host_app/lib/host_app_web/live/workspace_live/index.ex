@@ -71,7 +71,12 @@ defmodule HostAppWeb.WorkspaceLive.Index do
   end
 
   def mount(_params, _session, socket) do
-    {:ok, load(socket)}
+    # A dedicated instance (WS-15) has one workspace and no picker.
+    if Workspaces.dedicated?() do
+      {:ok, push_navigate(socket, to: Workspaces.path(Workspaces.dedicated()))}
+    else
+      {:ok, load(socket)}
+    end
   end
 
   def handle_event("restore", %{"id" => id}, socket) do

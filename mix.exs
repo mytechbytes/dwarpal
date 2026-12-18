@@ -148,6 +148,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Workspaces.Resolver.Personal,
           Dwarpal.Workspaces.Resolver.CustomDomain,
           Dwarpal.Workspaces.Resolver.Subdomain,
+          Dwarpal.Workspaces.Resolver.Dedicated,
           Dwarpal.Workspaces.Workspace,
           Dwarpal.Workspaces.Membership,
           Dwarpal.Tenant,

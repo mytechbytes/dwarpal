@@ -457,6 +457,26 @@ defmodule Dwarpal.Workspaces do
     )
   end
 
+  @doc """
+  The slug of the one workspace this deployment serves in dedicated-instance
+  mode (WS-15), or `nil` in shared, many-workspace mode. Set with
+  `config :dwarpal, workspace: [dedicated: "acme"]`.
+  """
+  @spec dedicated() :: String.t() | nil
+  def dedicated do
+    case Dwarpal.Config.get([:workspace, :dedicated]) do
+      slug when is_binary(slug) and slug != "" -> slug
+      _ -> nil
+    end
+  end
+
+  @doc """
+  True when the app runs as a dedicated instance (WS-15). Use it to hide the
+  workspace switcher and "create workspace" in your UI.
+  """
+  @spec dedicated?() :: boolean()
+  def dedicated?, do: dedicated() != nil
+
   ## Settings (WS-08)
 
   @doc "Changeset for the workspace settings form."

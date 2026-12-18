@@ -65,7 +65,15 @@ defmodule Dwarpal.Workspaces.Resolver do
   """
   @spec current(keyword()) :: module()
   def current(opts \\ []) do
-    opts[:resolver] || Dwarpal.Config.get([:workspace, :resolver]) || default(Tenancy.current())
+    opts[:resolver] || Dwarpal.Config.get([:workspace, :resolver]) || dedicated() ||
+      default(Tenancy.current())
+  end
+
+  defp dedicated do
+    case Dwarpal.Config.get([:workspace, :dedicated]) do
+      slug when is_binary(slug) and slug != "" -> Dwarpal.Workspaces.Resolver.Dedicated
+      _ -> nil
+    end
   end
 
   defp default(:personal), do: Dwarpal.Workspaces.Resolver.Personal
@@ -236,6 +244,35 @@ defmodule Dwarpal.Workspaces.Resolver.Subdomain do
          true <- prefix != "" and not String.contains?(prefix, ".") and prefix not in reserved do
       {:ok, prefix}
     else
+      _ -> :none
+    end
+  end
+end
+
+defmodule Dwarpal.Workspaces.Resolver.Dedicated do
+  @moduledoc """
+  Dedicated-instance mode (WS-15): the whole deployment serves one workspace, so
+  every request resolves to the slug in `workspace: [dedicated: ...]`, whatever
+  the URL or host says. The same code and the existing `/w/:slug` routes run
+  unchanged — config alone makes the instance single-tenant. Answers `:none`
+  when `dedicated` is not set.
+
+  It defines no `path/2`, so links keep the usual slug paths
+  (`Dwarpal.Workspaces.path(workspace, "/members")` is `"/w/acme/members"`) and
+  nothing in the router has to change. The workspace switcher and "create
+  workspace" are hidden by `Dwarpal.Workspaces.dedicated?/0`. Membership is still
+  checked when the scope loads, so pinning the instance to a workspace grants no
+  access on its own: provision members by invitation or email-domain auto-join.
+
+  Set `resolver:` explicitly if you want a different path scheme (for example,
+  serving the workspace at the root of the host).
+  """
+  @behaviour Dwarpal.Workspaces.Resolver
+
+  @impl true
+  def resolve(_request, _user) do
+    case Dwarpal.Config.get([:workspace, :dedicated]) do
+      slug when is_binary(slug) and slug != "" -> {:ok, slug}
       _ -> :none
     end
   end

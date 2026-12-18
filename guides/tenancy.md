@@ -150,6 +150,25 @@ mapping a host to a workspace never grants access on its own. See
 `Dwarpal.Workspaces.Resolver.Subdomain`; custom domains (WS-06) are
 `Dwarpal.Workspaces.Resolver.CustomDomain`.
 
+## Dedicated instance (WS-15)
+
+The same code runs as shared, many-workspace SaaS or as a dedicated instance for
+one tenant — config alone decides. Name the one workspace's slug:
+
+```elixir
+config :dwarpal, workspace: [dedicated: "acme"]
+```
+
+Now every request resolves to that workspace (`Dwarpal.Workspaces.Resolver.Dedicated`
+is selected automatically, whatever the URL slug or host), and
+`Dwarpal.Workspaces.dedicated?/0` is true so the generated UI hides the workspace
+switcher and "create workspace". Links keep the usual `/w/acme/...` paths, so the
+router is unchanged; set `resolver:` yourself if you want a different scheme (for
+example serving the workspace at the host root). Provision the one workspace
+ahead of the deploy (a seed or release task), and its members as usual — by
+invitation or email-domain auto-join. Membership is still checked when the scope
+loads, so pinning the instance to a workspace grants no access on its own.
+
 ## Mixing
 
 The mode is one setting for the whole app. If you need both kinds of data (some
