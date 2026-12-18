@@ -71,7 +71,7 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
                 data-email-mirror
               />
               <.button class="w-full" variant="outline">
-                <.icon name="hero-envelope" class="size-4" />
+                <.icon name="hero-envelope" class="size-4 shrink-0" />
                 {gettext("Email me a login link")}
               </.button>
             </.form>
@@ -86,7 +86,7 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
                   data-email-mirror
                 />
                 <.button class="w-full" variant="outline" id="passkey_login_button">
-                  <.icon name="hero-key" class="size-4" />
+                  <.icon name="hero-key" class="size-4 shrink-0" />
                   {gettext("Sign in with a passkey")}
                 </.button>
               </.form>
@@ -105,7 +105,7 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
                 data-email-mirror
               />
               <.button class="w-full" variant="outline" id="sso_login_button">
-                <.icon name="hero-building-office" class="size-4" />
+                <.icon name="hero-building-office" class="size-4 shrink-0" />
                 {gettext("Continue with single sign-on")}
               </.button>
             </form>

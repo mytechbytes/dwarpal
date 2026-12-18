@@ -56,7 +56,7 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
             id="register_by_link"
             class={[button_class("outline", "md"), "w-full"]}
           >
-            <.icon name="hero-envelope" class="size-4" />
+            <.icon name="hero-envelope" class="size-4 shrink-0" />
             {gettext("Email me a link instead")}
           </button>
         <% end %>
