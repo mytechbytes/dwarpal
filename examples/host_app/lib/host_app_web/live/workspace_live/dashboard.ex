@@ -40,6 +40,15 @@ defmodule HostAppWeb.WorkspaceLive.Dashboard do
               {gettext("Apps")}
             </.link>
           </.can>
+          <.can scope={@current_scope} permission="audit:read">
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/audit")}
+              id="workspace_audit_link"
+              class="btn btn-soft"
+            >
+              {gettext("Audit log")}
+            </.link>
+          </.can>
           <.can scope={@current_scope} permission="settings:edit">
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/settings")}

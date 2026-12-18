@@ -58,6 +58,7 @@ defmodule Dwarpal.UI do
   @workspace_screens ~w(
     live/admin_live/workspaces.ex
     live/workspace_live/apps.ex
+    live/workspace_live/audit.ex
     live/workspace_live/custom_domains.ex
     live/workspace_live/dashboard.ex
     live/workspace_live/domains.ex
@@ -71,6 +72,7 @@ defmodule Dwarpal.UI do
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex
     controllers/workspace_controller.ex
+    controllers/audit_controller.ex
   )
 
   @components ~w(components/ui_components.ex components/auth_components.ex)

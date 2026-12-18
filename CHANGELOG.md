@@ -8,6 +8,16 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Workspace audit viewer (AU-02).** A per-workspace screen at `/w/:slug/audit`
+  (guarded by `audit:read`) that lists security events and filters them by
+  action, actor and a date range, with a CSV export of the filtered log via
+  `GET /w/:slug/audit/export.csv`. Extends `Dwarpal.Audit.list/2` with `:actor`,
+  `:since` and `:until` options and makes it preload each event's actor, and
+  adds `Dwarpal.Audit.export_csv/2` (RFC 4180, columns time/action/actor/IP/
+  metadata). Adds a generated `WorkspaceLive.Audit` screen, an `AuditController`
+  for the download, and an **Audit log** link on the workspace dashboard. No
+  migration.
+
 - **Platform admin console (AD-02).** A console for the people who run the
   product, separate from any workspace, at `/admin`. Operators can search users
   by email or name, suspend an account or lift the suspension, and reset a
@@ -125,6 +135,9 @@ is under **Upgrade notes**.
   pick up `AdminLive.Users` and `AdminLive.Workspaces` under `/admin`. Acting on
   a user needs the new `platform_users:manage` permission, which `platform_admin`
   holds; no change is needed for existing roles.
+- The workspace audit viewer (AU-02) has a screen too: the same
+  `mix dwarpal.gen.ui` picks up `WorkspaceLive.Audit` and the `AuditController`
+  under `/w/:slug/audit`. No migration; it reads the existing audit log.
 - Passkeys (ID-13) are off until you set `passkeys.enabled`, with `rp_id` and
   `origin` configured. To offer them, re-run `mix dwarpal.gen.ui` to pick up the
   new **Passkeys** settings screen and the sign-in option. This release adds the

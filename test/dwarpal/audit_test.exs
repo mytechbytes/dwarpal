@@ -19,6 +19,10 @@ defmodule Dwarpal.AuditTest do
 
   defp events(action), do: TestRepo.all(from e in Event, where: e.action == ^action)
 
+  defp stamp(action, at) do
+    TestRepo.update_all(from(e in Event, where: e.action == ^action), set: [inserted_at: at])
+  end
+
   defp add(workspace, roles) do
     user = confirmed_user_fixture()
     membership_fixture(workspace, user, roles)
@@ -119,6 +123,61 @@ defmodule Dwarpal.AuditTest do
 
     test "needs a workspace" do
       assert_raise Dwarpal.ForbiddenError, fn -> Audit.list(Scope.new()) end
+    end
+
+    test "filters by actor and by a date range, and preloads the actor", %{
+      workspace: workspace,
+      scope: scope,
+      owner: owner
+    } do
+      other = add(workspace, ["admin"])
+
+      Audit.log("by.owner", workspace: workspace, actor: owner)
+      stamp("by.owner", ~U[2026-06-15 12:00:00Z])
+      Audit.log("by.other", workspace: workspace, actor: other)
+      stamp("by.other", ~U[2026-06-20 12:00:00Z])
+
+      assert [%{action: "by.owner", actor: %{id: owner_id}}] = Audit.list(scope, actor: owner.id)
+      assert owner_id == owner.id
+
+      assert ["by.other", "by.owner"] =
+               scope
+               |> Audit.list()
+               |> Enum.map(& &1.action)
+               |> Enum.filter(&(&1 in ~w(by.owner by.other)))
+
+      assert ["by.owner"] =
+               scope
+               |> Audit.list(since: ~U[2026-06-10 00:00:00Z], until: ~U[2026-06-18 00:00:00Z])
+               |> Enum.map(& &1.action)
+    end
+  end
+
+  describe "export_csv/2" do
+    test "needs audit:read", %{workspace: workspace} do
+      admin = add(workspace, ["admin"])
+
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        Audit.export_csv(workspace_scope(admin, workspace))
+      end
+    end
+
+    test "returns the filtered events as CSV with a header and escaped fields", %{
+      workspace: workspace,
+      scope: scope,
+      owner: owner
+    } do
+      Audit.log("note.added", workspace: workspace, actor: owner, metadata: %{"note" => "x,y"})
+
+      csv = Audit.export_csv(scope, action: "note.added")
+      [header, row | _] = String.split(csv, "\r\n", trim: true)
+
+      assert header == "Time,Action,Actor,IP,Metadata"
+      assert row =~ "note.added"
+      assert row =~ owner.email
+      # The metadata JSON holds a comma and quotes, so the field is wrapped and
+      # its quotes doubled (RFC 4180).
+      assert row =~ ~s("{""note"":""x,y""}")
     end
   end
 

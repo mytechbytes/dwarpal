@@ -41,6 +41,10 @@ defmodule Dwarpal.Audit do
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
+  # The most events a single CSV export returns, so one request cannot try to
+  # load an unbounded log into memory.
+  @export_cap 10_000
+
   @doc """
   Records an event.
 
@@ -72,10 +76,12 @@ defmodule Dwarpal.Audit do
   end
 
   @doc """
-  The newest events of the scope's workspace. Needs the `audit:read`
-  permission, which only the owner holds until you give it to a role.
+  The newest events of the scope's workspace, with the actor preloaded. Needs
+  the `audit:read` permission, which only the owner holds until you give it to
+  a role.
 
-  Options: `:limit` (default 50), `:action` (an exact action name).
+  Options (all optional): `:limit` (default 50), `:action` (an exact action
+  name), `:actor` (a user id), `:since` and `:until` (`DateTime`s, inclusive).
   """
   @spec list(Scope.t(), keyword()) :: [Event.t()]
   def list(%Scope{} = scope, opts \\ []) do
@@ -86,17 +92,45 @@ defmodule Dwarpal.Audit do
       Tenant.transaction(scope, fn ->
         Event
         |> Query.scoped(scope)
-        |> maybe_action(opts[:action])
+        |> filter(opts)
         |> order_by([e], desc: e.inserted_at, desc: e.id)
         |> limit(^limit)
+        |> preload(:actor)
         |> repo().all()
       end)
 
     events
   end
 
-  defp maybe_action(query, nil), do: query
+  @doc """
+  A CSV (RFC 4180) of the workspace's audit events matching the same options as
+  `list/2`, newest first. The `:limit` option defaults to #{@export_cap} here (a
+  safety cap) rather than 50. Columns: time, action, actor, IP, metadata. Needs
+  the `audit:read` permission.
+  """
+  @spec export_csv(Scope.t(), keyword()) :: binary()
+  def export_csv(%Scope{} = scope, opts \\ []) do
+    scope
+    |> list(Keyword.put_new(opts, :limit, @export_cap))
+    |> to_csv()
+  end
+
+  defp filter(query, opts) do
+    query
+    |> maybe_action(opts[:action])
+    |> maybe_actor(opts[:actor])
+    |> maybe_since(opts[:since])
+    |> maybe_until(opts[:until])
+  end
+
+  defp maybe_action(query, action) when action in [nil, ""], do: query
   defp maybe_action(query, action), do: where(query, [e], e.action == ^action)
+
+  defp maybe_since(query, nil), do: query
+  defp maybe_since(query, %DateTime{} = since), do: where(query, [e], e.inserted_at >= ^since)
+
+  defp maybe_until(query, nil), do: query
+  defp maybe_until(query, %DateTime{} = until), do: where(query, [e], e.inserted_at <= ^until)
 
   @doc """
   The newest events of the whole platform: every workspace, and the account
@@ -116,16 +150,53 @@ defmodule Dwarpal.Audit do
 
     Tenant.system(fn ->
       Event
-      |> maybe_action(opts[:action])
-      |> maybe_actor(opts[:actor])
+      |> filter(opts)
       |> order_by([e], desc: e.inserted_at, desc: e.id)
       |> limit(^limit)
       |> repo().all()
     end)
   end
 
-  defp maybe_actor(query, nil), do: query
+  defp maybe_actor(query, actor) when actor in [nil, ""], do: query
   defp maybe_actor(query, actor_id), do: where(query, [e], e.actor_id == ^actor_id)
+
+  defp to_csv(events) do
+    header = ["Time", "Action", "Actor", "IP", "Metadata"]
+
+    rows =
+      Enum.map(events, fn event ->
+        [
+          DateTime.to_iso8601(event.inserted_at),
+          event.action,
+          actor_label(event),
+          event.ip || "",
+          encode_metadata(event.metadata)
+        ]
+      end)
+
+    [header | rows]
+    |> Enum.map_join("\r\n", &csv_row/1)
+    |> Kernel.<>("\r\n")
+  end
+
+  defp actor_label(%Event{actor: %Dwarpal.Accounts.User{email: email}}), do: email
+  defp actor_label(%Event{actor_id: nil}), do: ""
+  defp actor_label(%Event{actor_id: id}), do: id
+
+  defp encode_metadata(map) when map == %{} or is_nil(map), do: ""
+  defp encode_metadata(map), do: Jason.encode!(map)
+
+  defp csv_row(fields), do: Enum.map_join(fields, ",", &csv_field/1)
+
+  defp csv_field(value) do
+    string = to_string(value)
+
+    if String.contains?(string, [",", "\"", "\n", "\r"]) do
+      ~s("#{String.replace(string, "\"", "\"\"")}")
+    else
+      string
+    end
+  end
 
   @doc "Deletes events older than `days`. Returns how many. For a scheduled job."
   @spec prune(pos_integer()) :: non_neg_integer()

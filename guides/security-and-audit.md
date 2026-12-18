@@ -196,14 +196,27 @@ Dwarpal.Audit.list(scope, limit: 50, action: "member.removed")   # needs "audit:
 Dwarpal.Audit.prune(365)               # delete events older than 365 days
 ```
 
-A platform administrator reads every event, including account events that have
-no workspace, with `Dwarpal.Audit.list_platform/2`. It needs the platform
-permission `platform_audit:read`, which `platform_admin` holds.
+`list/2` takes `:action`, `:actor` (a user id), and `:since` / `:until`
+(`DateTime`s, inclusive), and preloads each event's actor so you can show who
+did it. A platform administrator reads every event, including account events
+that have no workspace, with `Dwarpal.Audit.list_platform/2`. It needs the
+platform permission `platform_audit:read`, which `platform_admin` holds.
+
+### Workspace audit viewer (AU-02)
+
+The generated UI ships a per-workspace audit viewer at `/w/:slug/audit`, guarded
+by `audit:read`. It lists the newest events, filters by action, actor and a date
+range, and exports the filtered log as CSV via `GET /w/:slug/audit/export.csv`
+(an `AuditController` download, also behind `audit:read`). The CSV comes from
+`Dwarpal.Audit.export_csv/2`, which takes the same options as `list/2`:
+
+```elixir
+Dwarpal.Audit.export_csv(scope, action: "member.removed", since: ~U[2026-01-01 00:00:00Z])
+```
 
 Events are kept until you remove them: schedule `Dwarpal.Audit.prune/1`. Turn
 the log off with `audit: [enabled: false]`, or keep sign-in events without the
-address with `audit: [store_ip: false]`. A viewer with filters and export is
-planned for a later release.
+address with `audit: [store_ip: false]`.
 
 ## Impersonation (AD-03)
 

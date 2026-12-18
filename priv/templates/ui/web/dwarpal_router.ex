@@ -65,10 +65,12 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
               live("/domains", WorkspaceLive.Domains, :index)
               live("/custom-domains", WorkspaceLive.CustomDomains, :index)
               live("/apps", WorkspaceLive.Apps, :index)
+              live("/audit", WorkspaceLive.Audit, :index)
             end
 
-            # A file download, so a plain controller route rather than a LiveView.
+            # File downloads, so plain controller routes rather than LiveViews.
             get("/settings/export", WorkspaceController, :export)
+            get("/audit/export.csv", AuditController, :export)
           end
         end
       end
