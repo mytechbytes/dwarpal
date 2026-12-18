@@ -6,28 +6,43 @@ defmodule HostAppWeb.UserLive.ApiTokens do
   use HostAppWeb, :live_view
 
   alias Dwarpal.ApiTokens
+  alias HostAppWeb.ListParams
+
+  @per_page 10
 
   @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-2xl space-y-8">
+      <div class="space-y-5">
         <.header>
           {gettext("Personal API tokens")}
           <:subtitle>
             {gettext("Tokens let scripts and tools act as you. Treat them like passwords.")}
           </:subtitle>
+          <:actions>
+            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
+            <button
+              :if={@enabled}
+              type="button"
+              phx-click="open_create"
+              id="create_token_button"
+              class={button_class("primary")}
+            >
+              {gettext("Create token")}
+            </button>
+          </:actions>
         </.header>
 
         <div :if={!@enabled} id="api_tokens_unavailable" class="text-sm">
           {gettext("API tokens are not available.")}
         </div>
 
-        <div :if={@enabled} class="space-y-8">
+        <div :if={@enabled} class="space-y-5">
           <div
             :if={@new_token}
             id="new_token"
-            class="rounded-lg border border-success p-4 space-y-2"
+            class="space-y-2 rounded-card border border-success bg-success-soft p-4"
           >
             <p class="text-sm font-semibold">
               {gettext("Copy your token now — you will not see it again.")}
@@ -37,46 +52,120 @@ defmodule HostAppWeb.UserLive.ApiTokens do
             </code>
           </div>
 
-          <.form for={@form} id="api_token_form" phx-submit="create" class="space-y-4">
-            <.input field={@form[:name]} type="text" label={gettext("Name")} required />
-            <.input
-              field={@form[:scopes]}
-              type="text"
-              label={gettext("Scopes (space-separated, optional)")}
-            />
-            <.input
-              field={@form[:expires_in_days]}
-              type="number"
-              label={gettext("Expires in days (optional)")}
-            />
-            <.button variant="primary">{gettext("Create token")}</.button>
-          </.form>
+          <.list_toolbar
+            id="token_search"
+            q={@state.q}
+            label={gettext("Search tokens")}
+            placeholder={gettext("Search by name or scope")}
+            drawer="token_filters_drawer"
+            count={ListParams.count(@state)}
+          >
+            {ngettext("%{count} token", "%{count} tokens", @info.total)}
+          </.list_toolbar>
 
-          <div id="token_list" class="space-y-2">
-            <p :if={@tokens == []} class="text-sm" id="no_tokens">
-              {gettext("You have no tokens yet.")}
-            </p>
-            <div
-              :for={token <- @tokens}
-              id={"token-#{token.id}"}
-              class="flex items-center justify-between border-b py-2 text-sm"
-            >
-              <span>
-                {token.name || gettext("(unnamed)")}
-                <span :if={token.scopes != []} class="opacity-70">· {Enum.join(token.scopes, " ")}</span>
-              </span>
-              <.link
-                phx-click="revoke"
-                phx-value-id={token.id}
-                data-confirm={gettext("Revoke this token? Anything using it stops working.")}
-                class={button_class("danger-outline", "sm")}
-              >
-                {gettext("Revoke")}
-              </.link>
+          <.applied_filters
+            state={@state}
+            clear_path={tokens_path(%{})}
+            chips={[
+              {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+              {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
+            ]}
+          />
+
+          <div id="token_list">
+            <div :if={@total == 0} id="no_tokens">
+              <.empty_state title={gettext("You have no tokens yet.")} icon="hero-key" />
             </div>
+            <.empty_state :if={@total > 0 and @info.rows == []} title={gettext("No tokens match")}>
+              {gettext("Try a different search, or clear the filters.")}
+            </.empty_state>
+
+            <.table :if={@info.rows != []} id="tokens" rows={@info.rows} row_id={&"token-#{&1.id}"}>
+              <:col :let={token} label={gettext("Name")}>
+                <span class="font-semibold">{token.name || gettext("(unnamed)")}</span>
+                <div :if={token.scopes != []} class="mt-1 flex flex-wrap gap-1">
+                  <.badge :for={scope <- token.scopes}>{scope}</.badge>
+                </div>
+                <p class="mt-0.5 text-xs text-ink-muted">
+                  {gettext("Added %{date}", date: date(token.inserted_at))}
+                </p>
+              </:col>
+              <:col :let={token} label={gettext("Expires")}>
+                <span :if={is_nil(token.expires_at)} class="text-ink-faint">{gettext("Never")}</span>
+                <span :if={token.expires_at}>{date(token.expires_at)}</span>
+                <.badge :if={expired?(token)} variant="warning" class="ml-1">
+                  {gettext("Expired")}
+                </.badge>
+              </:col>
+              <:col :let={token} label={gettext("Last used")}>
+                <span :if={is_nil(token.last_used_at)} class="text-ink-faint">
+                  {gettext("Never")}
+                </span>
+                <span :if={token.last_used_at}>{date(token.last_used_at)}</span>
+              </:col>
+              <:action :let={token}>
+                <div class="flex justify-end">
+                  <button
+                    type="button"
+                    phx-click="revoke"
+                    phx-value-id={token.id}
+                    data-confirm={gettext("Revoke this token? Anything using it stops working.")}
+                    class={button_class("danger-soft", "sm")}
+                  >
+                    {gettext("Revoke")}
+                  </button>
+                </div>
+              </:action>
+            </.table>
           </div>
+
+          <.list_footer info={@info} path={&tokens_path(ListParams.query(@state, &1))} />
         </div>
       </div>
+
+      <.drawer :if={@drawer == :create} id="create_token_drawer" show on_cancel={JS.push("cancel")}>
+        <:title>{gettext("Create token")}</:title>
+        <.form for={@form} id="api_token_form" phx-submit="create" class="space-y-2">
+          <.input
+            field={@form[:name]}
+            type="text"
+            label={gettext("Name")}
+            required
+            phx-mounted={JS.focus()}
+          />
+          <.input
+            field={@form[:scopes]}
+            type="text"
+            label={gettext("Scopes (space-separated, optional)")}
+          />
+          <.input
+            field={@form[:expires_in_days]}
+            type="number"
+            label={gettext("Expires in days (optional)")}
+          />
+          <div class="flex gap-2 pt-2">
+            <.button variant="primary">{gettext("Create token")}</.button>
+            <button type="button" phx-click="cancel" class={button_class("outline")}>
+              {gettext("Cancel")}
+            </button>
+          </div>
+        </.form>
+      </.drawer>
+
+      <.drawer id="token_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="token_filters" phx-submit="apply_filters">
+          <.choice_group
+            name="status[]"
+            label={gettext("Status")}
+            multiple
+            hint={gettext("Select one or more")}
+            options={[{gettext("Active"), "active"}, {gettext("Expired"), "expired"}]}
+            selected={@state.filters["status"]}
+          />
+          <.filter_actions drawer="token_filters_drawer" reset_path={tokens_path(%{})} />
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
@@ -85,12 +174,30 @@ defmodule HostAppWeb.UserLive.ApiTokens do
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(enabled: ApiTokens.enabled?(), new_token: nil)
-     |> assign_tokens()
+     |> assign(enabled: ApiTokens.enabled?(), new_token: nil, drawer: nil)
      |> assign_form()}
   end
 
+  # The search, filters and page live in the address.
   @impl true
+  def handle_params(params, _uri, socket) do
+    {:noreply,
+     socket
+     |> assign(state: ListParams.parse(params, %{"status" => ~w(active expired)}))
+     |> assign_tokens()}
+  end
+
+  @impl true
+  def handle_event("search", params, socket), do: {:noreply, move(socket, :search, params)}
+  def handle_event("apply_filters", params, socket), do: {:noreply, move(socket, :apply, params)}
+  def handle_event("remove_filter", params, socket), do: {:noreply, move(socket, :remove, params)}
+  def handle_event("clear_filter", params, socket), do: {:noreply, move(socket, :clear, params)}
+
+  def handle_event("open_create", _params, socket),
+    do: {:noreply, socket |> assign(drawer: :create) |> assign_form()}
+
+  def handle_event("cancel", _params, socket), do: {:noreply, assign(socket, drawer: nil)}
+
   def handle_event("create", params, socket) do
     user = socket.assigns.current_scope.user
 
@@ -104,7 +211,7 @@ defmodule HostAppWeb.UserLive.ApiTokens do
       {:ok, {_token, raw}} ->
         {:noreply,
          socket
-         |> assign(new_token: raw)
+         |> assign(new_token: raw, drawer: nil)
          |> assign_tokens()
          |> assign_form()}
 
@@ -118,16 +225,43 @@ defmodule HostAppWeb.UserLive.ApiTokens do
     {:noreply, socket |> assign(new_token: nil) |> assign_tokens()}
   end
 
+  defp move(socket, kind, params) do
+    push_patch(socket,
+      to: tokens_path(ListParams.next_query(socket.assigns.state, kind, params))
+    )
+  end
+
   defp assign_tokens(socket) do
-    tokens =
+    %{state: state} = socket.assigns
+
+    all =
       if socket.assigns.enabled,
         do: ApiTokens.list_personal_tokens(socket.assigns.current_scope.user),
         else: []
 
-    assign(socket, tokens: tokens)
+    rows =
+      Enum.filter(all, fn token ->
+        haystack = String.downcase("#{token.name} #{Enum.join(token.scopes, " ")}")
+
+        (state.q == "" or String.contains?(haystack, String.downcase(state.q))) and
+          (state.filters["status"] == [] or
+             if(expired?(token), do: "expired", else: "active") in state.filters["status"])
+      end)
+
+    assign(socket, total: length(all), info: ListParams.paginate(rows, state.page, @per_page))
   end
 
   defp assign_form(socket) do
     assign(socket, form: to_form(%{"name" => "", "scopes" => "", "expires_in_days" => ""}))
   end
+
+  defp expired?(%{expires_at: nil}), do: false
+  defp expired?(%{expires_at: at}), do: DateTime.compare(at, DateTime.utc_now()) == :lt
+
+  defp status_label("active"), do: gettext("Active")
+  defp status_label("expired"), do: gettext("Expired")
+
+  defp date(datetime), do: Calendar.strftime(datetime, "%d %b %Y")
+
+  defp tokens_path(query), do: ListParams.path(~p"/users/settings/api-tokens", query)
 end

@@ -2,67 +2,124 @@ defmodule HostAppWeb.UserLive.Sessions do
   use HostAppWeb, :live_view
 
   alias Dwarpal.{Accounts, Auth}
+  alias HostAppWeb.ListParams
+
+  @per_page 10
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <.header>
-        {gettext("Your devices and sessions")}
-        <:subtitle>
-          {gettext("Where you are signed in. Sign out of any you do not recognise.")}
-        </:subtitle>
-        <:actions>
-          <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
-          <button
-            :if={Enum.any?(@sessions, &(!&1.current?))}
-            id="revoke_others"
-            phx-click="revoke_others"
-            data-confirm={gettext("Sign out of all other devices?")}
-            class={button_class("danger-soft")}
-          >
-            {gettext("Sign out all other devices")}
-          </button>
-        </:actions>
-      </.header>
+      <div class="space-y-5">
+        <.header>
+          {gettext("Your devices and sessions")}
+          <:subtitle>
+            {gettext("Where you are signed in. Sign out of any you do not recognise.")}
+          </:subtitle>
+          <:actions>
+            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
+            <button
+              :if={Enum.any?(@all, &(!&1.current?))}
+              id="revoke_others"
+              phx-click="revoke_others"
+              data-confirm={gettext("Sign out of all other devices?")}
+              class={button_class("danger-soft")}
+            >
+              {gettext("Sign out all other devices")}
+            </button>
+          </:actions>
+        </.header>
 
-      <ul id="sessions" class="space-y-2">
-        <li
-          :for={session <- @sessions}
-          id={"session_#{session.id}"}
-          class="flex items-center justify-between rounded-card border border-line p-4"
+        <.list_toolbar
+          id="session_search"
+          q={@state.q}
+          label={gettext("Search sessions")}
+          placeholder={gettext("Search by device or address")}
+          drawer="session_filters_drawer"
+          count={ListParams.count(@state)}
         >
-          <div>
-            <p class="font-semibold">
-              {session.device || gettext("Unknown device")}
-              <.badge :if={session.current?} variant="success" class="ml-2">
-                {gettext("This device")}
-              </.badge>
-            </p>
-            <p class="text-sm text-ink-muted">
+          {ngettext("%{count} session", "%{count} sessions", @info.total)}
+        </.list_toolbar>
+
+        <.applied_filters
+          state={@state}
+          clear_path={sessions_path(%{})}
+          chips={[
+            {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+            {gettext("Device"), "device", Enum.map(@state.filters["device"], &device_label/1)}
+          ]}
+        />
+
+        <.empty_state :if={@info.rows == []} title={gettext("No sessions match")}>
+          {gettext("Try a different search, or clear the filters.")}
+        </.empty_state>
+
+        <.table
+          :if={@info.rows != []}
+          id="sessions"
+          rows={@info.rows}
+          row_id={&"session_#{&1.id}"}
+        >
+          <:col :let={session} label={gettext("Device")}>
+            <span class="font-semibold">{session.device || gettext("Unknown device")}</span>
+            <.badge :if={session.current?} variant="success" class="ml-2">
+              {gettext("This device")}
+            </.badge>
+            <.badge :if={session.remember_me} class="ml-1">{gettext("Remembered")}</.badge>
+            <p class="mt-0.5 text-xs text-ink-muted">
               <span :if={session.ip}>{session.ip} &middot;</span>
               {gettext("Last active %{time}", time: format_time(session.last_used_at))}
-              <span :if={session.remember_me}>&middot; {gettext("Remembered")}</span>
             </p>
-          </div>
-          <button
-            :if={!session.current?}
-            id={"revoke_#{session.id}"}
-            phx-click="revoke"
-            phx-value-id={session.id}
-            data-confirm={gettext("Sign out this device?")}
-            class={button_class("danger-soft", "sm")}
-          >
-            {gettext("Sign out")}
-          </button>
-        </li>
-      </ul>
+          </:col>
+          <:action :let={session}>
+            <div :if={!session.current?} class="flex justify-end">
+              <button
+                id={"revoke_#{session.id}"}
+                phx-click="revoke"
+                phx-value-id={session.id}
+                data-confirm={gettext("Sign out this device?")}
+                class={button_class("danger-soft", "sm")}
+              >
+                {gettext("Sign out")}
+              </button>
+            </div>
+          </:action>
+        </.table>
+
+        <.list_footer info={@info} path={&sessions_path(ListParams.query(@state, &1))} />
+      </div>
+
+      <.drawer id="session_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="session_filters" phx-submit="apply_filters">
+          <.choice_group
+            name="device[]"
+            label={gettext("Device")}
+            multiple
+            hint={gettext("Select one or more")}
+            options={[{gettext("This device"), "this"}, {gettext("Other devices"), "other"}]}
+            selected={@state.filters["device"]}
+          />
+          <.filter_actions drawer="session_filters_drawer" reset_path={sessions_path(%{})} />
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
 
   def mount(_params, session, socket) do
-    {:ok, socket |> assign(token: session["user_token"]) |> load()}
+    {:ok, assign(socket, token: session["user_token"])}
   end
+
+  # The search, filters and page live in the address.
+  def handle_params(params, _uri, socket) do
+    {:noreply,
+     socket |> assign(state: ListParams.parse(params, %{"device" => ~w(this other)})) |> load()}
+  end
+
+  def handle_event("search", params, socket), do: {:noreply, move(socket, :search, params)}
+  def handle_event("apply_filters", params, socket), do: {:noreply, move(socket, :apply, params)}
+  def handle_event("remove_filter", params, socket), do: {:noreply, move(socket, :remove, params)}
+  def handle_event("clear_filter", params, socket), do: {:noreply, move(socket, :clear, params)}
 
   def handle_event("revoke", %{"id" => id}, socket) do
     case Accounts.revoke_user_session(socket.assigns.current_scope.user, id) do
@@ -90,12 +147,33 @@ defmodule HostAppWeb.UserLive.Sessions do
     {:noreply, socket |> put_flash(:info, gettext("Signed out of your other devices.")) |> load()}
   end
 
-  defp load(socket) do
-    sessions =
-      Accounts.list_user_sessions(socket.assigns.current_scope.user, socket.assigns.token)
-
-    assign(socket, sessions: sessions)
+  defp move(socket, kind, params) do
+    push_patch(socket,
+      to: sessions_path(ListParams.next_query(socket.assigns.state, kind, params))
+    )
   end
 
+  defp load(socket) do
+    %{state: state} = socket.assigns
+
+    all = Accounts.list_user_sessions(socket.assigns.current_scope.user, socket.assigns.token)
+
+    rows =
+      Enum.filter(all, fn session ->
+        haystack = String.downcase("#{session.device} #{session.ip}")
+
+        (state.q == "" or String.contains?(haystack, String.downcase(state.q))) and
+          (state.filters["device"] == [] or
+             if(session.current?, do: "this", else: "other") in state.filters["device"])
+      end)
+
+    assign(socket, all: all, info: ListParams.paginate(rows, state.page, @per_page))
+  end
+
+  defp device_label("this"), do: gettext("This device")
+  defp device_label("other"), do: gettext("Other devices")
+
   defp format_time(datetime), do: Calendar.strftime(datetime, "%d %b %Y, %H:%M UTC")
+
+  defp sessions_path(query), do: ListParams.path(~p"/users/sessions", query)
 end

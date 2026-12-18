@@ -28,6 +28,13 @@ const signedInPages = [
   "/w/a11y/audit?action=member.removed",
   "/w/a11y/members?role[]=viewer&page=2",
   "/w/a11y/invitations?status[]=pending",
+  "/w/a11y/roles?permission[]=invoice:read",
+  "/w/a11y/apps?status[]=off",
+  "/w/a11y/domains",
+  "/w/a11y/custom-domains",
+  "/users/settings/api-tokens",
+  "/users/settings/passkeys",
+  "/users/sessions?device[]=other",
 ];
 const languages = ["en-IN", "hi-IN"];
 const themes = ["light", "dark"];
@@ -80,6 +87,18 @@ for (const locale of languages) {
       await p.locator("#audit_actor").first().click({ trial: true }).catch(() => {});
     });
     await check(page, "/w/a11y/invitations", `${label} invite drawer`, open("Invite people"));
+    await check(page, "/w/a11y/roles", `${label} role filters`, open("Filters"));
+    await check(page, "/w/a11y/domains", `${label} claim-domain drawer`, async (p) => {
+      await p.locator("#claim_domain_button").click();
+      await p.waitForTimeout(350);
+    });
+    await check(page, "/users/settings/api-tokens", `${label} create-token drawer`, async (p) => {
+      // Tokens are off in some setups; then there is no button to open.
+      if (await p.locator("#create_token_button").count()) {
+        await p.locator("#create_token_button").click();
+        await p.waitForTimeout(350);
+      }
+    });
     await check(page, "/w/a11y/members", `${label} edit-roles drawer`, async (p) => {
       await p.locator('[id^="member_actions_"] button', { hasText: "Change roles" }).first().click();
       await p.waitForTimeout(350);

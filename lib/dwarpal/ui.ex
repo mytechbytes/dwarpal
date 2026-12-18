@@ -66,6 +66,7 @@ defmodule Dwarpal.UI do
     live/workspace_live/invitations.ex
     live/workspace_live/members.ex
     live/workspace_live/new.ex
+    live/workspace_live/role_form.ex
     live/workspace_live/roles.ex
     live/workspace_live/settings.ex
     live/workspace_live/sso.ex

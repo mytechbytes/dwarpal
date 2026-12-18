@@ -11,7 +11,7 @@ defmodule HostAppWeb.UserLive.SessionsTest do
     {:ok, lv, html} = live(conn, ~p"/users/sessions")
 
     assert html =~ "Your devices and sessions"
-    assert has_element?(lv, "#sessions li", "This device")
+    assert has_element?(lv, "#sessions", "This device")
   end
 
   test "records the browser and address at sign in", %{user: user} do
@@ -88,6 +88,22 @@ defmodule HostAppWeb.UserLive.SessionsTest do
       assert [_only_this_one] = Accounts.list_user_sessions(user)
       refute has_element?(lv, "#revoke_others")
     end
+  end
+
+  test "searches and filters the list, with chips", %{conn: conn, user: user} do
+    Accounts.generate_user_session_token(user,
+      user_agent: "Chrome/126 (Macintosh; Intel Mac OS X)",
+      ip: "198.51.100.4"
+    )
+
+    {:ok, lv, _} = live(conn, ~p"/users/sessions?device[]=other")
+    assert has_element?(lv, "#sessions", "Chrome on macOS")
+    refute has_element?(lv, "#sessions", "This device")
+    assert has_element?(lv, "#applied_filters", "Other devices")
+
+    lv |> element("#session_search") |> render_change(%{"q" => "nothing-like-this"})
+    assert_patch(lv, ~p"/users/sessions?device[]=other&q=nothing-like-this")
+    assert render(lv) =~ "No sessions match"
   end
 
   test "has no sign out all other devices button when alone", %{conn: conn} do

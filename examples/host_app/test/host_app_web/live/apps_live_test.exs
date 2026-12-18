@@ -29,6 +29,19 @@ defmodule HostAppWeb.AppsLiveTest do
       assert has_element?(lv, "#app_reports", "Off")
     end
 
+    test "searches and filters by status", %{conn: conn, owner: owner} do
+      conn = log_in_user(conn, owner)
+
+      {:ok, lv, _} = live(conn, ~p"/w/apps-host/apps?status[]=off")
+      assert has_element?(lv, "#app_reports")
+      refute has_element?(lv, "#app_invoices")
+      assert has_element?(lv, "#applied_filters", "Off")
+
+      lv |> element("#app_search") |> render_change(%{"q" => "inv"})
+      assert_patch(lv, ~p"/w/apps-host/apps?q=inv&status[]=off")
+      assert render(lv) =~ "No apps match"
+    end
+
     test "an owner switches apps on and off", %{conn: conn, owner: owner, workspace: workspace} do
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/apps-host/apps")
 

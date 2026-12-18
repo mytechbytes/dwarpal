@@ -21,6 +21,26 @@ defmodule HostAppWeb.WorkspaceLive.RolesTest do
     assert has_element?(lv, "#role_member", "invoice:read")
   end
 
+  test "searches roles by name and filters by permission", %{conn: conn, owner: owner} do
+    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-host/roles")
+
+    lv |> element("#role_search") |> render_change(%{"q" => "memb"})
+    assert_patch(lv, ~p"/w/roles-host/roles?q=memb")
+    assert has_element?(lv, "#role_member")
+    refute has_element?(lv, "#role_owner")
+
+    {:ok, lv, _} =
+      live(log_in_user(conn, owner), ~p"/w/roles-host/roles?permission[]=invoice:read")
+
+    assert has_element?(lv, "#role_member")
+    assert has_element?(lv, "#applied_filters", "invoice:read")
+  end
+
+  test "says so when nothing matches", %{conn: conn, owner: owner} do
+    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-host/roles?q=zzz")
+    assert render(lv) =~ "No roles match"
+  end
+
   test "marks the roles you hold", %{conn: conn, owner: owner} do
     {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-host/roles")
 

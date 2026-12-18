@@ -20,6 +20,14 @@ is under **Upgrade notes**.
   pagination, with the filters kept in the address. Invitations are sent from
   a drawer. A small `ListParams` module (copied by `mix dwarpal.gen.ui`) holds
   the paging and address helpers.
+  Roles, domains, custom domains, apps, API tokens, sessions and passkeys are
+  tables now too, with the same search, filter drawer, chips and pagination.
+  Short forms open in a drawer (claim a domain or host, set a domain's joining
+  rules, create a token, add a passkey); a role has its own pages,
+  `/w/:slug/roles/new` and `/w/:slug/roles/:id/edit`. An expired password-reset
+  link now lands on the forgot-password page, and closed invitations link back
+  to sign-in. Re-run `mix dwarpal.gen.ui` to pick up the new role page and
+  route.
 
 ### Added
 

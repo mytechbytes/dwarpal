@@ -48,4 +48,51 @@ defmodule HostAppWeb.ListParams do
 
     if query == %{}, do: base, else: base <> "?" <> Plug.Conn.Query.encode(query)
   end
+
+  @doc """
+  The search, filters and page of a list, read from the address. `defs` names
+  each filter and the values it accepts, `%{"status" => ~w(on off)}`; anything
+  else in the address is dropped.
+  """
+  def parse(params, defs) do
+    %{
+      q: params["q"] |> to_string() |> String.trim(),
+      filters:
+        Map.new(defs, fn {key, allowed} ->
+          {key, params[key] |> list() |> Enum.filter(&(&1 in allowed))}
+        end),
+      page: page(params)
+    }
+  end
+
+  @doc "The query for the address of `state` (from `parse/2`), on `page`."
+  def query(%{q: q, filters: filters}, page \\ 1),
+    do: Map.merge(filters, %{"q" => q, "page" => page})
+
+  @doc "How many filter values are in force, not counting the search."
+  def count(%{filters: filters}), do: filters |> Map.values() |> List.flatten() |> length()
+
+  @doc "True when there is a search or a filter."
+  def active?(%{q: q} = state), do: q != "" or count(state) > 0
+
+  @doc """
+  The query a list moves to after one of its toolbar events: `:search`,
+  `:apply` (the filters drawer), `:remove` or `:clear` (a chip).
+  """
+  def next_query(state, :search, %{"q" => q}), do: query(%{state | q: String.trim(q)})
+
+  def next_query(state, :apply, params) do
+    filters = Map.new(state.filters, fn {key, _} -> {key, list(params[key])} end)
+    query(%{state | filters: filters})
+  end
+
+  def next_query(state, :remove, %{"field" => "q"}), do: query(%{state | q: ""})
+
+  def next_query(state, :remove, %{"field" => field, "value" => value}),
+    do: query(%{state | filters: Map.update!(state.filters, field, &List.delete(&1, value))})
+
+  def next_query(state, :clear, %{"field" => "q"}), do: query(%{state | q: ""})
+
+  def next_query(state, :clear, %{"field" => field}),
+    do: query(%{state | filters: Map.put(state.filters, field, [])})
 end

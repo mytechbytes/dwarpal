@@ -2,74 +2,104 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
   use @@WEB_MODULE@@, :live_view
 
   alias Dwarpal.{Permissions, Roles, Workspaces}
+  alias @@WEB_MODULE@@.ListParams
+
+  @per_page 10
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <.header>
-        {gettext("Roles")}
-        <:subtitle>
-          {gettext("What each role can do in %{workspace}.", workspace: @current_scope.workspace.name)}
-        </:subtitle>
-        <:actions>
-          <.link
-            navigate={Workspaces.path(@current_scope.workspace, "/members")}
-            class={button_class(nil)}
-          >
-            {gettext("Members")}
-          </.link>
-        </:actions>
-      </.header>
+      <div class="space-y-5">
+        <.header>
+          {gettext("Roles")}
+          <:subtitle>
+            {gettext("What each role can do in %{workspace}.",
+              workspace: @current_scope.workspace.name
+            )}
+          </:subtitle>
+          <:actions>
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/members")}
+              class={button_class(nil)}
+              id="roles_members_link"
+            >
+              {gettext("Members")}
+            </.link>
+            <.link
+              :if={@can_manage}
+              navigate={Workspaces.path(@current_scope.workspace, "/roles/new")}
+              class={button_class("primary")}
+              id="new_role_link"
+            >
+              {gettext("New role")}
+            </.link>
+          </:actions>
+        </.header>
 
-      <.card :for={role <- @config_roles} id={"role_#{role.name}"}>
-        <:title>
-          {role.name}
-          <.badge :if={role.name in @mine} variant="primary">{gettext("You")}</.badge>
-        </:title>
-        <p :if={role.permissions == :all} class="text-ink-muted">
-          {gettext("Everything, including permissions added later.")}
-        </p>
-        <p :if={role.permissions == []} class="text-ink-muted">
-          {gettext("No special permissions.")}
-        </p>
-        <ul :if={is_list(role.permissions) and role.permissions != []} class="flex flex-wrap gap-1">
-          <li :for={permission <- role.permissions}>
-            <.badge>{permission}</.badge>
-          </li>
-        </ul>
-      </.card>
+        <.list_toolbar
+          id="role_search"
+          q={@state.q}
+          label={gettext("Search roles")}
+          placeholder={gettext("Search by name")}
+          drawer="role_filters_drawer"
+          count={ListParams.count(@state)}
+        >
+          {ngettext("%{count} role", "%{count} roles", @info.total)}
+        </.list_toolbar>
 
-      <section :if={@show_custom} class="mt-8">
-        <h2 class="text-lg font-semibold">{gettext("Custom roles")}</h2>
-        <p class="text-ink-muted">
-          {gettext("Roles this workspace defined. They may grant only permissions you hold.")}
-        </p>
+        <.applied_filters
+          state={@state}
+          clear_path={roles_path(@current_scope, %{})}
+          chips={[
+            {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+            {gettext("Type"), "type", Enum.map(@state.filters["type"], &type_label/1)},
+            {gettext("Permission"), "permission", @state.filters["permission"]}
+          ]}
+        />
 
-        <.card :for={role <- @custom_roles} id={"custom_role_#{role.id}"} class="mt-4">
-          <:title>
-            {role.name}
-            <.badge :if={role.name in @mine} variant="primary">{gettext("You")}</.badge>
-          </:title>
+        <.empty_state :if={@info.rows == []} title={gettext("No roles match")}>
+          {gettext("Try a different search, or clear the filters.")}
+        </.empty_state>
 
-          <form :if={@can_manage} id={"edit_role_#{role.id}"} phx-submit="update_role">
-            <input type="hidden" name="role_id" value={role.id} />
-            <div class="flex flex-wrap gap-x-4 gap-y-2">
-              <label
-                :for={permission <- @grantable}
-                class="inline-flex items-center gap-2"
+        <.table :if={@info.rows != []} id="roles" rows={@info.rows} row_id={&row_id/1}>
+          <:col :let={role} label={gettext("Role")}>
+            <span class="font-semibold">{role.name}</span>
+            <.badge :if={role.name in @mine} variant="primary" class="ml-1">{gettext("You")}</.badge>
+          </:col>
+          <:col :let={role} label={gettext("Type")}>
+            <.badge variant={if role.custom, do: "info", else: "neutral"}>
+              {if role.custom, do: gettext("Custom"), else: gettext("Built-in")}
+            </.badge>
+          </:col>
+          <:col :let={role} label={gettext("Permissions")}>
+            <p :if={role.permissions == :all} class="text-ink-muted">
+              {gettext("Everything, including permissions added later.")}
+            </p>
+            <p :if={role.permissions == []} class="text-ink-muted">
+              {gettext("No special permissions.")}
+            </p>
+            <ul
+              :if={is_list(role.permissions) and role.permissions != []}
+              class="flex flex-wrap gap-1"
+            >
+              <li :for={permission <- Enum.take(role.permissions, 4)}>
+                <.badge>{permission}</.badge>
+              </li>
+              <li :if={length(role.permissions) > 4}>
+                <.badge>
+                  {gettext("+%{count} more", count: length(role.permissions) - 4)}
+                </.badge>
+              </li>
+            </ul>
+          </:col>
+          <:action :let={role}>
+            <div :if={role.custom and @can_manage} class="flex justify-end gap-2">
+              <.link
+                navigate={Workspaces.path(@current_scope.workspace, "/roles/#{role.id}/edit")}
+                class={button_class("outline", "sm")}
               >
-                <input
-                  type="checkbox"
-                  name="permissions[]"
-                  value={permission}
-                  checked={permission in role.permissions}
-                  class="size-[18px] rounded-[4px] accent-primary"
-                />
-                {permission}
-              </label>
-            </div>
-            <div class="mt-3 flex gap-2">
-              <.button variant="primary" size="sm">{gettext("Save")}</.button>
+                {gettext("Edit")}
+              </.link>
               <button
                 type="button"
                 class={button_class("danger-soft", "sm")}
@@ -82,71 +112,65 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
                 {gettext("Delete")}
               </button>
             </div>
-          </form>
+          </:action>
+        </.table>
 
-          <ul :if={not @can_manage} class="flex flex-wrap gap-1">
-            <li :if={role.permissions == []} class="text-ink-muted">
-              {gettext("No special permissions.")}
-            </li>
-            <li :for={permission <- role.permissions}>
-              <.badge>{permission}</.badge>
-            </li>
-          </ul>
-        </.card>
+        <.list_footer
+          info={@info}
+          path={&roles_path(@current_scope, ListParams.query(@state, &1))}
+        />
+      </div>
 
-        <.card :if={@can_manage} id="new_role" class="mt-4">
-          <:title>{gettext("New role")}</:title>
-          <form id="new_role_form" phx-submit="create_role">
-            <.input field={@form[:name]} type="text" label={gettext("Name")} />
-            <p class="mt-2 text-sm text-ink-muted">{gettext("Permissions")}</p>
-            <div class="mt-1 flex flex-wrap gap-x-4 gap-y-2">
-              <label :for={permission <- @grantable} class="inline-flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="role[permissions][]"
-                  value={permission}
-                  class="size-[18px] rounded-[4px] accent-primary"
-                />
-                {permission}
-              </label>
-            </div>
-            <div class="mt-3">
-              <.button variant="primary" size="sm">{gettext("Create role")}</.button>
-            </div>
-          </form>
-        </.card>
-      </section>
+      <.drawer id="role_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="role_filters" phx-submit="apply_filters">
+          <.choice_group
+            :if={@show_custom}
+            name="type[]"
+            label={gettext("Type")}
+            multiple
+            hint={gettext("Select one or more")}
+            options={[{gettext("Built-in"), "built-in"}, {gettext("Custom"), "custom"}]}
+            selected={@state.filters["type"]}
+          />
+          <.choice_group
+            name="permission[]"
+            label={gettext("Permission")}
+            multiple
+            hint={gettext("Roles that grant any of these")}
+            options={@catalog}
+            selected={@state.filters["permission"]}
+          />
+          <.filter_actions drawer="role_filters_drawer" reset_path={roles_path(@current_scope, %{})} />
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
 
   def mount(_params, _session, socket) do
-    {:ok, load(socket)}
+    scope = socket.assigns.current_scope
+    show_custom = Roles.allow_custom?()
+
+    {:ok,
+     assign(socket,
+       show_custom: show_custom,
+       can_manage: show_custom and Dwarpal.can?(scope, "roles:manage"),
+       mine: scope.membership.roles,
+       catalog: Permissions.catalog()
+     )}
   end
 
-  def handle_event("create_role", %{"role" => params}, socket) do
-    attrs = %{"name" => params["name"] || "", "permissions" => params["permissions"] || []}
-
-    case Roles.create(socket.assigns.current_scope, attrs) do
-      {:ok, _role} ->
-        {:noreply, socket |> put_flash(:info, gettext("Role created.")) |> load()}
-
-      {:error, reason} ->
-        {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
-    end
+  # The search, filters and page live in the address.
+  def handle_params(params, _uri, socket) do
+    defs = %{"type" => ~w(built-in custom), "permission" => socket.assigns.catalog}
+    {:noreply, socket |> assign(state: ListParams.parse(params, defs)) |> load()}
   end
 
-  def handle_event("update_role", %{"role_id" => id} = params, socket) do
-    case Roles.update(socket.assigns.current_scope, id, %{
-           "permissions" => params["permissions"] || []
-         }) do
-      {:ok, _role} ->
-        {:noreply, socket |> put_flash(:info, gettext("Role saved.")) |> load()}
-
-      {:error, reason} ->
-        {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
-    end
-  end
+  def handle_event("search", params, socket), do: {:noreply, move(socket, :search, params)}
+  def handle_event("apply_filters", params, socket), do: {:noreply, move(socket, :apply, params)}
+  def handle_event("remove_filter", params, socket), do: {:noreply, move(socket, :remove, params)}
+  def handle_event("clear_filter", params, socket), do: {:noreply, move(socket, :clear, params)}
 
   def handle_event("delete_role", %{"id" => id}, socket) do
     case Roles.delete(socket.assigns.current_scope, id) do
@@ -158,35 +182,60 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
     end
   end
 
-  defp load(socket) do
-    scope = socket.assigns.current_scope
-    show_custom = Roles.allow_custom?()
-    can_manage = show_custom and Dwarpal.can?(scope, "roles:manage")
-
-    socket
-    |> assign(
-      config_roles: Permissions.describe(),
-      custom_roles: if(show_custom, do: Roles.list(scope), else: []),
-      grantable: if(can_manage, do: Roles.grantable_permissions(scope), else: []),
-      show_custom: show_custom,
-      can_manage: can_manage,
-      mine: scope.membership.roles
+  defp move(socket, kind, params) do
+    push_patch(socket,
+      to:
+        roles_path(
+          socket.assigns.current_scope,
+          ListParams.next_query(socket.assigns.state, kind, params)
+        )
     )
-    |> assign(:form, to_form(%{"name" => "", "permissions" => []}, as: :role))
   end
 
-  defp message(:beyond_reach), do: gettext("A role can only grant permissions you hold.")
-  defp message(:reserved), do: gettext("That name is a built-in role.")
+  defp load(socket) do
+    %{state: state, current_scope: scope, show_custom: show_custom} = socket.assigns
+
+    custom =
+      if show_custom,
+        do:
+          for(
+            role <- Roles.list(scope),
+            do: %{id: role.id, name: role.name, permissions: role.permissions, custom: true}
+          ),
+        else: []
+
+    rows =
+      (Enum.map(Permissions.describe(), &Map.put(&1, :id, nil)) ++ custom)
+      |> Enum.filter(&matches?(&1, state))
+
+    assign(socket, info: ListParams.paginate(rows, state.page, @per_page))
+  end
+
+  defp matches?(role, %{q: q, filters: filters}) do
+    (q == "" or String.contains?(String.downcase(role.name), String.downcase(q))) and
+      type_matches?(role, filters["type"]) and permission_matches?(role, filters["permission"])
+  end
+
+  defp type_matches?(_role, []), do: true
+
+  defp type_matches?(role, types),
+    do: if(role.custom, do: "custom" in types, else: "built-in" in types)
+
+  defp permission_matches?(_role, []), do: true
+  defp permission_matches?(%{permissions: :all}, _wanted), do: true
+  defp permission_matches?(role, wanted), do: Enum.any?(wanted, &(&1 in role.permissions))
+
+  defp row_id(%{custom: true, id: id}), do: "custom_role_#{id}"
+  defp row_id(%{name: name}), do: "role_#{name}"
+
+  defp type_label("custom"), do: gettext("Custom")
+  defp type_label("built-in"), do: gettext("Built-in")
+
+  defp roles_path(scope, query),
+    do: ListParams.path(Workspaces.path(scope.workspace, "/roles"), query)
+
   defp message(:forbidden), do: gettext("You cannot manage roles.")
   defp message(:disabled), do: gettext("Custom roles are turned off.")
   defp message(:not_found), do: gettext("That role no longer exists.")
-
-  defp message(%Ecto.Changeset{} = changeset) do
-    case changeset.errors[:name] do
-      {msg, _} -> gettext("Name %{error}.", error: msg)
-      _ -> gettext("That role could not be saved.")
-    end
-  end
-
   defp message(_other), do: gettext("Something went wrong.")
 end

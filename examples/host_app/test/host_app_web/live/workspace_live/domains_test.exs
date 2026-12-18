@@ -6,7 +6,7 @@ defmodule HostAppWeb.WorkspaceLive.DomainsTest do
   import Dwarpal.TestHelpers
   import Ecto.Query
 
-  alias Dwarpal.Workspaces.Domain
+  alias Dwarpal.Workspaces.{Domain, Domains}
 
   setup %{conn: conn} do
     # The DNS stub reads the claimed domain's token from the DB, so it works
@@ -35,8 +35,10 @@ defmodule HostAppWeb.WorkspaceLive.DomainsTest do
     {:ok, lv, _} = live(conn, ~p"/w/dom-host/domains")
     assert has_element?(lv, "#no_domains")
 
-    # Claim.
+    # Claim, in the drawer.
+    lv |> element("#claim_domain_button") |> render_click()
     lv |> form("#claim_form", %{"domain" => "example.com"}) |> render_submit()
+    refute has_element?(lv, "#claim_form")
     assert has_element?(lv, "code", "dwarpal-verify=")
     refute has_element?(lv, "#no_domains")
 
@@ -46,7 +48,9 @@ defmodule HostAppWeb.WorkspaceLive.DomainsTest do
     lv |> element("#domain_#{domain.id} button", "Verify") |> render_click()
     assert has_element?(lv, "#domain_#{domain.id}", "Verified")
 
-    # Turn on auto-join.
+    # Turn on auto-join, from the row's drawer.
+    lv |> element("#domain_#{domain.id} button", "Joining") |> render_click()
+
     lv
     |> form("#policy_#{domain.id}", %{"auto_join" => "on", "join_role" => "member"})
     |> render_submit()
@@ -60,9 +64,32 @@ defmodule HostAppWeb.WorkspaceLive.DomainsTest do
 
   test "rejects a public provider", %{conn: conn} do
     {:ok, lv, _} = live(conn, ~p"/w/dom-host/domains")
+    lv |> element("#claim_domain_button") |> render_click()
 
     assert lv |> form("#claim_form", %{"domain" => "gmail.com"}) |> render_submit() =~
              "Public email providers"
+
+    # The drawer stays open, with what was typed to fix.
+    assert has_element?(lv, "#claim_form")
+  end
+
+  test "filters by status and searches by name", %{conn: conn, owner: owner, workspace: workspace} do
+    scope = workspace_scope(owner, workspace)
+    {:ok, _} = Domains.claim_domain(scope, "alpha.example.com")
+    {:ok, _} = Domains.claim_domain(scope, "beta.example.org")
+
+    {:ok, lv, _} = live(conn, ~p"/w/dom-host/domains")
+    assert has_element?(lv, "#domains", "alpha.example.com")
+    assert has_element?(lv, "#domains", "beta.example.org")
+
+    lv |> element("#domain_search") |> render_change(%{"q" => "alpha"})
+    assert_patch(lv, ~p"/w/dom-host/domains?q=alpha")
+    refute has_element?(lv, "#domains", "beta.example.org")
+    assert has_element?(lv, "#applied_filters", "alpha")
+
+    {:ok, lv, _} = live(conn, ~p"/w/dom-host/domains?status[]=verified")
+    assert render(lv) =~ "No domains match"
+    assert has_element?(lv, "#applied_filters", "Verified")
   end
 
   test "needs members:manage", %{conn: conn, workspace: workspace} do

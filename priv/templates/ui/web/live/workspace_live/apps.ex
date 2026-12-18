@@ -5,52 +5,112 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "apps:manage"}})
 
   alias Dwarpal.{Apps, Workspaces}
+  alias @@WEB_MODULE@@.ListParams
+
+  @per_page 10
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <.header>
-        {gettext("Apps")}
-        <:subtitle>
-          {gettext("Switch apps on or off for %{workspace}. Switching one off keeps its data.",
-            workspace: @current_scope.workspace.name
-          )}
-        </:subtitle>
-        <:actions>
-          <.link navigate={Workspaces.path(@current_scope.workspace)} class={button_class(nil)}>
-            {gettext("Back")}
-          </.link>
-        </:actions>
-      </.header>
+      <div class="space-y-5">
+        <.header>
+          {gettext("Apps")}
+          <:subtitle>
+            {gettext("Switch apps on or off for %{workspace}. Switching one off keeps its data.",
+              workspace: @current_scope.workspace.name
+            )}
+          </:subtitle>
+          <:actions>
+            <.link navigate={Workspaces.path(@current_scope.workspace)} class={button_class(nil)}>
+              {gettext("Back")}
+            </.link>
+          </:actions>
+        </.header>
 
-      <ul class="space-y-2">
-        <li
-          :for={app <- @apps}
-          id={"app_#{app.id}"}
-          class="flex items-center justify-between rounded-card border border-line p-4"
+        <.list_toolbar
+          id="app_search"
+          q={@state.q}
+          label={gettext("Search apps")}
+          placeholder={gettext("Search by name")}
+          drawer="app_filters_drawer"
+          count={ListParams.count(@state)}
         >
-          <div>
-            <p class="font-semibold">{app.name}</p>
-            <p class="text-sm text-ink-muted">
+          {ngettext("%{count} app", "%{count} apps", @info.total)}
+        </.list_toolbar>
+
+        <.applied_filters
+          state={@state}
+          clear_path={apps_path(@current_scope, %{})}
+          chips={[
+            {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+            {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
+          ]}
+        />
+
+        <.empty_state :if={@info.rows == []} title={gettext("No apps match")}>
+          {gettext("Try a different search, or clear the filters.")}
+        </.empty_state>
+
+        <.table :if={@info.rows != []} id="apps" rows={@info.rows} row_id={&"app_#{&1.id}"}>
+          <:col :let={app} label={gettext("App")}>
+            <span class="font-semibold">{app.name}</span>
+          </:col>
+          <:col :let={app} label={gettext("Status")}>
+            <.badge variant={if app.enabled?, do: "success", else: "neutral"}>
               {if app.enabled?, do: gettext("On"), else: gettext("Off")}
-            </p>
-          </div>
-          <.button
-            phx-click="toggle"
-            phx-value-id={app.id}
-            phx-value-to={to_string(not app.enabled?)}
-            variant={if app.enabled?, do: "danger-soft", else: "primary"}
-            size="sm"
-          >
-            {if app.enabled?, do: gettext("Switch off"), else: gettext("Switch on")}
-          </.button>
-        </li>
-      </ul>
+            </.badge>
+          </:col>
+          <:action :let={app}>
+            <div class="flex justify-end">
+              <.button
+                phx-click="toggle"
+                phx-value-id={app.id}
+                phx-value-to={to_string(not app.enabled?)}
+                variant={if app.enabled?, do: "danger-soft", else: "primary"}
+                size="sm"
+              >
+                {if app.enabled?, do: gettext("Switch off"), else: gettext("Switch on")}
+              </.button>
+            </div>
+          </:action>
+        </.table>
+
+        <.list_footer
+          info={@info}
+          path={&apps_path(@current_scope, ListParams.query(@state, &1))}
+        />
+      </div>
+
+      <.drawer id="app_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="app_filters" phx-submit="apply_filters">
+          <.choice_group
+            name="status[]"
+            label={gettext("Status")}
+            multiple
+            hint={gettext("Select one or more")}
+            options={[{gettext("On"), "on"}, {gettext("Off"), "off"}]}
+            selected={@state.filters["status"]}
+          />
+          <.filter_actions drawer="app_filters_drawer" reset_path={apps_path(@current_scope, %{})} />
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
 
-  def mount(_params, _session, socket), do: {:ok, load(socket)}
+  def mount(_params, _session, socket), do: {:ok, socket}
+
+  # The search, filters and page live in the address.
+  def handle_params(params, _uri, socket) do
+    {:noreply,
+     socket |> assign(state: ListParams.parse(params, %{"status" => ~w(on off)})) |> load()}
+  end
+
+  def handle_event("search", params, socket), do: {:noreply, move(socket, :search, params)}
+  def handle_event("apply_filters", params, socket), do: {:noreply, move(socket, :apply, params)}
+  def handle_event("remove_filter", params, socket), do: {:noreply, move(socket, :remove, params)}
+  def handle_event("clear_filter", params, socket), do: {:noreply, move(socket, :clear, params)}
 
   def handle_event("toggle", %{"id" => id, "to" => to}, socket) do
     scope = socket.assigns.current_scope
@@ -79,5 +139,34 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
     end
   end
 
-  defp load(socket), do: assign(socket, apps: Apps.list(socket.assigns.current_scope))
+  defp move(socket, kind, params) do
+    push_patch(socket,
+      to:
+        apps_path(
+          socket.assigns.current_scope,
+          ListParams.next_query(socket.assigns.state, kind, params)
+        )
+    )
+  end
+
+  defp load(socket) do
+    %{state: state, current_scope: scope} = socket.assigns
+
+    rows =
+      scope
+      |> Apps.list()
+      |> Enum.filter(fn app ->
+        (state.q == "" or String.contains?(String.downcase(app.name), String.downcase(state.q))) and
+          (state.filters["status"] == [] or
+             if(app.enabled?, do: "on", else: "off") in state.filters["status"])
+      end)
+
+    assign(socket, info: ListParams.paginate(rows, state.page, @per_page))
+  end
+
+  defp status_label("on"), do: gettext("On")
+  defp status_label("off"), do: gettext("Off")
+
+  defp apps_path(scope, query),
+    do: ListParams.path(Workspaces.path(scope.workspace, "/apps"), query)
 end

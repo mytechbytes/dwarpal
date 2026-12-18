@@ -6,7 +6,7 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomainsTest do
   import Dwarpal.TestHelpers
   import Ecto.Query
 
-  alias Dwarpal.Workspaces.CustomDomain
+  alias Dwarpal.Workspaces.{CustomDomain, CustomDomains}
 
   setup %{conn: conn} do
     # The DNS stub reads the claimed host's token from the DB, so it works across
@@ -34,7 +34,9 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomainsTest do
     {:ok, lv, _} = live(conn, ~p"/w/cd-host/custom-domains")
     assert has_element?(lv, "#no_custom_domains")
 
+    lv |> element("#claim_host_button") |> render_click()
     lv |> form("#claim_form", %{"host" => "app.example.com"}) |> render_submit()
+    refute has_element?(lv, "#claim_form")
     assert has_element?(lv, "code", "dwarpal-verify=")
     refute has_element?(lv, "#no_custom_domains")
 
@@ -45,6 +47,20 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomainsTest do
 
     lv |> element("#custom_domain_#{domain.id} button", "Remove") |> render_click()
     assert has_element?(lv, "#no_custom_domains")
+  end
+
+  test "filters by status and searches by name", %{conn: conn, owner: owner, workspace: workspace} do
+    scope = workspace_scope(owner, workspace)
+    {:ok, _} = CustomDomains.claim(scope, "app.example.com")
+    {:ok, _} = CustomDomains.claim(scope, "shop.example.org")
+
+    {:ok, lv, _} = live(conn, ~p"/w/cd-host/custom-domains?q=shop")
+    assert has_element?(lv, "#custom_domains", "shop.example.org")
+    refute has_element?(lv, "#custom_domains", "app.example.com")
+
+    {:ok, lv, _} = live(conn, ~p"/w/cd-host/custom-domains?status[]=pending")
+    assert has_element?(lv, "#custom_domains", "app.example.com")
+    assert has_element?(lv, "#applied_filters", "Pending")
   end
 
   test "shows a notice when the feature is off", %{conn: conn} do

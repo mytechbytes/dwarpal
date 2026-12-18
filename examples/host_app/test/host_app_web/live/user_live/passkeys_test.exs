@@ -85,6 +85,8 @@ defmodule HostAppWeb.UserLive.PasskeysTest do
       assert has_element?(lv, "#passkeys_ready")
       assert has_element?(lv, "#no_passkeys")
 
+      lv |> element("#add_passkey_button") |> render_click()
+
       lv
       |> form("#add_passkey_form", %{"passkey" => %{"label" => "My Laptop"}})
       |> render_submit()
@@ -97,11 +99,26 @@ defmodule HostAppWeb.UserLive.PasskeysTest do
       })
 
       assert has_element?(lv, "#passkey_list", "My Laptop")
+      refute has_element?(lv, "#add_passkey_form")
       [passkey] = Passkeys.list(user)
 
       lv |> element("#delete_passkey_#{passkey.id}") |> render_click()
       assert has_element?(lv, "#no_passkeys")
       assert Passkeys.list(user) == []
+    end
+
+    test "searches by name and filters by use", %{conn: conn, user: user} do
+      register_passkey(user, "cred-a", "Work laptop")
+      register_passkey(user, "cred-b", "Phone")
+
+      conn = log_in_user(conn, user)
+      {:ok, lv, _} = live(conn, ~p"/users/settings/passkeys?q=phone")
+      assert has_element?(lv, "#passkey_list", "Phone")
+      refute has_element?(lv, "#passkey_list", "Work laptop")
+
+      {:ok, lv, _} = live(conn, ~p"/users/settings/passkeys?use[]=used")
+      assert render(lv) =~ "No passkeys match"
+      assert has_element?(lv, "#applied_filters", "Used")
     end
 
     test "shows unavailable when passkeys are off", %{conn: conn, user: user} do

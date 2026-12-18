@@ -16,7 +16,10 @@ defmodule HostAppWeb.UIComponents do
   use Gettext, backend: HostAppWeb.Gettext
 
   use HostAppWeb, :verified_routes
-  import HostAppWeb.CoreComponents, only: [icon: 1, button_class: 2]
+
+  import HostAppWeb.CoreComponents,
+    only: [icon: 1, button: 1, button_class: 1, button_class: 2, control_class: 0]
+
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -649,6 +652,108 @@ defmodule HostAppWeb.UIComponents do
         {@count}
       </span>
     </button>
+    """
+  end
+
+  @doc """
+  The bar above a list: a search box, the filters button and a count.
+
+      <.list_toolbar id="role_search" q={@state.q} label="Search roles"
+        placeholder="Search by name" drawer="role_filters_drawer" count={ListParams.count(@state)}>
+        {ngettext("%{count} role", "%{count} roles", @total)}
+      </.list_toolbar>
+
+  The search sends `search` with `q`. Leave `drawer` out for a list with
+  nothing to filter but its text.
+  """
+  attr(:id, :string, required: true)
+  attr(:q, :string, default: "")
+  attr(:label, :string, required: true, doc: "the search box's accessible name")
+  attr(:placeholder, :string, required: true)
+  attr(:drawer, :string, default: nil, doc: "the id of the filters drawer")
+  attr(:count, :integer, default: 0, doc: "how many filters are in force")
+  slot(:inner_block, doc: "the total, at the right")
+  slot(:actions, doc: "extra buttons before the total")
+
+  def list_toolbar(assigns) do
+    ~H"""
+    <div class="flex flex-wrap items-center gap-3">
+      <.form for={%{}} id={@id} phx-change="search" phx-submit="search" class="w-full sm:w-80">
+        <div class="relative">
+          <.icon
+            name="hero-magnifying-glass"
+            class="pointer-events-none absolute left-3 top-3 size-4 text-ink-faint"
+          />
+          <input
+            type="search"
+            name="q"
+            value={@q}
+            placeholder={@placeholder}
+            aria-label={@label}
+            phx-debounce="300"
+            class={[control_class(), "pl-9"]}
+          />
+        </div>
+      </.form>
+      <.filter_button :if={@drawer} drawer={@drawer} count={@count} />
+      {render_slot(@actions)}
+      <span class="flex-1"></span>
+      <span class="text-sm text-ink-muted">{render_slot(@inner_block)}</span>
+    </div>
+    """
+  end
+
+  @doc """
+  The filters in force under a toolbar, with "Clear all". `state` is the map
+  `HostAppWeb.ListParams.parse/2` returns; each `:chip` is a
+  `{label, field, values}` tuple, and only the ones with a value show.
+  """
+  attr(:state, :map, required: true)
+  attr(:clear_path, :string, required: true)
+  attr(:chips, :list, required: true, doc: "[{label, field, values}]")
+
+  def applied_filters(assigns) do
+    assigns =
+      assign(assigns, :chips, Enum.reject(assigns.chips, fn {_, _, values} -> values == [] end))
+
+    ~H"""
+    <div :if={@chips != []} id="applied_filters" class="flex flex-wrap items-center gap-1.5">
+      <.filter_chip
+        :for={{label, field, values} <- @chips}
+        label={label}
+        field={field}
+        values={values}
+      />
+      <.link patch={@clear_path} class="ml-1 text-xs font-semibold text-primary hover:underline">
+        {gettext("Clear all")}
+      </.link>
+    </div>
+    """
+  end
+
+  @doc "The foot of a filters drawer: \"Reset all\", Cancel and Apply."
+  attr(:drawer, :string, required: true)
+  attr(:reset_path, :string, required: true)
+
+  def filter_actions(assigns) do
+    ~H"""
+    <div class="flex items-center justify-between border-t border-line pt-4">
+      <.link
+        patch={@reset_path}
+        phx-click={hide_drawer(@drawer)}
+        class="text-sm font-semibold text-primary hover:underline"
+      >
+        {gettext("Reset all")}
+      </.link>
+      <div class="flex gap-2">
+        <button type="button" phx-click={hide_drawer(@drawer)} class={button_class("outline")}>
+          {gettext("Cancel")}
+        </button>
+        <.button variant="primary" phx-click={hide_drawer(@drawer)}>
+          {gettext("Apply filters")}
+        </.button>
+      </div>
+    </div>
     """
   end
 

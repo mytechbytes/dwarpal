@@ -16,28 +16,73 @@ defmodule HostAppWeb.WorkspaceLive.RolesCustomTest do
     %{owner: owner, workspace: workspace}
   end
 
-  test "an owner creates, edits and deletes a custom role", %{
+  test "an owner creates, edits and deletes a custom role on their own pages", %{
     conn: conn,
     owner: owner,
     workspace: workspace
   } do
-    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-custom/roles")
+    conn = log_in_user(conn, owner)
+    {:ok, lv, _} = live(conn, ~p"/w/roles-custom/roles")
 
-    assert has_element?(lv, "#new_role_form")
+    {:ok, form, _} = lv |> element("#new_role_link") |> render_click() |> follow_redirect(conn)
+    assert has_element?(form, "#role_form")
 
-    lv
-    |> element("#new_role_form")
-    |> render_submit(%{"role" => %{"name" => "billing", "permissions" => ["invoice:read"]}})
+    {:ok, lv, html} =
+      form
+      |> element("#role_form")
+      |> render_submit(%{"role" => %{"name" => "billing", "permissions" => ["invoice:read"]}})
+      |> follow_redirect(conn, ~p"/w/roles-custom/roles")
 
-    assert render(lv) =~ "billing"
+    assert html =~ "Role created."
+    assert has_element?(lv, "#roles", "billing")
 
     role = hd(Dwarpal.Roles.list(workspace_scope(owner, workspace)))
-    assert role.name == "billing"
     assert role.permissions == ["invoice:read"]
+
+    # Edit it: the name stays, the permissions change.
+    {:ok, edit, _} = live(conn, ~p"/w/roles-custom/roles/#{role.id}/edit")
+
+    {:ok, lv, _} =
+      edit
+      |> element("#role_form")
+      |> render_submit(%{"role" => %{"permissions" => ["invoice:read", "invoice:write"]}})
+      |> follow_redirect(conn, ~p"/w/roles-custom/roles")
+
+    assert hd(Dwarpal.Roles.list(workspace_scope(owner, workspace))).permissions ==
+             ["invoice:read", "invoice:write"]
 
     # Delete it.
     lv |> element("#custom_role_#{role.id} button", "Delete") |> render_click()
     assert Dwarpal.Roles.list(workspace_scope(owner, workspace)) == []
+  end
+
+  test "filters by type and by permission, with chips", %{
+    conn: conn,
+    owner: owner,
+    workspace: workspace
+  } do
+    scope = workspace_scope(owner, workspace)
+
+    {:ok, _} =
+      Dwarpal.Roles.create(scope, %{"name" => "billing", "permissions" => ["invoice:read"]})
+
+    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-custom/roles?type[]=custom")
+
+    assert has_element?(lv, "#roles", "billing")
+    refute has_element?(lv, "#role_owner")
+    assert has_element?(lv, "#applied_filters", "Custom")
+
+    lv
+    |> element(~s(#applied_filters button[aria-label="Remove all Type filters"]))
+    |> render_click()
+
+    assert_patch(lv, ~p"/w/roles-custom/roles")
+    assert has_element?(lv, "#role_owner")
+
+    lv |> element("#role_search") |> render_change(%{"q" => "bill"})
+    assert_patch(lv, ~p"/w/roles-custom/roles?q=bill")
+    assert has_element?(lv, "#roles", "billing")
+    refute has_element?(lv, "#role_member")
   end
 
   test "a member without roles:manage sees no management controls", %{
@@ -46,20 +91,24 @@ defmodule HostAppWeb.WorkspaceLive.RolesCustomTest do
   } do
     member = confirmed_user_fixture()
     membership_fixture(workspace, member, ["member"])
+    conn = log_in_user(conn, member)
 
-    {:ok, lv, _} = conn |> log_in_user(member) |> live(~p"/w/roles-custom/roles")
+    {:ok, lv, _} = live(conn, ~p"/w/roles-custom/roles")
+    refute has_element?(lv, "#new_role_link")
 
-    refute has_element?(lv, "#new_role_form")
+    # The pages themselves are closed to them.
+    assert_raise Dwarpal.ForbiddenError, fn -> live(conn, ~p"/w/roles-custom/roles/new") end
   end
 
-  test "a reserved name is refused", %{conn: conn, owner: owner} do
-    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-custom/roles")
+  test "a reserved name is refused and the form stays", %{conn: conn, owner: owner} do
+    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/roles-custom/roles/new")
 
     html =
       lv
-      |> element("#new_role_form")
+      |> element("#role_form")
       |> render_submit(%{"role" => %{"name" => "owner", "permissions" => []}})
 
     assert html =~ "built-in role"
+    assert has_element?(lv, "#role_form")
   end
 end
