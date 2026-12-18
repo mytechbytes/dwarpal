@@ -27,6 +27,17 @@ defmodule HostAppWeb.AdminLiveTest do
       refute has_element?(view, "#suspended_#{target.id}")
     end
 
+    test "the status filter shows only suspended accounts", %{conn: conn} do
+      {conn, admin} = with_role(conn, "platform_admin")
+      target = TestHelpers.confirmed_user_fixture(%{email: "target@example.com"})
+      {:ok, _} = Dwarpal.Admin.suspend_user(Dwarpal.Scope.for_user(admin), target.id)
+
+      {:ok, view, _html} = live(conn, "/admin/users?status[]=suspended")
+      assert has_element?(view, "#user_#{target.id}")
+      assert has_element?(view, "#applied_filters", "suspended")
+      refute has_element?(view, "#user_#{admin.id}")
+    end
+
     test "an admin resets a user's sign-in", %{conn: conn} do
       {conn, _admin} = with_role(conn, "platform_admin")
       target = TestHelpers.confirmed_user_fixture()

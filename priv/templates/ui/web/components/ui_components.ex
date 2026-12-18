@@ -16,7 +16,7 @@ defmodule @@WEB_MODULE@@.UIComponents do
   use Gettext, backend: @@WEB_MODULE@@.Gettext
 
   use @@WEB_MODULE@@, :verified_routes
-  import @@WEB_MODULE@@.CoreComponents, only: [icon: 1]
+  import @@WEB_MODULE@@.CoreComponents, only: [icon: 1, button_class: 2]
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -619,6 +619,49 @@ defmodule @@WEB_MODULE@@.UIComponents do
         {if @compact, do: "›", else: gettext("Next ›")}
       </.page_link>
     </nav>
+    """
+  end
+
+  @doc """
+  The button that opens a filter drawer, with the number of filters in force.
+  """
+  attr(:drawer, :string, required: true, doc: "the id of the drawer to open")
+  attr(:count, :integer, default: 0)
+
+  def filter_button(assigns) do
+    ~H"""
+    <button type="button" class={button_class("outline", "md")} phx-click={show_drawer(@drawer)}>
+      <.icon name="hero-funnel" class="size-4" />
+      {gettext("Filters")}
+      <span
+        :if={@count > 0}
+        class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-on-primary"
+      >
+        {@count}
+      </span>
+    </button>
+    """
+  end
+
+  @doc """
+  "Showing 11 to 20 of 79" with the page links, for the foot of a list. `info`
+  is the map `@@WEB_MODULE@@.ListParams.paginate/3` returns.
+  """
+  attr(:info, :map, required: true)
+  attr(:path, :any, required: true, doc: "fn page -> url")
+
+  def list_footer(assigns) do
+    ~H"""
+    <div :if={@info.total_pages > 1} class="flex flex-wrap items-center justify-between gap-3">
+      <span class="text-sm text-ink-muted">
+        {gettext("Showing %{from} to %{to} of %{total}",
+          from: @info.from,
+          to: @info.to,
+          total: @info.total
+        )}
+      </span>
+      <.pagination page={@info.page} total_pages={@info.total_pages} path={@path} />
+    </div>
     """
   end
 

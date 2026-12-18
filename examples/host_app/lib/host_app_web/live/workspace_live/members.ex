@@ -2,6 +2,7 @@ defmodule HostAppWeb.WorkspaceLive.Members do
   use HostAppWeb, :live_view
 
   alias Dwarpal.{Members, Permissions, Workspaces}
+  alias HostAppWeb.ListParams
 
   def render(assigns) do
     ~H"""
@@ -62,16 +63,7 @@ defmodule HostAppWeb.WorkspaceLive.Members do
             />
           </div>
         </.form>
-        <.button type="button" variant="outline" phx-click={show_drawer("member_filters_drawer")}>
-          <.icon name="hero-funnel" class="size-4" />
-          {gettext("Filters")}
-          <span
-            :if={filter_count(@filters) > 0}
-            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-on-primary"
-          >
-            {filter_count(@filters)}
-          </span>
-        </.button>
+        <.filter_button drawer="member_filters_drawer" count={filter_count(@filters)} />
         <span class="flex-1"></span>
         <span class="text-sm text-ink-muted">
           {ngettext("%{count} member", "%{count} members", @total)}
@@ -163,16 +155,10 @@ defmodule HostAppWeb.WorkspaceLive.Members do
         </:action>
       </.table>
 
-      <div :if={@total_pages > 1} class="flex flex-wrap items-center justify-between gap-3">
-        <span class="text-sm text-ink-muted">
-          {gettext("Showing %{from} to %{to} of %{total}", from: @from, to: @to, total: @total)}
-        </span>
-        <.pagination
-          page={@filters.page}
-          total_pages={@total_pages}
-          path={&members_path(@current_scope, %{@filters | page: &1})}
-        />
-      </div>
+      <.list_footer
+        info={@info}
+        path={&members_path(@current_scope, %{@filters | page: &1})}
+      />
 
       <%!-- Edit roles: a short form, so it opens in a drawer over the list. --%>
       <.drawer
@@ -383,18 +369,13 @@ defmodule HostAppWeb.WorkspaceLive.Members do
           (roles == [] or Enum.any?(m.roles, &(&1 in roles)))
       end)
 
-    total = length(matches)
-    total_pages = max(ceil(total / @per_page), 1)
-    page = min(page, total_pages)
-    visible = matches |> Enum.drop((page - 1) * @per_page) |> Enum.take(@per_page)
+    info = ListParams.paginate(matches, page, @per_page)
 
     assign(socket,
-      visible: visible,
-      total: total,
-      total_pages: total_pages,
-      from: if(total == 0, do: 0, else: (page - 1) * @per_page + 1),
-      to: min(page * @per_page, total),
-      filters: %{socket.assigns.filters | page: page}
+      visible: info.rows,
+      total: info.total,
+      info: info,
+      filters: %{socket.assigns.filters | page: info.page}
     )
   end
 
@@ -402,17 +383,11 @@ defmodule HostAppWeb.WorkspaceLive.Members do
     do: Enum.count([q != "", roles != []], & &1)
 
   defp members_path(scope, filters) do
-    query =
-      %{"q" => filters[:q], "role" => filters[:roles], "page" => filters[:page]}
-      |> Enum.reject(fn
-        {"q", v} -> v in [nil, ""]
-        {"role", v} -> v in [nil, []]
-        {"page", v} -> v in [nil, 1]
-      end)
-      |> Map.new()
-
-    base = Workspaces.path(scope.workspace, "/members")
-    if query == %{}, do: base, else: base <> "?" <> Plug.Conn.Query.encode(query)
+    ListParams.path(Workspaces.path(scope.workspace, "/members"), %{
+      q: filters[:q],
+      role: filters[:roles],
+      page: filters[:page]
+    })
   end
 
   # What the outgoing owner keeps. The library keeps their other roles by

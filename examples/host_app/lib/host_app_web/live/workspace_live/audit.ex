@@ -4,69 +4,129 @@ defmodule HostAppWeb.WorkspaceLive.Audit do
   alias Dwarpal.Audit
   alias Dwarpal.Members
   alias Dwarpal.Workspaces
+  alias HostAppWeb.ListParams
+
+  @per_page 20
+  @keys ~w(action actor since until)
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-4xl space-y-6">
+      <div class="space-y-5">
         <.header>
           {gettext("Audit log")}
           <:subtitle>{gettext("Security events in this workspace.")}</:subtitle>
           <:actions>
-            <.link href={@export_url} class={button_class(nil)} id="audit_export_link">
+            <.link href={@export_url} class={button_class("outline")} id="audit_export_link">
+              <.icon name="hero-arrow-down-tray" class="size-4" />
               {gettext("Download CSV")}
             </.link>
           </:actions>
         </.header>
 
-        <.form for={@form} id="audit_filter_form" phx-change="filter" phx-submit="filter">
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
-            <.input
-              field={@form[:action]}
-              type="text"
-              label={gettext("Action")}
-              phx-debounce="300"
-            />
-            <.input field={@form[:actor]} type="select" label={gettext("Actor")} options={@actors} />
-            <.input field={@form[:since]} type="date" label={gettext("From")} />
-            <.input field={@form[:until]} type="date" label={gettext("To")} />
-          </div>
-        </.form>
-
-        <div :if={@events == []} class="text-sm text-ink-faint" id="no_events">
-          {gettext("No events match.")}
+        <div class="flex flex-wrap items-center gap-3">
+          <.filter_button drawer="audit_filters_drawer" count={length(@applied)} />
+          <span class="flex-1"></span>
+          <span class="text-sm text-ink-muted">
+            {ngettext("%{count} event", "%{count} events", @info.total)}
+          </span>
         </div>
 
-        <div
-          :if={@events != []}
-          class="overflow-x-auto rounded-card border border-line bg-surface shadow-card"
-        >
-          <table class="w-full border-collapse text-sm" id="audit_events">
-            <thead>
-              <tr class="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
-                <th class="px-4 py-2.5 font-semibold">{gettext("Time")}</th>
-                <th class="px-4 py-2.5 font-semibold">{gettext("Action")}</th>
-                <th class="px-4 py-2.5 font-semibold">{gettext("Actor")}</th>
-                <th class="px-4 py-2.5 font-semibold">{gettext("Details")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                :for={event <- @events}
-                id={"event_#{event.id}"}
-                class="border-t border-line align-top"
-              >
-                <td class="whitespace-nowrap px-4 py-3 text-sm">
-                  {Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S UTC")}
-                </td>
-                <td class="px-4 py-3 font-mono text-sm">{event.action}</td>
-                <td class="px-4 py-3 text-sm">{actor_email(event)}</td>
-                <td class="px-4 py-3 text-xs text-ink-muted">{details(event)}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div :if={@applied != []} id="applied_filters" class="flex flex-wrap items-center gap-1.5">
+          <.filter_chip
+            :for={{field, label, value} <- @applied}
+            label={label}
+            field={field}
+            values={[value]}
+          />
+          <.link
+            patch={audit_path(@current_scope, %{})}
+            class="ml-1 text-xs font-semibold text-primary hover:underline"
+          >
+            {gettext("Clear all")}
+          </.link>
         </div>
+
+        <.empty_state :if={@events == []} title={gettext("No events match")}>
+          <span id="no_events">{gettext("Try a different filter, or clear them.")}</span>
+        </.empty_state>
+
+        <.table :if={@events != []} id="audit_events" rows={@events} row_id={&"event_#{&1.id}"}>
+          <:col :let={event} label={gettext("Time")}>
+            <span class="whitespace-nowrap">
+              {Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S UTC")}
+            </span>
+          </:col>
+          <:col :let={event} label={gettext("Action")}>
+            <span class="font-mono text-sm">{event.action}</span>
+          </:col>
+          <:col :let={event} label={gettext("Actor")}>{actor_email(event)}</:col>
+          <:col :let={event} label={gettext("Details")}>
+            <span class="text-xs text-ink-muted">{details(event)}</span>
+          </:col>
+        </.table>
+
+        <.list_footer info={@info} path={&audit_path(@current_scope, Map.put(@params, "page", &1))} />
       </div>
+
+      <.drawer id="audit_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="audit_filter_form" phx-submit="apply_filters" class="space-y-5">
+          <div>
+            <label for="audit_action" class={label_class()}>{gettext("Action")}</label>
+            <input
+              id="audit_action"
+              type="text"
+              name="action"
+              value={@params["action"]}
+              placeholder="member.removed"
+              class={control_class()}
+            />
+          </div>
+          <.combobox
+            id="audit_actor"
+            name="actor"
+            label={gettext("Actor")}
+            placeholder={gettext("Any actor")}
+            options={@actors}
+            selected={@params["actor"]}
+          />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="audit_since" class={label_class()}>{gettext("From")}</label>
+              <input
+                id="audit_since"
+                type="date"
+                name="since"
+                value={@params["since"]}
+                class={control_class()}
+              />
+            </div>
+            <div>
+              <label for="audit_until" class={label_class()}>{gettext("To")}</label>
+              <input
+                id="audit_until"
+                type="date"
+                name="until"
+                value={@params["until"]}
+                class={control_class()}
+              />
+            </div>
+          </div>
+          <div class="flex items-center justify-between border-t border-line pt-4">
+            <.link
+              patch={audit_path(@current_scope, %{})}
+              phx-click={hide_drawer("audit_filters_drawer")}
+              class="text-sm font-semibold text-primary hover:underline"
+            >
+              {gettext("Reset all")}
+            </.link>
+            <.button variant="primary" phx-click={hide_drawer("audit_filters_drawer")}>
+              {gettext("Apply filters")}
+            </.button>
+          </div>
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
@@ -75,29 +135,57 @@ defmodule HostAppWeb.WorkspaceLive.Audit do
 
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
-
-    actors =
-      [{gettext("Any actor"), ""}] ++
-        Enum.map(Members.list(scope), &{&1.user.email, &1.user_id})
+    members = Members.list(scope)
 
     {:ok,
      socket
-     |> assign(actors: actors)
-     |> apply_filters(%{})}
+     |> assign(actors: Enum.map(members, &{&1.user.email, &1.user_id}))
+     |> assign(emails: Map.new(members, &{&1.user_id, &1.user.email}))}
   end
 
-  def handle_event("filter", params, socket) do
-    {:noreply, apply_filters(socket, params)}
-  end
-
-  defp apply_filters(socket, params) do
+  # The filters and the page are in the address.
+  def handle_params(params, _uri, socket) do
     scope = socket.assigns.current_scope
-    params = Map.take(params, ["action", "actor", "since", "until"])
+    params = params |> Map.take(@keys ++ ["page"]) |> Map.reject(fn {_k, v} -> v == "" end)
 
-    socket
-    |> assign(form: to_form(params))
-    |> assign(events: Audit.list(scope, filters(params)))
-    |> assign(export_url: export_url(scope, params))
+    events = Audit.list(scope, [limit: 500] ++ filters(params))
+    info = ListParams.paginate(events, ListParams.page(params), @per_page)
+
+    {:noreply,
+     socket
+     |> assign(params: params, events: info.rows, info: info)
+     |> assign(applied: applied(params, socket.assigns.emails))
+     |> assign(export_url: export_url(scope, params))}
+  end
+
+  def handle_event("apply_filters", params, socket) do
+    {:noreply, push_patch(socket, to: audit_path(socket.assigns.current_scope, params))}
+  end
+
+  def handle_event(event, %{"field" => field}, socket)
+      when event in ["remove_filter", "clear_filter"] and field in @keys do
+    params = Map.delete(socket.assigns.params, field) |> Map.delete("page")
+    {:noreply, push_patch(socket, to: audit_path(socket.assigns.current_scope, params))}
+  end
+
+  defp applied(params, emails) do
+    for {key, label} <- [
+          {"action", gettext("Action")},
+          {"actor", gettext("Actor")},
+          {"since", gettext("From")},
+          {"until", gettext("To")}
+        ],
+        value = params[key],
+        value not in [nil, ""] do
+      {key, label, if(key == "actor", do: Map.get(emails, value, value), else: value)}
+    end
+  end
+
+  defp audit_path(scope, params) do
+    ListParams.path(
+      Workspaces.path(scope.workspace, "/audit"),
+      Map.take(params, @keys ++ ["page"])
+    )
   end
 
   @doc """
@@ -117,6 +205,7 @@ defmodule HostAppWeb.WorkspaceLive.Audit do
   defp export_url(scope, params) do
     query =
       params
+      |> Map.take(@keys)
       |> Enum.reject(fn {_k, v} -> v in [nil, ""] end)
       |> URI.encode_query()
 

@@ -157,6 +157,53 @@ defmodule HostAppWeb.MembersLiveTest do
     end
   end
 
+  describe "list filters" do
+    test "members: role filter, search, chips and paging live in the address", %{
+      conn: conn,
+      owner: owner,
+      workspace: workspace
+    } do
+      viewers = for _ <- 1..12, do: add(workspace, ["viewer"])
+      admin = add(workspace, ["admin"])
+      conn = log_in_user(conn, owner)
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/members?role[]=viewer")
+      assert has_element?(lv, "#applied_filters", "viewer")
+      assert render(lv) =~ "Showing 1 to 10 of 12"
+      refute has_element?(lv, "#member_#{admin.id}")
+
+      # One value off the chip drops the whole filter here, as it was the only one.
+      lv |> element("#applied_filters button[aria-label^='Remove all']") |> render_click()
+      assert_patched(lv, ~p"/w/team-co/members")
+      assert has_element?(lv, "#member_#{admin.id}")
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/members?page=2")
+      assert render(lv) =~ "Showing 11 to 14 of 14"
+      assert length(viewers) == 12
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/members?q=#{admin.email}")
+      assert has_element?(lv, "#member_#{admin.id}")
+      assert render(lv) =~ "1 member"
+    end
+
+    test "invitations: status filter and search", %{conn: conn, owner: owner, scope: scope} do
+      {:ok, _} = Invitations.invite(scope, "alpha@example.com", ["member"], &"http://x/#{&1}")
+      {:ok, _} = Invitations.invite(scope, "beta@example.com", ["viewer"], &"http://x/#{&1}")
+      conn = log_in_user(conn, owner)
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/invitations?q=alpha")
+      assert render(lv) =~ "alpha@example.com"
+      refute render(lv) =~ "beta@example.com"
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/invitations?role[]=viewer")
+      refute render(lv) =~ "alpha@example.com"
+      assert has_element?(lv, "#applied_filters", "viewer")
+
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/invitations?status[]=expired")
+      assert has_element?(lv, "#no_invitations")
+    end
+  end
+
   describe "invitations page" do
     test "needs members:manage", %{conn: conn, workspace: workspace} do
       viewer = add(workspace, ["viewer"])

@@ -81,6 +81,7 @@ defmodule Dwarpal.UI do
     components/core_components.ex
     components/ui_components.ex
     components/auth_components.ex
+    components/list_params.ex
   )
 
   @screen_gettext ~w(

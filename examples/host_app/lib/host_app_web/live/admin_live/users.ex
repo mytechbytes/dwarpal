@@ -2,11 +2,12 @@ defmodule HostAppWeb.AdminLive.Users do
   use HostAppWeb, :live_view
 
   alias Dwarpal.{Accounts, Admin, Impersonation}
+  alias HostAppWeb.ListParams
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-3xl space-y-6">
+      <div class="space-y-5">
         <.header>
           {gettext("Users")}
           <:subtitle>{gettext("Search accounts across the platform.")}</:subtitle>
@@ -24,20 +25,56 @@ defmodule HostAppWeb.AdminLive.Users do
           </:actions>
         </.header>
 
-        <.form for={@form} id="user_search_form" phx-change="search" phx-submit="search">
-          <.input
-            field={@form[:q]}
-            type="search"
-            placeholder={gettext("Search by email or name")}
-            phx-debounce="300"
-          />
-        </.form>
+        <div class="flex flex-wrap items-center gap-3">
+          <.form
+            for={@form}
+            id="user_search_form"
+            phx-change="search"
+            phx-submit="search"
+            class="w-full sm:w-80"
+          >
+            <div class="relative">
+              <.icon
+                name="hero-magnifying-glass"
+                class="pointer-events-none absolute left-3 top-3 size-4 text-ink-faint"
+              />
+              <input
+                type="search"
+                name="q"
+                value={@form[:q].value}
+                placeholder={gettext("Search by email or name")}
+                aria-label={gettext("Search users")}
+                phx-debounce="300"
+                class={[control_class(), "pl-9"]}
+              />
+            </div>
+          </.form>
+          <.filter_button drawer="user_filters_drawer" count={length(@statuses)} />
+          <span class="flex-1"></span>
+          <span class="text-sm text-ink-muted">
+            {ngettext("%{count} user", "%{count} users", @info.total)}
+          </span>
+        </div>
+
+        <div :if={@statuses != []} id="applied_filters" class="flex flex-wrap items-center gap-1.5">
+          <.filter_chip label={gettext("Status")} field="status" values={@statuses} />
+          <.link
+            patch={users_path(%{"q" => @q})}
+            class="ml-1 text-xs font-semibold text-primary hover:underline"
+          >
+            {gettext("Clear all")}
+          </.link>
+        </div>
 
         <div :if={@users == []} class="text-sm text-ink-faint" id="no_users">
           {gettext("No users match.")}
         </div>
 
-        <ul :if={@users != []} class="divide-y divide-line" id="user_list">
+        <ul
+          :if={@users != []}
+          class="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card"
+          id="user_list"
+        >
           <li :for={user <- @users} id={"user_#{user.id}"} class="py-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -104,7 +141,38 @@ defmodule HostAppWeb.AdminLive.Users do
             </div>
           </li>
         </ul>
+
+        <.list_footer
+          info={@info}
+          path={&users_path(%{"q" => @q, "status" => @statuses, "page" => &1})}
+        />
       </div>
+
+      <.drawer id="user_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="user_filters" phx-submit="apply_filters">
+          <.choice_group
+            name="status[]"
+            label={gettext("Status")}
+            multiple
+            hint={gettext("Select one or more")}
+            options={@status_options}
+            selected={@statuses}
+          />
+          <div class="flex items-center justify-between border-t border-line pt-4">
+            <.link
+              patch={users_path(%{"q" => @q})}
+              phx-click={hide_drawer("user_filters_drawer")}
+              class="text-sm font-semibold text-primary hover:underline"
+            >
+              {gettext("Reset all")}
+            </.link>
+            <.button variant="primary" phx-click={hide_drawer("user_filters_drawer")}>
+              {gettext("Apply filters")}
+            </.button>
+          </div>
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
@@ -117,19 +185,60 @@ defmodule HostAppWeb.AdminLive.Users do
     {:ok,
      socket
      |> assign(
-       form: to_form(%{"q" => ""}),
+       status_options: [{gettext("Suspended"), "suspended"}, {gettext("Locked"), "locked"}],
        impersonate_form: to_form(%{}, as: "impersonate"),
        show_workspaces: Dwarpal.Tenancy.workspace_screens?(Dwarpal.Tenancy.current()),
        can_manage: Dwarpal.platform_can?(scope, "platform_users:manage"),
        can_impersonate:
          Impersonation.enabled?() and
            Dwarpal.platform_can?(scope, Impersonation.permission())
-     )
-     |> search("")}
+     )}
   end
 
-  def handle_event("search", %{"q" => q}, socket) do
-    {:noreply, socket |> assign(form: to_form(%{"q" => q})) |> search(q)}
+  @per_page 20
+  @status_values ~w(suspended locked)
+
+  # The search, the status filter and the page are in the address.
+  def handle_params(params, _uri, socket) do
+    q = String.trim(params["q"] || "")
+    statuses = params["status"] |> ListParams.list() |> Enum.filter(&(&1 in @status_values))
+
+    {:noreply,
+     socket
+     |> assign(
+       q: q,
+       statuses: statuses,
+       form: to_form(%{"q" => q}),
+       page: ListParams.page(params)
+     )
+     |> load()}
+  end
+
+  def handle_event("search", %{"q" => q}, socket),
+    do:
+      {:noreply,
+       push_patch(socket, to: users_path(%{"q" => q, "status" => socket.assigns.statuses}))}
+
+  def handle_event("apply_filters", params, socket),
+    do:
+      {:noreply,
+       push_patch(socket,
+         to: users_path(%{"q" => socket.assigns.q, "status" => params["status"]})
+       )}
+
+  def handle_event(event, %{"field" => "status"} = params, socket)
+      when event in ["remove_filter", "clear_filter"] do
+    statuses =
+      case params do
+        %{"value" => value} when event == "remove_filter" ->
+          List.delete(socket.assigns.statuses, value)
+
+        _ ->
+          []
+      end
+
+    {:noreply,
+     push_patch(socket, to: users_path(%{"q" => socket.assigns.q, "status" => statuses}))}
   end
 
   def handle_event("suspend", %{"id" => id}, socket),
@@ -144,7 +253,7 @@ defmodule HostAppWeb.AdminLive.Users do
   defp act(socket, fun, id) do
     case apply(Admin, fun, [socket.assigns.current_scope, id]) do
       {:ok, _user} ->
-        socket |> put_flash(:info, gettext("Done.")) |> search(current_query(socket))
+        socket |> put_flash(:info, gettext("Done.")) |> load()
 
       {:error, :forbidden} ->
         put_flash(socket, :error, gettext("You are not allowed to do that."))
@@ -154,9 +263,21 @@ defmodule HostAppWeb.AdminLive.Users do
     end
   end
 
-  defp search(socket, q) do
-    assign(socket, :users, Admin.search_users(socket.assigns.current_scope, q))
+  defp load(socket) do
+    %{q: q, statuses: statuses, page: page} = socket.assigns
+
+    users =
+      socket.assigns.current_scope
+      |> Admin.search_users(q, limit: 500)
+      |> Enum.filter(fn user ->
+        statuses == [] or
+          ("suspended" in statuses and Accounts.suspended?(user)) or
+          ("locked" in statuses and Accounts.locked?(user))
+      end)
+
+    info = ListParams.paginate(users, page, @per_page)
+    assign(socket, users: info.rows, info: info)
   end
 
-  defp current_query(socket), do: socket.assigns.form.params["q"] || ""
+  defp users_path(query), do: ListParams.path(~p"/admin/users", query)
 end

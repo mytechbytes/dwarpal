@@ -15,6 +15,11 @@ is under **Upgrade notes**.
   chips, a searchable combobox, and pagination. Colours, radii, shadows and the
   font are tokens in `assets/css/theme.css`. `mix dwarpal.gen.ui` also copies
   `core_components.ex` now.
+  The audit log, invitations, and the admin users and workspaces lists share
+  the members pattern: a filter drawer, removable filter chips, search and
+  pagination, with the filters kept in the address. Invitations are sent from
+  a drawer. A small `ListParams` module (copied by `mix dwarpal.gen.ui`) holds
+  the paging and address helpers.
 
 ### Added
 
