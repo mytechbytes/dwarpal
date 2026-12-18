@@ -984,7 +984,7 @@ defmodule HostAppWeb.UIComponents do
       class={[
         "flex shrink-0 flex-col gap-5 bg-sidebar px-3.5 py-5 text-on-sidebar transition-[width,transform] motion-reduce:transition-none",
         "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:w-64 max-lg:-translate-x-full",
-        "lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:sidebar-collapsed:w-[72px] lg:sidebar-collapsed:items-center lg:sidebar-collapsed:px-0"
+        "lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:w-60 lg:sidebar-collapsed:w-[72px] lg:sidebar-collapsed:items-center lg:sidebar-collapsed:px-0"
       ]}
     >
       <div class="flex items-center justify-between px-2 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
