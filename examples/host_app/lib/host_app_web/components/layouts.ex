@@ -35,67 +35,158 @@ defmodule HostAppWeb.Layouts do
   slot(:inner_block, required: true)
 
   def app(assigns) do
+    assigns =
+      assign(assigns, :signed_in?, !!(assigns.current_scope && assigns.current_scope.user))
+
     ~H"""
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn btn-primary"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 rounded-field bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
     >
       {gettext("Skip to content")}
     </a>
     <Dwarpal.Components.impersonation_banner current_scope={@current_scope} />
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" alt="" />
-          <span class="text-sm font-semibold">HostApp</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex px-1 space-x-4 items-center">
-          <%= if @current_scope && @current_scope.user do %>
-            <li :if={@current_scope.workspace} id="current_workspace" class="text-sm font-semibold">
-              {@current_scope.workspace.name}
-            </li>
-            <li :if={not Dwarpal.Workspaces.dedicated?()}>
-              <.link href={~p"/workspaces"} class="btn btn-ghost">{gettext("Workspaces")}</.link>
-            </li>
-            <li class="text-sm">{@current_scope.user.email}</li>
-            <li :if={Dwarpal.platform_can?(@current_scope, "platform_users:read")}>
-              <.link navigate={~p"/admin/users"} class="btn btn-ghost" id="admin_console_link">
-                {gettext("Admin")}
-              </.link>
-            </li>
-            <li>
-              <.link href={~p"/users/settings"} class="btn btn-ghost">{gettext("Settings")}</.link>
-            </li>
-            <li>
-              <.link href={~p"/users/log-out"} method="delete" class="btn btn-ghost">
-                {gettext("Log out")}
-              </.link>
-            </li>
-          <% else %>
-            <li>
-              <.link href={~p"/users/register"} class="btn btn-ghost">{gettext("Register")}</.link>
-            </li>
-            <li>
-              <.link href={~p"/users/log-in"} class="btn btn-primary">{gettext("Log in")}</.link>
-            </li>
-          <% end %>
-          <li>
-            <.theme_toggle />
-          </li>
-        </ul>
-      </div>
-    </header>
 
-    <main id="main" tabindex="-1" class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
+    <%= if @signed_in? do %>
+      <div class="min-h-screen lg:flex">
+        <.sidebar items={nav_items(@current_scope)} label={gettext("Main")}>
+          <:brand>HostApp</:brand>
+          <:footer>
+            <div class="flex items-center gap-2.5 py-1 lg:sidebar-collapsed:justify-center">
+              <.avatar name={@current_scope.user.name} email={@current_scope.user.email} size="sm" />
+              <span class="min-w-0 truncate text-[13px] lg:sidebar-collapsed:hidden">
+                {@current_scope.user.email}
+              </span>
+            </div>
+          </:footer>
+        </.sidebar>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+          <header class="flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-8">
+            <button
+              type="button"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-field text-ink-muted hover:bg-surface-muted lg:hidden"
+              phx-click={show_nav()}
+              aria-label={gettext("Open menu")}
+            >
+              <.icon name="hero-bars-3" class="size-5" />
+            </button>
+            <span
+              :if={@current_scope.workspace}
+              id="current_workspace"
+              class="text-sm font-semibold text-ink"
+            >
+              {@current_scope.workspace.name}
+            </span>
+            <span class="flex-1"></span>
+            <.link
+              :if={not Dwarpal.Workspaces.dedicated?()}
+              href={~p"/workspaces"}
+              class="hidden h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:inline-flex"
+            >
+              {gettext("Workspaces")}
+            </.link>
+            <.link
+              :if={Dwarpal.platform_can?(@current_scope, "platform_users:read")}
+              navigate={~p"/admin/users"}
+              id="admin_console_link"
+              class="inline-flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted"
+            >
+              {gettext("Admin")}
+            </.link>
+            <.link
+              href={~p"/users/settings"}
+              class="inline-flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted"
+            >
+              {gettext("Settings")}
+            </.link>
+            <.link
+              href={~p"/users/log-out"}
+              method="delete"
+              class="inline-flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted"
+            >
+              {gettext("Log out")}
+            </.link>
+            <.theme_toggle />
+          </header>
+
+          <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
+            <div class="mx-auto max-w-5xl space-y-5">
+              {render_slot(@inner_block)}
+            </div>
+          </main>
+        </div>
       </div>
-    </main>
+    <% else %>
+      <header class="flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-8">
+        <a href="/" class="flex items-center gap-2.5">
+          <img src={~p"/images/logo.svg"} width="32" alt="" />
+          <span class="text-base font-bold tracking-tight text-ink">HostApp</span>
+        </a>
+        <span class="flex-1"></span>
+        <.button href={~p"/users/register"} variant="ghost" size="sm">{gettext("Register")}</.button>
+        <.button href={~p"/users/log-in"} variant="primary" size="sm">{gettext("Log in")}</.button>
+        <.theme_toggle />
+      </header>
+
+      <main id="main" tabindex="-1" class="px-4 py-12 sm:px-8 lg:py-16">
+        <div class="mx-auto max-w-2xl space-y-5">
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+    <% end %>
 
     <.flash_group flash={@flash} />
     """
+  end
+
+  # The side navigation: a link, or a group of links. Two levels at most.
+  # Items the person cannot open are left out, and a group with nothing left
+  # is dropped. IDs are left off on purpose: screens keep their own.
+  defp nav_items(scope) do
+    case scope.workspace do
+      nil ->
+        [
+          %{label: gettext("Workspaces"), icon: "hero-squares-2x2", href: ~p"/workspaces"},
+          %{label: gettext("Account"), icon: "hero-user-circle", href: ~p"/users/settings"}
+        ]
+
+      workspace ->
+        w = &Dwarpal.Workspaces.path(workspace, &1)
+        can = &Dwarpal.can?(scope, &1)
+
+        [
+          %{label: gettext("Dashboard"), icon: "hero-home", href: w.("")},
+          group(:members, gettext("Members"), "hero-users", [
+            {gettext("All members"), w.("/members"), true},
+            {gettext("Invitations"), w.("/invitations"), can.("members:manage")}
+          ]),
+          %{label: gettext("Roles"), icon: "hero-shield-check", href: w.("/roles")},
+          if(can.("audit:read"),
+            do: %{
+              label: gettext("Audit log"),
+              icon: "hero-clipboard-document-list",
+              href: w.("/audit")
+            }
+          ),
+          group(:settings, gettext("Settings"), "hero-cog-6-tooth", [
+            {gettext("General"), w.("/settings"), can.("settings:edit")},
+            {gettext("Single sign-on"), w.("/sso"),
+             Dwarpal.Sso.enabled?() and can.("settings:edit")},
+            {gettext("Domains"), w.("/domains"), can.("settings:edit")},
+            {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
+            {gettext("Apps"), w.("/apps"), can.("apps:manage")}
+          ])
+        ]
+        |> Enum.reject(&is_nil/1)
+    end
+  end
+
+  defp group(key, label, icon, pages) do
+    case for({text, href, true} <- pages, do: %{label: text, href: href}) do
+      [] -> nil
+      children -> %{key: key, label: label, icon: icon, children: children}
+    end
   end
 
   @doc """
@@ -154,37 +245,37 @@ defmodule HostAppWeb.Layouts do
   """
   def theme_toggle(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]" />
+    <div class="relative flex items-center rounded-full border border-line bg-surface-muted p-0.5">
+      <div class="absolute left-0.5 h-[calc(100%-4px)] w-[calc(33.333%-1px)] rounded-full bg-surface shadow-card transition-[left] motion-reduce:transition-none [[data-theme=light]_&]:left-[calc(33.333%+0.5px)] [[data-theme=dark]_&]:left-[calc(66.666%-0.5px)] [[data-theme-source=system]_&]:!left-0.5" />
 
       <button
         type="button"
-        class="flex p-2 cursor-pointer w-1/3"
+        class="relative flex w-1/3 cursor-pointer p-2 text-ink-muted hover:text-ink"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="system"
         aria-label={gettext("Use the system theme")}
       >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-computer-desktop-micro" class="size-4" />
       </button>
 
       <button
         type="button"
-        class="flex p-2 cursor-pointer w-1/3"
+        class="relative flex w-1/3 cursor-pointer p-2 text-ink-muted hover:text-ink"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="light"
         aria-label={gettext("Use the light theme")}
       >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-sun-micro" class="size-4" />
       </button>
 
       <button
         type="button"
-        class="flex p-2 cursor-pointer w-1/3"
+        class="relative flex w-1/3 cursor-pointer p-2 text-ink-muted hover:text-ink"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
         aria-label={gettext("Use the dark theme")}
       >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-moon-micro" class="size-4" />
       </button>
     </div>
     """

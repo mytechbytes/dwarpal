@@ -49,7 +49,7 @@ defmodule @@WEB_MODULE@@.UserLive.ApiTokens do
               type="number"
               label={gettext("Expires in days (optional)")}
             />
-            <.button class="btn btn-primary">{gettext("Create token")}</.button>
+            <.button variant="primary">{gettext("Create token")}</.button>
           </.form>
 
           <div id="token_list" class="space-y-2">
@@ -69,7 +69,7 @@ defmodule @@WEB_MODULE@@.UserLive.ApiTokens do
                 phx-click="revoke"
                 phx-value-id={token.id}
                 data-confirm={gettext("Revoke this token? Anything using it stops working.")}
-                class="btn btn-sm btn-error btn-outline"
+                class={button_class("danger-outline", "sm")}
               >
                 {gettext("Revoke")}
               </.link>

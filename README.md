@@ -46,9 +46,10 @@ copied.
 
 - **Components:** button, input, select, checkbox, dialog, dropdown menu,
   toast, table, badge, avatar, card and tabs, with dark mode.
-- **Theming:** everything is styled with daisyUI classes that read CSS
-  variables such as `--color-primary`. Set them in `assets/css/app.css` to
-  restyle the screens without editing a component.
+- **Theming:** plain Tailwind v4, no component library. Every colour, radius,
+  shadow and the font (Inter first, then system fonts) is a token in
+  `assets/css/theme.css`; change a token and every screen follows, in light and
+  dark themes.
 - **Languages:** English and Hindi through Gettext. Add a language with
   `mix gettext.merge priv/gettext --locale xx`, and list it under
   `config :dwarpal, profile: [locales: [...]]`. The Hindi text is a first

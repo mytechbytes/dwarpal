@@ -32,7 +32,7 @@ defmodule HostAppWeb.UserLive.ResetPassword do
             autocomplete="new-password"
             required
           />
-          <.button phx-disable-with={gettext("Resetting...")} class="btn btn-primary w-full">
+          <.button phx-disable-with={gettext("Resetting...")} variant="primary" class="w-full">
             {gettext("Reset password")}
           </.button>
         </.form>

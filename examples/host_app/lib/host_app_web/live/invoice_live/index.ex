@@ -21,13 +21,13 @@ defmodule HostAppWeb.InvoiceLive.Index do
             label={gettext("Amount (cents)")}
             required
           />
-          <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+          <.button phx-disable-with={gettext("Saving...")} variant="primary">
             {gettext("Add invoice")}
           </.button>
         </.form>
       </.can>
 
-      <p :if={@invoices == []} id="no_invoices" class="text-base-content/70">
+      <p :if={@invoices == []} id="no_invoices" class="text-ink-muted">
         {gettext("No invoices yet.")}
       </p>
 
@@ -35,7 +35,7 @@ defmodule HostAppWeb.InvoiceLive.Index do
         <li
           :for={invoice <- @invoices}
           id={"invoice_#{invoice.id}"}
-          class="flex justify-between rounded-box border border-base-300 p-4"
+          class="flex justify-between rounded-card border border-line p-4"
         >
           <span><strong>{invoice.number}</strong> &middot; {invoice.customer}</span>
           <span>{format_cents(invoice.amount_cents)}</span>

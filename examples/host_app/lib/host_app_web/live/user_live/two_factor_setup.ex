@@ -13,25 +13,25 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
             {gettext("Protect your account with a code from an authenticator app.")}
           </:subtitle>
           <:actions>
-            <.link navigate={~p"/users/settings"} class="btn btn-soft">{gettext("Back")}</.link>
+            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
           </:actions>
         </.header>
 
-        <div :if={@step == :unavailable} class="alert alert-info" id="two_factor_unavailable">
+        <.alert :if={@step == :unavailable} kind="info" id="two_factor_unavailable">
           {gettext("Two-factor authentication is not available right now.")}
-        </div>
+        </.alert>
 
         <div :if={@step == :idle} id="two_factor_idle" class="space-y-4">
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-ink-muted">
             {gettext("Two-factor authentication is off for your account.")}
           </p>
-          <.button phx-click="enable" class="btn btn-primary" id="enable_two_factor">
+          <.button phx-click="enable" variant="primary" id="enable_two_factor">
             {gettext("Set up two-factor authentication")}
           </.button>
         </div>
 
         <div :if={@step == :enroll} id="two_factor_enroll" class="space-y-4">
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-ink-muted">
             {gettext(
               "Scan this with your authenticator app, or enter the key by hand, then type the code it shows."
             )}
@@ -39,7 +39,7 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
           <p class="text-sm">
             {gettext("Setup key")}: <code class="font-mono" id="two_factor_secret">{@secret}</code>
           </p>
-          <p class="text-xs break-all text-base-content/60" id="two_factor_uri">{@uri}</p>
+          <p class="text-xs break-all text-ink-faint" id="two_factor_uri">{@uri}</p>
 
           <.form :let={f} for={@form} id="confirm_two_factor_form" phx-submit="confirm">
             <.input
@@ -51,38 +51,38 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
               spellcheck="false"
               required
             />
-            <.button class="btn btn-primary">{gettext("Turn on two-factor")}</.button>
+            <.button variant="primary">{gettext("Turn on two-factor")}</.button>
           </.form>
         </div>
 
         <div :if={@step == :codes} id="two_factor_codes" class="space-y-4">
-          <div class="alert alert-success">
+          <.alert kind="success">
             {gettext(
               "Two-factor authentication is on. Save these recovery codes somewhere safe — each works once if you lose your authenticator."
             )}
-          </div>
+          </.alert>
           <ul class="font-mono text-sm grid grid-cols-2 gap-1" id="recovery_codes">
             <li :for={code <- @codes}>{code}</li>
           </ul>
-          <.button phx-click="done" class="btn btn-primary" id="recovery_codes_done">
+          <.button phx-click="done" variant="primary" id="recovery_codes_done">
             {gettext("I have saved these")}
           </.button>
         </div>
 
         <div :if={@step == :enabled} id="two_factor_enabled" class="space-y-4">
-          <div class="alert alert-success">
+          <.alert kind="success">
             {gettext("Two-factor authentication is on for your account.")}
-          </div>
-          <p class="text-sm text-base-content/70">
+          </.alert>
+          <p class="text-sm text-ink-muted">
             {gettext("Recovery codes left: %{count}", count: @remaining)}
           </p>
           <div class="flex gap-2">
-            <.button phx-click="regenerate" class="btn btn-soft" id="regenerate_codes">
+            <.button phx-click="regenerate" id="regenerate_codes">
               {gettext("Generate new recovery codes")}
             </.button>
             <.button
               phx-click="disable"
-              class="btn btn-soft btn-error"
+              variant="danger-soft"
               id="disable_two_factor"
               data-confirm={gettext("Turn off two-factor authentication?")}
             >

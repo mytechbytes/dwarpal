@@ -12,7 +12,10 @@ defmodule HostAppWeb.WorkspaceLive.Roles do
           {gettext("What each role can do in %{workspace}.", workspace: @current_scope.workspace.name)}
         </:subtitle>
         <:actions>
-          <.link navigate={Workspaces.path(@current_scope.workspace, "/members")} class="btn btn-soft">
+          <.link
+            navigate={Workspaces.path(@current_scope.workspace, "/members")}
+            class={button_class(nil)}
+          >
             {gettext("Members")}
           </.link>
         </:actions>
@@ -23,10 +26,10 @@ defmodule HostAppWeb.WorkspaceLive.Roles do
           {role.name}
           <.badge :if={role.name in @mine} variant="primary">{gettext("You")}</.badge>
         </:title>
-        <p :if={role.permissions == :all} class="text-base-content/70">
+        <p :if={role.permissions == :all} class="text-ink-muted">
           {gettext("Everything, including permissions added later.")}
         </p>
-        <p :if={role.permissions == []} class="text-base-content/70">
+        <p :if={role.permissions == []} class="text-ink-muted">
           {gettext("No special permissions.")}
         </p>
         <ul :if={is_list(role.permissions) and role.permissions != []} class="flex flex-wrap gap-1">
@@ -38,7 +41,7 @@ defmodule HostAppWeb.WorkspaceLive.Roles do
 
       <section :if={@show_custom} class="mt-8">
         <h2 class="text-lg font-semibold">{gettext("Custom roles")}</h2>
-        <p class="text-base-content/70">
+        <p class="text-ink-muted">
           {gettext("Roles this workspace defined. They may grant only permissions you hold.")}
         </p>
 
@@ -60,16 +63,16 @@ defmodule HostAppWeb.WorkspaceLive.Roles do
                   name="permissions[]"
                   value={permission}
                   checked={permission in role.permissions}
-                  class="checkbox checkbox-sm"
+                  class="size-[18px] rounded-[4px] accent-primary"
                 />
                 {permission}
               </label>
             </div>
             <div class="mt-3 flex gap-2">
-              <.button class="btn btn-sm btn-primary">{gettext("Save")}</.button>
+              <.button variant="primary" size="sm">{gettext("Save")}</.button>
               <button
                 type="button"
-                class="btn btn-sm btn-error btn-soft"
+                class={button_class("danger-soft", "sm")}
                 phx-click="delete_role"
                 phx-value-id={role.id}
                 data-confirm={
@@ -82,7 +85,7 @@ defmodule HostAppWeb.WorkspaceLive.Roles do
           </form>
 
           <ul :if={not @can_manage} class="flex flex-wrap gap-1">
-            <li :if={role.permissions == []} class="text-base-content/70">
+            <li :if={role.permissions == []} class="text-ink-muted">
               {gettext("No special permissions.")}
             </li>
             <li :for={permission <- role.permissions}>
@@ -95,20 +98,20 @@ defmodule HostAppWeb.WorkspaceLive.Roles do
           <:title>{gettext("New role")}</:title>
           <form id="new_role_form" phx-submit="create_role">
             <.input field={@form[:name]} type="text" label={gettext("Name")} />
-            <p class="mt-2 text-sm text-base-content/70">{gettext("Permissions")}</p>
+            <p class="mt-2 text-sm text-ink-muted">{gettext("Permissions")}</p>
             <div class="mt-1 flex flex-wrap gap-x-4 gap-y-2">
               <label :for={permission <- @grantable} class="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
                   name="role[permissions][]"
                   value={permission}
-                  class="checkbox checkbox-sm"
+                  class="size-[18px] rounded-[4px] accent-primary"
                 />
                 {permission}
               </label>
             </div>
             <div class="mt-3">
-              <.button class="btn btn-sm btn-primary">{gettext("Create role")}</.button>
+              <.button variant="primary" size="sm">{gettext("Create role")}</.button>
             </div>
           </form>
         </.card>

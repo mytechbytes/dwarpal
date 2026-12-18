@@ -37,20 +37,34 @@ generates. Replace the sample app's dashboard (one link per enabled app, at
 
 ## Theming
 
-Everything is styled with daisyUI classes, which read CSS variables. Set them in
-`assets/css/app.css` and every screen follows, in light and dark themes, with no
+The screens use plain Tailwind v4 with a small set of tokens, kept in
+`assets/css/theme.css` (copied by `mix dwarpal.gen.ui`). Import it from
+`assets/css/app.css` after Tailwind:
+
+```css
+@import "tailwindcss";
+@import "./theme.css";
+```
+
+Change a token there and every screen follows, in light and dark themes, with no
 component edited:
 
 ```css
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "light";
-  --color-primary: oklch(55% 0.2 260);
-  --color-base-100: oklch(99% 0 0);
+:root {
+  --c-primary: oklch(55% 0.2 260);
+  --c-on-primary: oklch(99% 0 0);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-Keep contrast at 4.5:1 or better between a colour and its `-content` pair: the
+Inter is the default font but is not bundled: load it yourself (self-host the
+files or add your own `@font-face`), or leave it and the system font is used.
+Keep contrast at 4.5:1 or better between a colour and its `on-` pair: the
 accessibility check fails below that.
+
+The signed-in layout has a sidebar that collapses to an icon rail. The choice is
+kept in the browser (`localStorage`) and applied before the first paint, so a
+refresh keeps it. The script that does this lives in `root.html.heex`.
 
 ## Languages
 

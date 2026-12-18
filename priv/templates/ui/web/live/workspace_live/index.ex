@@ -10,13 +10,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Index do
         {gettext("Your workspaces")}
         <:subtitle>{gettext("Pick a workspace to work in, or create a new one.")}</:subtitle>
         <:actions>
-          <.link navigate={~p"/workspaces/new"} id="new_workspace" class="btn btn-primary">
+          <.link navigate={~p"/workspaces/new"} id="new_workspace" class={button_class("primary")}>
             {gettext("New workspace")}
           </.link>
         </:actions>
       </.header>
 
-      <p :if={@workspaces == []} id="no_workspaces" class="text-base-content/70">
+      <p :if={@workspaces == []} id="no_workspaces" class="text-ink-muted">
         {gettext("You do not belong to a workspace yet.")}
       </p>
 
@@ -24,20 +24,20 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Index do
         <li
           :for={{workspace, membership} <- @workspaces}
           id={"workspace_#{workspace.slug}"}
-          class="flex items-center justify-between rounded-box border border-base-300 p-4"
+          class="flex items-center justify-between rounded-card border border-line p-4"
         >
           <div>
             <.link navigate={Workspaces.path(workspace)} class="font-semibold hover:underline">
               {workspace.name}
             </.link>
-            <p class="text-sm text-base-content/70">
+            <p class="text-sm text-ink-muted">
               {Enum.join(membership.roles, ", ")}
               <.badge :if={workspace.id == @last_workspace_id} class="ml-2">
                 {gettext("Last used")}
               </.badge>
             </p>
           </div>
-          <.link navigate={Workspaces.path(workspace)} class="btn btn-sm btn-soft">
+          <.link navigate={Workspaces.path(workspace)} class={button_class(nil, "sm")}>
             {gettext("Open")}
           </.link>
         </li>
@@ -53,13 +53,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Index do
           <li
             :for={workspace <- @deleted}
             id={"deleted_workspace_#{workspace.slug}"}
-            class="flex items-center justify-between rounded-box border border-base-300 p-4"
+            class="flex items-center justify-between rounded-card border border-line p-4"
           >
-            <span class="font-semibold text-base-content/70">{workspace.name}</span>
+            <span class="font-semibold text-ink-muted">{workspace.name}</span>
             <button
               phx-click="restore"
               phx-value-id={workspace.id}
-              class="btn btn-sm btn-soft"
+              class={button_class(nil, "sm")}
             >
               {gettext("Restore")}
             </button>

@@ -122,8 +122,8 @@ defmodule HostAppWeb.UserLive.PasskeysTest do
       {:ok, lv, _} = live(conn, ~p"/users/log-in")
 
       lv
-      |> form("#login_form_passkey", %{"user" => %{"email" => user.email}})
-      |> render_submit()
+      |> element("#login_form_passkey")
+      |> render_submit(%{"user" => %{"email" => user.email}})
 
       assert_push_event(lv, "passkey-authenticate", %{"allowCredentials" => [_ | _]})
 
@@ -146,8 +146,8 @@ defmodule HostAppWeb.UserLive.PasskeysTest do
       {:ok, lv, _} = live(conn, ~p"/users/log-in")
 
       lv
-      |> form("#login_form_passkey", %{"user" => %{"email" => user.email}})
-      |> render_submit()
+      |> element("#login_form_passkey")
+      |> render_submit(%{"user" => %{"email" => user.email}})
 
       assert render(lv) =~ "No passkey was found"
     end

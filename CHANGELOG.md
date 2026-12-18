@@ -6,6 +6,16 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+### Changed
+
+- **A common UI, without daisyUI.** The generated screens now use plain Tailwind
+  v4 and shared components: a sidebar layout that collapses to an icon rail
+  (remembered in the browser), a split-hero sign-in and sign-up page, stat cards
+  on the dashboard, and a members list with a filter drawer, removable filter
+  chips, a searchable combobox, and pagination. Colours, radii, shadows and the
+  font are tokens in `assets/css/theme.css`. `mix dwarpal.gen.ui` also copies
+  `core_components.ex` now.
+
 ### Added
 
 - **Enterprise SSO per workspace (ID-14).** A workspace can sign its people in
@@ -157,6 +167,13 @@ is under **Upgrade notes**.
   personal tokens are unaffected. Adds a `jose` dependency.
 
 ### Upgrade notes
+
+- **New UI (no daisyUI).** Re-run `mix dwarpal.gen.ui` (it shows a diff before
+  overwriting a file you changed). Then, in `assets/css/app.css`, remove the
+  daisyUI `@plugin` lines and add `@import "./theme.css";` after Tailwind; drop
+  `:daisyui` from `mix.exs`. Copy the sidebar script from
+  `root.html.heex` and use the new `Layouts.app` if you want the sidebar. Inter
+  is the default font but is not bundled: load it or leave the system font.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
   `workspace_roles` table (RP-08), the `workspace_custom_domains` table

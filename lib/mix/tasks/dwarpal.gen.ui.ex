@@ -114,9 +114,21 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
         write(target, text)
         {:overwritten, target}
 
+      stock_core_components?(target) ->
+        # Phoenix's own file, never edited into the new style: replace it, and
+        # keep a copy, since the screens need `button_class/2` and friends.
+        File.cp!(target, target <> ".orig")
+        write(target, text)
+        {:overwritten, target}
+
       true ->
         prompt_overwrite(target, text)
     end
+  end
+
+  defp stock_core_components?(target) do
+    Path.basename(target) == "core_components.ex" and
+      not String.contains?(File.read!(target), "def button_class")
   end
 
   # The file exists and differs: show the diff and ask. With no terminal to

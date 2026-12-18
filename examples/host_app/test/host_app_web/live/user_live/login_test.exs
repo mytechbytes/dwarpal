@@ -113,8 +113,8 @@ defmodule HostAppWeb.UserLive.LoginTest do
 
       {:ok, _lv, html} =
         lv
-        |> form("#login_form_magic", user: %{email: user.email})
-        |> render_submit()
+        |> element("#login_form_magic")
+        |> render_submit(%{"user" => %{"email" => user.email}})
         |> follow_redirect(conn, ~p"/users/log-in")
 
       assert html =~ "If your email is in our system"
@@ -127,8 +127,8 @@ defmodule HostAppWeb.UserLive.LoginTest do
 
       {:ok, _lv, html} =
         lv
-        |> form("#login_form_magic", user: %{email: "nobody@example.com"})
-        |> render_submit()
+        |> element("#login_form_magic")
+        |> render_submit(%{"user" => %{"email" => "nobody@example.com"}})
         |> follow_redirect(conn, ~p"/users/log-in")
 
       assert html =~ "If your email is in our system"

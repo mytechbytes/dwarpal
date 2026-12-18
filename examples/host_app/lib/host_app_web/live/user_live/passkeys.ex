@@ -13,13 +13,13 @@ defmodule HostAppWeb.UserLive.Passkeys do
             {gettext("Sign in without a password using your device, fingerprint or a security key.")}
           </:subtitle>
           <:actions>
-            <.link navigate={~p"/users/settings"} class="btn btn-soft">{gettext("Back")}</.link>
+            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
           </:actions>
         </.header>
 
-        <div :if={@step == :unavailable} class="alert alert-info" id="passkeys_unavailable">
+        <.alert :if={@step == :unavailable} kind="info" id="passkeys_unavailable">
           {gettext("Passkeys are not available right now.")}
-        </div>
+        </.alert>
 
         <div :if={@step == :ready} id="passkeys_ready" class="space-y-6">
           <div id="passkeys_register" phx-hook=".PasskeyRegister" class="space-y-4">
@@ -30,15 +30,15 @@ defmodule HostAppWeb.UserLive.Passkeys do
                 label={gettext("Name this passkey (e.g. \"My laptop\")")}
                 required
               />
-              <.button class="btn btn-primary" id="add_passkey">{gettext("Add a passkey")}</.button>
+              <.button variant="primary" id="add_passkey">{gettext("Add a passkey")}</.button>
             </.form>
           </div>
 
-          <div :if={@passkeys == []} class="text-sm text-base-content/60" id="no_passkeys">
+          <div :if={@passkeys == []} class="text-sm text-ink-faint" id="no_passkeys">
             {gettext("You have no passkeys yet.")}
           </div>
 
-          <ul :if={@passkeys != []} class="divide-y divide-base-200" id="passkey_list">
+          <ul :if={@passkeys != []} class="divide-y divide-line" id="passkey_list">
             <li
               :for={passkey <- @passkeys}
               id={"passkey_#{passkey.id}"}
@@ -46,7 +46,7 @@ defmodule HostAppWeb.UserLive.Passkeys do
             >
               <div>
                 <p class="font-medium">{passkey.label}</p>
-                <p class="text-xs text-base-content/60">
+                <p class="text-xs text-ink-faint">
                   {gettext("Added %{date}", date: Calendar.strftime(passkey.inserted_at, "%Y-%m-%d"))}
                   <span :if={passkey.last_used_at}>
                     · {gettext("last used %{date}",
@@ -58,7 +58,8 @@ defmodule HostAppWeb.UserLive.Passkeys do
               <.button
                 phx-click="delete"
                 phx-value-id={passkey.id}
-                class="btn btn-soft btn-error btn-sm"
+                variant="danger-soft"
+                size="sm"
                 id={"delete_passkey_#{passkey.id}"}
                 data-confirm={gettext("Remove this passkey?")}
               >

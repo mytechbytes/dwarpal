@@ -77,7 +77,11 @@ defmodule Dwarpal.UI do
     controllers/sso_controller.ex
   )
 
-  @components ~w(components/ui_components.ex components/auth_components.ex)
+  @components ~w(
+    components/core_components.ex
+    components/ui_components.ex
+    components/auth_components.ex
+  )
 
   @screen_gettext ~w(
     default.pot
@@ -116,6 +120,7 @@ defmodule Dwarpal.UI do
       for(f <- @core_screens, do: web(:screens, f)) ++
         for(f <- @workspace_screens, do: web(:screens, f, :workspaces)) ++
         for(f <- @components, do: web(:components, f)) ++
+        [theme()] ++
         for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
@@ -132,6 +137,17 @@ defmodule Dwarpal.UI do
       template: "web/#{file}",
       source: "#{@sample}/lib/host_app_web/#{file}",
       target: "lib/@@WEB_PATH@@/#{file}"
+    }
+  end
+
+  # The design tokens: one file with every colour, radius, shadow and the font.
+  defp theme do
+    %{
+      group: :components,
+      tenancy: :core,
+      template: "assets/css/theme.css",
+      source: "#{@sample}/assets/css/theme.css",
+      target: "assets/css/theme.css"
     }
   end
 

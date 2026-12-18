@@ -8,7 +8,7 @@ defmodule HostAppWeb.ReportLive.Index do
         {gettext("Reports")}
         <:subtitle>{@current_scope.workspace.name}</:subtitle>
       </.header>
-      <p id="reports_page" class="text-base-content/70">
+      <p id="reports_page" class="text-ink-muted">
         {gettext("Reports are on for this workspace.")}
       </p>
     </Layouts.app>

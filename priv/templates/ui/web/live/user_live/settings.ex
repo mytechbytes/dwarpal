@@ -13,12 +13,12 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
         </.header>
       </div>
 
-      <div :if={!@confirmed?} class="alert alert-warning" id="unconfirmed_notice">
+      <.alert :if={!@confirmed?} kind="warning" id="unconfirmed_notice">
         {gettext("Your email address is not confirmed yet.")}
         <.link navigate={~p"/users/confirm"} class="underline">
           {gettext("Resend the confirmation email")}
         </.link>
-      </div>
+      </.alert>
 
       <.form
         for={@profile_form}
@@ -35,12 +35,12 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
           options={@locales}
         />
         <.input field={@profile_form[:time_zone]} type="text" label={gettext("Time zone")} />
-        <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Saving...")} variant="primary">
           {gettext("Save profile")}
         </.button>
       </.form>
 
-      <div class="divider" />
+      <.divider />
 
       <.form for={@email_form} id="email_form" phx-change="validate_email" phx-submit="update_email">
         <.input
@@ -62,12 +62,12 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
           autocomplete="current-password"
           required
         />
-        <.button phx-disable-with={gettext("Changing...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Changing...")} variant="primary">
           {gettext("Change email")}
         </.button>
       </.form>
 
-      <div class="divider" />
+      <.divider />
 
       <.form
         for={@password_form}
@@ -102,13 +102,13 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
           autocomplete="new-password"
         />
         <input :if={!@has_password?} type="hidden" name="current_password" value="" />
-        <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Saving...")} variant="primary">
           {gettext("Save password")}
         </.button>
       </.form>
 
       <div :if={@providers != []} id="sign_in_methods">
-        <div class="divider" />
+        <.divider />
         <h2 class="text-lg font-semibold">{gettext("Sign-in methods")}</h2>
         <ul class="mt-2 space-y-2">
           <li
@@ -123,7 +123,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
                 phx-click="unlink"
                 phx-value-provider={provider}
                 disabled={!can_unlink?(@user, provider)}
-                class="btn btn-sm btn-soft"
+                class={button_class(nil, "sm")}
               >
                 {gettext("Unlink")}
               </button>
@@ -131,7 +131,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
               <.link
                 id={"link_#{provider}"}
                 href={~p"/auth/#{provider}?intent=link"}
-                class="btn btn-sm btn-primary btn-soft"
+                class={button_class(nil, "sm")}
               >
                 {gettext("Link")}
               </.link>
@@ -140,7 +140,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
         </ul>
       </div>
 
-      <div class="divider" />
+      <.divider />
 
       <p class="text-sm">
         <.link navigate={~p"/users/sessions"} id="your_sessions">
@@ -174,13 +174,10 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
         </.link>
       </p>
 
-      <div
-        :if={
-          Dwarpal.Settings.enabled?("account.export_enabled") or
-            Dwarpal.Settings.enabled?("account.deletion_enabled")
-        }
-        class="divider"
-      />
+      <.divider :if={
+        Dwarpal.Settings.enabled?("account.export_enabled") or
+          Dwarpal.Settings.enabled?("account.deletion_enabled")
+      } />
 
       <section
         :if={
@@ -200,7 +197,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
 
         <div :if={Dwarpal.Settings.enabled?("account.deletion_enabled")}>
           <%= if @deletion_scheduled_at do %>
-            <p class="text-sm text-error" id="deletion_scheduled">
+            <p class="text-sm text-danger" id="deletion_scheduled">
               {gettext("Your account is scheduled for deletion on %{date}.",
                 date: Calendar.strftime(@deletion_scheduled_at, "%Y-%m-%d")
               )}
@@ -209,7 +206,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
               href={~p"/users/settings/delete/cancel"}
               method="post"
               id="cancel_deletion"
-              class="btn btn-sm"
+              class={button_class("secondary", "sm")}
             >
               {gettext("Cancel deletion")}
             </.link>
@@ -218,7 +215,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
               href={~p"/users/settings/delete"}
               method="post"
               id="delete_account"
-              class="btn btn-sm btn-error btn-outline"
+              class={button_class("danger-outline", "sm")}
               data-confirm={
                 gettext("Delete your account? Sign back in during the grace window to cancel.")
               }

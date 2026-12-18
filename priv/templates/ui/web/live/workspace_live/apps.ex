@@ -17,7 +17,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
           )}
         </:subtitle>
         <:actions>
-          <.link navigate={Workspaces.path(@current_scope.workspace)} class="btn btn-soft">
+          <.link navigate={Workspaces.path(@current_scope.workspace)} class={button_class(nil)}>
             {gettext("Back")}
           </.link>
         </:actions>
@@ -27,22 +27,23 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
         <li
           :for={app <- @apps}
           id={"app_#{app.id}"}
-          class="flex items-center justify-between rounded-box border border-base-300 p-4"
+          class="flex items-center justify-between rounded-card border border-line p-4"
         >
           <div>
             <p class="font-semibold">{app.name}</p>
-            <p class="text-sm text-base-content/70">
+            <p class="text-sm text-ink-muted">
               {if app.enabled?, do: gettext("On"), else: gettext("Off")}
             </p>
           </div>
-          <button
+          <.button
             phx-click="toggle"
             phx-value-id={app.id}
             phx-value-to={to_string(not app.enabled?)}
-            class={["btn btn-sm", (app.enabled? && "btn-soft btn-error") || "btn-primary"]}
+            variant={if app.enabled?, do: "danger-soft", else: "primary"}
+            size="sm"
           >
             {if app.enabled?, do: gettext("Switch off"), else: gettext("Switch on")}
-          </button>
+          </.button>
         </li>
       </ul>
     </Layouts.app>

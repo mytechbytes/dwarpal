@@ -6,45 +6,45 @@ defmodule HostAppWeb.UserLive.Registration do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
-          <.header>
-            {gettext("Register for an account")}
-            <:subtitle>
-              {gettext("Already registered?")}
-              <.link navigate={~p"/users/log-in"} class="font-semibold text-brand hover:underline">
-                {gettext("Log in")}
-              </.link>
-            </:subtitle>
-          </.header>
-        </div>
+    <HostAppWeb.AuthComponents.auth_page flash={@flash} headline={gettext("Create your account.")}>
+      <:bullet>{gettext("One account for the whole app")}</:bullet>
+      <:bullet>{gettext("Passkeys and two-factor available from day one")}</:bullet>
+      <:bullet>{gettext("Export or delete your data any time")}</:bullet>
 
-        <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
-          <.input
-            field={@form[:email]}
-            type="email"
-            label={gettext("Email")}
-            autocomplete="username"
-            spellcheck="false"
-            required
-            phx-mounted={JS.focus()}
-          />
-          <.input
-            field={@form[:password]}
-            type="password"
-            label={gettext("Password")}
-            autocomplete="new-password"
-            required
-          />
-          <.button phx-disable-with={gettext("Creating account...")} class="btn btn-primary w-full">
-            {gettext("Create an account")}
-          </.button>
-        </.form>
+      <.header>
+        {gettext("Register for an account")}
+        <:subtitle>
+          {gettext("Already registered?")}
+          <.link navigate={~p"/users/log-in"} class="font-semibold text-primary hover:underline">
+            {gettext("Log in")}
+          </.link>
+        </:subtitle>
+      </.header>
 
-        <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
-      </div>
-    </Layouts.app>
+      <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
+
+      <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
+        <.input
+          field={@form[:email]}
+          type="email"
+          label={gettext("Email")}
+          autocomplete="username"
+          spellcheck="false"
+          required
+          phx-mounted={JS.focus()}
+        />
+        <.input
+          field={@form[:password]}
+          type="password"
+          label={gettext("Password")}
+          autocomplete="new-password"
+          required
+        />
+        <.button phx-disable-with={gettext("Creating account...")} variant="primary" class="w-full">
+          {gettext("Create an account")}
+        </.button>
+      </.form>
+    </HostAppWeb.AuthComponents.auth_page>
     """
   end
 

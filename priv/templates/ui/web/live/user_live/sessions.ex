@@ -12,13 +12,13 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
           {gettext("Where you are signed in. Sign out of any you do not recognise.")}
         </:subtitle>
         <:actions>
-          <.link navigate={~p"/users/settings"} class="btn btn-soft">{gettext("Back")}</.link>
+          <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
           <button
             :if={Enum.any?(@sessions, &(!&1.current?))}
             id="revoke_others"
             phx-click="revoke_others"
             data-confirm={gettext("Sign out of all other devices?")}
-            class="btn btn-soft btn-error"
+            class={button_class("danger-soft")}
           >
             {gettext("Sign out all other devices")}
           </button>
@@ -29,7 +29,7 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
         <li
           :for={session <- @sessions}
           id={"session_#{session.id}"}
-          class="flex items-center justify-between rounded-box border border-base-300 p-4"
+          class="flex items-center justify-between rounded-card border border-line p-4"
         >
           <div>
             <p class="font-semibold">
@@ -38,7 +38,7 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
                 {gettext("This device")}
               </.badge>
             </p>
-            <p class="text-sm text-base-content/70">
+            <p class="text-sm text-ink-muted">
               <span :if={session.ip}>{session.ip} &middot;</span>
               {gettext("Last active %{time}", time: format_time(session.last_used_at))}
               <span :if={session.remember_me}>&middot; {gettext("Remembered")}</span>
@@ -50,7 +50,7 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
             phx-click="revoke"
             phx-value-id={session.id}
             data-confirm={gettext("Sign out this device?")}
-            class="btn btn-sm btn-soft btn-error"
+            class={button_class("danger-soft", "sm")}
           >
             {gettext("Sign out")}
           </button>

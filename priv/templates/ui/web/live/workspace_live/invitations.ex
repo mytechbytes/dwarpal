@@ -14,7 +14,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
         {gettext("Invitations")}
         <:subtitle>{gettext("Invite people by email. The link works for 7 days.")}</:subtitle>
         <:actions>
-          <span id="seat_usage" class="mr-4 self-center text-sm text-base-content/70">
+          <span id="seat_usage" class="mr-4 self-center text-sm text-ink-muted">
             <%= case @seats do %>
               <% {used, nil} -> %>
                 {gettext("%{used} seats used", used: used)}
@@ -22,7 +22,10 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
                 {gettext("%{used} / %{limit} seats", used: used, limit: limit)}
             <% end %>
           </span>
-          <.link navigate={Workspaces.path(@current_scope.workspace, "/members")} class="btn btn-soft">
+          <.link
+            navigate={Workspaces.path(@current_scope.workspace, "/members")}
+            class={button_class(nil)}
+          >
             {gettext("Members")}
           </.link>
         </:actions>
@@ -31,7 +34,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
       <form id="invite_form" phx-submit="invite" class="mb-8 space-y-3">
         <.input name="email" value={@email} type="email" label={gettext("Email")} required />
         <div>
-          <span class="label">{gettext("Roles")}</span>
+          <span class={label_class()}>{gettext("Roles")}</span>
           <label :for={role <- @roles} class="mr-4 inline-flex items-center gap-2">
             <input
               type="checkbox"
@@ -39,12 +42,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
               value={role.name}
               checked={role.name == "member"}
               disabled={not role.grantable?}
-              class="checkbox checkbox-sm"
+              class="size-[18px] rounded-[4px] accent-primary"
             />
             {role.name}
           </label>
         </div>
-        <.button phx-disable-with={gettext("Sending...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Sending...")} variant="primary">
           {gettext("Send invitation")}
         </.button>
       </form>
@@ -52,26 +55,26 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
       <details class="mb-8">
         <summary class="cursor-pointer font-semibold">{gettext("Invite many from CSV")}</summary>
         <form id="bulk_invite_form" phx-submit="bulk_invite" class="mt-3 space-y-3">
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-ink-muted">
             {gettext("One per line: email first, then roles. For example")}
             <code phx-no-curly-interpolation>alice@example.com,member</code>
           </p>
           <textarea
             name="csv"
             rows="5"
-            class="textarea textarea-bordered w-full font-mono text-sm"
+            class={[control_class(), "!h-auto py-2 font-mono"]}
             placeholder="alice@example.com,member&#10;bob@example.com,manager,viewer"
           ></textarea>
-          <.button phx-disable-with={gettext("Sending...")} class="btn btn-soft">
+          <.button phx-disable-with={gettext("Sending...")}>
             {gettext("Send bulk invitations")}
           </.button>
         </form>
 
-        <div :if={@bulk_report} id="bulk_report" class="mt-3 rounded-box border border-base-300 p-3">
+        <div :if={@bulk_report} id="bulk_report" class="mt-3 rounded-card border border-line p-3">
           <p id="bulk_sent" class="font-semibold">
             {gettext("Sent %{n} invitation(s).", n: @bulk_report.sent)}
           </p>
-          <ul :if={@bulk_report.failed != []} id="bulk_failures" class="mt-1 text-sm text-error">
+          <ul :if={@bulk_report.failed != []} id="bulk_failures" class="mt-1 text-sm text-danger">
             <li :for={f <- @bulk_report.failed}>
               {gettext("Line %{line}: %{email} — %{reason}",
                 line: f.line,
@@ -83,7 +86,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
         </div>
       </details>
 
-      <p :if={@invitations == []} id="no_invitations" class="text-base-content/70">
+      <p :if={@invitations == []} id="no_invitations" class="text-ink-muted">
         {gettext("No open invitations.")}
       </p>
 
@@ -91,11 +94,11 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
         <li
           :for={invitation <- @invitations}
           id={"invitation_#{invitation.id}"}
-          class="flex items-center justify-between rounded-box border border-base-300 p-4"
+          class="flex items-center justify-between rounded-card border border-line p-4"
         >
           <div>
             <p class="font-semibold">{invitation.email}</p>
-            <p class="text-sm text-base-content/70">
+            <p class="text-sm text-ink-muted">
               {Enum.join(invitation.roles, ", ")} &middot;
               <.badge variant={if status(invitation) == :expired, do: "warning", else: "neutral"}>
                 {status_label(status(invitation))}
@@ -103,14 +106,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
             </p>
           </div>
           <div class="flex gap-2">
-            <button phx-click="resend" phx-value-id={invitation.id} class="btn btn-sm btn-soft">
+            <button phx-click="resend" phx-value-id={invitation.id} class={button_class(nil, "sm")}>
               {gettext("Resend")}
             </button>
             <button
               phx-click="revoke"
               phx-value-id={invitation.id}
               data-confirm={gettext("Cancel the invitation for %{email}?", email: invitation.email)}
-              class="btn btn-sm btn-soft btn-error"
+              class={button_class("danger-soft", "sm")}
             >
               {gettext("Revoke")}
             </button>

@@ -256,6 +256,15 @@ defmodule Dwarpal.UITest do
       end
     end
 
+    test "the templates use no daisyUI class names" do
+      daisy =
+        ~r/\b(btn(-[a-z]+)?|badge-[a-z]+|alert-[a-z]+|bg-base-\d+|text-base-content|border-base-\d+|rounded-box|text-error|modal-box)\b/
+
+      for path <- Path.wildcard(Path.join(Dwarpal.UI.template_root(), "web/**/*.{ex,heex}")) do
+        refute File.read!(path) =~ daisy, "#{path} still uses a daisyUI class"
+      end
+    end
+
     test "--tenancy rejects an unknown mode", %{dir: dir} do
       assert_raise Mix.Error, ~r/unknown tenancy "teams"/, fn ->
         run_in(dir, ["--tenancy", "teams"])

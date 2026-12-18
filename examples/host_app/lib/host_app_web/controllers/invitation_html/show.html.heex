@@ -33,26 +33,30 @@
         <%= case open do %>
           <% :can_accept -> %>
             <.form for={%{}} action={~p"/invitations/#{@token}/accept"} id="accept_form">
-              <.button class="btn btn-primary w-full">{gettext("Accept invitation")}</.button>
+              <.button variant="primary" class="w-full">{gettext("Accept invitation")}</.button>
             </.form>
           <% :wrong_account -> %>
-            <p id="wrong_account" class="alert alert-warning">
+            <.alert kind="warning" id="wrong_account">
               {gettext(
                 "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address.",
                 current: @current_scope.user.email,
                 invited: @invitation.email
               )}
-            </p>
-            <.link href={~p"/users/log-out"} method="delete" class="btn btn-soft w-full">
+            </.alert>
+            <.link href={~p"/users/log-out"} method="delete" class={[button_class(nil), "w-full"]}>
               {gettext("Log out")}
             </.link>
           <% :unverified -> %>
-            <p id="unverified" class="alert alert-warning">
+            <.alert kind="warning" id="unverified">
               {gettext("Confirm your email address, then come back to this link.")}
-            </p>
+            </.alert>
           <% :visitor_has_account -> %>
             <p class="mb-4">{gettext("You already have an account. Log in to accept.")}</p>
-            <.link id="login_to_accept" href={~p"/users/log-in"} class="btn btn-primary w-full">
+            <.link
+              id="login_to_accept"
+              href={~p"/users/log-in"}
+              class={[button_class("primary"), "w-full"]}
+            >
               {gettext("Log in")}
             </.link>
             <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
@@ -75,11 +79,11 @@
                 autocomplete="new-password"
                 required
               />
-              <.button class="btn btn-primary w-full">
+              <.button variant="primary" class="w-full">
                 {gettext("Create account and join")}
               </.button>
             </.form>
-            <p class="mt-4 text-sm text-base-content/70">
+            <p class="mt-4 text-sm text-ink-muted">
               {gettext("Prefer a social account? Sign in with one that uses %{email}.",
                 email: @invitation.email
               )}

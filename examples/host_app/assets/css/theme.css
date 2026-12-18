@@ -1,0 +1,185 @@
+/*
+ * The one file that controls the whole look.
+ *
+ * Every colour, radius, shadow and font the components use is a variable here,
+ * so restyling means editing this file and nothing else. The components never
+ * hard-code a colour: they use the semantic utilities declared below
+ * (`bg-surface`, `text-ink`, `border-line`, `bg-primary`, ...).
+ *
+ * Light is the default. Dark applies when `data-theme="dark"` is set on <html>
+ * (see the theme toggle in the layout); with no choice stored it follows the
+ * system setting.
+ *
+ * Font: set `--font-sans` below. Inter is first in the stack. It is used when
+ * the app loads it (self-host it, or add a font link in root.html.heex);
+ * without it the system font is used.
+ */
+
+/* 1. Raw values, one block per theme. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --c-page: #f7f6f2;
+  --c-surface: #fffefb;
+  --c-surface-muted: #efede6;
+  --c-sidebar: #17352d;
+  --c-on-sidebar: #b9d3c9;
+  --c-on-sidebar-strong: #ffffff;
+
+  --c-ink: #1d2420;
+  --c-ink-muted: #4a554f;
+  --c-ink-faint: #5d6862;
+
+  --c-line: #e4e1d6;
+  --c-line-strong: #8f8a7a;
+  --c-focus: #1f6f5c;
+
+  --c-primary: #1f6f5c;
+  --c-primary-hover: #16503f;
+  --c-primary-soft: #e3f1ec;
+  --c-on-primary: #ffffff;
+  --c-accent: #d9822b;
+
+  --c-success: #2a6e42;
+  --c-success-soft: #e4f2e8;
+  --c-warning: #7a5200;
+  --c-warning-soft: #fbefd2;
+  --c-danger: #a8322a;
+  --c-danger-soft: #fbe7e4;
+  --c-info: #245a86;
+  --c-info-soft: #e3eef7;
+
+  --s-card: 0 1px 2px rgb(23 53 45 / 0.06), 0 1px 3px rgb(23 53 45 / 0.05);
+  --s-pop: 0 2px 6px rgb(23 53 45 / 0.08), 0 16px 32px -8px rgb(23 53 45 / 0.35);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-page: #0f1815;
+  --c-surface: #14201c;
+  --c-surface-muted: #1c2b26;
+  --c-sidebar: #0b1311;
+  --c-on-sidebar: #9db8ad;
+  --c-on-sidebar-strong: #ffffff;
+
+  --c-ink: #e8efec;
+  --c-ink-muted: #b4c4bd;
+  --c-ink-faint: #93a69e;
+
+  --c-line: #26362f;
+  --c-line-strong: #6b827a;
+  --c-focus: #6fc4ad;
+
+  --c-primary: #6fc4ad;
+  --c-primary-hover: #8fd3bd;
+  --c-primary-soft: #1d3a31;
+  --c-on-primary: #0b1311;
+  --c-accent: #e9a35a;
+
+  --c-success: #7fd09a;
+  --c-success-soft: #173326;
+  --c-warning: #e8c46a;
+  --c-warning-soft: #3a2f10;
+  --c-danger: #f09088;
+  --c-danger-soft: #3d1c19;
+  --c-info: #86bce6;
+  --c-info-soft: #172a3b;
+
+  --s-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --s-pop: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 32px -8px rgb(0 0 0 / 0.6);
+}
+
+/* With no stored choice, follow the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --c-page: #0f1815;
+    --c-surface: #14201c;
+    --c-surface-muted: #1c2b26;
+    --c-sidebar: #0b1311;
+    --c-on-sidebar: #9db8ad;
+    --c-on-sidebar-strong: #ffffff;
+    --c-ink: #e8efec;
+    --c-ink-muted: #b4c4bd;
+    --c-ink-faint: #93a69e;
+    --c-line: #26362f;
+    --c-line-strong: #6b827a;
+    --c-focus: #6fc4ad;
+    --c-primary: #6fc4ad;
+    --c-primary-hover: #8fd3bd;
+    --c-primary-soft: #1d3a31;
+    --c-on-primary: #0b1311;
+    --c-accent: #e9a35a;
+    --c-success: #7fd09a;
+    --c-success-soft: #173326;
+    --c-warning: #e8c46a;
+    --c-warning-soft: #3a2f10;
+    --c-danger: #f09088;
+    --c-danger-soft: #3d1c19;
+    --c-info: #86bce6;
+    --c-info-soft: #172a3b;
+    --s-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --s-pop: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 32px -8px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* 2. Map the raw values to Tailwind utilities. `inline` keeps the utilities
+      reading the variables, so switching theme needs no rebuild. */
+@theme inline {
+  --color-page: var(--c-page);
+  --color-surface: var(--c-surface);
+  --color-surface-muted: var(--c-surface-muted);
+  --color-sidebar: var(--c-sidebar);
+  --color-on-sidebar: var(--c-on-sidebar);
+  --color-on-sidebar-strong: var(--c-on-sidebar-strong);
+
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-ink-faint: var(--c-ink-faint);
+
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-focus: var(--c-focus);
+
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-on-primary: var(--c-on-primary);
+  --color-accent: var(--c-accent);
+
+  --color-success: var(--c-success);
+  --color-success-soft: var(--c-success-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-info: var(--c-info);
+  --color-info-soft: var(--c-info-soft);
+
+  --shadow-card: var(--s-card);
+  --shadow-pop: var(--s-pop);
+}
+
+/* 3. Values that do not change with the theme. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-field: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-dialog: 0.75rem;
+
+  --spacing: 0.25rem;
+}
+
+/* Dark mode utilities follow the data attribute, like the theme above. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* The sidebar is rendered expanded or collapsed from the first paint: the
+   `data-sidebar` attribute on <html> is set by a script in root.html.heex from
+   localStorage, so a page refresh keeps the choice and nothing flashes. */
+@custom-variant sidebar-collapsed (:where([data-sidebar=collapsed]) &);

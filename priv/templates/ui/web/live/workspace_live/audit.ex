@@ -13,7 +13,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
           {gettext("Audit log")}
           <:subtitle>{gettext("Security events in this workspace.")}</:subtitle>
           <:actions>
-            <.link href={@export_url} class="btn btn-soft" id="audit_export_link">
+            <.link href={@export_url} class={button_class(nil)} id="audit_export_link">
               {gettext("Download CSV")}
             </.link>
           </:actions>
@@ -33,30 +33,39 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
           </div>
         </.form>
 
-        <div :if={@events == []} class="text-sm text-base-content/60" id="no_events">
+        <div :if={@events == []} class="text-sm text-ink-faint" id="no_events">
           {gettext("No events match.")}
         </div>
 
-        <table :if={@events != []} class="table" id="audit_events">
-          <thead>
-            <tr>
-              <th>{gettext("Time")}</th>
-              <th>{gettext("Action")}</th>
-              <th>{gettext("Actor")}</th>
-              <th>{gettext("Details")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={event <- @events} id={"event_#{event.id}"}>
-              <td class="whitespace-nowrap text-sm">
-                {Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S UTC")}
-              </td>
-              <td class="font-mono text-sm">{event.action}</td>
-              <td class="text-sm">{actor_email(event)}</td>
-              <td class="text-xs text-base-content/70">{details(event)}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div
+          :if={@events != []}
+          class="overflow-x-auto rounded-card border border-line bg-surface shadow-card"
+        >
+          <table class="w-full border-collapse text-sm" id="audit_events">
+            <thead>
+              <tr class="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
+                <th class="px-4 py-2.5 font-semibold">{gettext("Time")}</th>
+                <th class="px-4 py-2.5 font-semibold">{gettext("Action")}</th>
+                <th class="px-4 py-2.5 font-semibold">{gettext("Actor")}</th>
+                <th class="px-4 py-2.5 font-semibold">{gettext("Details")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                :for={event <- @events}
+                id={"event_#{event.id}"}
+                class="border-t border-line align-top"
+              >
+                <td class="whitespace-nowrap px-4 py-3 text-sm">
+                  {Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S UTC")}
+                </td>
+                <td class="px-4 py-3 font-mono text-sm">{event.action}</td>
+                <td class="px-4 py-3 text-sm">{actor_email(event)}</td>
+                <td class="px-4 py-3 text-xs text-ink-muted">{details(event)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </Layouts.app>
     """

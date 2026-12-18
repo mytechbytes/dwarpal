@@ -5,19 +5,24 @@ defmodule HostAppWeb.UserLive.Login do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm space-y-4">
-        <div class="text-center">
-          <.header>
-            {gettext("Log in")}
-            <:subtitle>
-              {gettext("Don't have an account?")}
-              <.link navigate={~p"/users/register"} class="font-semibold text-brand hover:underline">
-                {gettext("Sign up")}
-              </.link>
-            </:subtitle>
-          </.header>
-        </div>
+    <HostAppWeb.AuthComponents.auth_page
+      flash={@flash}
+      headline={gettext("One sign-in for every workspace you belong to.")}
+    >
+      <:bullet>{gettext("Switch between workspaces without signing in again")}</:bullet>
+      <:bullet>{gettext("Passkeys, two-factor and single sign-on built in")}</:bullet>
+      <:bullet>{gettext("Roles and an audit trail from day one")}</:bullet>
+
+      <div id="login_forms" phx-hook=".EmailSync" class="space-y-5">
+        <.header>
+          {gettext("Log in")}
+          <:subtitle>
+            {gettext("Don't have an account?")}
+            <.link navigate={~p"/users/register"} class="font-semibold text-primary hover:underline">
+              {gettext("Sign up")}
+            </.link>
+          </:subtitle>
+        </.header>
 
         <.form :let={f} for={@form} id="login_form_password" action={~p"/users/log-in"}>
           <.input
@@ -29,6 +34,7 @@ defmodule HostAppWeb.UserLive.Login do
             spellcheck="false"
             required
             phx-mounted={JS.focus()}
+            data-email-source
           />
           <.input
             field={@form[:password]}
@@ -37,72 +43,93 @@ defmodule HostAppWeb.UserLive.Login do
             autocomplete="current-password"
             spellcheck="false"
           />
-          <.input field={f[:remember_me]} type="checkbox" label={gettext("Keep me logged in")} />
-          <.button class="btn btn-primary w-full">{gettext("Log in")}</.button>
-          <p class="mt-2 text-sm">
-            <.link navigate={~p"/users/reset-password"} class="hover:underline">
+          <div class="mb-4 flex items-center justify-between">
+            <.input field={f[:remember_me]} type="checkbox" label={gettext("Keep me logged in")} />
+            <.link
+              navigate={~p"/users/reset-password"}
+              class="text-sm font-medium text-primary hover:underline"
+            >
               {gettext("Forgot your password?")}
             </.link>
-          </p>
+          </div>
+          <.button variant="primary" class="w-full">{gettext("Log in")}</.button>
         </.form>
 
-        <div class="divider">{gettext("or")}</div>
+        <%!-- The other ways to sign in use the email typed above: a small hook
+              copies it into the hidden field of each form, so the person types
+              it once. --%>
+        <div class="space-y-3">
+          <.divider>{gettext("or")}</.divider>
 
-        <.form for={@form} id="login_form_magic" phx-submit="submit_magic">
-          <.input
-            field={@form[:email]}
-            type="email"
-            label={gettext("Email")}
-            autocomplete="username"
-            spellcheck="false"
-            required
-          />
-          <.button class="btn btn-primary btn-soft w-full">
-            {gettext("Email me a login link")}
-          </.button>
-        </.form>
+          <div class="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+            <.form for={@form} id="login_form_magic" phx-submit="submit_magic">
+              <input
+                type="hidden"
+                name={@form[:email].name}
+                value={@form[:email].value}
+                id="login_form_magic_email"
+                data-email-mirror
+              />
+              <.button class="w-full" variant="outline">
+                <.icon name="hero-envelope" class="size-4" />
+                {gettext("Email me a login link")}
+              </.button>
+            </.form>
 
-        <div :if={@sso_enabled?} id="login_form_sso">
-          <div class="divider">{gettext("or")}</div>
-          <%!-- Plain string action (not ~p): the SSO routes exist only with workspaces. --%>
-          <form action="/sso/start" method="post">
-            <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
-            <.input
-              name="email"
-              value={@form[:email].value}
-              id="login_form_sso_email"
-              type="email"
-              label={gettext("Email")}
-              autocomplete="username"
-              spellcheck="false"
-              required
-            />
-            <.button class="btn btn-soft w-full" id="sso_login_button">
-              {gettext("Continue with single sign-on")}
-            </.button>
-          </form>
+            <div :if={@passkeys_enabled?} id="passkey_login" phx-hook=".PasskeyLogin">
+              <.form for={@form} id="login_form_passkey" phx-submit="passkey_login">
+                <input
+                  type="hidden"
+                  name={@form[:email].name}
+                  value={@form[:email].value}
+                  id="login_form_passkey_email"
+                  data-email-mirror
+                />
+                <.button class="w-full" variant="outline" id="passkey_login_button">
+                  <.icon name="hero-key" class="size-4" />
+                  {gettext("Sign in with a passkey")}
+                </.button>
+              </.form>
+            </div>
+          </div>
+
+          <div :if={@sso_enabled?} id="login_form_sso">
+            <%!-- Plain string action (not ~p): the SSO routes exist only with workspaces. --%>
+            <form action="/sso/start" method="post">
+              <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+              <input
+                type="hidden"
+                name="email"
+                value={@form[:email].value}
+                id="login_form_sso_email"
+                data-email-mirror
+              />
+              <.button class="w-full" variant="outline" id="sso_login_button">
+                <.icon name="hero-building-office" class="size-4" />
+                {gettext("Continue with single sign-on")}
+              </.button>
+            </form>
+          </div>
         </div>
 
         <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
-
-        <div :if={@passkeys_enabled?} id="passkey_login" phx-hook=".PasskeyLogin">
-          <div class="divider">{gettext("or")}</div>
-          <.form for={@form} id="login_form_passkey" phx-submit="passkey_login">
-            <.input
-              field={@form[:email]}
-              id="login_form_passkey_email"
-              type="email"
-              label={gettext("Email")}
-              autocomplete="username webauthn"
-              spellcheck="false"
-              required
-            />
-            <.button class="btn btn-soft w-full" id="passkey_login_button">
-              {gettext("Sign in with a passkey")}
-            </.button>
-          </.form>
-        </div>
       </div>
+
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".EmailSync">
+        export default {
+          mounted() {
+            const src = this.el.querySelector("[data-email-source]")
+            const sync = () => this.el.querySelectorAll("[data-email-mirror]").forEach(m => { m.value = src.value })
+            src.addEventListener("input", sync)
+            src.addEventListener("change", sync)
+            sync()
+          },
+          updated() {
+            const src = this.el.querySelector("[data-email-source]")
+            this.el.querySelectorAll("[data-email-mirror]").forEach(m => { m.value = src.value })
+          }
+        }
+      </script>
       <script :type={Phoenix.LiveView.ColocatedHook} name=".PasskeyLogin">
         const toBuf = (s) => {
           s = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -160,7 +187,7 @@ defmodule HostAppWeb.UserLive.Login do
           },
         };
       </script>
-    </Layouts.app>
+    </HostAppWeb.AuthComponents.auth_page>
     """
   end
 

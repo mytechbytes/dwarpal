@@ -8,16 +8,12 @@ defmodule HostAppWeb.CoreComponents do
   with doc strings and declarative assigns. You may customize and style
   them in any way you want, based on your application growth and needs.
 
-  The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
+  Styling is plain Tailwind CSS. Colours, radii, shadows and the font come from
+  the tokens in `assets/css/theme.css` (`bg-surface`, `text-ink`, `border-line`,
+  `bg-primary`, ...), so a component never hard-codes a colour. Edit that file
+  to restyle the whole set, light and dark alike.
 
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
-
-    * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
-      we build on. You will use it for layout, sizing, flexbox, grid, and
-      spacing.
+    * [Tailwind CSS](https://tailwindcss.com) - the utility framework.
 
     * [Heroicons](https://heroicons.com) - see `icon/1` for usage.
 
@@ -63,23 +59,22 @@ defmodule HostAppWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="fixed right-4 top-4 z-50"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-card border p-4 text-sm shadow-pop sm:w-96",
+        @kind == :info && "border-info/40 bg-info-soft text-info",
+        @kind == :error && "border-danger/40 bg-danger-soft text-danger"
       ]}>
         <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
         <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
+        <div class="min-w-0 flex-1 text-wrap">
           <p :if={@title} class="font-semibold">{@title}</p>
           <p>{msg}</p>
         </div>
-        <div class="flex-1" />
         <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
+          <.icon name="hero-x-mark" class="size-5 opacity-60 group-hover:opacity-100" />
         </button>
       </div>
     </div>
@@ -91,49 +86,98 @@ defmodule HostAppWeb.CoreComponents do
 
   ## Variants
 
-  `primary`, `secondary`, `danger`, `ghost` and `outline`. With none, a soft
-  primary button.
+  `primary`, `secondary`, `danger`, `danger-soft`, `danger-outline`, `ghost`
+  and `outline`. With none, a soft
+  primary button. `size` is `"md"` (the default) or `"sm"`. `class` adds to the
+  styles. With `loading`, the button shows a spinner and ignores clicks.
 
   ## Examples
 
       <.button>Send!</.button>
       <.button phx-click="go" variant="primary">Send!</.button>
       <.button navigate={~p"/"}>Home</.button>
+      <.button variant="outline" size="sm">Cancel</.button>
   """
-  attr(:rest, :global, include: ~w(href navigate patch method download name value disabled))
-  attr(:class, :any)
-  attr(:variant, :string, values: ~w(primary secondary danger ghost outline))
+  attr(:rest, :global, include: ~w(href navigate patch method download name value disabled type))
+  attr(:class, :any, default: nil)
+
+  attr(:variant, :string,
+    values: ~w(primary secondary danger danger-soft danger-outline ghost outline)
+  )
+
+  attr(:size, :string, default: "md", values: ~w(sm md))
+  attr(:loading, :boolean, default: false)
   slot(:inner_block, required: true)
 
   def button(%{rest: rest} = assigns) do
-    variants = %{
-      "primary" => "btn-primary",
-      "secondary" => "btn-secondary btn-soft",
-      "danger" => "btn-error",
-      "ghost" => "btn-ghost",
-      "outline" => "btn-outline",
-      nil => "btn-primary btn-soft"
-    }
-
     assigns =
-      assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
-      end)
+      assign(assigns, :classes, [
+        button_base(),
+        button_variant(assigns[:variant]),
+        button_size(assigns.size),
+        assigns.loading && "pointer-events-none opacity-80",
+        assigns.class
+      ])
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
       ~H"""
-      <.link class={@class} {@rest}>
+      <.link class={@classes} aria-busy={@loading && "true"} {@rest}>
+        <.icon :if={@loading} name="hero-arrow-path" class="size-4 motion-safe:animate-spin" />
         {render_slot(@inner_block)}
       </.link>
       """
     else
       ~H"""
-      <button class={@class} {@rest}>
+      <button class={@classes} aria-busy={@loading && "true"} {@rest}>
+        <.icon :if={@loading} name="hero-arrow-path" class="size-4 motion-safe:animate-spin" />
         {render_slot(@inner_block)}
       </button>
       """
     end
   end
+
+  @doc """
+  The classes of a button, for a link or element that cannot use `<.button>`.
+
+      <a href="/" class={button_class("outline", "sm")}>Back</a>
+  """
+  def button_class(variant \\ nil, size \\ "md") do
+    [button_base(), button_variant(variant), button_size(size)]
+  end
+
+  defp button_base do
+    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-field border font-semibold " <>
+      "transition-colors motion-safe:duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 " <>
+      "focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50"
+  end
+
+  defp button_size("sm"), do: "h-8 px-3 text-[13px]"
+  defp button_size(_), do: "h-10 px-4 text-sm"
+
+  defp button_variant("primary"),
+    do:
+      "border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover"
+
+  defp button_variant("secondary"),
+    do: "border-transparent bg-surface-muted text-ink hover:bg-line"
+
+  defp button_variant("danger"),
+    do: "border-danger bg-danger text-surface hover:opacity-90"
+
+  defp button_variant("danger-soft"),
+    do: "border-transparent bg-danger-soft text-danger hover:opacity-90"
+
+  defp button_variant("danger-outline"),
+    do: "border-danger bg-surface text-danger hover:bg-danger-soft"
+
+  defp button_variant("ghost"),
+    do: "border-transparent bg-transparent text-ink-muted hover:bg-surface-muted hover:text-ink"
+
+  defp button_variant("outline"),
+    do: "border-line-strong bg-surface text-ink hover:bg-surface-muted"
+
+  defp button_variant(_),
+    do: "border-transparent bg-primary-soft text-primary hover:bg-primary-soft/70"
 
   @doc """
   Renders an input with label and error messages.
@@ -227,8 +271,8 @@ defmodule HostAppWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
+    <div class="mb-3">
+      <label for={@id} class="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
         <input
           type="hidden"
           name={@name}
@@ -236,17 +280,15 @@ defmodule HostAppWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
-          <input
-            type="checkbox"
-            id={@id}
-            name={@name}
-            value="true"
-            checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
-            {@rest}
-          />{@label}
-        </span>
+        <input
+          type="checkbox"
+          id={@id}
+          name={@name}
+          value="true"
+          checked={@checked}
+          class={@class || "size-[18px] rounded-[4px] accent-primary"}
+          {@rest}
+        />{@label}
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
@@ -255,13 +297,13 @@ defmodule HostAppWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class={label_class()}>{@label}</span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[@class || control_class(), @errors != [] && (@error_class || "border-danger")]}
           multiple={@multiple}
           {@rest}
         >
@@ -276,15 +318,15 @@ defmodule HostAppWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class={label_class()}>{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class || [control_class(), "!h-auto min-h-24 py-2"],
+            @errors != [] && (@error_class || "border-danger")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -297,17 +339,17 @@ defmodule HostAppWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class={label_class()}>{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class || control_class(),
+            @errors != [] && (@error_class || "border-danger")
           ]}
           {@rest}
         />
@@ -317,10 +359,20 @@ defmodule HostAppWeb.CoreComponents do
     """
   end
 
+  @doc "The classes of a text field, for inputs written by hand."
+  def control_class do
+    "block h-10 w-full rounded-field border border-line-strong bg-surface px-3 text-sm text-ink " <>
+      "placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 " <>
+      "focus-visible:outline-focus disabled:bg-surface-muted read-only:bg-surface-muted"
+  end
+
+  @doc "The classes of a field label, for inputs written by hand."
+  def label_class, do: "mb-1.5 block text-sm font-semibold text-ink"
+
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+    <p class="mt-1.5 flex items-center gap-2 text-sm text-danger">
       <.icon name="hero-exclamation-circle" class="size-5" />
       {render_slot(@inner_block)}
     </p>
@@ -338,12 +390,12 @@ defmodule HostAppWeb.CoreComponents do
 
   def header(assigns) do
     ~H"""
-    <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4", @class]}>
+    <header class={[@actions != [] && "flex items-end justify-between gap-6", "pb-4", @class]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8">
+        <h1 class="text-2xl font-bold leading-8 tracking-tight text-ink">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="mt-1 text-sm text-ink-muted">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -385,34 +437,36 @@ defmodule HostAppWeb.CoreComponents do
       end
 
     ~H"""
-    <table class="table table-zebra">
-      <thead>
-        <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
-          <th :if={@action != []}>
-            <span class="sr-only">{gettext("Actions")}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-        <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
-          <td
-            :for={col <- @col}
-            phx-click={@row_click && @row_click.(row)}
-            class={@row_click && "hover:cursor-pointer"}
-          >
-            {render_slot(col, @row_item.(row))}
-          </td>
-          <td :if={@action != []} class="w-0 font-semibold">
-            <div class="flex gap-4">
-              <%= for action <- @action do %>
-                {render_slot(action, @row_item.(row))}
-              <% end %>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
+            <th :for={col <- @col} class="px-4 py-2.5 font-semibold">{col[:label]}</th>
+            <th :if={@action != []} class="px-4 py-2.5">
+              <span class="sr-only">{gettext("Actions")}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
+          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="border-t border-line">
+            <td
+              :for={col <- @col}
+              phx-click={@row_click && @row_click.(row)}
+              class={["px-4 py-3 align-middle", @row_click && "hover:cursor-pointer"]}
+            >
+              {render_slot(col, @row_item.(row))}
+            </td>
+            <td :if={@action != []} class="w-0 px-4 py-3 font-semibold">
+              <div class="flex gap-4">
+                <%= for action <- @action do %>
+                  {render_slot(action, @row_item.(row))}
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     """
   end
 
@@ -432,12 +486,10 @@ defmodule HostAppWeb.CoreComponents do
 
   def list(assigns) do
     ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
-          <div>{render_slot(item)}</div>
-        </div>
+    <ul class="divide-y divide-line">
+      <li :for={item <- @item} class="py-3">
+        <div class="text-sm font-semibold text-ink">{item.title}</div>
+        <div class="text-sm text-ink-muted">{render_slot(item)}</div>
       </li>
     </ul>
     """

@@ -12,7 +12,7 @@ defmodule HostAppWeb.AdminLive.Workspaces do
           {gettext("Workspaces")}
           <:subtitle>{gettext("Search workspaces across the platform.")}</:subtitle>
           <:actions>
-            <.link navigate={~p"/admin/users"} class="btn btn-soft" id="admin_users_link">
+            <.link navigate={~p"/admin/users"} class={button_class(nil)} id="admin_users_link">
               {gettext("Users")}
             </.link>
           </:actions>
@@ -27,28 +27,28 @@ defmodule HostAppWeb.AdminLive.Workspaces do
           />
         </.form>
 
-        <div :if={@workspaces == []} class="text-sm text-base-content/60" id="no_workspaces">
+        <div :if={@workspaces == []} class="text-sm text-ink-faint" id="no_workspaces">
           {gettext("No workspaces match.")}
         </div>
 
-        <ul :if={@workspaces != []} class="divide-y divide-base-200" id="workspace_list">
+        <ul :if={@workspaces != []} class="divide-y divide-line" id="workspace_list">
           <li :for={workspace <- @workspaces} id={"workspace_#{workspace.id}"} class="py-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="font-medium">{workspace.name}</p>
-                <p class="text-xs text-base-content/60">/{workspace.slug}</p>
+                <p class="text-xs text-ink-faint">/{workspace.slug}</p>
               </div>
               <div class="flex gap-1">
-                <span
+                <.badge
                   :if={workspace.status == "suspended"}
-                  class="badge badge-error"
+                  variant="error"
                   id={"ws_suspended_#{workspace.id}"}
                 >
                   {gettext("Suspended")}
-                </span>
-                <span :if={workspace.deleted_at} class="badge badge-warning">
+                </.badge>
+                <.badge :if={workspace.deleted_at} variant="warning">
                   {gettext("Deleted")}
-                </span>
+                </.badge>
               </div>
             </div>
 
@@ -57,7 +57,8 @@ defmodule HostAppWeb.AdminLive.Workspaces do
                 :if={workspace.status != "suspended"}
                 phx-click="suspend"
                 phx-value-id={workspace.id}
-                class="btn btn-xs btn-soft btn-error"
+                variant="danger-soft"
+                size="sm"
                 id={"suspend_ws_#{workspace.id}"}
                 data-confirm={
                   gettext("Suspend this workspace? Members will lose access until it is lifted.")
@@ -69,7 +70,7 @@ defmodule HostAppWeb.AdminLive.Workspaces do
                 :if={workspace.status == "suspended"}
                 phx-click="unsuspend"
                 phx-value-id={workspace.id}
-                class="btn btn-xs btn-soft"
+                size="sm"
                 id={"unsuspend_ws_#{workspace.id}"}
               >
                 {gettext("Lift suspension")}

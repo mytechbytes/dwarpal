@@ -14,7 +14,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/invitations")}
               id="invitations_link"
-              class="btn btn-primary"
+              class={button_class("primary")}
             >
               {gettext("Invite people")}
             </.link>
@@ -22,7 +22,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
           <.link
             navigate={Workspaces.path(@current_scope.workspace, "/roles")}
             id="roles_link"
-            class="btn btn-soft"
+            class={button_class(nil)}
           >
             {gettext("Roles")}
           </.link>
@@ -30,102 +30,267 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             id="leave_workspace"
             phx-click="leave"
             data-confirm={gettext("Leave this workspace?")}
-            class="btn btn-soft"
+            class={button_class(nil)}
           >
             {gettext("Leave workspace")}
           </button>
         </:actions>
       </.header>
 
-      <ul class="space-y-3">
-        <li
-          :for={member <- @members}
-          id={"member_#{member.user_id}"}
-          class="rounded-box border border-base-300 p-4"
+      <%!-- Toolbar: search, the filters drawer, and the filters in force. --%>
+      <div class="flex flex-wrap items-center gap-3">
+        <.form
+          for={%{}}
+          id="member_search"
+          phx-change="search"
+          phx-submit="search"
+          class="w-full sm:w-80"
         >
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <p class="font-semibold">{member.user.name || member.user.email}</p>
-              <p class="text-sm text-base-content/70">{member.user.email}</p>
-              <p class="mt-1 text-sm">
-                <.badge :for={role <- member.roles} class="mr-1">{role}</.badge>
-              </p>
-            </div>
-
-            <.can scope={@current_scope} permission="members:manage">
-              <div :if={member.user_id != @current_scope.user.id} class="flex gap-2">
-                <button
-                  :if={@is_owner and "owner" not in member.roles}
-                  phx-click="make_owner"
-                  phx-value-user-id={member.user_id}
-                  data-confirm={
-                    gettext(
-                      "Make %{email} an owner and step down? You keep your other roles.",
-                      email: member.user.email
-                    )
-                  }
-                  class="btn btn-sm btn-soft"
-                >
-                  {gettext("Make owner")}
-                </button>
-                <button
-                  phx-click="edit"
-                  phx-value-user-id={member.user_id}
-                  class="btn btn-sm btn-soft"
-                >
-                  {gettext("Change roles")}
-                </button>
-                <button
-                  phx-click="remove"
-                  phx-value-user-id={member.user_id}
-                  data-confirm={gettext("Remove %{email}?", email: member.user.email)}
-                  class="btn btn-sm btn-soft btn-error"
-                >
-                  {gettext("Remove")}
-                </button>
-              </div>
-            </.can>
+          <div class="relative">
+            <.icon
+              name="hero-magnifying-glass"
+              class="pointer-events-none absolute left-3 top-3 size-4 text-ink-faint"
+            />
+            <input
+              type="search"
+              name="q"
+              value={@filters.q}
+              placeholder={gettext("Search by name or email")}
+              aria-label={gettext("Search members")}
+              phx-debounce="300"
+              class={[control_class(), "pl-9"]}
+            />
           </div>
-
-          <form
-            :if={@editing == member.user_id}
-            id="roles_form"
-            phx-submit="save_roles"
-            class="mt-3 space-y-2"
+        </.form>
+        <.button type="button" variant="outline" phx-click={show_drawer("member_filters_drawer")}>
+          <.icon name="hero-funnel" class="size-4" />
+          {gettext("Filters")}
+          <span
+            :if={filter_count(@filters) > 0}
+            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-on-primary"
           >
-            <input type="hidden" name="user_id" value={member.user_id} />
-            <label :for={role <- @roles} class="mr-4 inline-flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="roles[]"
-                value={role.name}
-                checked={role.name in member.roles}
-                disabled={not role.grantable?}
-                class="checkbox checkbox-sm"
-              />
-              {role.name}
-            </label>
-            <div>
-              <.button class="btn btn-sm btn-primary">{gettext("Save roles")}</.button>
-              <button type="button" phx-click="cancel" class="btn btn-sm btn-ghost">
-                {gettext("Cancel")}
+            {filter_count(@filters)}
+          </span>
+        </.button>
+        <span class="flex-1"></span>
+        <span class="text-sm text-ink-muted">
+          {ngettext("%{count} member", "%{count} members", @total)}
+        </span>
+      </div>
+
+      <div
+        :if={filter_count(@filters) > 0}
+        id="applied_filters"
+        class="flex flex-wrap items-center gap-1.5"
+      >
+        <.filter_chip
+          :if={@filters.q != ""}
+          label={gettext("Search")}
+          field="q"
+          values={[@filters.q]}
+        />
+        <.filter_chip
+          :if={@filters.roles != []}
+          label={gettext("Role")}
+          field="role"
+          values={@filters.roles}
+        />
+        <.link
+          patch={members_path(@current_scope, %{})}
+          class="ml-1 text-xs font-semibold text-primary hover:underline"
+        >
+          {gettext("Clear all")}
+        </.link>
+      </div>
+
+      <.empty_state :if={@visible == []} title={gettext("No members match")}>
+        {gettext("Try a different search, or clear the filters.")}
+      </.empty_state>
+
+      <.table :if={@visible != []} id="members" rows={@visible} row_id={&"member_#{&1.user_id}"}>
+        <:col :let={member} label={gettext("Member")}>
+          <div class="flex items-center gap-3">
+            <.avatar name={member.user.name} email={member.user.email} size="sm" />
+            <div class="min-w-0">
+              <p class="truncate font-semibold">{member.user.name || member.user.email}</p>
+              <p class="truncate text-xs text-ink-muted">{member.user.email}</p>
+            </div>
+          </div>
+        </:col>
+        <:col :let={member} label={gettext("Roles")}>
+          <.badge
+            :for={role <- member.roles}
+            class="mr-1"
+            variant={if role == "owner", do: "primary", else: "neutral"}
+          >
+            {role}
+          </.badge>
+        </:col>
+        <:action :let={member}>
+          <.can scope={@current_scope} permission="members:manage">
+            <div :if={member.user_id != @current_scope.user.id} class="flex justify-end gap-2">
+              <button
+                :if={@is_owner and "owner" not in member.roles}
+                phx-click="make_owner"
+                phx-value-user-id={member.user_id}
+                data-confirm={
+                  gettext(
+                    "Make %{email} an owner and step down? You keep your other roles.",
+                    email: member.user.email
+                  )
+                }
+                class={button_class("outline", "sm")}
+              >
+                {gettext("Make owner")}
+              </button>
+              <button
+                phx-click="edit"
+                phx-value-user-id={member.user_id}
+                class={button_class("outline", "sm")}
+              >
+                {gettext("Change roles")}
+              </button>
+              <button
+                phx-click="remove"
+                phx-value-user-id={member.user_id}
+                data-confirm={gettext("Remove %{email}?", email: member.user.email)}
+                class={button_class("danger-soft", "sm")}
+              >
+                {gettext("Remove")}
               </button>
             </div>
-          </form>
-        </li>
-      </ul>
+          </.can>
+        </:action>
+      </.table>
+
+      <div :if={@total_pages > 1} class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm text-ink-muted">
+          {gettext("Showing %{from} to %{to} of %{total}", from: @from, to: @to, total: @total)}
+        </span>
+        <.pagination
+          page={@filters.page}
+          total_pages={@total_pages}
+          path={&members_path(@current_scope, %{@filters | page: &1})}
+        />
+      </div>
+
+      <%!-- Edit roles: a short form, so it opens in a drawer over the list. --%>
+      <.drawer
+        :if={@editing_member}
+        id="edit_roles_drawer"
+        show
+        on_cancel={JS.push("cancel")}
+      >
+        <:title>{gettext("Change roles")}</:title>
+        <p class="mb-4 text-sm text-ink-muted">{@editing_member.user.email}</p>
+        <form id="roles_form" phx-submit="save_roles" class="space-y-3">
+          <input type="hidden" name="user_id" value={@editing_member.user_id} />
+          <label :for={role <- @roles} class="flex cursor-pointer items-center gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              name="roles[]"
+              value={role.name}
+              checked={role.name in @editing_member.roles}
+              disabled={not role.grantable?}
+              class="size-[18px] rounded-[4px] accent-primary"
+            />
+            {role.name}
+          </label>
+          <div class="flex gap-2 pt-2">
+            <.button variant="primary">{gettext("Save roles")}</.button>
+            <button type="button" phx-click="cancel" class={button_class("outline")}>
+              {gettext("Cancel")}
+            </button>
+          </div>
+        </form>
+      </.drawer>
+
+      <.drawer id="member_filters_drawer">
+        <:title>{gettext("Filters")}</:title>
+        <form id="member_filters" phx-submit="apply_filters">
+          <.choice_group
+            name="role[]"
+            label={gettext("Role")}
+            multiple
+            hint={gettext("Select one or more")}
+            options={Enum.map(@roles, & &1.name)}
+            selected={@filters.roles}
+          />
+          <div class="flex items-center justify-between border-t border-line pt-4">
+            <.link
+              patch={members_path(@current_scope, %{})}
+              phx-click={hide_drawer("member_filters_drawer")}
+              class="text-sm font-semibold text-primary hover:underline"
+            >
+              {gettext("Reset all")}
+            </.link>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                phx-click={hide_drawer("member_filters_drawer")}
+                class={button_class("outline")}
+              >
+                {gettext("Cancel")}
+              </button>
+              <.button variant="primary" phx-click={hide_drawer("member_filters_drawer")}>
+                {gettext("Apply filters")}
+              </.button>
+            </div>
+          </div>
+        </form>
+      </.drawer>
     </Layouts.app>
     """
   end
 
+  @per_page 10
+
   def mount(_params, _session, socket) do
-    {:ok, socket |> assign(editing: nil) |> load()}
+    {:ok, socket |> assign(editing: nil, filters: %{q: "", roles: [], page: 1}) |> load()}
   end
 
-  def handle_event("edit", %{"user-id" => user_id}, socket),
-    do: {:noreply, assign(socket, editing: user_id)}
+  # Filters and the page live in the address, so a filtered list can be shared
+  # and the back button works. They are read here, not on the server's state.
+  def handle_params(params, _uri, socket) do
+    filters = %{
+      q: String.trim(params["q"] || ""),
+      roles: params["role"] |> List.wrap() |> Enum.reject(&(&1 == "")),
+      page: max(String.to_integer(to_string(params["page"] || "1")), 1)
+    }
 
-  def handle_event("cancel", _params, socket), do: {:noreply, assign(socket, editing: nil)}
+    {:noreply, socket |> assign(filters: filters) |> paginate()}
+  rescue
+    ArgumentError ->
+      {:noreply, push_patch(socket, to: members_path(socket.assigns.current_scope, %{}))}
+  end
+
+  def handle_event("search", %{"q" => q}, socket) do
+    filters = %{socket.assigns.filters | q: q, page: 1}
+    {:noreply, push_patch(socket, to: members_path(socket.assigns.current_scope, filters))}
+  end
+
+  def handle_event("apply_filters", params, socket) do
+    filters = %{socket.assigns.filters | roles: List.wrap(params["role"]), page: 1}
+    {:noreply, push_patch(socket, to: members_path(socket.assigns.current_scope, filters))}
+  end
+
+  def handle_event("remove_filter", %{"field" => "q"}, socket),
+    do: remove_filter(socket, fn f -> %{f | q: ""} end)
+
+  def handle_event("remove_filter", %{"field" => "role", "value" => value}, socket),
+    do: remove_filter(socket, fn f -> %{f | roles: List.delete(f.roles, value)} end)
+
+  def handle_event("clear_filter", %{"field" => "q"}, socket),
+    do: remove_filter(socket, fn f -> %{f | q: ""} end)
+
+  def handle_event("clear_filter", %{"field" => "role"}, socket),
+    do: remove_filter(socket, fn f -> %{f | roles: []} end)
+
+  def handle_event("edit", %{"user-id" => user_id}, socket),
+    do: {:noreply, assign(socket, editing: user_id) |> assign_editing()}
+
+  def handle_event("cancel", _params, socket),
+    do: {:noreply, assign(socket, editing: nil) |> assign_editing()}
 
   def handle_event("save_roles", %{"user_id" => user_id} = params, socket) do
     case Members.change_roles(socket.assigns.current_scope, user_id, params["roles"] || []) do
@@ -185,7 +350,69 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
       end
 
     is_owner = scope.membership != nil and "owner" in scope.membership.roles
-    assign(socket, members: Members.list(scope), roles: roles, is_owner: is_owner)
+
+    socket
+    |> assign(members: Members.list(scope), roles: roles, is_owner: is_owner)
+    |> paginate()
+    |> assign_editing()
+  end
+
+  defp remove_filter(socket, fun) do
+    filters = socket.assigns.filters |> fun.() |> Map.put(:page, 1)
+    {:noreply, push_patch(socket, to: members_path(socket.assigns.current_scope, filters))}
+  end
+
+  defp assign_editing(socket) do
+    editing = socket.assigns.editing
+
+    assign(socket,
+      editing_member: editing && Enum.find(socket.assigns.members, &(&1.user_id == editing))
+    )
+  end
+
+  # The members that match the filters, and the page of them to show.
+  defp paginate(socket) do
+    %{q: q, roles: roles, page: page} = socket.assigns.filters
+    needle = String.downcase(q)
+
+    matches =
+      Enum.filter(socket.assigns.members, fn m ->
+        (needle == "" or
+           String.contains?(String.downcase(m.user.email), needle) or
+           String.contains?(String.downcase(m.user.name || ""), needle)) and
+          (roles == [] or Enum.any?(m.roles, &(&1 in roles)))
+      end)
+
+    total = length(matches)
+    total_pages = max(ceil(total / @per_page), 1)
+    page = min(page, total_pages)
+    visible = matches |> Enum.drop((page - 1) * @per_page) |> Enum.take(@per_page)
+
+    assign(socket,
+      visible: visible,
+      total: total,
+      total_pages: total_pages,
+      from: if(total == 0, do: 0, else: (page - 1) * @per_page + 1),
+      to: min(page * @per_page, total),
+      filters: %{socket.assigns.filters | page: page}
+    )
+  end
+
+  defp filter_count(%{q: q, roles: roles}),
+    do: Enum.count([q != "", roles != []], & &1)
+
+  defp members_path(scope, filters) do
+    query =
+      %{"q" => filters[:q], "role" => filters[:roles], "page" => filters[:page]}
+      |> Enum.reject(fn
+        {"q", v} -> v in [nil, ""]
+        {"role", v} -> v in [nil, []]
+        {"page", v} -> v in [nil, 1]
+      end)
+      |> Map.new()
+
+    base = Workspaces.path(scope.workspace, "/members")
+    if query == %{}, do: base, else: base <> "?" <> Plug.Conn.Query.encode(query)
   end
 
   # What the outgoing owner keeps. The library keeps their other roles by

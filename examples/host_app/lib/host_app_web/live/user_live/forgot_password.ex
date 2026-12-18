@@ -22,7 +22,7 @@ defmodule HostAppWeb.UserLive.ForgotPassword do
             required
             phx-mounted={JS.focus()}
           />
-          <.button phx-disable-with={gettext("Sending...")} class="btn btn-primary w-full">
+          <.button phx-disable-with={gettext("Sending...")} variant="primary" class="w-full">
             {gettext("Send password reset instructions")}
           </.button>
         </.form>

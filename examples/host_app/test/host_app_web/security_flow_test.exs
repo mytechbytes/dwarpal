@@ -94,11 +94,19 @@ defmodule HostAppWeb.SecurityFlowTest do
 
       for _ <- 1..20 do
         {:ok, lv, _} = live(conn, ~p"/users/log-in")
-        lv |> form("#login_form_magic", user: %{email: user.email}) |> render_submit()
+
+        lv
+        |> element("#login_form_magic")
+        |> render_submit(%{"user" => %{"email" => user.email}})
       end
 
       {:ok, lv, _} = live(conn, ~p"/users/log-in")
-      html = lv |> form("#login_form_magic", user: %{email: user.email}) |> render_submit()
+
+      html =
+        lv
+        |> element("#login_form_magic")
+        |> render_submit(%{"user" => %{"email" => user.email}})
+
       assert html =~ "Too many requests. Try again in"
     end
 

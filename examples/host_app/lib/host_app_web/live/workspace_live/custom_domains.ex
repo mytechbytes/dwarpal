@@ -18,7 +18,7 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
         <:actions>
           <.link
             navigate={Workspaces.path(@current_scope.workspace, "/settings")}
-            class="btn btn-soft"
+            class={button_class(nil)}
           >
             {gettext("Settings")}
           </.link>
@@ -37,12 +37,12 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
           label={gettext("Hostname")}
           placeholder="app.example.com"
         />
-        <.button phx-disable-with={gettext("Claiming...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Claiming...")} variant="primary">
           {gettext("Claim host")}
         </.button>
       </form>
 
-      <p :if={@domains == []} id="no_custom_domains" class="text-base-content/70">
+      <p :if={@domains == []} id="no_custom_domains" class="text-ink-muted">
         {gettext("No custom domains claimed yet.")}
       </p>
 
@@ -50,17 +50,19 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
         <li
           :for={domain <- @domains}
           id={"custom_domain_#{domain.id}"}
-          class="rounded-box border border-base-300 p-4"
+          class="rounded-card border border-line p-4"
         >
           <div class="flex items-center justify-between">
             <span class="font-semibold">{domain.host}</span>
-            <span :if={CustomDomain.verified?(domain)} class="badge badge-success">
+            <.badge :if={CustomDomain.verified?(domain)} variant="success">
               {gettext("Verified")}
-            </span>
-            <span :if={not CustomDomain.verified?(domain)} class="badge">{gettext("Pending")}</span>
+            </.badge>
+            <.badge :if={not CustomDomain.verified?(domain)} variant="neutral">
+              {gettext("Pending")}
+            </.badge>
           </div>
 
-          <div :if={not CustomDomain.verified?(domain)} class="mt-2 text-sm text-base-content/70">
+          <div :if={not CustomDomain.verified?(domain)} class="mt-2 text-sm text-ink-muted">
             <p>{gettext("Add this DNS TXT record on the host, then verify:")}</p>
             <code class="mt-1 block" phx-no-curly-interpolation>
               dwarpal-verify={domain.verification_token}
@@ -68,7 +70,7 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
             <button
               phx-click="verify"
               phx-value-id={domain.id}
-              class="btn btn-sm btn-primary mt-2"
+              class={[button_class("primary", "sm"), "mt-2"]}
             >
               {gettext("Verify")}
             </button>
@@ -78,7 +80,7 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
             phx-click="remove"
             phx-value-id={domain.id}
             data-confirm={gettext("Remove %{host}?", host: domain.host)}
-            class="btn btn-sm btn-soft btn-error mt-3"
+            class={[button_class("danger-soft", "sm"), "mt-3"]}
           >
             {gettext("Remove")}
           </button>

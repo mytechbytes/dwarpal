@@ -15,15 +15,15 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Sso do
           </:subtitle>
         </.header>
 
-        <div :if={not @feature_enabled?} class="alert alert-warning" id="sso_unavailable">
+        <.alert :if={not @feature_enabled?} kind="warning" id="sso_unavailable">
           {gettext("SSO is not switched on for this application.")}
-        </div>
+        </.alert>
 
-        <div :if={@feature_enabled? and @verified_domains == []} class="alert" id="sso_no_domains">
+        <.alert :if={@feature_enabled? and @verified_domains == []} kind="info" id="sso_no_domains">
           {gettext("Verify an email domain first, under Domains, so SSO knows who to route.")}
-        </div>
+        </.alert>
 
-        <p :if={@verified_domains != []} class="text-sm text-base-content/70" id="sso_domains">
+        <p :if={@verified_domains != []} class="text-sm text-ink-muted" id="sso_domains">
           {gettext("Covers:")} {Enum.join(@verified_domains, ", ")}
         </p>
 
@@ -57,7 +57,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Sso do
           </div>
 
           <div class="mt-4 flex gap-2">
-            <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+            <.button phx-disable-with={gettext("Saving...")} variant="primary">
               {gettext("Save")}
             </.button>
           </div>
@@ -67,7 +67,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Sso do
         <.button
           :if={@feature_enabled? and @configured?}
           phx-click="delete"
-          class="btn btn-soft btn-error"
+          variant="danger-soft"
           id="sso_delete"
           data-confirm={gettext("Remove this SSO connection?")}
         >

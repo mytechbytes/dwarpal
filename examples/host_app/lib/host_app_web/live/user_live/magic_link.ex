@@ -16,7 +16,7 @@ defmodule HostAppWeb.UserLive.MagicLink do
         <.form for={@form} id="magic_link_form" action={~p"/users/log-in"}>
           <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
           <.input field={@form[:remember_me]} type="checkbox" label={gettext("Keep me logged in")} />
-          <.button class="btn btn-primary w-full">{gettext("Log in")}</.button>
+          <.button variant="primary" class="w-full">{gettext("Log in")}</.button>
         </.form>
       </div>
     </Layouts.app>

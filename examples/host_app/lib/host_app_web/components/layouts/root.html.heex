@@ -36,6 +36,65 @@
         });
       })();
     </script>
+
+    <script>
+      // The sidebar: collapsed or expanded is kept in localStorage and applied
+      // here, before the first paint, so a refresh keeps it. The current link
+      // is worked out from the address, so no screen has to say where it is.
+      (() => {
+        const KEY = "dwarpal:sidebar";
+        const html = document.documentElement;
+        const read = () => { try { return localStorage.getItem(KEY) } catch (_) { return null } };
+        const write = (v) => { try { localStorage.setItem(KEY, v) } catch (_) {} };
+
+        const syncToggles = () => {
+          const collapsed = html.getAttribute("data-sidebar") === "collapsed";
+          document.querySelectorAll("[data-sidebar-toggle]").forEach((b) => {
+            b.setAttribute("aria-expanded", String(!collapsed));
+            b.setAttribute("aria-label", collapsed ? b.dataset.labelExpand : b.dataset.labelCollapse);
+          });
+        };
+        const apply = (v) => {
+          if (v === "collapsed") html.setAttribute("data-sidebar", "collapsed");
+          else html.removeAttribute("data-sidebar");
+          syncToggles();
+        };
+        apply(read());
+
+        window.addEventListener("phx:toggle-sidebar", () => {
+          const next = html.getAttribute("data-sidebar") === "collapsed" ? "expanded" : "collapsed";
+          write(next);
+          apply(next);
+        });
+        window.addEventListener("storage", (e) => e.key === KEY && apply(e.newValue));
+
+        const markCurrent = () => {
+          const here = location.pathname.replace(/\/$/, "") || "/";
+          let best = null, bestLen = -1;
+          const links = [...document.querySelectorAll("#sidenav a[data-nav]")];
+          links.forEach((a) => {
+            const p = new URL(a.href, location.origin).pathname.replace(/\/$/, "") || "/";
+            if ((here === p || here.startsWith(p + "/")) && p.length > bestLen) { best = p; bestLen = p.length; }
+          });
+          links.forEach((a) => {
+            const p = new URL(a.href, location.origin).pathname.replace(/\/$/, "") || "/";
+            if (p === best) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+          });
+          document.querySelectorAll("#sidenav [data-group]").forEach((g) => {
+            const on = !!g.querySelector("[aria-current=page]");
+            if (on) {
+              g.setAttribute("data-open", "true");
+              g.setAttribute("data-active", "");
+              g.querySelector(":scope > button")?.setAttribute("aria-expanded", "true");
+            } else g.removeAttribute("data-active");
+          });
+        };
+        const refresh = () => { syncToggles(); markCurrent(); };
+        document.addEventListener("DOMContentLoaded", refresh);
+        window.addEventListener("phx:page-loading-stop", refresh);
+        window.addEventListener("popstate", refresh);
+      })();
+    </script>
   </head>
   <body>
     {@inner_content}

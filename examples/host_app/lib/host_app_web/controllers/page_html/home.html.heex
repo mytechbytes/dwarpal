@@ -1,15 +1,15 @@
 <Layouts.app flash={@flash} current_scope={@current_scope}>
   <div class="mx-auto max-w-xl space-y-4 text-center">
     <h1 class="text-3xl font-bold">HostApp</h1>
-    <p class="text-base-content/70">
+    <p class="text-ink-muted">
       {gettext("A host app for developing Dwarpal: identity, workspaces and roles.")}
     </p>
 
     <div id="signed_out" class="space-x-2">
-      <.link navigate={~p"/users/log-in"} class="btn btn-primary">
+      <.link navigate={~p"/users/log-in"} class={button_class("primary")}>
         {gettext("Log in")}
       </.link>
-      <.link navigate={~p"/users/register"} class="btn btn-soft">
+      <.link navigate={~p"/users/register"} class={button_class(nil)}>
         {gettext("Register")}
       </.link>
     </div>

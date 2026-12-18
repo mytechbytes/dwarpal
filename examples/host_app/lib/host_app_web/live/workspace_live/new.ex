@@ -11,12 +11,12 @@ defmodule HostAppWeb.WorkspaceLive.New do
         <:subtitle>{gettext("A workspace holds your data and your team.")}</:subtitle>
       </.header>
 
-      <div :if={!@confirmed?} id="unconfirmed_notice" class="alert alert-warning">
+      <.alert :if={!@confirmed?} kind="warning" id="unconfirmed_notice">
         {gettext("Confirm your email address before creating a workspace.")}
         <.link navigate={~p"/users/confirm"} class="underline">
           {gettext("Resend the confirmation email")}
         </.link>
-      </div>
+      </.alert>
 
       <.form
         :if={@confirmed?}
@@ -33,12 +33,12 @@ defmodule HostAppWeb.WorkspaceLive.New do
           phx-mounted={JS.focus()}
         />
         <.input field={@form[:slug]} type="text" label={gettext("URL name")} required />
-        <p class="mb-4 text-sm text-base-content/70">
+        <p class="mb-4 text-sm text-ink-muted">
           {gettext("Your workspace will live at %{path}",
             path: Workspaces.path(@form[:slug].value || "your-name")
           )}
         </p>
-        <.button phx-disable-with={gettext("Creating...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Creating...")} variant="primary">
           {gettext("Create workspace")}
         </.button>
       </.form>

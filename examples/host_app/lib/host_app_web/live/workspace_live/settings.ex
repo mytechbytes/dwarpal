@@ -26,14 +26,14 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
           options={@locales}
         />
         <.input field={@form[:time_zone]} type="text" label={gettext("Time zone")} />
-        <.button phx-disable-with={gettext("Saving...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Saving...")} variant="primary">
           {gettext("Save settings")}
         </.button>
       </.form>
 
       <section :if={@workspace_settings != []} id="workspace_overrides" class="mt-10">
         <h2 class="font-semibold">{gettext("Overrides for this workspace")}</h2>
-        <p class="mt-1 text-sm text-base-content/70">
+        <p class="mt-1 text-sm text-ink-muted">
           {gettext("Each replaces the site default for this workspace only.")}
         </p>
 
@@ -50,18 +50,18 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
               label={setting.key}
               value={to_string(setting.value)}
             />
-            <.button class="btn btn-sm btn-primary">{gettext("Save")}</.button>
+            <.button variant="primary" size="sm">{gettext("Save")}</.button>
             <button
               :if={setting.overridden?}
               type="button"
               phx-click="reset_override"
               phx-value-key={setting.key}
-              class="btn btn-sm btn-soft"
+              class={button_class(nil, "sm")}
             >
               {gettext("Use default (%{default})", default: setting.default)}
             </button>
           </form>
-          <p class="mt-1 text-xs text-base-content/60">
+          <p class="mt-1 text-xs text-ink-faint">
             <%= if setting.overridden? do %>
               {gettext("Custom for this workspace.")}
             <% else %>
@@ -72,8 +72,8 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
       </section>
 
       <section :if={@can_export} id="export" class="mt-10">
-        <h2 class="font-semibold text-base-content">{gettext("Export workspace data")}</h2>
-        <p class="mt-1 text-sm text-base-content/70">
+        <h2 class="font-semibold text-ink">{gettext("Export workspace data")}</h2>
+        <p class="mt-1 text-sm text-ink-muted">
           {gettext(
             "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
           )}
@@ -82,16 +82,16 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
           id="export_workspace"
           href={Workspaces.path(@current_scope.workspace, "/settings/export")}
           download
-          class="btn btn-sm btn-soft mt-3"
+          class={[button_class(nil, "sm"), "mt-3"]}
         >
           {gettext("Download workspace data")}
         </.link>
       </section>
 
       <.can scope={@current_scope} permission="workspace:delete">
-        <section id="danger_zone" class="mt-10 rounded-box border border-error/40 p-4">
-          <h2 class="font-semibold text-base-content">{gettext("Delete workspace")}</h2>
-          <p class="mt-1 text-sm text-base-content/70">
+        <section id="danger_zone" class="mt-10 rounded-card border border-error/40 p-4">
+          <h2 class="font-semibold text-ink">{gettext("Delete workspace")}</h2>
+          <p class="mt-1 text-sm text-ink-muted">
             {gettext(
               "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
             )}
@@ -100,7 +100,7 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
             id="delete_workspace"
             phx-click="delete"
             data-confirm={gettext("Delete %{name}?", name: @current_scope.workspace.name)}
-            class="btn btn-sm btn-error mt-3"
+            class={[button_class("danger", "sm"), "mt-3"]}
           >
             {gettext("Delete workspace")}
           </button>

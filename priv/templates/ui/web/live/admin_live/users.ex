@@ -16,7 +16,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
             <.link
               :if={@show_workspaces}
               navigate="/admin/workspaces"
-              class="btn btn-soft"
+              class={button_class(nil)}
               id="admin_workspaces_link"
             >
               {gettext("Workspaces")}
@@ -33,28 +33,28 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
           />
         </.form>
 
-        <div :if={@users == []} class="text-sm text-base-content/60" id="no_users">
+        <div :if={@users == []} class="text-sm text-ink-faint" id="no_users">
           {gettext("No users match.")}
         </div>
 
-        <ul :if={@users != []} class="divide-y divide-base-200" id="user_list">
+        <ul :if={@users != []} class="divide-y divide-line" id="user_list">
           <li :for={user <- @users} id={"user_#{user.id}"} class="py-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="font-medium">{user.email}</p>
-                <p :if={user.name} class="text-xs text-base-content/60">{user.name}</p>
+                <p :if={user.name} class="text-xs text-ink-faint">{user.name}</p>
               </div>
               <div class="flex gap-1">
-                <span
+                <.badge
                   :if={Accounts.suspended?(user)}
-                  class="badge badge-error"
+                  variant="error"
                   id={"suspended_#{user.id}"}
                 >
                   {gettext("Suspended")}
-                </span>
-                <span :if={Accounts.locked?(user)} class="badge badge-warning">
+                </.badge>
+                <.badge :if={Accounts.locked?(user)} variant="warning">
                   {gettext("Locked")}
-                </span>
+                </.badge>
               </div>
             </div>
 
@@ -63,7 +63,8 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
                 :if={not Accounts.suspended?(user)}
                 phx-click="suspend"
                 phx-value-id={user.id}
-                class="btn btn-xs btn-soft btn-error"
+                variant="danger-soft"
+                size="sm"
                 id={"suspend_#{user.id}"}
                 data-confirm={
                   gettext("Suspend this account? They will be signed out and cannot sign in.")
@@ -75,7 +76,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
                 :if={Accounts.suspended?(user)}
                 phx-click="unsuspend"
                 phx-value-id={user.id}
-                class="btn btn-xs btn-soft"
+                size="sm"
                 id={"unsuspend_#{user.id}"}
               >
                 {gettext("Lift suspension")}
@@ -83,7 +84,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
               <.button
                 phx-click="reset"
                 phx-value-id={user.id}
-                class="btn btn-xs btn-soft"
+                size="sm"
                 id={"reset_#{user.id}"}
                 data-confirm={gettext("Sign this user out everywhere and clear any lockout?")}
               >
@@ -96,7 +97,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
                 method="post"
                 class="inline"
               >
-                <.button class="btn btn-xs btn-soft" id={"impersonate_#{user.id}"}>
+                <.button size="sm" id={"impersonate_#{user.id}"}>
                   {gettext("Impersonate")}
                 </.button>
               </.form>

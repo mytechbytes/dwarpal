@@ -12,7 +12,7 @@ defmodule HostAppWeb.UserLive.Confirmation do
         </div>
 
         <%!-- Confirming needs a click, so mail scanners cannot use up the link. --%>
-        <.button id="confirm_button" phx-click="confirm" class="btn btn-primary w-full">
+        <.button id="confirm_button" phx-click="confirm" variant="primary" class="w-full">
           {gettext("Confirm my account")}
         </.button>
       </div>

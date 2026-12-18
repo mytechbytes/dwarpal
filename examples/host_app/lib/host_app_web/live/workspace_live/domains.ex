@@ -16,7 +16,10 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
           {gettext("Let people with a verified email at your domain join automatically.")}
         </:subtitle>
         <:actions>
-          <.link navigate={Workspaces.path(@current_scope.workspace, "/members")} class="btn btn-soft">
+          <.link
+            navigate={Workspaces.path(@current_scope.workspace, "/members")}
+            class={button_class(nil)}
+          >
             {gettext("Members")}
           </.link>
         </:actions>
@@ -34,12 +37,12 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
           label={gettext("Domain")}
           placeholder="example.com"
         />
-        <.button phx-disable-with={gettext("Claiming...")} class="btn btn-primary">
+        <.button phx-disable-with={gettext("Claiming...")} variant="primary">
           {gettext("Claim domain")}
         </.button>
       </form>
 
-      <p :if={@domains == []} id="no_domains" class="text-base-content/70">
+      <p :if={@domains == []} id="no_domains" class="text-ink-muted">
         {gettext("No domains claimed yet.")}
       </p>
 
@@ -47,15 +50,15 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
         <li
           :for={domain <- @domains}
           id={"domain_#{domain.id}"}
-          class="rounded-box border border-base-300 p-4"
+          class="rounded-card border border-line p-4"
         >
           <div class="flex items-center justify-between">
             <span class="font-semibold">{domain.domain}</span>
-            <span :if={Domain.verified?(domain)} class="badge badge-success">{gettext("Verified")}</span>
-            <span :if={not Domain.verified?(domain)} class="badge">{gettext("Pending")}</span>
+            <.badge :if={Domain.verified?(domain)} variant="success">{gettext("Verified")}</.badge>
+            <.badge :if={not Domain.verified?(domain)} variant="neutral">{gettext("Pending")}</.badge>
           </div>
 
-          <div :if={not Domain.verified?(domain)} class="mt-2 text-sm text-base-content/70">
+          <div :if={not Domain.verified?(domain)} class="mt-2 text-sm text-ink-muted">
             <p>{gettext("Add this DNS TXT record, then verify:")}</p>
             <code class="mt-1 block" phx-no-curly-interpolation>
               dwarpal-verify={domain.verification_token}
@@ -63,7 +66,7 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
             <button
               phx-click="verify"
               phx-value-id={domain.id}
-              class="btn btn-sm btn-primary mt-2"
+              class={[button_class("primary", "sm"), "mt-2"]}
             >
               {gettext("Verify")}
             </button>
@@ -81,7 +84,7 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
                 type="checkbox"
                 name="auto_join"
                 checked={domain.auto_join}
-                class="checkbox checkbox-sm"
+                class="size-[18px] rounded-[4px] accent-primary"
               />
               {gettext("Auto-join")}
             </label>
@@ -90,7 +93,7 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
                 type="checkbox"
                 name="include_subdomains"
                 checked={domain.include_subdomains}
-                class="checkbox checkbox-sm"
+                class="size-[18px] rounded-[4px] accent-primary"
               />
               {gettext("Include subdomains")}
             </label>
@@ -101,14 +104,14 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
               value={domain.join_role}
               options={@roles}
             />
-            <.button class="btn btn-sm btn-primary">{gettext("Save")}</.button>
+            <.button variant="primary" size="sm">{gettext("Save")}</.button>
           </form>
 
           <button
             phx-click="remove"
             phx-value-id={domain.id}
             data-confirm={gettext("Remove %{domain}?", domain: domain.domain)}
-            class="btn btn-sm btn-soft btn-error mt-3"
+            class={[button_class("danger-soft", "sm"), "mt-3"]}
           >
             {gettext("Remove")}
           </button>
