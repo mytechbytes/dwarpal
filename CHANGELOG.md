@@ -6,6 +6,13 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 1.0.0 (2026-12-19)
+
+The first stable release. From here the public API (the `Dwarpal` modules, the
+`config :dwarpal` keys, the generated migrations and the `mix dwarpal.*` tasks)
+changes only in a way semantic versioning allows. If you are coming from 0.2 or
+earlier, read **Upgrade notes** below before you update.
+
 ### Changed
 
 - **Inter is bundled.** `mix dwarpal.gen.ui` copies `InterVariable.woff2` (Inter
