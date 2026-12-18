@@ -442,6 +442,7 @@ defmodule @@WEB_MODULE@@.CoreComponents do
 
   slot :col, required: true do
     attr(:label, :string)
+    attr(:class, :string, doc: "extra classes for the header and the cells, e.g. `max-sm:hidden`")
   end
 
   slot(:action, doc: "the slot for showing user actions in the last table column")
@@ -457,7 +458,9 @@ defmodule @@WEB_MODULE@@.CoreComponents do
       <table class="w-full border-collapse text-sm">
         <thead>
           <tr class="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
-            <th :for={col <- @col} class="px-4 py-2.5 font-semibold">{col[:label]}</th>
+            <th :for={col <- @col} class={["px-4 py-2.5 font-semibold", col[:class]]}>
+              {col[:label]}
+            </th>
             <th :if={@action != []} class="px-4 py-2.5">
               <span class="sr-only">{gettext("Actions")}</span>
             </th>
@@ -468,7 +471,7 @@ defmodule @@WEB_MODULE@@.CoreComponents do
             <td
               :for={col <- @col}
               phx-click={@row_click && @row_click.(row)}
-              class={["px-4 py-3 align-middle", @row_click && "hover:cursor-pointer"]}
+              class={["px-4 py-3 align-middle", col[:class], @row_click && "hover:cursor-pointer"]}
             >
               {render_slot(col, @row_item.(row))}
             </td>

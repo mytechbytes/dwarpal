@@ -89,6 +89,23 @@
             } else g.removeAttribute("data-active");
           });
         };
+        // Escape hides a rail flyout or tooltip that hover or focus opened, without moving
+        // focus. It comes back when the pointer or focus leaves and returns.
+        const railItems = () => document.querySelectorAll('#sidenav [class~="group/item"]');
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || html.getAttribute("data-sidebar") !== "collapsed") return;
+          railItems().forEach((i) => {
+            if (i.matches(":hover, :focus-within")) i.setAttribute("data-dismissed", "");
+          });
+        });
+        document.addEventListener("mouseout", (e) => {
+          const i = e.target.closest?.('#sidenav [class~="group/item"]');
+          if (i && !i.contains(e.relatedTarget)) i.removeAttribute("data-dismissed");
+        });
+        document.addEventListener("focusout", (e) => {
+          const i = e.target.closest?.('#sidenav [class~="group/item"]');
+          if (i && !i.contains(e.relatedTarget)) i.removeAttribute("data-dismissed");
+        });
         const refresh = () => { syncToggles(); markCurrent(); };
         document.addEventListener("DOMContentLoaded", refresh);
         window.addEventListener("phx:page-loading-stop", refresh);

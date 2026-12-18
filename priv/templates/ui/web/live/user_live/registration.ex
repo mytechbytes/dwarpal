@@ -22,7 +22,7 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
         </:subtitle>
       </.header>
 
-      <@@WEB_MODULE@@.AuthComponents.provider_buttons providers={@providers} />
+      <@@WEB_MODULE@@.AuthComponents.provider_buttons providers={@providers} first />
 
       <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
         <.input

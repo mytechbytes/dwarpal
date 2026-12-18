@@ -8,6 +8,14 @@ is under **Upgrade notes**.
 
 ### Changed
 
+- **Phone tables and menus.** Row actions in the roles, domains, custom domains
+  and token tables, and the members row menu, open as a bottom sheet on a phone
+  (a popover, so a table's scroll box can no longer clip it). The roles table
+  moves the type under the name on a phone. The Google and Microsoft sign-in
+  buttons carry their marks, and on sign-up they sit above the form. In the
+  collapsed sidebar, Escape hides a flyout or tooltip that hover or focus
+  opened.
+
 - **A common UI, without daisyUI.** The generated screens now use plain Tailwind
   v4 and shared components: a sidebar layout that collapses to an icon rail
   (remembered in the browser), a split-hero sign-in and sign-up page, stat cards

@@ -22,7 +22,7 @@ defmodule HostAppWeb.UserLive.Registration do
         </:subtitle>
       </.header>
 
-      <HostAppWeb.AuthComponents.provider_buttons providers={@providers} />
+      <HostAppWeb.AuthComponents.provider_buttons providers={@providers} first />
 
       <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
         <.input

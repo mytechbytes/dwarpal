@@ -65,8 +65,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
           <:col :let={role} label={gettext("Role")}>
             <span class="font-semibold">{role.name}</span>
             <.badge :if={role.name in @mine} variant="primary" class="ml-1">{gettext("You")}</.badge>
+            <%!-- The Type column is hidden on a phone, so the type sits under the name there. --%>
+            <p class="mt-1 sm:hidden">
+              <.badge variant={if role.custom, do: "info", else: "neutral"}>
+                {if role.custom, do: gettext("Custom"), else: gettext("Built-in")}
+              </.badge>
+            </p>
           </:col>
-          <:col :let={role} label={gettext("Type")}>
+          <:col :let={role} label={gettext("Type")} class="max-sm:hidden">
             <.badge variant={if role.custom, do: "info", else: "neutral"}>
               {if role.custom, do: gettext("Custom"), else: gettext("Built-in")}
             </.badge>

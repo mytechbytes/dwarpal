@@ -276,7 +276,8 @@ defmodule @@WEB_MODULE@@.UIComponents do
 
   def dropdown(assigns) do
     ~H"""
-    <div class="relative inline-block">
+    <div class="inline-block">
+      <%!-- A popover sits in the browser's top layer, so a table's scroll box cannot clip it. --%>
       <button
         type="button"
         id={"#{@id}-button"}
@@ -285,9 +286,8 @@ defmodule @@WEB_MODULE@@.UIComponents do
           "text-ink-muted hover:bg-surface-muted hover:text-ink"
         ]}
         aria-haspopup="menu"
-        aria-controls={"#{@id}-menu"}
         aria-label={@label}
-        phx-click={toggle_menu(@id)}
+        popovertarget={"#{@id}-menu"}
       >
         <%= if @trigger == [] do %>
           <span aria-hidden="true">⋯</span>
@@ -295,16 +295,14 @@ defmodule @@WEB_MODULE@@.UIComponents do
           {render_slot(@trigger)}
         <% end %>
       </button>
-      <ul
+      <div
         id={"#{@id}-menu"}
+        popover
         role="menu"
         aria-labelledby={"#{@id}-button"}
-        class="absolute right-0 z-10 hidden w-48 list-none rounded-card border border-line bg-surface p-1 shadow-pop"
-        phx-click-away={close_menu(@id)}
-        phx-window-keydown={close_menu(@id)}
-        phx-key="escape"
+        class="fixed inset-x-4 top-auto bottom-4 m-0 w-auto rounded-card border border-line bg-surface p-1 text-ink shadow-pop sm:inset-x-auto sm:right-4 sm:w-64"
       >
-        <li :for={item <- @item} role="none">
+        <%= for item <- @item do %>
           <.link
             :if={item[:navigate]}
             role="menuitem"
@@ -322,6 +320,8 @@ defmodule @@WEB_MODULE@@.UIComponents do
               "w-full cursor-pointer text-left",
               item[:danger] && "!text-danger"
             ]}
+            popovertarget={"#{@id}-menu"}
+            popovertargetaction="hide"
             phx-click={item[:"phx-click"]}
             phx-value-id={item[:"phx-value-id"]}
             phx-value-user-id={item[:"phx-value-user-id"]}
@@ -329,8 +329,8 @@ defmodule @@WEB_MODULE@@.UIComponents do
           >
             {render_slot(item)}
           </button>
-        </li>
-      </ul>
+        <% end %>
+      </div>
     </div>
     """
   end
@@ -391,52 +391,18 @@ defmodule @@WEB_MODULE@@.UIComponents do
         <% end %>
       </div>
       <div class="flex justify-end sm:hidden">
-        <%!-- A popover sits in the browser's top layer, so the table's scroll box cannot clip it. --%>
-        <button
-          type="button"
-          id={"#{@id}_menu-button"}
-          popovertarget={"#{@id}_menu"}
-          aria-haspopup="menu"
-          aria-label={@label}
-          class="inline-flex h-8 cursor-pointer items-center justify-center rounded-field px-3 text-[13px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink"
-        >
-          <span aria-hidden="true">⋯</span>
-        </button>
-        <div
-          id={"#{@id}_menu"}
-          popover
-          role="menu"
-          aria-labelledby={"#{@id}_menu-button"}
-          class="fixed inset-x-4 top-auto bottom-4 m-0 w-auto rounded-card border border-line bg-surface p-1 text-ink shadow-pop"
-        >
-          <%= for action <- @action do %>
-            <.link
-              :if={action[:navigate]}
-              role="menuitem"
-              navigate={action.navigate}
-              class={menu_item_class()}
-            >
-              {render_slot(action)}
-            </.link>
-            <button
-              :if={!action[:navigate]}
-              type="button"
-              role="menuitem"
-              class={[
-                menu_item_class(),
-                "w-full cursor-pointer text-left",
-                action[:danger] && "!text-danger"
-              ]}
-              popovertarget={"#{@id}_menu"}
-              popovertargetaction="hide"
-              phx-click={action[:"phx-click"]}
-              phx-value-id={action[:"phx-value-id"]}
-              data-confirm={action[:"data-confirm"]}
-            >
-              {render_slot(action)}
-            </button>
-          <% end %>
-        </div>
+        <.dropdown id={"#{@id}_menu"} label={@label}>
+          <:item
+            :for={action <- @action}
+            navigate={action[:navigate]}
+            phx-click={action[:"phx-click"]}
+            phx-value-id={action[:"phx-value-id"]}
+            data-confirm={action[:"data-confirm"]}
+            danger={action[:danger]}
+          >
+            {render_slot(action)}
+          </:item>
+        </.dropdown>
       </div>
     </div>
     """
@@ -444,16 +410,6 @@ defmodule @@WEB_MODULE@@.UIComponents do
 
   defp menu_item_class,
     do: "block rounded-field px-3 py-3 text-sm text-ink hover:bg-surface-muted"
-
-  defp toggle_menu(id) do
-    JS.toggle(to: "##{id}-menu")
-    |> JS.toggle_attribute({"aria-expanded", "true", "false"}, to: "##{id}-button")
-  end
-
-  defp close_menu(id) do
-    JS.hide(to: "##{id}-menu")
-    |> JS.set_attribute({"aria-expanded", "false"}, to: "##{id}-button")
-  end
 
   ## Feedback and layout pieces
 
@@ -1284,7 +1240,7 @@ defmodule @@WEB_MODULE@@.UIComponents do
       <div
         role="group"
         aria-label={@item.label}
-        class="absolute left-full top-0 z-50 ml-2 hidden w-56 rounded-card border border-line bg-surface p-2 text-ink shadow-pop lg:sidebar-collapsed:group-hover/item:block lg:sidebar-collapsed:group-focus-within/item:block"
+        class="absolute left-full top-0 z-50 ml-2 hidden w-56 rounded-card border border-line bg-surface p-2 text-ink shadow-pop lg:sidebar-collapsed:group-hover/item:block lg:sidebar-collapsed:group-focus-within/item:block lg:sidebar-collapsed:group-data-dismissed/item:hidden!"
       >
         <p class="border-b border-line px-3 pb-2 pt-1 text-[13px] font-bold">{@item.label}</p>
         <ul class="mt-1.5 flex flex-col gap-0.5">
@@ -1316,7 +1272,7 @@ defmodule @@WEB_MODULE@@.UIComponents do
       </.nav_link>
       <span
         role="tooltip"
-        class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-field bg-ink px-2.5 py-1.5 text-xs font-semibold text-surface shadow-pop lg:sidebar-collapsed:group-hover/item:block lg:sidebar-collapsed:group-focus-within/item:block"
+        class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-field bg-ink px-2.5 py-1.5 text-xs font-semibold text-surface shadow-pop lg:sidebar-collapsed:group-hover/item:block lg:sidebar-collapsed:group-focus-within/item:block lg:sidebar-collapsed:group-data-dismissed/item:hidden!"
       >
         {@item.label}
       </span>
