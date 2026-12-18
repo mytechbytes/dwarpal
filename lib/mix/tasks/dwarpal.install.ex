@@ -100,6 +100,7 @@ if Code.ensure_loaded?(Igniter) do
       |> patch_router(web_module, tenancy)
       |> maybe_generate_ui(app_module, web_module, tenancy)
       |> maybe_import_components(web_module)
+      |> maybe_patch_css()
       |> notices(app, app_module, tenancy)
     end
 
@@ -444,6 +445,37 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
+    # The screens take their colours, radius and font from `theme.css`. Phoenix's
+    # own daisyUI theme would override them, so the plugin goes and the tokens
+    # come in. Skipped when the file is not there or already imports the theme.
+    @css_path "assets/css/app.css"
+
+    defp maybe_patch_css(igniter) do
+      if igniter.args.options[:ui] and Igniter.exists?(igniter, @css_path) do
+        Igniter.update_file(igniter, @css_path, fn source ->
+          Rewrite.Source.update(source, :content, &patch_css/1)
+        end)
+      else
+        igniter
+      end
+    end
+
+    @doc false
+    def patch_css(content) do
+      if String.contains?(content, "./theme.css") do
+        content
+      else
+        content
+        |> String.replace(~r{/\*[^*]*daisyUI[^*]*\*/\n}, "")
+        |> String.replace(~r{@plugin "daisyui/[^"]+" \{.*?\n\}\n}s, "")
+        |> String.replace(
+          ~r{(@import "tailwindcss"[^;]*;\n)},
+          "\\1@import \"./theme.css\";\n",
+          global: false
+        )
+      end
+    end
+
     defp read_content(igniter, path),
       do: igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)
 
@@ -480,6 +512,8 @@ if Code.ensure_loaded?(Igniter) do
         2. #{config_step(tenancy)}
         3. Use `<Layouts.app flash={@flash} current_scope={@current_scope}>` in
            your layout, as Phoenix 1.8 generates it.
+           (`assets/css/app.css` now imports `theme.css` and no longer loads
+           daisyUI; check it, and drop `:daisyui` from your deps if you like.)
         4. mix gettext.extract --merge   (after you change any text)
       """)
     end

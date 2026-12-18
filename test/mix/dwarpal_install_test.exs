@@ -304,4 +304,34 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     igniter = test_project() |> install(["--no-ui"])
     assert_has_warning(igniter, &(&1 =~ "No Phoenix router found"))
   end
+
+  describe "assets/css/app.css" do
+    @phoenix_css File.read!("test/fixtures/phoenix_1_8_app.css")
+
+    test "drops the daisyUI plugin and imports the theme after Tailwind" do
+      css = Mix.Tasks.Dwarpal.Install.patch_css(@phoenix_css)
+
+      refute css =~ "daisyui"
+      assert css =~ ~s|@import "tailwindcss" source(none);\n@import "./theme.css";\n|
+
+      # What Phoenix needs besides daisyUI stays.
+      assert css =~ ~s(@plugin "../vendor/heroicons";)
+      assert css =~ "@custom-variant phx-click-loading"
+      assert css =~ "@custom-variant dark"
+    end
+
+    test "the installer patches the project's file, and not with --no-ui", %{project: project} do
+      css = fn igniter ->
+        igniter.rewrite |> Rewrite.source!("assets/css/app.css") |> Rewrite.Source.get(:content)
+      end
+
+      assert css.(install(project)) =~ ~s|@import "./theme.css";|
+      refute css.(install(project, ["--no-ui"])) =~ "theme.css"
+    end
+
+    test "changes nothing once the theme is imported" do
+      once = Mix.Tasks.Dwarpal.Install.patch_css(@phoenix_css)
+      assert Mix.Tasks.Dwarpal.Install.patch_css(once) == once
+    end
+  end
 end

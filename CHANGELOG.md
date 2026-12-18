@@ -6,6 +6,21 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 1.0.1 (2026-12-19)
+
+### Fixed
+
+- **New apps had the wrong colours.** `mix dwarpal.install` now patches
+  `assets/css/app.css`: it removes Phoenix's daisyUI `@plugin` blocks and adds
+  `@import "./theme.css";` after the Tailwind import. Before, the screens showed
+  daisyUI's orange theme and a blank brand panel until you made that edit by
+  hand. The step is also in the install guides for the no-Igniter route.
+- **The install guides** say that `mix igniter.install` needs the `igniter_new`
+  archive (`mix archive.install hex igniter_new`), and give a route that needs
+  no archive.
+- **The accessibility check in CI** failed because its seed had no members to
+  act on. The seed adds 25.
+
 ## 1.0.0 (2026-12-19)
 
 The first stable release. From here the public API (the `Dwarpal` modules, the

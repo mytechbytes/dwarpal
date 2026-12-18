@@ -16,9 +16,14 @@ are in and what they may do. Your app keeps its own business data and rules.
 With [Igniter](https://hexdocs.pm/igniter):
 
 ```bash
+mix archive.install hex igniter_new   # once per machine
 mix igniter.install dwarpal
 mix ecto.migrate
 ```
+
+Without the archive, add `{:dwarpal, "~> 1.0"}` and
+`{:igniter, "~> 0.6", only: [:dev], runtime: false}` to your deps, run
+`mix deps.get`, then `mix dwarpal.install` and `mix ecto.migrate`.
 
 The installer shows a diff of everything it changes and asks before writing.
 It:
@@ -30,7 +35,10 @@ It:
   `plug Dwarpal.Locale` in the `:browser` pipeline, and `dwarpal_routes()`
   before your first scope;
 - runs `mix dwarpal.gen.ui` to copy the screens (see
-  [Screens and translations](screens-and-translations.md)).
+  [Screens and translations](screens-and-translations.md));
+- patches `assets/css/app.css`: it drops Phoenix's daisyUI `@plugin` blocks and
+  adds `@import "./theme.css";` after the Tailwind import, so the screens take
+  their colours from the theme.
 
 Running it again changes nothing that is already in place.
 
@@ -54,7 +62,8 @@ mix dwarpal.gen.migrations   # database tables, owned by your app afterwards
 mix dwarpal.gen.ui           # screens, components, translations, emails
 ```
 
-Then add the configuration below, and in your router:
+Then add the configuration below, and in your router (the CSS step is below
+the router code):
 
 ```elixir
 import Dwarpal.Auth
@@ -69,6 +78,11 @@ end
 
 dwarpal_routes()
 ```
+
+Then wire up the styling, which the screens need (`mix dwarpal.install` does
+this for you): in `assets/css/app.css`, delete Phoenix's daisyUI `@plugin`
+blocks and add `@import "./theme.css";` right after the Tailwind import. Without
+it the screens pick up daisyUI's colours and the brand panel has no background.
 
 ## Configure
 

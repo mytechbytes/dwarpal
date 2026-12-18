@@ -13,15 +13,22 @@ without losing data. See [Choosing how your app uses workspaces](guides/tenancy.
 In a Phoenix 1.8 app that uses Ecto and Swoosh:
 
 ```bash
+mix archive.install hex igniter_new   # once per machine
 mix igniter.install dwarpal
 mix ecto.migrate
 ```
+
+Or, without the archive, add `{:dwarpal, "~> 1.0"}` and
+`{:igniter, "~> 0.6", only: [:dev], runtime: false}` to your deps, run
+`mix deps.get`, then `mix dwarpal.install` and `mix ecto.migrate`.
 
 For an app with no workspaces, add `--tenancy none` (or `personal`); run it
 again with `--tenancy workspaces` when you need them.
 
 The installer shows a diff before it writes anything. It sets `config :dwarpal`,
-copies the migrations, patches your router and copies the screens. Run it
+copies the migrations, patches your router, copies the screens and the font,
+and points `assets/css/app.css` at the new theme (dropping Phoenix's daisyUI
+plugin). Run it
 again at any time: what is already in place is left alone. Dwarpal replaces
 `mix phx.gen.auth`, so remove that code first.
 
@@ -34,6 +41,11 @@ mix dwarpal.gen.ui           # screens, components, translations, emails
 
 then add `import MyAppWeb.DwarpalRouter` and `dwarpal_routes()` to your router
 (see the comments in `lib/my_app_web/dwarpal_router.ex`).
+
+Then wire up the styling, which the screens need (`mix dwarpal.install` does
+this for you): in `assets/css/app.css`, delete Phoenix's daisyUI `@plugin`
+blocks and add `@import "./theme.css";` right after the Tailwind import. Without
+it the screens pick up daisyUI's colours and the brand panel has no background.
 
 ## Screens
 
