@@ -61,6 +61,37 @@ async function check(page, path, label, prepare) {
   }
 }
 
+// The collapsed rail, by keyboard only: focus opens a group's flyout, its links can be
+// reached, and Escape hides it and returns focus to the group's button (WCAG 1.4.13).
+async function keyboardFlyout(page, label) {
+  const name = `${label} keyboard: collapsed flyout`;
+  await page.goto(base + "/w/a11y/members", { waitUntil: "networkidle" });
+  await page.mouse.move(700, 600);
+  const flyoutShown = () =>
+    page.evaluate(() => {
+      const g = document.querySelector('#sidenav [data-group] [role="group"]');
+      return g.offsetParent !== null;
+    });
+  const focusedInFlyout = () =>
+    page.evaluate(() => !!document.activeElement.closest('#sidenav [role="group"]'));
+  const focusedOnGroupButton = () =>
+    page.evaluate(() => document.activeElement.matches("#sidenav [data-group] > button"));
+
+  await page.locator("#sidenav [data-group] > button").first().focus();
+  const problems = [];
+  if (!(await flyoutShown())) problems.push("focus does not open the flyout");
+  await page.keyboard.press("Tab");
+  if (!(await focusedInFlyout())) problems.push("Tab does not reach a flyout link");
+  await page.keyboard.press("Escape");
+  if (await flyoutShown()) problems.push("Escape does not hide the flyout");
+  if (!(await focusedOnGroupButton())) problems.push("Escape did not return focus to the group button");
+
+  if (problems.length === 0) return console.log(`ok    ${name}`);
+  failures += problems.length;
+  console.log(`FAIL  ${name}`);
+  for (const p of problems) console.log(`        ${p}`);
+}
+
 for (const locale of languages) {
   for (const theme of themes) {
     const context = await browser.newContext({ locale, colorScheme: theme });
@@ -111,6 +142,7 @@ for (const locale of languages) {
       await p.locator("#sidenav [data-group] > button").first().hover();
       await p.waitForTimeout(250);
     });
+    await keyboardFlyout(page, label);
     await page.setViewportSize({ width: 390, height: 800 });
     await check(page, "/w/a11y/members", `${label} phone`, async () => {});
     await check(page, "/w/a11y/members", `${label} phone row menu`, async (p) => {
