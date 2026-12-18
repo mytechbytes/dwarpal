@@ -1237,7 +1237,7 @@ msgstr "(बिना नाम)"
 #: lib/host_app_web/live/workspace_live/invitations.ex:429
 #, elixir-autogen, elixir-format
 msgid "A duplicate of an earlier row."
-msgstr "पहले की किसी पंक्ति की प्रतिलिपि।"
+msgstr "पहले की किसी पंक्ति जैसी ही।"
 
 #: lib/host_app_web/live/workspace_live/settings.ex:164
 #, elixir-autogen, elixir-format
@@ -1291,7 +1291,7 @@ msgstr "%{email} के लिए कार्रवाइयाँ"
 #: lib/host_app_web/live/workspace_live/audit.ex:174
 #, elixir-autogen, elixir-format
 msgid "Actor"
-msgstr "कर्ता"
+msgstr "किसके द्वारा"
 
 #: lib/host_app_web/live/user_live/passkeys.ex:33
 #, elixir-autogen, elixir-format
@@ -1341,7 +1341,7 @@ msgstr "किसी अन्य वर्कस्पेस ने यह ह�
 #: lib/host_app_web/live/workspace_live/audit.ex:90
 #, elixir-autogen, elixir-format
 msgid "Any actor"
-msgstr "कोई भी कर्ता"
+msgstr "कोई भी"
 
 #: lib/host_app_web/live/admin_live/users.ex:171
 #: lib/host_app_web/live/admin_live/workspaces.ex:145
@@ -1377,12 +1377,12 @@ msgstr "हटाना रद्द करें"
 #: lib/host_app_web/live/workspace_live/domains.ex:41
 #, elixir-autogen, elixir-format
 msgid "Claim domain"
-msgstr "डोमेन का दावा करें"
+msgstr "डोमेन पर दावा करें"
 
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:41
 #, elixir-autogen, elixir-format
 msgid "Claim host"
-msgstr "होस्ट का दावा करें"
+msgstr "होस्ट पर दावा करें"
 
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:40
 #: lib/host_app_web/live/workspace_live/domains.ex:40
@@ -1537,7 +1537,7 @@ msgstr "वर्कस्पेस हटाएँ"
 #: lib/host_app_web/live/user_live/settings.ex:219
 #, elixir-autogen, elixir-format
 msgid "Delete your account? Sign back in during the grace window to cancel."
-msgstr "अपना खाता हटाएँ? रद्द करने के लिए छूट-अवधि में दोबारा साइन इन करें।"
+msgstr "अपना खाता हटाएँ? रद्द करने के लिए निर्धारित अवधि के भीतर दोबारा साइन इन करें।"
 
 #: lib/host_app_web/live/admin_live/workspaces.ex:87
 #: lib/host_app_web/live/admin_live/workspaces.ex:162
@@ -1558,7 +1558,7 @@ msgstr "डोमेन"
 #: lib/host_app_web/live/workspace_live/domains.ex:139
 #, elixir-autogen, elixir-format
 msgid "Domain claimed."
-msgstr "डोमेन का दावा किया गया।"
+msgstr "डोमेन पर दावा किया गया।"
 
 #: lib/host_app_web/live/workspace_live/domains.ex:188
 #, elixir-autogen, elixir-format
@@ -1645,7 +1645,7 @@ msgstr "साइडबार फैलाएँ"
 #: lib/host_app_web/live/user_live/api_tokens.ex:50
 #, elixir-autogen, elixir-format
 msgid "Expires in days (optional)"
-msgstr "कितने दिनों में समाप्त (वैकल्पिक)"
+msgstr "समाप्ति (दिनों में, वैकल्पिक)"
 
 #: lib/host_app_web/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
@@ -1686,7 +1686,7 @@ msgstr "नए रिकवरी कोड बनाएँ"
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:99
 #, elixir-autogen, elixir-format
 msgid "Host claimed."
-msgstr "होस्ट का दावा किया गया।"
+msgstr "होस्ट पर दावा किया गया।"
 
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:113
 #, elixir-autogen, elixir-format
@@ -1711,7 +1711,7 @@ msgstr "मैंने इन्हें सहेज लिया है"
 #: lib/host_app_web/live/admin_live/users.ex:138
 #, elixir-autogen, elixir-format
 msgid "Impersonate"
-msgstr "उनके रूप में देखें"
+msgstr "इस उपयोगकर्ता के रूप में देखें"
 
 #: lib/host_app_web/live/workspace_live/domains.ex:98
 #, elixir-autogen, elixir-format
@@ -1742,7 +1742,7 @@ msgstr "इस साइट के लिए डोमेन से जुड़
 #: lib/host_app_web/live/user_live/sessions.ex:43
 #, elixir-autogen, elixir-format
 msgid "Last active %{time}"
-msgstr "अंतिम सक्रियता %{time}"
+msgstr "आखिरी बार सक्रिय: %{time}"
 
 #: lib/host_app_web/live/workspace_live/sso.ex:49
 #, elixir-autogen, elixir-format
@@ -1820,32 +1820,32 @@ msgstr "अगला पृष्ठ"
 #: lib/host_app_web/components/ui_components.ex:628
 #, elixir-autogen, elixir-format
 msgid "Next ›"
-msgstr "आगे ›"
+msgstr "अगला ›"
 
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:46
 #, elixir-autogen, elixir-format
 msgid "No custom domains claimed yet."
-msgstr "अभी तक कोई कस्टम डोमेन दावा नहीं किया गया।"
+msgstr "अभी तक किसी कस्टम डोमेन पर दावा नहीं किया गया।"
 
 #: lib/host_app_web/live/workspace_live/domains.ex:46
 #, elixir-autogen, elixir-format
 msgid "No domains claimed yet."
-msgstr "अभी तक कोई डोमेन दावा नहीं किया गया।"
+msgstr "अभी तक किसी डोमेन पर दावा नहीं किया गया।"
 
 #: lib/host_app_web/live/workspace_live/audit.ex:50
 #, elixir-autogen, elixir-format
 msgid "No events match"
-msgstr "कोई घटना मेल नहीं खाती"
+msgstr "कोई घटना नहीं मिली"
 
 #: lib/host_app_web/components/ui_components.ex:857
 #, elixir-autogen, elixir-format
 msgid "No match"
-msgstr "कोई मेल नहीं"
+msgstr "कोई परिणाम नहीं"
 
 #: lib/host_app_web/live/workspace_live/members.ex:98
 #, elixir-autogen, elixir-format
 msgid "No members match"
-msgstr "कोई सदस्य मेल नहीं खाता"
+msgstr "कोई सदस्य नहीं मिला"
 
 #: lib/host_app_web/live/workspace_live/invitations.ex:103
 #, elixir-autogen, elixir-format
@@ -1865,12 +1865,12 @@ msgstr "उस ईमेल पते के लिए सिंगल साइ
 #: lib/host_app_web/live/admin_live/users.ex:70
 #, elixir-autogen, elixir-format
 msgid "No users match."
-msgstr "कोई उपयोगकर्ता मेल नहीं खाता।"
+msgstr "कोई उपयोगकर्ता नहीं मिला।"
 
 #: lib/host_app_web/live/admin_live/workspaces.ex:64
 #, elixir-autogen, elixir-format
 msgid "No workspaces match."
-msgstr "कोई वर्कस्पेस मेल नहीं खाता।"
+msgstr "कोई वर्कस्पेस नहीं मिला।"
 
 #: lib/host_app_web/live/user_live/registration.ex:11
 #, elixir-autogen, elixir-format
@@ -1886,7 +1886,7 @@ msgstr "हर पंक्ति में एक: पहले ईमेल, �
 #: lib/host_app_web/live/user_live/confirmation_instructions.ex:10
 #, elixir-autogen, elixir-format
 msgid "One quick step to confirm your email."
-msgstr "अपना ईमेल पुष्टि करने का एक छोटा-सा कदम।"
+msgstr "अपने ईमेल की पुष्टि करने का एक छोटा-सा कदम।"
 
 #: lib/host_app_web/live/user_live/login.ex:10
 #: lib/host_app_web/live/user_live/magic_link.ex:10
@@ -1927,7 +1927,7 @@ msgstr "पृष्ठ %{n}"
 #: lib/host_app_web/components/ui_components.ex:610
 #, elixir-autogen, elixir-format
 msgid "Pagination"
-msgstr "पृष्ठ-क्रम"
+msgstr "पृष्ठ नेविगेशन"
 
 #: lib/host_app_web/live/user_live/passkeys.ex:129
 #, elixir-autogen, elixir-format
@@ -1994,7 +1994,7 @@ msgstr "ऑथेंटिकेटर ऐप के कोड से अपन�
 #: lib/host_app_web/live/workspace_live/domains.ex:185
 #, elixir-autogen, elixir-format
 msgid "Public email providers cannot be claimed."
-msgstr "सार्वजनिक ईमेल प्रोवाइडर का दावा नहीं किया जा सकता।"
+msgstr "सार्वजनिक ईमेल प्रोवाइडर पर दावा नहीं किया जा सकता।"
 
 #: lib/host_app_web/live/workspace_live/index.ex:48
 #, elixir-autogen, elixir-format
@@ -2448,7 +2448,7 @@ msgstr "DNS TXT रिकॉर्ड अभी नहीं मिला। फ
 #: lib/host_app_web/live/workspace_live/settings.ex:95
 #, elixir-autogen, elixir-format
 msgid "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
-msgstr "वर्कस्पेस तुरंत छिप जाता है और रखाव-अवधि के बाद स्थायी रूप से हट जाता है। तब तक आप उसे अपनी वर्कस्पेस सूची से बहाल कर सकते हैं।"
+msgstr "वर्कस्पेस तुरंत छिप जाता है और निर्धारित अवधि के बाद स्थायी रूप से हट जाता है। तब तक आप उसे अपनी वर्कस्पेस सूची से बहाल कर सकते हैं।"
 
 #: lib/host_app_web/live/workspace_live/apps.ex:77
 #, elixir-autogen, elixir-format
@@ -2668,12 +2668,12 @@ msgstr "आपका डिवाइस पासकी नहीं बना �
 #: lib/host_app_web/live/user_live/passkeys.ex:52
 #, elixir-autogen, elixir-format
 msgid "last used %{date}"
-msgstr "अंतिम उपयोग %{date}"
+msgstr "आखिरी बार इस्तेमाल: %{date}"
 
 #: lib/host_app_web/components/ui_components.ex:614
 #, elixir-autogen, elixir-format
 msgid "‹ Previous"
-msgstr "‹ पीछे"
+msgstr "‹ पिछला"
 
 #: lib/host_app_web/live/user_live/registration.ex:61
 #, elixir-autogen, elixir-format
