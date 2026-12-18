@@ -120,7 +120,10 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         </:col>
         <:action :let={member}>
           <.can scope={@current_scope} permission="members:manage">
-            <div :if={member.user_id != @current_scope.user.id} class="flex justify-end gap-2">
+            <div
+              :if={member.user_id != @current_scope.user.id}
+              class="flex justify-end gap-2"
+            >
               <button
                 :if={@is_owner and "owner" not in member.roles}
                 phx-click="make_owner"

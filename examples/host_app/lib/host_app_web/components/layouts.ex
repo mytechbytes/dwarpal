@@ -62,7 +62,7 @@ defmodule HostAppWeb.Layouts do
         </.sidebar>
 
         <div class="flex min-w-0 flex-1 flex-col">
-          <header class="flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-8">
+          <header class="flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-8">
             <button
               type="button"
               class="inline-flex size-9 cursor-pointer items-center justify-center rounded-field text-ink-muted hover:bg-surface-muted lg:hidden"
@@ -74,7 +74,7 @@ defmodule HostAppWeb.Layouts do
             <span
               :if={@current_scope.workspace}
               id="current_workspace"
-              class="text-sm font-semibold text-ink"
+              class="min-w-0 truncate text-sm font-semibold text-ink"
             >
               {@current_scope.workspace.name}
             </span>
@@ -90,20 +90,20 @@ defmodule HostAppWeb.Layouts do
               :if={Dwarpal.platform_can?(@current_scope, "platform_users:read")}
               navigate={~p"/admin/users"}
               id="admin_console_link"
-              class="inline-flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted"
+              class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
             >
               {gettext("Admin")}
             </.link>
             <.link
               href={~p"/users/settings"}
-              class="inline-flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted"
+              class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
             >
               {gettext("Settings")}
             </.link>
             <.link
               href={~p"/users/log-out"}
               method="delete"
-              class="inline-flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted"
+              class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
             >
               {gettext("Log out")}
             </.link>
@@ -118,7 +118,7 @@ defmodule HostAppWeb.Layouts do
         </div>
       </div>
     <% else %>
-      <header class="flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-8">
+      <header class="flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-8">
         <a href="/" class="flex items-center gap-2.5">
           <img src={~p"/images/logo.svg"} width="32" alt="" />
           <span class="text-base font-bold tracking-tight text-ink">HostApp</span>

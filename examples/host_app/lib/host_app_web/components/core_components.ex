@@ -390,7 +390,11 @@ defmodule HostAppWeb.CoreComponents do
 
   def header(assigns) do
     ~H"""
-    <header class={[@actions != [] && "flex items-end justify-between gap-6", "pb-4", @class]}>
+    <header class={[
+      @actions != [] && "flex flex-wrap items-end justify-between gap-x-6 gap-y-3",
+      "pb-4",
+      @class
+    ]}>
       <div>
         <h1 class="text-2xl font-bold leading-8 tracking-tight text-ink">
           {render_slot(@inner_block)}
@@ -399,7 +403,9 @@ defmodule HostAppWeb.CoreComponents do
           {render_slot(@subtitle)}
         </p>
       </div>
-      <div class="flex-none">{render_slot(@actions)}</div>
+      <div :if={@actions != []} class="flex flex-wrap items-center gap-2">
+        {render_slot(@actions)}
+      </div>
     </header>
     """
   end
