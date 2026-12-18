@@ -120,39 +120,68 @@ defmodule HostAppWeb.WorkspaceLive.Members do
         </:col>
         <:action :let={member}>
           <.can scope={@current_scope} permission="members:manage">
-            <div
-              :if={member.user_id != @current_scope.user.id}
-              class="flex justify-end gap-2"
-            >
-              <button
-                :if={@is_owner and "owner" not in member.roles}
-                phx-click="make_owner"
-                phx-value-user-id={member.user_id}
-                data-confirm={
-                  gettext(
-                    "Make %{email} an owner and step down? You keep your other roles.",
-                    email: member.user.email
-                  )
-                }
-                class={button_class("outline", "sm")}
+            <% confirm_owner =
+              gettext("Make %{email} an owner and step down? You keep your other roles.",
+                email: member.user.email
+              ) %>
+            <% confirm_remove = gettext("Remove %{email}?", email: member.user.email) %>
+            <div :if={member.user_id != @current_scope.user.id}>
+              <%!-- Wide screens show the actions; a phone gets one menu. --%>
+              <div
+                id={"member_actions_#{member.user_id}"}
+                class="flex justify-end gap-2 max-sm:hidden"
               >
-                {gettext("Make owner")}
-              </button>
-              <button
-                phx-click="edit"
-                phx-value-user-id={member.user_id}
-                class={button_class("outline", "sm")}
-              >
-                {gettext("Change roles")}
-              </button>
-              <button
-                phx-click="remove"
-                phx-value-user-id={member.user_id}
-                data-confirm={gettext("Remove %{email}?", email: member.user.email)}
-                class={button_class("danger-soft", "sm")}
-              >
-                {gettext("Remove")}
-              </button>
+                <button
+                  :if={@is_owner and "owner" not in member.roles}
+                  phx-click="make_owner"
+                  phx-value-user-id={member.user_id}
+                  data-confirm={confirm_owner}
+                  class={button_class("outline", "sm")}
+                >
+                  {gettext("Make owner")}
+                </button>
+                <button
+                  phx-click="edit"
+                  phx-value-user-id={member.user_id}
+                  class={button_class("outline", "sm")}
+                >
+                  {gettext("Change roles")}
+                </button>
+                <button
+                  phx-click="remove"
+                  phx-value-user-id={member.user_id}
+                  data-confirm={confirm_remove}
+                  class={button_class("danger-soft", "sm")}
+                >
+                  {gettext("Remove")}
+                </button>
+              </div>
+              <div class="flex justify-end sm:hidden">
+                <.dropdown
+                  id={"member_menu_#{member.user_id}"}
+                  label={gettext("Actions for %{email}", email: member.user.email)}
+                >
+                  <:item
+                    :if={@is_owner and "owner" not in member.roles}
+                    phx-click="make_owner"
+                    phx-value-user-id={member.user_id}
+                    data-confirm={confirm_owner}
+                  >
+                    {gettext("Make owner")}
+                  </:item>
+                  <:item phx-click="edit" phx-value-user-id={member.user_id}>
+                    {gettext("Change roles")}
+                  </:item>
+                  <:item
+                    phx-click="remove"
+                    phx-value-user-id={member.user_id}
+                    data-confirm={confirm_remove}
+                    danger
+                  >
+                    {gettext("Remove")}
+                  </:item>
+                </.dropdown>
+              </div>
             </div>
           </.can>
         </:action>

@@ -266,6 +266,9 @@ defmodule @@WEB_MODULE@@.UIComponents do
     attr(:navigate, :string)
     attr(:"phx-click", :string)
     attr(:"phx-value-id", :string)
+    attr(:"phx-value-user-id", :string)
+    attr(:"data-confirm", :string)
+    attr(:danger, :boolean)
   end
 
   def dropdown(assigns) do
@@ -311,9 +314,15 @@ defmodule @@WEB_MODULE@@.UIComponents do
             :if={!item[:navigate]}
             type="button"
             role="menuitem"
-            class={[menu_item_class(), "w-full cursor-pointer text-left"]}
+            class={[
+              menu_item_class(),
+              "w-full cursor-pointer text-left",
+              item[:danger] && "!text-danger"
+            ]}
             phx-click={item[:"phx-click"]}
             phx-value-id={item[:"phx-value-id"]}
+            phx-value-user-id={item[:"phx-value-user-id"]}
+            data-confirm={item[:"data-confirm"]}
           >
             {render_slot(item)}
           </button>

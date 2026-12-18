@@ -41,7 +41,7 @@ defmodule HostAppWeb.MembersLiveTest do
       member = add(workspace, ["viewer"])
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
 
-      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+      lv |> element("#member_actions_#{member.id} button", "Change roles") |> render_click()
 
       lv
       |> form("#roles_form", %{"roles" => ["manager", "viewer"]})
@@ -59,7 +59,7 @@ defmodule HostAppWeb.MembersLiveTest do
       member = add(workspace, ["viewer"])
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
 
-      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+      lv |> element("#member_actions_#{member.id} button", "Change roles") |> render_click()
       html = lv |> form("#roles_form") |> render_submit(%{"roles" => []})
 
       assert html =~ "at least one role"
@@ -70,7 +70,7 @@ defmodule HostAppWeb.MembersLiveTest do
       member = add(workspace, ["member"])
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
 
-      lv |> element("#member_#{member.id} button", "Remove") |> render_click()
+      lv |> element("#member_actions_#{member.id} button", "Remove") |> render_click()
 
       assert render(lv) =~ "Member removed."
       refute has_element?(lv, "#member_#{member.id}")
@@ -85,7 +85,7 @@ defmodule HostAppWeb.MembersLiveTest do
       member = add(workspace, ["member"])
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
 
-      lv |> element("#member_#{member.id} button", "Make owner") |> render_click()
+      lv |> element("#member_actions_#{member.id} button", "Make owner") |> render_click()
 
       assert render(lv) =~ "Ownership transferred."
       assert "owner" in Workspaces.get_membership(member, workspace).roles
@@ -108,8 +108,8 @@ defmodule HostAppWeb.MembersLiveTest do
       # An owner sees no "Make owner" on a fellow owner's row (already an owner).
       co_owner = add(workspace, ["owner"])
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/members")
-      refute has_element?(lv, "#member_#{co_owner.id} button", "Make owner")
-      assert has_element?(lv, "#member_#{co_owner.id} button", "Change roles")
+      refute has_element?(lv, "#member_actions_#{co_owner.id} button", "Make owner")
+      assert has_element?(lv, "#member_actions_#{co_owner.id} button", "Change roles")
     end
 
     test "someone without members:manage sees no management controls", %{
@@ -150,7 +150,7 @@ defmodule HostAppWeb.MembersLiveTest do
       member = add(workspace, ["viewer"])
       {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/team-co/members")
 
-      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+      lv |> element("#member_actions_#{member.id} button", "Change roles") |> render_click()
 
       assert has_element?(lv, "#roles_form input[value=owner][disabled]")
       assert has_element?(lv, "#roles_form input[value=viewer]:not([disabled])")
@@ -175,7 +175,7 @@ defmodule HostAppWeb.MembersLiveTest do
       # One value off the chip drops the whole filter here, as it was the only one.
       lv |> element("#applied_filters button[aria-label^='Remove all']") |> render_click()
       assert_patched(lv, ~p"/w/team-co/members")
-      assert has_element?(lv, "#member_#{admin.id}")
+      assert render(lv) =~ "Showing 1 to 10 of 14"
 
       {:ok, lv, _} = live(conn, ~p"/w/team-co/members?page=2")
       assert render(lv) =~ "Showing 11 to 14 of 14"

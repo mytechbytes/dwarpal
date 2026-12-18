@@ -132,7 +132,7 @@ defmodule HostAppWeb.SecurityFlowTest do
       membership_fixture(workspace, member, ["viewer"])
 
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/audit-host/members")
-      lv |> element("#member_#{member.id} button", "Change roles") |> render_click()
+      lv |> element("#member_actions_#{member.id} button", "Change roles") |> render_click()
       lv |> form("#roles_form", %{"roles" => ["manager"]}) |> render_submit()
 
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/audit-host/apps")
