@@ -335,8 +335,115 @@ defmodule HostAppWeb.UIComponents do
     """
   end
 
+  @doc """
+  The actions of a table row: buttons on a wide screen, one "⋯" menu on a
+  phone, where a row of buttons would run off the edge.
+
+      <.row_actions id={"token_actions_\#{t.id}"} label="Actions for laptop">
+        <:action phx-click="revoke" phx-value-id={t.id} danger data-confirm="Revoke?">
+          Revoke
+        </:action>
+      </.row_actions>
+
+  Each `:action` is a button (`phx-click`), or a link (`navigate`). `variant`
+  picks the wide-screen button style ("outline" by default); `danger` makes it
+  the red one and marks the menu item.
+  """
+  attr(:id, :string, required: true)
+  attr(:label, :string, required: true, doc: "The phone menu's accessible name.")
+
+  slot :action, required: true do
+    attr(:navigate, :string)
+    attr(:"phx-click", :string)
+    attr(:"phx-value-id", :string)
+    attr(:"data-confirm", :string)
+    attr(:variant, :string)
+    attr(:danger, :boolean)
+  end
+
+  def row_actions(assigns) do
+    ~H"""
+    <div>
+      <div id={@id} class="flex justify-end gap-2 max-sm:hidden">
+        <%= for action <- @action do %>
+          <.link
+            :if={action[:navigate]}
+            navigate={action.navigate}
+            class={button_class(action[:variant] || "outline", "sm")}
+          >
+            {render_slot(action)}
+          </.link>
+          <button
+            :if={!action[:navigate]}
+            type="button"
+            class={
+              button_class(
+                if(action[:danger], do: "danger-soft", else: action[:variant] || "outline"),
+                "sm"
+              )
+            }
+            phx-click={action[:"phx-click"]}
+            phx-value-id={action[:"phx-value-id"]}
+            data-confirm={action[:"data-confirm"]}
+          >
+            {render_slot(action)}
+          </button>
+        <% end %>
+      </div>
+      <div class="flex justify-end sm:hidden">
+        <%!-- A popover sits in the browser's top layer, so the table's scroll box cannot clip it. --%>
+        <button
+          type="button"
+          id={"#{@id}_menu-button"}
+          popovertarget={"#{@id}_menu"}
+          aria-haspopup="menu"
+          aria-label={@label}
+          class="inline-flex h-8 cursor-pointer items-center justify-center rounded-field px-3 text-[13px] font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink"
+        >
+          <span aria-hidden="true">⋯</span>
+        </button>
+        <div
+          id={"#{@id}_menu"}
+          popover
+          role="menu"
+          aria-labelledby={"#{@id}_menu-button"}
+          class="fixed inset-x-4 top-auto bottom-4 m-0 w-auto rounded-card border border-line bg-surface p-1 text-ink shadow-pop"
+        >
+          <%= for action <- @action do %>
+            <.link
+              :if={action[:navigate]}
+              role="menuitem"
+              navigate={action.navigate}
+              class={menu_item_class()}
+            >
+              {render_slot(action)}
+            </.link>
+            <button
+              :if={!action[:navigate]}
+              type="button"
+              role="menuitem"
+              class={[
+                menu_item_class(),
+                "w-full cursor-pointer text-left",
+                action[:danger] && "!text-danger"
+              ]}
+              popovertarget={"#{@id}_menu"}
+              popovertargetaction="hide"
+              phx-click={action[:"phx-click"]}
+              phx-value-id={action[:"phx-value-id"]}
+              data-confirm={action[:"data-confirm"]}
+            >
+              {render_slot(action)}
+            </button>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
   defp menu_item_class,
-    do: "block rounded-field px-3 py-2 text-sm text-ink hover:bg-surface-muted"
+    do: "block rounded-field px-3 py-3 text-sm text-ink hover:bg-surface-muted"
 
   defp toggle_menu(id) do
     JS.toggle(to: "##{id}-menu")

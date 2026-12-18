@@ -264,19 +264,14 @@ defmodule HostAppWeb.AdminLive.Users do
   end
 
   defp load(socket) do
-    %{q: q, statuses: statuses, page: page} = socket.assigns
+    %{q: q, statuses: statuses, page: page, current_scope: scope} = socket.assigns
+    total = Admin.count_users(scope, q, status: statuses)
+    info = ListParams.window(total, page, @per_page)
 
     users =
-      socket.assigns.current_scope
-      |> Admin.search_users(q, limit: 500)
-      |> Enum.filter(fn user ->
-        statuses == [] or
-          ("suspended" in statuses and Accounts.suspended?(user)) or
-          ("locked" in statuses and Accounts.locked?(user))
-      end)
+      Admin.search_users(scope, q, status: statuses, limit: @per_page, offset: info.offset)
 
-    info = ListParams.paginate(users, page, @per_page)
-    assign(socket, users: info.rows, info: info)
+    assign(socket, users: users, info: Map.put(info, :rows, users))
   end
 
   defp users_path(query), do: ListParams.path(~p"/admin/users", query)

@@ -39,17 +39,19 @@ defmodule HostAppWeb.WorkspaceLive.DomainsTest do
     lv |> element("#claim_domain_button") |> render_click()
     lv |> form("#claim_form", %{"domain" => "example.com"}) |> render_submit()
     refute has_element?(lv, "#claim_form")
-    assert has_element?(lv, "code", "dwarpal-verify=")
     refute has_element?(lv, "#no_domains")
 
     domain = HostApp.Repo.one(from d in Domain, where: d.domain == "example.com")
 
+    # The record to publish carries the real token, not a placeholder.
+    assert has_element?(lv, "code", "dwarpal-verify=#{domain.verification_token}")
+
     # Verify (the DNS stub returns the right record).
-    lv |> element("#domain_#{domain.id} button", "Verify") |> render_click()
+    lv |> element("#domain_actions_#{domain.id} button", "Verify") |> render_click()
     assert has_element?(lv, "#domain_#{domain.id}", "Verified")
 
     # Turn on auto-join, from the row's drawer.
-    lv |> element("#domain_#{domain.id} button", "Joining") |> render_click()
+    lv |> element("#domain_actions_#{domain.id} button", "Joining") |> render_click()
 
     lv
     |> form("#policy_#{domain.id}", %{"auto_join" => "on", "join_role" => "member"})
@@ -58,7 +60,7 @@ defmodule HostAppWeb.WorkspaceLive.DomainsTest do
     assert HostApp.Repo.reload(domain).auto_join
 
     # Remove.
-    lv |> element("#domain_#{domain.id} button", "Remove") |> render_click()
+    lv |> element("#domain_actions_#{domain.id} button", "Remove") |> render_click()
     assert has_element?(lv, "#no_domains")
   end
 

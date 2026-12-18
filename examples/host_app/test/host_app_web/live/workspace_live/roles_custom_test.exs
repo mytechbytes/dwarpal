@@ -52,7 +52,7 @@ defmodule HostAppWeb.WorkspaceLive.RolesCustomTest do
              ["invoice:read", "invoice:write"]
 
     # Delete it.
-    lv |> element("#custom_role_#{role.id} button", "Delete") |> render_click()
+    lv |> element("#role_actions_#{role.id} button", "Delete") |> render_click()
     assert Dwarpal.Roles.list(workspace_scope(owner, workspace)) == []
   end
 

@@ -20,17 +20,27 @@ defmodule @@WEB_MODULE@@.ListParams do
   within range), `:total`, `:total_pages`, `:from` and `:to`.
   """
   def paginate(rows, page, per_page) do
-    total = length(rows)
+    info = window(length(rows), page, per_page)
+    Map.put(info, :rows, rows |> Enum.drop(info.offset) |> Enum.take(per_page))
+  end
+
+  @doc """
+  The numbers of one page when the rows come from the database a page at a
+  time: `:page` (kept within range), `:total`, `:total_pages`, `:from`, `:to`
+  and `:offset`, the number of rows to skip. Put the page's rows under `:rows`
+  and pass the map to `list_footer`.
+  """
+  def window(total, page, per_page) do
     total_pages = max(ceil(total / per_page), 1)
     page = min(max(page, 1), total_pages)
 
     %{
-      rows: rows |> Enum.drop((page - 1) * per_page) |> Enum.take(per_page),
       page: page,
       total: total,
       total_pages: total_pages,
       from: if(total == 0, do: 0, else: (page - 1) * per_page + 1),
-      to: min(page * per_page, total)
+      to: min(page * per_page, total),
+      offset: (page - 1) * per_page
     }
   end
 

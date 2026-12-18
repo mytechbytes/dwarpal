@@ -230,19 +230,14 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
   end
 
   defp load(socket) do
-    %{q: q, statuses: statuses, page: page} = socket.assigns
+    %{q: q, statuses: statuses, page: page, current_scope: scope} = socket.assigns
+    total = Admin.count_workspaces(scope, q, status: statuses)
+    info = ListParams.window(total, page, @per_page)
 
     workspaces =
-      socket.assigns.current_scope
-      |> Admin.search_workspaces(q, limit: 500)
-      |> Enum.filter(fn workspace ->
-        statuses == [] or
-          ("suspended" in statuses and workspace.status == "suspended") or
-          ("deleted" in statuses and not is_nil(workspace.deleted_at))
-      end)
+      Admin.search_workspaces(scope, q, status: statuses, limit: @per_page, offset: info.offset)
 
-    info = ListParams.paginate(workspaces, page, @per_page)
-    assign(socket, workspaces: info.rows, info: info)
+    assign(socket, workspaces: workspaces, info: Map.put(info, :rows, workspaces))
   end
 
   defp workspaces_path(query), do: ListParams.path(~p"/admin/workspaces", query)

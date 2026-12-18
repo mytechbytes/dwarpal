@@ -153,6 +153,32 @@ defmodule Dwarpal.AuditTest do
     end
   end
 
+  describe "paging" do
+    test "count/2 and :offset page through the same filtered list", %{
+      workspace: workspace,
+      scope: scope
+    } do
+      for n <- 1..5, do: Audit.log("page.event", workspace: workspace, metadata: %{n: n})
+      Audit.log("other.event", workspace: workspace)
+
+      assert Audit.count(scope, action: "page.event") == 5
+
+      pages =
+        for offset <- [0, 2, 4] do
+          scope |> Audit.list(action: "page.event", limit: 2, offset: offset) |> Enum.map(& &1.id)
+        end
+
+      assert Enum.map(pages, &length/1) == [2, 2, 1]
+      assert pages |> List.flatten() |> Enum.uniq() |> length() == 5
+    end
+
+    test "count/2 needs audit:read", %{workspace: workspace} do
+      assert_raise Dwarpal.ForbiddenError, fn ->
+        Audit.count(workspace_scope(add(workspace, ["member"]), workspace))
+      end
+    end
+  end
+
   describe "export_csv/2" do
     test "needs audit:read", %{workspace: workspace} do
       admin = add(workspace, ["admin"])

@@ -93,25 +93,25 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
             </ul>
           </:col>
           <:action :let={role}>
-            <div :if={role.custom and @can_manage} class="flex justify-end gap-2">
-              <.link
-                navigate={Workspaces.path(@current_scope.workspace, "/roles/#{role.id}/edit")}
-                class={button_class("outline", "sm")}
-              >
+            <.row_actions
+              :if={role.custom and @can_manage}
+              id={"role_actions_#{role.id}"}
+              label={gettext("Actions for %{name}", name: role.name)}
+            >
+              <:action navigate={Workspaces.path(@current_scope.workspace, "/roles/#{role.id}/edit")}>
                 {gettext("Edit")}
-              </.link>
-              <button
-                type="button"
-                class={button_class("danger-soft", "sm")}
+              </:action>
+              <:action
                 phx-click="delete_role"
                 phx-value-id={role.id}
+                danger
                 data-confirm={
                   gettext("Delete the %{name} role? Members keep their other roles.", name: role.name)
                 }
               >
                 {gettext("Delete")}
-              </button>
-            </div>
+              </:action>
+            </.row_actions>
           </:action>
         </.table>
 

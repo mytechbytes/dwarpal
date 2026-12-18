@@ -31,6 +31,14 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Paging in the database for the audit log and the platform lists.**
+  `Audit.list/2` and `Audit.list_platform/2` take `:offset`, with
+  `Audit.count/2` and `Audit.count_platform/2` for the total. `Admin.search_users/3`
+  and `Admin.search_workspaces/3` take `:offset` and a `:status` list
+  (`"suspended"`, `"locked"` for users; `"suspended"`, `"deleted"` for
+  workspaces), with `Admin.count_users/3` and `Admin.count_workspaces/3`. The
+  generated lists no longer stop at 500 rows.
+
 - **Sign-up with just an email.** `Dwarpal.Accounts.sign_up_passwordless/3`
   registers a person without a password and emails a sign-in link; following it
   verifies the address and signs them in. The generated sign-up screen offers

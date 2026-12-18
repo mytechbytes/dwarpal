@@ -76,7 +76,7 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
             <p class="font-semibold">{domain.domain}</p>
             <div :if={not Domain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
               {gettext("Add this DNS TXT record, then verify:")}
-              <code class="block break-all" phx-no-curly-interpolation>
+              <code class="block break-all">
                 dwarpal-verify={domain.verification_token}
               </code>
             </div>
@@ -98,32 +98,30 @@ defmodule HostAppWeb.WorkspaceLive.Domains do
             </span>
           </:col>
           <:action :let={domain}>
-            <div class="flex justify-end gap-2">
-              <button
+            <.row_actions
+              id={"domain_actions_#{domain.id}"}
+              label={gettext("Actions for %{domain}", domain: domain.domain)}
+            >
+              <:action
                 :if={not Domain.verified?(domain)}
                 phx-click="verify"
                 phx-value-id={domain.id}
-                class={button_class("primary", "sm")}
+                variant="primary"
               >
                 {gettext("Verify")}
-              </button>
-              <button
-                :if={Domain.verified?(domain)}
-                phx-click="edit_policy"
-                phx-value-id={domain.id}
-                class={button_class("outline", "sm")}
-              >
+              </:action>
+              <:action :if={Domain.verified?(domain)} phx-click="edit_policy" phx-value-id={domain.id}>
                 {gettext("Joining")}
-              </button>
-              <button
+              </:action>
+              <:action
                 phx-click="remove"
                 phx-value-id={domain.id}
+                danger
                 data-confirm={gettext("Remove %{domain}?", domain: domain.domain)}
-                class={button_class("danger-soft", "sm")}
               >
                 {gettext("Remove")}
-              </button>
-            </div>
+              </:action>
+            </.row_actions>
           </:action>
         </.table>
 

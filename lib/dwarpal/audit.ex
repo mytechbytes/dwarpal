@@ -81,13 +81,15 @@ defmodule Dwarpal.Audit do
   the `audit:read` permission, which only the owner holds until you give it to
   a role.
 
-  Options (all optional): `:limit` (default 50), `:action` (an exact action
-  name), `:actor` (a user id), `:since` and `:until` (`DateTime`s, inclusive).
+  Options (all optional): `:limit` (default 50), `:offset` (events to skip,
+  default 0, for paging), `:action` (an exact action name), `:actor` (a user
+  id), `:since` and `:until` (`DateTime`s, inclusive).
   """
   @spec list(Scope.t(), keyword()) :: [Event.t()]
   def list(%Scope{} = scope, opts \\ []) do
     Dwarpal.authorize!(scope, "audit:read")
     limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
 
     {:ok, events} =
       Tenant.transaction(scope, fn ->
@@ -96,11 +98,32 @@ defmodule Dwarpal.Audit do
         |> filter(opts)
         |> order_by([e], desc: e.inserted_at, desc: e.id)
         |> limit(^limit)
+        |> offset(^offset)
         |> preload(:actor)
         |> repo().all()
       end)
 
     events
+  end
+
+  @doc """
+  How many events of the scope's workspace match the options of `list/2`
+  (`:action`, `:actor`, `:since`, `:until`; paging options are ignored). Needs
+  the `audit:read` permission. Use it with `:limit` and `:offset` to page.
+  """
+  @spec count(Scope.t(), keyword()) :: non_neg_integer()
+  def count(%Scope{} = scope, opts \\ []) do
+    Dwarpal.authorize!(scope, "audit:read")
+
+    {:ok, total} =
+      Tenant.transaction(scope, fn ->
+        Event
+        |> Query.scoped(scope)
+        |> filter(opts)
+        |> repo().aggregate(:count)
+      end)
+
+    total
   end
 
   @doc """
@@ -141,21 +164,33 @@ defmodule Dwarpal.Audit do
   Needs the platform permission `platform_audit:read`, which `platform_admin`
   holds (`Dwarpal.Platform`). A workspace permission is not enough.
 
-  Options: `:limit` (default 50), `:action` (an exact action name), `:actor`
-  (a user id).
+  Options: `:limit` (default 50), `:offset` (default 0), `:action` (an exact
+  action name), `:actor` (a user id).
   """
   @spec list_platform(Scope.t(), keyword()) :: [Event.t()]
   def list_platform(%Scope{} = scope, opts \\ []) do
     Dwarpal.platform_authorize!(scope, "platform_audit:read")
     limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
 
     Tenant.system(fn ->
       Event
       |> filter(opts)
       |> order_by([e], desc: e.inserted_at, desc: e.id)
       |> limit(^limit)
+      |> offset(^offset)
       |> repo().all()
     end)
+  end
+
+  @doc """
+  How many events of the whole platform match the options of `list_platform/2`.
+  Needs `platform_audit:read`.
+  """
+  @spec count_platform(Scope.t(), keyword()) :: non_neg_integer()
+  def count_platform(%Scope{} = scope, opts \\ []) do
+    Dwarpal.platform_authorize!(scope, "platform_audit:read")
+    Tenant.system(fn -> Event |> filter(opts) |> repo().aggregate(:count) end)
   end
 
   defp maybe_actor(query, actor) when actor in [nil, ""], do: query

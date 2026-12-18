@@ -33,37 +33,109 @@ defmodule Dwarpal.Admin do
   @doc """
   Users whose email or name contains `query` (case-insensitive), newest first.
   An empty query lists the newest users. Needs `platform_users:read`.
+
+  Options: `:limit` (default #{@default_limit}), `:offset` (default 0, for paging)
+  and `:status`, a list of `"suspended"` and/or `"locked"`: only users in any
+  of those states.
   """
   @spec search_users(Scope.t(), String.t(), keyword()) :: [User.t()]
   def search_users(%Scope{} = scope, query \\ "", opts \\ []) do
     Dwarpal.platform_authorize!(scope, "platform_users:read")
     limit = Keyword.get(opts, :limit, @default_limit)
+    offset = Keyword.get(opts, :offset, 0)
 
     Tenant.system(fn ->
-      User
-      |> search_where(query, [:email, :name])
-      |> order_by([u], desc: u.inserted_at)
+      query
+      |> users_query(opts)
+      |> order_by([u], desc: u.inserted_at, desc: u.id)
       |> limit(^limit)
+      |> offset(^offset)
       |> repo().all()
     end)
   end
 
   @doc """
+  How many users match `search_users/3` with the same `query` and `:status`
+  (paging options are ignored). Needs `platform_users:read`.
+  """
+  @spec count_users(Scope.t(), String.t(), keyword()) :: non_neg_integer()
+  def count_users(%Scope{} = scope, query \\ "", opts \\ []) do
+    Dwarpal.platform_authorize!(scope, "platform_users:read")
+    Tenant.system(fn -> query |> users_query(opts) |> repo().aggregate(:count) end)
+  end
+
+  defp users_query(query, opts) do
+    User
+    |> search_where(query, [:email, :name])
+    |> user_status(List.wrap(opts[:status]))
+  end
+
+  defp user_status(queryable, []), do: queryable
+
+  defp user_status(queryable, statuses) do
+    now = DateTime.utc_now()
+
+    condition =
+      Enum.reduce(statuses, dynamic(false), fn
+        "suspended", acc -> dynamic([u], ^acc or not is_nil(u.suspended_at))
+        "locked", acc -> dynamic([u], ^acc or u.locked_until > ^now)
+        _other, acc -> acc
+      end)
+
+    where(queryable, ^condition)
+  end
+
+  @doc """
   Workspaces whose name or slug contains `query`, newest first (soft-deleted
   ones included). An empty query lists the newest. Needs `platform_workspaces:read`.
+
+  Options: `:limit` (default #{@default_limit}), `:offset` (default 0, for paging)
+  and `:status`, a list of `"suspended"` and/or `"deleted"`: only workspaces in
+  any of those states.
   """
   @spec search_workspaces(Scope.t(), String.t(), keyword()) :: [Workspace.t()]
   def search_workspaces(%Scope{} = scope, query \\ "", opts \\ []) do
     Dwarpal.platform_authorize!(scope, "platform_workspaces:read")
     limit = Keyword.get(opts, :limit, @default_limit)
+    offset = Keyword.get(opts, :offset, 0)
 
     Tenant.system(fn ->
-      Workspace
-      |> search_where(query, [:name, :slug])
-      |> order_by([w], desc: w.inserted_at)
+      query
+      |> workspaces_query(opts)
+      |> order_by([w], desc: w.inserted_at, desc: w.id)
       |> limit(^limit)
+      |> offset(^offset)
       |> repo().all()
     end)
+  end
+
+  @doc """
+  How many workspaces match `search_workspaces/3` with the same `query` and
+  `:status` (paging options are ignored). Needs `platform_workspaces:read`.
+  """
+  @spec count_workspaces(Scope.t(), String.t(), keyword()) :: non_neg_integer()
+  def count_workspaces(%Scope{} = scope, query \\ "", opts \\ []) do
+    Dwarpal.platform_authorize!(scope, "platform_workspaces:read")
+    Tenant.system(fn -> query |> workspaces_query(opts) |> repo().aggregate(:count) end)
+  end
+
+  defp workspaces_query(query, opts) do
+    Workspace
+    |> search_where(query, [:name, :slug])
+    |> workspace_status(List.wrap(opts[:status]))
+  end
+
+  defp workspace_status(queryable, []), do: queryable
+
+  defp workspace_status(queryable, statuses) do
+    condition =
+      Enum.reduce(statuses, dynamic(false), fn
+        "suspended", acc -> dynamic([w], ^acc or w.status == "suspended")
+        "deleted", acc -> dynamic([w], ^acc or not is_nil(w.deleted_at))
+        _other, acc -> acc
+      end)
+
+    where(queryable, ^condition)
   end
 
   @doc "One user by id, or `nil`. Needs `platform_users:read`."

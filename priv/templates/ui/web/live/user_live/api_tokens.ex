@@ -47,7 +47,7 @@ defmodule @@WEB_MODULE@@.UserLive.ApiTokens do
             <p class="text-sm font-semibold">
               {gettext("Copy your token now — you will not see it again.")}
             </p>
-            <code id="new_token_value" phx-no-curly-interpolation class="block break-all text-sm">
+            <code id="new_token_value" class="block break-all text-sm">
               {@new_token}
             </code>
           </div>
@@ -104,17 +104,19 @@ defmodule @@WEB_MODULE@@.UserLive.ApiTokens do
                 <span :if={token.last_used_at}>{date(token.last_used_at)}</span>
               </:col>
               <:action :let={token}>
-                <div class="flex justify-end">
-                  <button
-                    type="button"
+                <.row_actions
+                  id={"token_actions_#{token.id}"}
+                  label={gettext("Actions for %{name}", name: token.name || gettext("(unnamed)"))}
+                >
+                  <:action
                     phx-click="revoke"
                     phx-value-id={token.id}
+                    danger
                     data-confirm={gettext("Revoke this token? Anything using it stops working.")}
-                    class={button_class("danger-soft", "sm")}
                   >
                     {gettext("Revoke")}
-                  </button>
-                </div>
+                  </:action>
+                </.row_actions>
               </:action>
             </.table>
           </div>

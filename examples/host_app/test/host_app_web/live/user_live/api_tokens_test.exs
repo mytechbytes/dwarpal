@@ -18,7 +18,9 @@ defmodule HostAppWeb.UserLive.ApiTokensTest do
     |> form("#api_token_form", %{"name" => "laptop", "scopes" => "reports:read"})
     |> render_submit()
 
-    assert has_element?(lv, "#new_token_value")
+    # The one chance to copy it: the page shows the real value.
+    assert render(element(lv, "#new_token_value")) =~ ~r/>\s*[A-Za-z0-9_\-.]{20,}\s*</
+    refute render(element(lv, "#new_token_value")) =~ "@new_token"
     assert has_element?(lv, "#token_list", "laptop")
     # The drawer closes once the token is made.
     refute has_element?(lv, "#api_token_form")
@@ -30,7 +32,7 @@ defmodule HostAppWeb.UserLive.ApiTokensTest do
 
     assert has_element?(lv, "#token-#{token.id}")
 
-    lv |> element("#token-#{token.id} button", "Revoke") |> render_click()
+    lv |> element("#token_actions_#{token.id} button", "Revoke") |> render_click()
 
     refute has_element?(lv, "#token-#{token.id}")
     assert ApiTokens.list_personal_tokens(user) == []

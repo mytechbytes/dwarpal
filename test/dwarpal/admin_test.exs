@@ -27,6 +27,36 @@ defmodule Dwarpal.AdminTest do
       assert length(Admin.search_users(scope, "")) >= 3
     end
 
+    test "pages with :limit and :offset and counts the whole match" do
+      scope = admin_scope()
+      for n <- 1..5, do: confirmed_user_fixture(%{email: "pager#{n}@paging.test"})
+
+      assert Admin.count_users(scope, "paging.test") == 5
+
+      pages =
+        for offset <- [0, 2, 4] do
+          scope
+          |> Admin.search_users("paging.test", limit: 2, offset: offset)
+          |> Enum.map(& &1.id)
+        end
+
+      assert Enum.map(pages, &length/1) == [2, 2, 1]
+      assert pages |> List.flatten() |> Enum.uniq() |> length() == 5
+    end
+
+    test "filters by status in the query, and the count agrees" do
+      scope = admin_scope()
+      suspended = confirmed_user_fixture(%{email: "sus@filter.test"})
+      _fine = confirmed_user_fixture(%{email: "fine@filter.test"})
+      {:ok, _} = Admin.suspend_user(scope, suspended.id)
+
+      assert [%{id: id}] = Admin.search_users(scope, "filter.test", status: ["suspended"])
+      assert id == suspended.id
+      assert Admin.count_users(scope, "filter.test", status: ["suspended"]) == 1
+      assert Admin.count_users(scope, "filter.test") == 2
+      assert Admin.count_users(scope, "filter.test", status: ["locked"]) == 0
+    end
+
     test "support may read, a plain user may not" do
       alice = confirmed_user_fixture(%{email: "alice@example.com"})
       assert [_ | _] = Admin.search_users(support_scope(), "alice")
@@ -57,6 +87,25 @@ defmodule Dwarpal.AdminTest do
       assert [found] = Admin.search_workspaces(scope, "acme")
       assert found.slug == "acme-co"
       assert [_] = Admin.search_workspaces(scope, "Traders")
+    end
+
+    test "pages, counts and filters by status" do
+      scope = admin_scope()
+      owner = confirmed_user_fixture()
+      for n <- 1..3, do: workspace_fixture(owner, %{slug: "pg-ws-#{n}", name: "Pager #{n}"})
+
+      {:ok, _} =
+        Dwarpal.Workspaces.suspend_workspace(
+          scope,
+          Admin.search_workspaces(scope, "pg-ws-2") |> hd() |> Map.fetch!(:id)
+        )
+
+      assert Admin.count_workspaces(scope, "pg-ws") == 3
+      assert length(Admin.search_workspaces(scope, "pg-ws", limit: 2, offset: 2)) == 1
+
+      assert [%{slug: "pg-ws-2"}] = Admin.search_workspaces(scope, "pg-ws", status: ["suspended"])
+      assert Admin.count_workspaces(scope, "pg-ws", status: ["suspended"]) == 1
+      assert Admin.count_workspaces(scope, "pg-ws", status: ["deleted"]) == 0
     end
   end
 

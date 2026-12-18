@@ -69,7 +69,8 @@ for (const locale of languages) {
 
     for (const path of publicPages) await check(page, path, label);
 
-    await page.goto(base + "/users/log-in");
+    // Wait for LiveView to connect, or the form is reset under the typing.
+    await page.goto(base + "/users/log-in", { waitUntil: "networkidle" });
     await page.fill('#login_form_password input[name="user[email]"]', email);
     await page.fill('#login_form_password input[name="user[password]"]', password);
     await Promise.all([page.waitForURL((url) => !url.pathname.startsWith("/users/log-in")), page.click("#login_form_password button")]);

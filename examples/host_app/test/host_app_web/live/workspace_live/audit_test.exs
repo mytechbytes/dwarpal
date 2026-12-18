@@ -34,6 +34,24 @@ defmodule HostAppWeb.WorkspaceLive.AuditTest do
     assert render(lv) =~ "beta.event"
   end
 
+  test "pages past the old 500-event cap, with the real total", %{
+    conn: conn,
+    workspace: workspace
+  } do
+    for _ <- 1..505, do: Audit.log("deep.event", workspace: workspace)
+
+    {:ok, lv, html} = live(conn, ~p"/w/audit-host/audit?action=deep.event")
+    assert html =~ "Showing 1 to 20 of 505"
+    assert has_element?(lv, ~s(a[aria-label="Page 26"]))
+
+    {:ok, _lv, html} = live(conn, ~p"/w/audit-host/audit?action=deep.event&page=26")
+    assert html =~ "Showing 501 to 505 of 505"
+
+    # A page past the end is brought back to the last one.
+    {:ok, _lv, html} = live(conn, ~p"/w/audit-host/audit?action=deep.event&page=99")
+    assert html =~ "Showing 501 to 505 of 505"
+  end
+
   test "pages the log and keeps the filters in the address", %{
     conn: conn,
     workspace: workspace,

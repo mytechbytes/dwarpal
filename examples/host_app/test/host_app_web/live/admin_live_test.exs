@@ -27,6 +27,17 @@ defmodule HostAppWeb.AdminLiveTest do
       refute has_element?(view, "#suspended_#{target.id}")
     end
 
+    test "pages by the database, so the total is the real one", %{conn: conn} do
+      {conn, _admin} = with_role(conn, "platform_admin")
+      for n <- 1..45, do: TestHelpers.confirmed_user_fixture(%{email: "bulk#{n}@paged.test"})
+
+      {:ok, _view, html} = live(conn, "/admin/users?q=paged.test")
+      assert html =~ "Showing 1 to 20 of 45"
+
+      {:ok, _view, html} = live(conn, "/admin/users?q=paged.test&page=3")
+      assert html =~ "Showing 41 to 45 of 45"
+    end
+
     test "the status filter shows only suspended accounts", %{conn: conn} do
       {conn, admin} = with_role(conn, "platform_admin")
       target = TestHelpers.confirmed_user_fixture(%{email: "target@example.com"})

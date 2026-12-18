@@ -148,8 +148,10 @@ defmodule HostAppWeb.WorkspaceLive.Audit do
     scope = socket.assigns.current_scope
     params = params |> Map.take(@keys ++ ["page"]) |> Map.reject(fn {_k, v} -> v == "" end)
 
-    events = Audit.list(scope, [limit: 500] ++ filters(params))
-    info = ListParams.paginate(events, ListParams.page(params), @per_page)
+    filters = filters(params)
+    info = ListParams.window(Audit.count(scope, filters), ListParams.page(params), @per_page)
+    events = Audit.list(scope, [limit: @per_page, offset: info.offset] ++ filters)
+    info = Map.put(info, :rows, events)
 
     {:noreply,
      socket

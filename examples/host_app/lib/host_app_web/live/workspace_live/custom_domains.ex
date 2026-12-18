@@ -81,7 +81,7 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
             <p class="font-semibold">{domain.host}</p>
             <div :if={not CustomDomain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
               {gettext("Add this DNS TXT record on the host, then verify:")}
-              <code class="block break-all" phx-no-curly-interpolation>
+              <code class="block break-all">
                 dwarpal-verify={domain.verification_token}
               </code>
             </div>
@@ -95,24 +95,27 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomains do
             </.badge>
           </:col>
           <:action :let={domain}>
-            <div class="flex justify-end gap-2">
-              <button
+            <.row_actions
+              id={"host_actions_#{domain.id}"}
+              label={gettext("Actions for %{host}", host: domain.host)}
+            >
+              <:action
                 :if={not CustomDomain.verified?(domain)}
                 phx-click="verify"
                 phx-value-id={domain.id}
-                class={button_class("primary", "sm")}
+                variant="primary"
               >
                 {gettext("Verify")}
-              </button>
-              <button
+              </:action>
+              <:action
                 phx-click="remove"
                 phx-value-id={domain.id}
+                danger
                 data-confirm={gettext("Remove %{host}?", host: domain.host)}
-                class={button_class("danger-soft", "sm")}
               >
                 {gettext("Remove")}
-              </button>
-            </div>
+              </:action>
+            </.row_actions>
           </:action>
         </.table>
 

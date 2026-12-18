@@ -37,15 +37,17 @@ defmodule HostAppWeb.WorkspaceLive.CustomDomainsTest do
     lv |> element("#claim_host_button") |> render_click()
     lv |> form("#claim_form", %{"host" => "app.example.com"}) |> render_submit()
     refute has_element?(lv, "#claim_form")
-    assert has_element?(lv, "code", "dwarpal-verify=")
     refute has_element?(lv, "#no_custom_domains")
 
     domain = HostApp.Repo.one(from c in CustomDomain, where: c.host == "app.example.com")
 
-    lv |> element("#custom_domain_#{domain.id} button", "Verify") |> render_click()
+    # The record to publish carries the real token, not a placeholder.
+    assert has_element?(lv, "code", "dwarpal-verify=#{domain.verification_token}")
+
+    lv |> element("#host_actions_#{domain.id} button", "Verify") |> render_click()
     assert has_element?(lv, "#custom_domain_#{domain.id}", "Verified")
 
-    lv |> element("#custom_domain_#{domain.id} button", "Remove") |> render_click()
+    lv |> element("#host_actions_#{domain.id} button", "Remove") |> render_click()
     assert has_element?(lv, "#no_custom_domains")
   end
 
