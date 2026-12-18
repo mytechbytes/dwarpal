@@ -40,7 +40,7 @@ defmodule HostAppWeb.UserLive.ResetPasswordTest do
     end
 
     test "an invalid token redirects", %{conn: conn} do
-      assert {:error, {:live_redirect, %{to: "/", flash: flash}}} =
+      assert {:error, {:live_redirect, %{to: "/users/reset-password", flash: flash}}} =
                live(conn, ~p"/users/reset-password/bad-token")
 
       assert flash["error"] =~ "invalid or it has expired"

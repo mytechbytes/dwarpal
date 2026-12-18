@@ -7,6 +7,9 @@
             {gettext("Invitation not found")}
             <:subtitle>{gettext("The link is wrong or no longer works.")}</:subtitle>
           </.header>
+          <.button navigate={~p"/users/log-in"} variant="outline" class="mt-6">
+            {gettext("Back to log in")}
+          </.button>
         </div>
       <% closed when closed in [:expired, :revoked, :accepted] -> %>
         <div class="text-center">
@@ -16,6 +19,9 @@
               <span id="invitation_closed">{closed_text(closed)}</span>
             </:subtitle>
           </.header>
+          <.button navigate={~p"/users/log-in"} variant="outline" class="mt-6">
+            {gettext("Back to log in")}
+          </.button>
         </div>
       <% open -> %>
         <div class="text-center">
@@ -77,6 +83,7 @@
                 type="password"
                 label={gettext("Choose a password")}
                 autocomplete="new-password"
+                hint={password_hint()}
                 required
               />
               <.button variant="primary" class="w-full">

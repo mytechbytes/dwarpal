@@ -91,6 +91,7 @@ defmodule HostAppWeb.UserLive.Settings do
           type="password"
           label={gettext("New password")}
           autocomplete="new-password"
+          hint={password_hint()}
           required
         />
         <.input

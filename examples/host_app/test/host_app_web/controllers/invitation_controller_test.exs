@@ -27,6 +27,7 @@ defmodule HostAppWeb.InvitationControllerTest do
     test "says the link is wrong for an unknown token", %{conn: conn} do
       html = conn |> get(~p"/invitations/#{"nonsense"}") |> html_response(200)
       assert html =~ "Invitation not found"
+      assert html =~ ~s(href="/users/log-in")
     end
 
     test "a visitor with no account sees a sign-up form for the invited address", %{

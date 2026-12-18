@@ -235,6 +235,7 @@ defmodule @@WEB_MODULE@@.CoreComponents do
   )
 
   attr(:errors, :list, default: [])
+  attr(:hint, :string, default: nil, doc: "a line of help shown under the field")
   attr(:checked, :boolean, doc: "the checked flag for checkbox inputs")
   attr(:prompt, :string, default: nil, doc: "the prompt for select inputs")
   attr(:options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2")
@@ -347,6 +348,7 @@ defmodule @@WEB_MODULE@@.CoreComponents do
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
+          aria-describedby={@hint && "#{@id}_hint"}
           class={[
             @class || control_class(),
             @errors != [] && (@error_class || "border-danger")
@@ -354,9 +356,17 @@ defmodule @@WEB_MODULE@@.CoreComponents do
           {@rest}
         />
       </label>
+      <p :if={@hint} id={"#{@id}_hint"} class="mt-1.5 text-xs text-ink-muted">{@hint}</p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
+  end
+
+  @doc "The line of help under a new-password field: how long a password has to be."
+  def password_hint do
+    gettext("At least %{count} characters.",
+      count: Dwarpal.Config.get([:sign_in, :password, :min_length])
+    )
   end
 
   @doc "The classes of a text field, for inputs written by hand."

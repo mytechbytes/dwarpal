@@ -9,6 +9,14 @@ defmodule HostAppWeb.UserLive.RegistrationTest do
     assert html =~ "Log in"
   end
 
+  test "says how long a password has to be before anything is typed", %{conn: conn} do
+    {:ok, lv, _html} = live(conn, ~p"/users/register")
+    min = Dwarpal.Config.get([:sign_in, :password, :min_length])
+
+    assert has_element?(lv, "#user_password_hint", "At least #{min} characters.")
+    assert has_element?(lv, ~s(input[aria-describedby="user_password_hint"]))
+  end
+
   test "redirects signed-in users away", %{conn: conn} do
     user = confirmed_user_fixture()
 

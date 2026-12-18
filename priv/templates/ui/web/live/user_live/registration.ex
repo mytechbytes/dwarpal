@@ -39,6 +39,7 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
           type="password"
           label={gettext("Password")}
           autocomplete="new-password"
+          hint={password_hint()}
           required
         />
         <.button phx-disable-with={gettext("Creating account...")} variant="primary" class="w-full">

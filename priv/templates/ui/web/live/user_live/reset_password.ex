@@ -25,6 +25,7 @@ defmodule @@WEB_MODULE@@.UserLive.ResetPassword do
             type="password"
             label={gettext("New password")}
             autocomplete="new-password"
+            hint={password_hint()}
             required
             phx-mounted={JS.focus()}
           />
@@ -52,7 +53,7 @@ defmodule @@WEB_MODULE@@.UserLive.ResetPassword do
       {:ok,
        socket
        |> put_flash(:error, gettext("Reset password link is invalid or it has expired."))
-       |> push_navigate(to: ~p"/")}
+       |> push_navigate(to: ~p"/users/reset-password")}
     end
   end
 
