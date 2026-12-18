@@ -5,9 +5,12 @@ defmodule HostAppWeb.UserLive.ResetPassword do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
+    <HostAppWeb.AuthComponents.auth_page
+      flash={@flash}
+      headline={gettext("Reset it and get back in.")}
+    >
+      <div class="space-y-4">
+        <div>
           <.header>{gettext("Reset password")}</.header>
         </div>
 
@@ -37,7 +40,7 @@ defmodule HostAppWeb.UserLive.ResetPassword do
           </.button>
         </.form>
       </div>
-    </Layouts.app>
+    </HostAppWeb.AuthComponents.auth_page>
     """
   end
 

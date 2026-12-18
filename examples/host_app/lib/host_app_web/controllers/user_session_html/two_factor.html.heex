@@ -1,6 +1,9 @@
-<Layouts.app flash={@flash} current_scope={@current_scope}>
-  <div class="mx-auto max-w-sm space-y-4">
-    <div class="text-center">
+<HostAppWeb.AuthComponents.auth_page
+  flash={@flash}
+  headline={gettext("A second step keeps your account yours.")}
+>
+  <div class="space-y-4">
+    <div>
       <.header>
         {gettext("Two-factor authentication")}
         <:subtitle>
@@ -32,4 +35,4 @@
       <.link href={~p"/users/log-in"} class="hover:underline">{gettext("Back to log in")}</.link>
     </p>
   </div>
-</Layouts.app>
+</HostAppWeb.AuthComponents.auth_page>

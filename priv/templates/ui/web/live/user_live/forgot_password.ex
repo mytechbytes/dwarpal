@@ -5,9 +5,12 @@ defmodule @@WEB_MODULE@@.UserLive.ForgotPassword do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
+    <@@WEB_MODULE@@.AuthComponents.auth_page
+      flash={@flash}
+      headline={gettext("Reset it and get back in.")}
+    >
+      <div class="space-y-4">
+        <div>
           <.header>
             {gettext("Forgot your password?")}
             <:subtitle>{gettext("We will send a password reset link to your inbox.")}</:subtitle>
@@ -32,7 +35,7 @@ defmodule @@WEB_MODULE@@.UserLive.ForgotPassword do
           </.link>
         </p>
       </div>
-    </Layouts.app>
+    </@@WEB_MODULE@@.AuthComponents.auth_page>
     """
   end
 

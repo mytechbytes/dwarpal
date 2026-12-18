@@ -5,9 +5,12 @@ defmodule HostAppWeb.UserLive.Confirmation do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
+    <HostAppWeb.AuthComponents.auth_page
+      flash={@flash}
+      headline={gettext("One quick step to confirm your email.")}
+    >
+      <div class="space-y-4">
+        <div>
           <.header>{gettext("Confirm your account")}</.header>
         </div>
 
@@ -16,7 +19,7 @@ defmodule HostAppWeb.UserLive.Confirmation do
           {gettext("Confirm my account")}
         </.button>
       </div>
-    </Layouts.app>
+    </HostAppWeb.AuthComponents.auth_page>
     """
   end
 

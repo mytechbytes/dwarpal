@@ -5,9 +5,12 @@ defmodule HostAppWeb.UserLive.MagicLink do
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
+    <HostAppWeb.AuthComponents.auth_page
+      flash={@flash}
+      headline={gettext("One sign-in for every workspace you belong to.")}
+    >
+      <div class="space-y-4">
+        <div>
           <.header>{gettext("Welcome %{email}", email: @email)}</.header>
         </div>
 
@@ -19,7 +22,7 @@ defmodule HostAppWeb.UserLive.MagicLink do
           <.button variant="primary" class="w-full">{gettext("Log in")}</.button>
         </.form>
       </div>
-    </Layouts.app>
+    </HostAppWeb.AuthComponents.auth_page>
     """
   end
 
