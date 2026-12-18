@@ -983,14 +983,14 @@ defmodule HostAppWeb.UIComponents do
       id="sidenav"
       class={[
         "flex shrink-0 flex-col gap-5 bg-sidebar px-3.5 py-5 text-on-sidebar transition-[width,transform] motion-reduce:transition-none",
-        "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:w-64 max-lg:-translate-x-full",
+        "max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:w-64 max-lg:-translate-x-full",
         "lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:w-60 lg:sidebar-collapsed:w-[72px] lg:sidebar-collapsed:items-center lg:sidebar-collapsed:px-0"
       ]}
     >
       <div class="flex items-center justify-between px-2 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
         <a href="/" class="flex items-center gap-2.5 text-on-sidebar-strong">
           <img src={~p"/images/logo.svg"} width="28" alt="" />
-          <span class="text-base font-bold tracking-tight lg:sidebar-collapsed:hidden">
+          <span class="text-base font-bold tracking-tight lg:sidebar-collapsed:sr-only">
             {render_slot(@brand)}
           </span>
         </a>
@@ -1027,7 +1027,7 @@ defmodule HostAppWeb.UIComponents do
             name="hero-chevron-double-left"
             class="size-5 shrink-0 lg:sidebar-collapsed:rotate-180"
           />
-          <span class="lg:sidebar-collapsed:hidden">{gettext("Collapse sidebar")}</span>
+          <span class="lg:sidebar-collapsed:sr-only">{gettext("Collapse sidebar")}</span>
         </button>
         <div :if={@footer != []} class="px-2 text-on-sidebar-strong lg:sidebar-collapsed:px-0">
           {render_slot(@footer)}
@@ -1047,7 +1047,6 @@ defmodule HostAppWeb.UIComponents do
       <button
         type="button"
         aria-expanded="false"
-        aria-haspopup="menu"
         phx-click={
           JS.toggle_attribute({"data-open", "true", "false"}, to: "##{@gid}")
           |> JS.toggle_attribute({"aria-expanded", "true", "false"}, to: "##{@gid} > button")
@@ -1059,7 +1058,7 @@ defmodule HostAppWeb.UIComponents do
         ]}
       >
         <.icon name={@item.icon} class="size-5 shrink-0" />
-        <span class="flex-1 text-left lg:sidebar-collapsed:hidden">{@item.label}</span>
+        <span class="flex-1 text-left lg:sidebar-collapsed:sr-only">{@item.label}</span>
         <.icon
           name="hero-chevron-down-micro"
           class="size-4 shrink-0 transition-transform group-data-[open=true]/item:rotate-180 lg:sidebar-collapsed:hidden"
@@ -1071,7 +1070,7 @@ defmodule HostAppWeb.UIComponents do
         </li>
       </ul>
       <div
-        role="menu"
+        role="group"
         aria-label={@item.label}
         class="absolute left-full top-0 z-50 ml-2 hidden w-56 rounded-card border border-line bg-surface p-2 text-ink shadow-pop lg:sidebar-collapsed:group-hover/item:block lg:sidebar-collapsed:group-focus-within/item:block"
       >
@@ -1081,7 +1080,6 @@ defmodule HostAppWeb.UIComponents do
             <a
               href={child.href}
               data-nav
-              role="menuitem"
               class="flex h-9 items-center rounded-field px-3 text-sm font-medium text-ink hover:bg-surface-muted aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary"
             >
               {child.label}
@@ -1102,7 +1100,7 @@ defmodule HostAppWeb.UIComponents do
         title={@item.label}
       >
         <.icon name={@item.icon} class="size-5 shrink-0" />
-        <span class="lg:sidebar-collapsed:hidden">{@item.label}</span>
+        <span class="lg:sidebar-collapsed:sr-only">{@item.label}</span>
       </.nav_link>
       <span
         role="tooltip"
@@ -1139,14 +1137,14 @@ defmodule HostAppWeb.UIComponents do
   @doc "Opens the slide-over navigation on a small screen."
   def show_nav(js \\ %JS{}) do
     js
-    |> JS.remove_class("max-lg:-translate-x-full", to: "#sidenav")
+    |> JS.remove_class("max-lg:-translate-x-full max-lg:invisible", to: "#sidenav")
     |> JS.show(to: "#sidenav-backdrop", display: "block")
   end
 
   @doc "Closes the slide-over navigation."
   def hide_nav(js \\ %JS{}) do
     js
-    |> JS.add_class("max-lg:-translate-x-full", to: "#sidenav")
+    |> JS.add_class("max-lg:-translate-x-full max-lg:invisible", to: "#sidenav")
     |> JS.hide(to: "#sidenav-backdrop")
   end
 end

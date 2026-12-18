@@ -24,6 +24,10 @@ const signedInPages = [
   "/w/a11y/roles",
   "/w/a11y/apps",
   "/w/a11y/settings",
+  "/w/a11y/audit",
+  "/w/a11y/audit?action=member.removed",
+  "/w/a11y/members?role[]=viewer&page=2",
+  "/w/a11y/invitations?status[]=pending",
 ];
 const languages = ["en-IN", "hi-IN"];
 const themes = ["light", "dark"];
@@ -31,8 +35,9 @@ const themes = ["light", "dark"];
 const browser = await chromium.launch();
 let failures = 0;
 
-async function check(page, path, label) {
+async function check(page, path, label, prepare) {
   await page.goto(base + path, { waitUntil: "networkidle" });
+  if (prepare) await prepare(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -63,6 +68,39 @@ for (const locale of languages) {
     await Promise.all([page.waitForURL((url) => !url.pathname.startsWith("/users/log-in")), page.click("#login_form_password button")]);
 
     for (const path of signedInPages) await check(page, path, label);
+
+    // Parts of a page that only exist once something is opened.
+    const open = (name) => async (p) => {
+      await p.getByRole("button", { name }).first().click();
+      await p.waitForTimeout(350);
+    };
+    await check(page, "/w/a11y/members", `${label} filter drawer`, open("Filters"));
+    await check(page, "/w/a11y/audit", `${label} audit filters (combobox)`, async (p) => {
+      await open("Filters")(p);
+      await p.locator("#audit_actor").first().click({ trial: true }).catch(() => {});
+    });
+    await check(page, "/w/a11y/invitations", `${label} invite drawer`, open("Invite people"));
+    await check(page, "/w/a11y/members", `${label} edit-roles drawer`, async (p) => {
+      await p.locator('[id^="member_actions_"] button', { hasText: "Change roles" }).first().click();
+      await p.waitForTimeout(350);
+    });
+
+    // The collapsed rail with a group flyout, and the phone layout with the menu and a row menu.
+    await page.addInitScript(() => localStorage.setItem("dwarpal:sidebar", "collapsed"));
+    await check(page, "/w/a11y/members", `${label} collapsed sidebar flyout`, async (p) => {
+      await p.locator("#sidenav [data-group] > button").first().hover();
+      await p.waitForTimeout(250);
+    });
+    await page.setViewportSize({ width: 390, height: 800 });
+    await check(page, "/w/a11y/members", `${label} phone`, async () => {});
+    await check(page, "/w/a11y/members", `${label} phone row menu`, async (p) => {
+      await p.getByRole("button", { name: /^Actions for/ }).first().click();
+      await p.waitForTimeout(250);
+    });
+    await check(page, "/w/a11y", `${label} phone nav menu`, async (p) => {
+      await p.getByRole("button", { name: "Open menu" }).first().click();
+      await p.waitForTimeout(350);
+    });
     await context.close();
   }
 }
