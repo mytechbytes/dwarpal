@@ -368,6 +368,91 @@ defmodule Dwarpal.Accounts do
     end
   end
 
+  @doc """
+  Registers a person with just an email and sends them a sign-in link, so they
+  never choose a password. The first time they follow the link their email is
+  verified and they are signed in (`login_user_by_magic_link/1`); they can add
+  a password later under their settings.
+
+  The same checks as `sign_up/3` run first: the `magic_link` rate limit and the
+  captcha. It needs magic-link sign-in to be on (`{:error, :disabled}`
+  otherwise). Returns `{:ok, email}` when the link is on its way, or
+  `{:error, changeset}` for a bad email, or an address that is already taken.
+
+  With `sign_in: [registration: [quiet: true]]` it never says whether the
+  address already has an account: the answer is `{:ok, email}` either way and an
+  existing account is sent a sign-in link instead.
+
+  `login_url_fun` builds the link from its token. Other options: `:ip`,
+  `:captcha` and `:async`.
+  """
+  @spec sign_up_passwordless(map(), (String.t() -> String.t()), keyword()) ::
+          {:ok, String.t()}
+          | {:error, Ecto.Changeset.t() | :captcha | :disabled | {:rate_limited, pos_integer()}}
+  def sign_up_passwordless(attrs, login_url_fun, opts \\ [])
+      when is_map(attrs) and is_function(login_url_fun, 1) do
+    email = attrs |> fetch_attr(:email) |> to_string()
+
+    with :ok <- magic_link_enabled(),
+         :ok <- RateLimit.check(:magic_link, ip: opts[:ip], email: email),
+         :ok <- check_captcha(:registration, opts, email, nil) do
+      quiet? = Dwarpal.Config.get([:sign_in, :registration, :quiet])
+
+      changeset =
+        User.registration_changeset(%User{}, attrs, password: false, validate_unique: false)
+
+      cond do
+        not changeset.valid? ->
+          {:error, %{changeset | action: :insert}}
+
+        existing = get_user_by_email(Ecto.Changeset.get_field(changeset, :email)) ->
+          if quiet? do
+            send_login_link(existing, login_url_fun, opts)
+            {:ok, existing.email}
+          else
+            {:error, taken(changeset)}
+          end
+
+        true ->
+          register_and_send_link(attrs, login_url_fun, opts, quiet?)
+      end
+    end
+  end
+
+  defp magic_link_enabled do
+    if Dwarpal.Config.get([:sign_in, :magic_link, :enabled]), do: :ok, else: {:error, :disabled}
+  end
+
+  defp taken(changeset) do
+    changeset
+    |> Ecto.Changeset.add_error(:email, "has already been taken")
+    |> Map.put(:action, :insert)
+  end
+
+  defp register_and_send_link(attrs, login_url_fun, opts, quiet?) do
+    case %User{}
+         |> User.registration_changeset(attrs, password: false)
+         |> repo().insert() do
+      {:ok, user} ->
+        send_login_link(user, login_url_fun, opts)
+        {:ok, user.email}
+
+      {:error, %{errors: errors} = failed} ->
+        # Someone registered the same address a moment ago.
+        existing = Keyword.has_key?(errors, :email) && get_user_by_email(failed.changes.email)
+
+        if quiet? and existing do
+          send_login_link(existing, login_url_fun, opts)
+          {:ok, existing.email}
+        else
+          {:error, failed}
+        end
+    end
+  end
+
+  defp send_login_link(user, login_url_fun, opts),
+    do: deliver(opts, fn -> deliver_login_instructions(user, login_url_fun) end)
+
   defp fetch_attr(attrs, key), do: Map.get(attrs, key) || Map.get(attrs, to_string(key))
 
   defp sign_up_openly(attrs, url_fun, opts) do

@@ -66,7 +66,7 @@ msgstr ""
 msgid "Add invoice"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:17
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:18
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr ""
@@ -81,7 +81,7 @@ msgstr ""
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:79
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:107
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr ""
@@ -209,7 +209,7 @@ msgstr ""
 msgid "Create account and join"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:44
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:45
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr ""
@@ -219,7 +219,7 @@ msgstr ""
 msgid "Create workspace"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:43
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:44
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr ""
@@ -253,7 +253,7 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/user_live/confirmation_instructions.ex:24
 #: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:24
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:32
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:30
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:31
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:47
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:113
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:154
@@ -418,7 +418,7 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:18
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:55
 #: lib/@@WEB_PATH@@/live/user_live/magic_link.ex:22
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:19
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:20
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr ""
@@ -527,7 +527,7 @@ msgid "Open"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:42
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:39
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:40
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr ""
@@ -569,7 +569,7 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:15
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:16
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr ""
@@ -778,6 +778,7 @@ msgstr ""
 msgid "That app does not exist."
 msgstr ""
 
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:121
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:130
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:191
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:443
@@ -905,7 +906,7 @@ msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:75
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:272
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:97
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:134
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr ""
@@ -1147,6 +1148,7 @@ msgid "expired"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:62
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:50
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr ""
@@ -1165,7 +1167,7 @@ msgstr ""
 #: lib/@@WEB_PATH@@/controllers/user_session_controller.ex:32
 #: lib/@@WEB_PATH@@/live/user_live/forgot_password.ex:68
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:265
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:90
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:127
 #, elixir-autogen, elixir-format
 msgid "Please complete the check and try again."
 msgstr ""
@@ -1462,7 +1464,7 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:9
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:10
 #, elixir-autogen, elixir-format
 msgid "Create your account."
 msgstr ""
@@ -1643,7 +1645,7 @@ msgstr ""
 msgid "Expires in days (optional)"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:12
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
 msgid "Export or delete your data any time"
 msgstr ""
@@ -1868,7 +1870,7 @@ msgstr ""
 msgid "No workspaces match."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:10
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:11
 #, elixir-autogen, elixir-format
 msgid "One account for the whole app"
 msgstr ""
@@ -1946,7 +1948,7 @@ msgstr ""
 msgid "Passkeys"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/user_live/registration.ex:11
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:12
 #, elixir-autogen, elixir-format
 msgid "Passkeys and two-factor available from day one"
 msgstr ""
@@ -2669,4 +2671,14 @@ msgstr ""
 #: lib/@@WEB_PATH@@/components/ui_components.ex:614
 #, elixir-autogen, elixir-format
 msgid "‹ Previous"
+msgstr ""
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:60
+#, elixir-autogen, elixir-format
+msgid "Email me a link instead"
+msgstr ""
+
+#: lib/@@WEB_PATH@@/live/user_live/registration.ex:98
+#, elixir-autogen, elixir-format
+msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
 msgstr ""

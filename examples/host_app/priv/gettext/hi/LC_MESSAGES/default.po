@@ -66,7 +66,7 @@ msgstr "कार्रवाइयाँ"
 msgid "Add invoice"
 msgstr "इनवॉइस जोड़ें"
 
-#: lib/host_app_web/live/user_live/registration.ex:17
+#: lib/host_app_web/live/user_live/registration.ex:18
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr "पहले से पंजीकृत हैं?"
@@ -81,7 +81,7 @@ msgstr "राशि (सेंट)"
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
 msgstr "%{email} के लिए खाता पहले से मौजूद है। उसमें लॉग इन करें, आपका खाता जोड़ दिया जाएगा।"
 
-#: lib/host_app_web/live/user_live/registration.ex:79
+#: lib/host_app_web/live/user_live/registration.ex:107
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
@@ -209,7 +209,7 @@ msgstr "वर्कस्पेस बनाएँ"
 msgid "Create account and join"
 msgstr "खाता बनाएँ और जुड़ें"
 
-#: lib/host_app_web/live/user_live/registration.ex:44
+#: lib/host_app_web/live/user_live/registration.ex:45
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr "खाता बनाएँ"
@@ -219,7 +219,7 @@ msgstr "खाता बनाएँ"
 msgid "Create workspace"
 msgstr "वर्कस्पेस बनाएँ"
 
-#: lib/host_app_web/live/user_live/registration.ex:43
+#: lib/host_app_web/live/user_live/registration.ex:44
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr "खाता बनाया जा रहा है..."
@@ -253,7 +253,7 @@ msgstr "खाता नहीं है?"
 #: lib/host_app_web/live/user_live/confirmation_instructions.ex:24
 #: lib/host_app_web/live/user_live/forgot_password.ex:24
 #: lib/host_app_web/live/user_live/login.ex:32
-#: lib/host_app_web/live/user_live/registration.ex:30
+#: lib/host_app_web/live/user_live/registration.ex:31
 #: lib/host_app_web/live/user_live/settings.ex:47
 #: lib/host_app_web/live/workspace_live/invitations.ex:113
 #: lib/host_app_web/live/workspace_live/invitations.ex:154
@@ -418,7 +418,7 @@ msgstr "जोड़ें"
 #: lib/host_app_web/live/user_live/login.ex:18
 #: lib/host_app_web/live/user_live/login.ex:55
 #: lib/host_app_web/live/user_live/magic_link.ex:22
-#: lib/host_app_web/live/user_live/registration.ex:19
+#: lib/host_app_web/live/user_live/registration.ex:20
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "लॉग इन"
@@ -527,7 +527,7 @@ msgid "Open"
 msgstr "खोलें"
 
 #: lib/host_app_web/live/user_live/login.ex:42
-#: lib/host_app_web/live/user_live/registration.ex:39
+#: lib/host_app_web/live/user_live/registration.ex:40
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "पासवर्ड"
@@ -569,7 +569,7 @@ msgstr "प्रोफ़ाइल अपडेट हो गई।"
 msgid "Register"
 msgstr "पंजीकरण करें"
 
-#: lib/host_app_web/live/user_live/registration.ex:15
+#: lib/host_app_web/live/user_live/registration.ex:16
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr "खाते के लिए पंजीकरण करें"
@@ -778,6 +778,7 @@ msgstr "वह खाता जुड़ा हुआ नहीं है।"
 msgid "That app does not exist."
 msgstr "ऐसा कोई ऐप नहीं है।"
 
+#: lib/host_app_web/live/user_live/registration.ex:121
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:130
 #: lib/host_app_web/live/workspace_live/domains.ex:191
 #: lib/host_app_web/live/workspace_live/invitations.ex:443
@@ -905,7 +906,7 @@ msgstr "समय क्षेत्र"
 
 #: lib/host_app_web/live/user_live/forgot_password.ex:75
 #: lib/host_app_web/live/user_live/login.ex:272
-#: lib/host_app_web/live/user_live/registration.ex:97
+#: lib/host_app_web/live/user_live/registration.ex:134
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr "बहुत अधिक अनुरोध। %{seconds} सेकंड बाद दोबारा कोशिश करें।"
@@ -1147,6 +1148,7 @@ msgid "expired"
 msgstr "समाप्त"
 
 #: lib/host_app_web/live/user_live/login.ex:62
+#: lib/host_app_web/live/user_live/registration.ex:50
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr "या"
@@ -1165,7 +1167,7 @@ msgstr "%{name} इस वर्कस्पेस के लिए चालू
 #: lib/host_app_web/controllers/user_session_controller.ex:32
 #: lib/host_app_web/live/user_live/forgot_password.ex:68
 #: lib/host_app_web/live/user_live/login.ex:265
-#: lib/host_app_web/live/user_live/registration.ex:90
+#: lib/host_app_web/live/user_live/registration.ex:127
 #, elixir-autogen, elixir-format
 msgid "Please complete the check and try again."
 msgstr "कृपया जाँच पूरी करें और फिर से कोशिश करें।"
@@ -1462,7 +1464,7 @@ msgstr "भूमिका बनाएँ"
 msgid "Create token"
 msgstr "टोकन बनाएँ"
 
-#: lib/host_app_web/live/user_live/registration.ex:9
+#: lib/host_app_web/live/user_live/registration.ex:10
 #, elixir-autogen, elixir-format
 msgid "Create your account."
 msgstr "अपना खाता बनाएँ।"
@@ -1643,7 +1645,7 @@ msgstr "साइडबार फैलाएँ"
 msgid "Expires in days (optional)"
 msgstr "कितने दिनों में समाप्त (वैकल्पिक)"
 
-#: lib/host_app_web/live/user_live/registration.ex:12
+#: lib/host_app_web/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
 msgid "Export or delete your data any time"
 msgstr "अपना डेटा कभी भी निर्यात या हटाएँ"
@@ -1868,7 +1870,7 @@ msgstr "कोई उपयोगकर्ता मेल नहीं खा�
 msgid "No workspaces match."
 msgstr "कोई वर्कस्पेस मेल नहीं खाता।"
 
-#: lib/host_app_web/live/user_live/registration.ex:10
+#: lib/host_app_web/live/user_live/registration.ex:11
 #, elixir-autogen, elixir-format
 msgid "One account for the whole app"
 msgstr "पूरे ऐप के लिए एक खाता"
@@ -1946,7 +1948,7 @@ msgstr "पासकी साइन-इन रद्द हुआ या वि
 msgid "Passkeys"
 msgstr "पासकी"
 
-#: lib/host_app_web/live/user_live/registration.ex:11
+#: lib/host_app_web/live/user_live/registration.ex:12
 #, elixir-autogen, elixir-format
 msgid "Passkeys and two-factor available from day one"
 msgstr "पासकी और टू-फ़ैक्टर पहले दिन से उपलब्ध"
@@ -2670,3 +2672,13 @@ msgstr "अंतिम उपयोग %{date}"
 #, elixir-autogen, elixir-format
 msgid "‹ Previous"
 msgstr "‹ पीछे"
+
+#: lib/host_app_web/live/user_live/registration.ex:60
+#, elixir-autogen, elixir-format
+msgid "Email me a link instead"
+msgstr "इसके बजाय मुझे लिंक ईमेल करें"
+
+#: lib/host_app_web/live/user_live/registration.ex:98
+#, elixir-autogen, elixir-format
+msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
+msgstr "हमने %{email} पर साइन-इन लिंक भेजा है। खाता बनाना पूरा करने के लिए उसे खोलें।"

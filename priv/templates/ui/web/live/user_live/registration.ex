@@ -3,6 +3,7 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
 
   alias Dwarpal.Accounts
   alias Dwarpal.Accounts.User
+  import @@WEB_MODULE@@.UIComponents, only: [divider: 1]
 
   def render(assigns) do
     ~H"""
@@ -43,6 +44,22 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
         <.button phx-disable-with={gettext("Creating account...")} variant="primary" class="w-full">
           {gettext("Create an account")}
         </.button>
+        <%!-- Only an app without workspaces offers this: the same form, sent
+              without a password, so the person signs in by a link. --%>
+        <%= if @email_link? do %>
+          <.divider>{gettext("or")}</.divider>
+          <button
+            type="submit"
+            name="mode"
+            value="link"
+            formnovalidate
+            id="register_by_link"
+            class={[button_class("outline", "md"), "w-full"]}
+          >
+            <.icon name="hero-envelope" class="size-4" />
+            {gettext("Email me a link instead")}
+          </button>
+        <% end %>
       </.form>
     </@@WEB_MODULE@@.AuthComponents.auth_page>
     """
@@ -53,6 +70,9 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
      socket
      |> assign(
        providers: Dwarpal.OAuth.enabled_providers(),
+       email_link?:
+         Dwarpal.Tenancy.current() == :none and
+           Dwarpal.Config.get([:sign_in, :magic_link, :enabled]),
        # Connect info can only be read while mounting.
        client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
      )
@@ -63,25 +83,42 @@ defmodule @@WEB_MODULE@@.UserLive.Registration do
   # sends the email. With `sign_in: [registration: [quiet: true]]` it does not
   # say whether the address already has an account.
   def handle_event("save", %{"user" => user_params} = params, socket) do
-    result =
-      Accounts.sign_up(user_params, &url(~p"/users/confirm/#{&1}"),
-        login_url_fun: &url(~p"/users/log-in/#{&1}"),
-        ip: socket.assigns.client_ip,
-        captcha: Dwarpal.Captcha.token(params)
-      )
+    opts = [
+      ip: socket.assigns.client_ip,
+      captcha: Dwarpal.Captcha.token(params)
+    ]
+
+    {result, message} =
+      if params["mode"] == "link" and socket.assigns.email_link? do
+        {Accounts.sign_up_passwordless(
+           Map.take(user_params, ["email"]),
+           &url(~p"/users/log-in/#{&1}"),
+           opts
+         ),
+         gettext("We sent a sign-in link to %{email}. Follow it to finish creating your account.",
+           email: "%{email}"
+         )}
+      else
+        {Accounts.sign_up(
+           user_params,
+           &url(~p"/users/confirm/#{&1}"),
+           [login_url_fun: &url(~p"/users/log-in/#{&1}")] ++ opts
+         ),
+         gettext(
+           "An email was sent to %{email}, please follow the link in it to confirm your account.",
+           email: "%{email}"
+         )}
+      end
 
     case result do
       {:ok, email} ->
         {:noreply,
          socket
-         |> put_flash(
-           :info,
-           gettext(
-             "An email was sent to %{email}, please follow the link in it to confirm your account.",
-             email: email
-           )
-         )
+         |> put_flash(:info, String.replace(message, "%{email}", email))
          |> push_navigate(to: ~p"/users/log-in")}
+
+      {:error, :disabled} ->
+        {:noreply, put_flash(socket, :error, gettext("That did not work."))}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}

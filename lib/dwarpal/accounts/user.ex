@@ -42,9 +42,13 @@ defmodule Dwarpal.Accounts.User do
 
     * `:validate_unique` - check the email against the database. Defaults to
       `true`.
+    * `:password` - set to `false` to register without a password (the person
+      signs in by an emailed link). Defaults to `true`.
   """
   def registration_changeset(user, attrs, opts \\ []) do
-    password_enabled? = Dwarpal.Config.get([:sign_in, :password, :enabled])
+    password_enabled? =
+      Dwarpal.Config.get([:sign_in, :password, :enabled]) and Keyword.get(opts, :password, true)
+
     profile = Dwarpal.Config.get(:profile)
 
     user

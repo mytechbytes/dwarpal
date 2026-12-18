@@ -182,6 +182,19 @@ already has one is sent a sign-in link (or a new verification link, if its
 email was never verified) and left as it was. Mistakes in what was typed still
 come back as form errors. The generated registration screen uses it.
 
+## Sign-up with just an email
+
+`Dwarpal.Accounts.sign_up_passwordless/3` registers a person with only an email
+and sends them a sign-in link, so they never choose a password. Following the
+link verifies the address and signs them in; they can add a password later in
+their settings. It runs the same rate limit and captcha as `sign_up/3`, needs
+`sign_in: [magic_link: [enabled: true]]` (otherwise `{:error, :disabled}`), and
+respects `registration: [quiet: true]`.
+
+The generated registration screen shows an **Email me a link instead** button
+for apps with `tenancy: :none` (a single app with no workspaces), where the link
+is the whole sign-up. Apps with workspaces keep the password form only.
+
 ## Exporting and deleting a user's data
 
 `Dwarpal.Accounts.export_user_data/1` returns a JSON-encodable map of the user's

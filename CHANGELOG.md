@@ -23,6 +23,12 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Sign-up with just an email.** `Dwarpal.Accounts.sign_up_passwordless/3`
+  registers a person without a password and emails a sign-in link; following it
+  verifies the address and signs them in. The generated sign-up screen offers
+  it as **Email me a link instead** when `tenancy: :none`. Re-run
+  `mix dwarpal.gen.ui` to pick it up.
+
 - **Enterprise SSO per workspace (ID-14).** A workspace can sign its people in
   through its own OIDC identity provider (Okta, Microsoft Entra ID, Google
   Workspace, Auth0, …), building on verified domains (IN-04). A new `Dwarpal.Sso`
