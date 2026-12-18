@@ -35,6 +35,33 @@ Moving up is supported and keeps your data
 ([Upgrading](upgrading.md#adding-workspaces-to-an-app-that-has-none)). Moving
 down is done by hand.
 
+### Deciding for a new app
+
+A quick way to choose:
+
+1. **Will people ever work together on the same data** — share a project,
+   invite teammates, belong to a company or client account? If yes, **`:workspaces`**.
+2. **If no today, might that change?** If you can imagine sharing later, or you
+   want each user's data isolated in the database from day one, **`:personal`**.
+3. **Otherwise** — the data is one person's and stays that way — **`:none`**.
+
+When unsure between `:none` and `:workspaces`, lean to the mode you expect to
+*end* on. Dwarpal is one dependency: **all of the code ships in every mode**, so
+`:none` is not a smaller library — it is the same library with the workspace
+tables, `/w/:slug` routes and workspace screens simply not wired in, and
+`tenancy: :none` in config. That is why going `:none` → `:workspaces` later only
+*adds* the missing migrations, routes and screens and never rewrites your own
+files. The cost of starting at `:none` and moving up is the one-time
+`mix dwarpal.tenancy.backfill` (a personal workspace per existing user) and
+moving your `user_id` tables to `workspace_id` with
+`Dwarpal.Migration.adopt_table/2` — so if you already know you want teams, start
+at `:workspaces` and skip that.
+
+The mode is a build-time choice for how your app is wired. Two deploy-time
+options then vary the shape of a `:workspaces` app with config alone, no code
+change: a [subdomain per workspace](#resolving-by-subdomain-ws-05) (WS-05) and a
+[dedicated single-tenant instance](#dedicated-instance-ws-15) (WS-15).
+
 ## Setting it up
 
 The installer takes the mode, writes it to config, and copies only what that
@@ -90,6 +117,50 @@ Two things to know:
 
 Platform roles still work, and `Dwarpal.Audit.list_platform/2` reads the whole
 audit log for staff who hold `platform_audit:read`.
+
+### Roles and permissions in `:none`
+
+The per-workspace role system (members, invitations, workspace roles,
+`Dwarpal.authorize!/2` and `Dwarpal.can?/2`) needs workspaces, so it is not
+available here. For app-wide, per-user roles — "what may this user do across the
+whole application" — use **platform roles** (RP-06). Despite the name they are
+just roles on the user, stored in the identity-only migrations, so they work in
+`:none`. Define your own, with any role names and permission strings:
+
+```elixir
+# config/config.exs
+config :dwarpal,
+  tenancy: :none,
+  platform_roles: [
+    admin: :all,                         # :all grants every permission
+    editor: ["posts:write", "posts:read"],
+    viewer: ["posts:read"]
+  ]
+```
+
+Grant and revoke them, then check in your code or gate a screen:
+
+```elixir
+Dwarpal.Platform.grant(user, "editor")
+Dwarpal.Platform.revoke(user, "editor")
+
+Dwarpal.platform_can?(scope, "posts:write")       # => true / false
+Dwarpal.platform_authorize!(scope, "posts:write") # :ok, or raises Dwarpal.ForbiddenError (403)
+```
+
+```elixir
+# A LiveView — the on_mount hook is available in every mode:
+on_mount {Dwarpal.Auth.LiveHooks, {:require_platform_permission, "posts:write"}}
+```
+
+Permission strings are free-form (`platform_can?/2` just checks whether one of
+the user's roles grants the string), so they need no `platform_` prefix. In a
+controller, call `Dwarpal.platform_authorize!/2` inside the action — the
+`require_platform_permission` plug lives in `Dwarpal.Workspaces.Plugs`, which
+`dwarpal_routes(:none)` does not import.
+
+Roles decide *what* a user may do; they do not scope *which rows* — keep using
+`Dwarpal.Query.owned/3` (above) for ownership. The two compose.
 
 ## `:personal`: one workspace per user
 
