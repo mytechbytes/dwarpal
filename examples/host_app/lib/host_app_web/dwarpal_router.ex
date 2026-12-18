@@ -34,6 +34,15 @@ defmodule HostAppWeb.DwarpalRouter do
         end
       end
 
+    # The platform admin console's workspace screen only exists where there are
+    # workspaces to administer (AD-02).
+    admin_workspace_list =
+      if workspaces? do
+        quote do
+          live("/workspaces", AdminLive.Workspaces, :index)
+        end
+      end
+
     workspace_scope =
       if workspaces? do
         quote do
@@ -119,6 +128,22 @@ defmodule HostAppWeb.DwarpalRouter do
         # Viewing the app as another user, for support (AD-03).
         post("/impersonate/:user_id", ImpersonationController, :create)
         delete("/impersonation", ImpersonationController, :delete)
+      end
+
+      ## Platform admin console (AD-02). Each screen guards itself with a
+      ## platform permission (see the LiveView's own on_mount).
+
+      scope "/admin", HostAppWeb do
+        pipe_through([:browser, :require_authenticated_user])
+
+        live_session :admin,
+          on_mount: [
+            {Dwarpal.Auth.LiveHooks, :require_authenticated},
+            {Dwarpal.Auth.LiveHooks, :set_locale}
+          ] do
+          live("/users", AdminLive.Users, :index)
+          unquote(admin_workspace_list)
+        end
       end
 
       unquote(workspace_scope)

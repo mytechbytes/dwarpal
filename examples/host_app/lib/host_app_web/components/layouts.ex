@@ -60,6 +60,11 @@ defmodule HostAppWeb.Layouts do
               <.link href={~p"/workspaces"} class="btn btn-ghost">{gettext("Workspaces")}</.link>
             </li>
             <li class="text-sm">{@current_scope.user.email}</li>
+            <li :if={Dwarpal.platform_can?(@current_scope, "platform_users:read")}>
+              <.link navigate={~p"/admin/users"} class="btn btn-ghost" id="admin_console_link">
+                {gettext("Admin")}
+              </.link>
+            </li>
             <li>
               <.link href={~p"/users/settings"} class="btn btn-ghost">{gettext("Settings")}</.link>
             </li>

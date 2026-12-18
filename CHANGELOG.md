@@ -8,6 +8,24 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Platform admin console (AD-02).** A console for the people who run the
+  product, separate from any workspace, at `/admin`. Operators can search users
+  by email or name, suspend an account or lift the suspension, and reset a
+  user's sign-in; and search workspaces and suspend or lift them (WS-10). Adds
+  the `Dwarpal.Admin` context (`search_users/3`, `search_workspaces/3`,
+  `get_user/2`, `suspend_user/2`, `unsuspend_user/2`, `reset_sign_in/2`).
+  Suspending a user is a new account state: it blocks password sign-in, magic
+  links and any live session until it is lifted, backed by a new `suspended_at`
+  column (`Dwarpal.Accounts.suspended?/1`) and a `users_suspension` migration.
+  Resetting a sign-in ends all of the user's sessions and clears any
+  failed-attempt lockout. Viewing needs `platform_users:read` /
+  `platform_workspaces:read` (the `support` role has these); acting on a user
+  needs the new `platform_users:manage`, and on a workspace the existing
+  `platform_workspaces:suspend` (only `platform_admin`). Actions are audited
+  (`user.suspended`, `user.unsuspended`, `user.sign_in_reset`). Adds generated
+  `AdminLive.Users` and `AdminLive.Workspaces` screens and an **Admin** link in
+  the sample layout for operators.
+
 - **Passkeys (ID-13).** Passwordless sign-in with WebAuthn / FIDO2: a user
   registers passkeys from account settings and signs in with one (device,
   fingerprint or security key) instead of a password. The private key never
@@ -97,10 +115,16 @@ is under **Upgrade notes**.
 
 - Run `mix dwarpal.gen.migrations` and then `mix ecto.migrate` to add the
   `workspace_roles` table (RP-08), the `workspace_custom_domains` table
-  (WS-06, the `dwarpal_custom_domains` table) and the `users_passkeys` table
-  (ID-13, the `dwarpal_user_passkeys` table). The passkeys table is an identity
-  table, so every app gets it, workspaces or not; the two workspace tables are
-  skipped by an app without workspaces (`tenancy: :none`).
+  (WS-06, the `dwarpal_custom_domains` table), the `users_passkeys` table
+  (ID-13, the `dwarpal_user_passkeys` table) and the `users_suspension`
+  migration (AD-02, a `suspended_at` column on `dwarpal_users`). The passkeys
+  and suspension changes are identity ones, so every app gets them, workspaces
+  or not; the two workspace tables are skipped by an app without workspaces
+  (`tenancy: :none`).
+- The platform admin console (AD-02) has screens: re-run `mix dwarpal.gen.ui` to
+  pick up `AdminLive.Users` and `AdminLive.Workspaces` under `/admin`. Acting on
+  a user needs the new `platform_users:manage` permission, which `platform_admin`
+  holds; no change is needed for existing roles.
 - Passkeys (ID-13) are off until you set `passkeys.enabled`, with `rp_id` and
   `origin` configured. To offer them, re-run `mix dwarpal.gen.ui` to pick up the
   new **Passkeys** settings screen and the sign-in option. This release adds the

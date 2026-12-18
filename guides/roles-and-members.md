@@ -59,8 +59,37 @@ user = Dwarpal.Accounts.get_user_by_email("you@example.com")
 Dwarpal.platform_can?(scope, "platform_users:read")
 ```
 
-There is no screen for this version: grant a role from a console or a release
-task.
+Grant the roles themselves from a console or a release task; everything else a
+platform operator needs has a screen (see below).
+
+### Platform admin console (AD-02)
+
+The generated UI ships an admin console at `/admin`, for platform operators
+rather than workspace members. It has two screens, each guarded by a platform
+permission:
+
+- `/admin/users` — search accounts by email or name, suspend or lift a
+  suspension, and reset a user's sign-in. Viewing needs `platform_users:read`
+  (the `support` role has it); acting needs `platform_users:manage` (only
+  `platform_admin`). When impersonation (AD-03) is on, an operator with
+  `platform_users:impersonate` also gets a link to view the app as the user.
+- `/admin/workspaces` — search workspaces and suspend or lift a suspension
+  (WS-10). Viewing needs `platform_workspaces:read`; acting needs
+  `platform_workspaces:suspend`. This screen only exists where the app has
+  workspaces.
+
+The backend is `Dwarpal.Admin`:
+
+```elixir
+Dwarpal.Admin.search_users(scope, "ada@")
+Dwarpal.Admin.suspend_user(scope, user_id)
+Dwarpal.Admin.reset_sign_in(scope, user_id)
+```
+
+Suspending a user blocks every way in — password, magic link and any live
+session — until it is lifted. Resetting a sign-in ends all of the user's
+sessions and clears a failed-attempt lockout, so they can start fresh. Both are
+written to the audit log.
 
 ## Members
 

@@ -165,6 +165,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Workspaces.CustomDomains,
           Dwarpal.Workspaces.CustomDomain,
           Dwarpal.Platform,
+          Dwarpal.Admin,
           Dwarpal.Apps,
           Dwarpal.Plans,
           Dwarpal.Plans.WorkspacePlan,

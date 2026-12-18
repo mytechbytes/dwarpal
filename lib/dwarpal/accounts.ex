@@ -98,6 +98,11 @@ defmodule Dwarpal.Accounts do
       not Dwarpal.Config.get([:sign_in, :password, :enabled]) ->
         failed(:invalid_credentials, user, email, ip)
 
+      user && suspended?(user) ->
+        # Same work as a real check, so timing does not give the account away.
+        User.valid_password?(nil, password)
+        failed(:suspended, user, email, ip)
+
       user && locked?(user) ->
         # Same work as a real check, so the time does not give the lock away.
         User.valid_password?(nil, password)
@@ -164,6 +169,11 @@ defmodule Dwarpal.Accounts do
   @spec locked?(User.t()) :: boolean()
   def locked?(%User{locked_until: nil}), do: false
   def locked?(%User{locked_until: until}), do: DateTime.compare(until, DateTime.utc_now()) == :gt
+
+  @doc "True when a platform operator has suspended the account (AD-02)."
+  @spec suspended?(User.t()) :: boolean()
+  def suspended?(%User{suspended_at: nil}), do: false
+  def suspended?(%User{suspended_at: %DateTime{}}), do: true
 
   defp register_failure(user, ip) do
     {1, [attempts]} =
@@ -520,7 +530,8 @@ defmodule Dwarpal.Accounts do
   """
   def login_user_by_magic_link(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "magic_link"),
-         {user, token_struct} <- repo().one(query) do
+         {user, token_struct} <- repo().one(query),
+         false <- suspended?(user) do
       case repo().transaction(fn -> use_magic_link(user, token_struct) end) do
         {:ok, {:ok, {user, _expired}} = result} ->
           Dwarpal.Workspaces.after_user_verified(user)
@@ -848,6 +859,11 @@ defmodule Dwarpal.Accounts do
   @doc "Gets the user for a session token, or `nil` if it is unknown or expired."
   def get_user_by_session_token(raw) when is_binary(raw) do
     case raw |> UserToken.verify_session_token_query() |> repo().one() do
+      # A suspended account (AD-02) is treated as signed out, so any session that
+      # outlived the suspension stops working at once.
+      {user, _token} when not is_nil(user) and not is_nil(user.suspended_at) ->
+        nil
+
       {user, token} ->
         maybe_touch_session(token)
         user
