@@ -118,6 +118,46 @@ requests — keep the `Wax.Challenge` the `*_options` function returns (in the
 LiveView's socket assigns) and pass it back to `register/4` or `authenticate/3`.
 The browser work runs in a colocated JavaScript hook on the generated screens.
 
+## Enterprise SSO (ID-14)
+
+A workspace can sign its people in through its own OIDC identity provider — Okta,
+Microsoft Entra ID, Google Workspace, Auth0, and the like. It builds on
+[verified domains](domains.md): a workspace that has verified an email domain
+(by DNS) can route everyone at that domain to its provider.
+
+Switch the feature on with the `sso.enabled` setting, which needs an
+`encryption_key` (provider client secrets are stored encrypted,
+`Dwarpal.Crypto`):
+
+```elixir
+config :dwarpal,
+  encryption_key: System.fetch_env!("DWARPAL_ENCRYPTION_KEY"),
+  sso: [enabled: true]
+```
+
+Each workspace then configures its own connection from **SSO** on the workspace
+dashboard (owners and admins, `settings:edit`): the provider's issuer /
+discovery URL, a client id and secret, and two switches:
+
+- **Enabled** turns SSO on for the workspace. Anyone whose email is at one of its
+  verified domains gets a **Continue with single sign-on** option on the sign-in
+  page.
+- **Enforced** additionally refuses password, magic-link and social sign-in for
+  those domains, so SSO becomes the only way in.
+
+Sign-in trusts the provider's email only when its domain is a verified domain of
+the connection's workspace, so a misconfigured provider cannot assert accounts it
+does not own. A first-time user is created already confirmed and joins workspaces
+by the usual verified-domain auto-join; SSO is strong external proof, so it does
+not also ask for a second factor.
+
+The server side is `Dwarpal.Sso`: `configure/2`, `get/1`, `verified_domains/1`
+and `delete/1` for administration; `for_email/1` and `enforced_for?/1` for
+routing and enforcement; and the browser flow `authorize/3` (build the provider
+URL, stash the state) and `callback/3` (verify the return, find or create the
+user). The OIDC ceremony runs through `Assent.Strategy.OIDC`; the config keys
+`[:sso, :authorize_fun]` and `[:sso, :callback_fun]` override it as a test seam.
+
 ## Email verification, resets and email changes
 
 - Registration sends a confirmation link (`tokens: [confirm_ttl_days: ...]`).

@@ -62,6 +62,27 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
           </.button>
         </.form>
 
+        <div :if={@sso_enabled?} id="login_form_sso">
+          <div class="divider">{gettext("or")}</div>
+          <%!-- Plain string action (not ~p): the SSO routes exist only with workspaces. --%>
+          <form action="/sso/start" method="post">
+            <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+            <.input
+              name="email"
+              value={@form[:email].value}
+              id="login_form_sso_email"
+              type="email"
+              label={gettext("Email")}
+              autocomplete="username"
+              spellcheck="false"
+              required
+            />
+            <.button class="btn btn-soft w-full" id="sso_login_button">
+              {gettext("Continue with single sign-on")}
+            </.button>
+          </form>
+        </div>
+
         <@@WEB_MODULE@@.AuthComponents.provider_buttons providers={@providers} />
 
         <div :if={@passkeys_enabled?} id="passkey_login" phx-hook=".PasskeyLogin">
@@ -151,6 +172,9 @@ defmodule @@WEB_MODULE@@.UserLive.Login do
        form: to_form(%{"email" => email}, as: "user"),
        providers: Dwarpal.OAuth.enabled_providers(),
        passkeys_enabled?: Passkeys.enabled?(),
+       sso_enabled?:
+         Dwarpal.Sso.enabled?() and
+           Dwarpal.Tenancy.workspace_screens?(Dwarpal.Tenancy.current()),
        passkey_user_id: nil,
        passkey_challenge: nil,
        # Connect info can only be read while mounting.

@@ -927,6 +927,24 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         doc: "Microsoft OAuth credentials. Set in `config/runtime.exs`, never compiled in.",
         keys: [client_id: [type: :string], client_secret: [type: :string]]
+      ],
+      sso: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Enterprise SSO per workspace (ID-14). Each workspace's provider is configured in the " <>
+            "database (`Dwarpal.Sso`); these keys are the global switch and test seams.",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Master switch for workspace SSO. Also a runtime setting (`sso.enabled`), which " <>
+                "needs `encryption_key` set to store provider secrets."
+          ],
+          authorize_fun: [type: {:or, [{:fun, 1}, :mfa]}],
+          callback_fun: [type: {:or, [{:fun, 2}, :mfa]}]
+        ]
       ]
     ]
   end

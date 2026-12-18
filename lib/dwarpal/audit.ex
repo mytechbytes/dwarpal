@@ -14,6 +14,7 @@ defmodule Dwarpal.Audit do
   | `user.email_changed` | |
   | `user.impersonation_started`, `user.impersonation_stopped` | a platform operator started or left viewing the app as another user (AD-03) |
   | `user.suspended`, `user.unsuspended`, `user.sign_in_reset` | a platform operator suspended an account, lifted it, or reset its sign-in (AD-02) |
+  | `workspace.sso_configured`, `workspace.sso_removed` | a workspace's SSO connection was set up or removed (ID-14) |
   | `workspace.updated` | settings changed |
   | `member.roles_changed`, `member.removed`, `member.left` | |
   | `invitation.sent`, `invitation.resent`, `invitation.revoked`, `invitation.accepted` | |

@@ -8,6 +8,19 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Enterprise SSO per workspace (ID-14).** A workspace can sign its people in
+  through its own OIDC identity provider (Okta, Microsoft Entra ID, Google
+  Workspace, Auth0, …), building on verified domains (IN-04). A new `Dwarpal.Sso`
+  context stores each workspace's connection (`Dwarpal.Workspaces.SsoConnection`,
+  the `dwarpal_workspace_sso` table) with the client secret encrypted
+  (`Dwarpal.Crypto`), and drives the OIDC flow through `Assent.Strategy.OIDC`.
+  When a connection is **enabled**, anyone at the workspace's verified domains
+  gets a single-sign-on option on the sign-in page; when **enforced**, password,
+  magic-link and social sign-in are refused for those domains. The provider's
+  email is trusted only for the workspace's own verified domains. Generated
+  screens: a workspace **SSO** admin screen and the sign-in entry (`mix
+  dwarpal.gen.ui`). Off until you set `sso.enabled` with an `encryption_key`.
+
 - **Dedicated-instance mode (WS-15).** The same code runs as shared,
   many-workspace SaaS or as a one-tenant deployment — config alone decides.
   `workspace: [dedicated: "acme"]` makes every request resolve to that workspace
@@ -160,6 +173,13 @@ is under **Upgrade notes**.
 - The workspace audit viewer (AU-02) has a screen too: the same
   `mix dwarpal.gen.ui` picks up `WorkspaceLive.Audit` and the `AuditController`
   under `/w/:slug/audit`. No migration; it reads the existing audit log.
+- Enterprise SSO (ID-14) adds the `workspace_sso` table (the
+  `dwarpal_workspace_sso` table): run `mix dwarpal.gen.migrations` and
+  `mix ecto.migrate`. It is a workspace table, skipped by an app without
+  workspaces (`tenancy: :none`). SSO is off until you set `sso.enabled` with an
+  `encryption_key`. Re-run `mix dwarpal.gen.ui` to pick up the workspace **SSO**
+  screen and the sign-in option. It reuses the existing `assent` dependency (the
+  one behind social sign-in), so there is no new dependency.
 - Passkeys (ID-13) are off until you set `passkeys.enabled`, with `rp_id` and
   `origin` configured. To offer them, re-run `mix dwarpal.gen.ui` to pick up the
   new **Passkeys** settings screen and the sign-in option. This release adds the

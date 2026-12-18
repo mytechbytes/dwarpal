@@ -98,6 +98,11 @@ defmodule Dwarpal.Accounts do
       not Dwarpal.Config.get([:sign_in, :password, :enabled]) ->
         failed(:invalid_credentials, user, email, ip)
 
+      Dwarpal.Sso.enforced_for?(email) ->
+        # SSO is the only way in for this email's domain (ID-14).
+        User.valid_password?(nil, password)
+        failed(:sso_required, user, email, ip)
+
       user && suspended?(user) ->
         # Same work as a real check, so timing does not give the account away.
         User.valid_password?(nil, password)
@@ -531,7 +536,8 @@ defmodule Dwarpal.Accounts do
   def login_user_by_magic_link(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "magic_link"),
          {user, token_struct} <- repo().one(query),
-         false <- suspended?(user) do
+         false <- suspended?(user),
+         false <- Dwarpal.Sso.enforced_for?(user.email) do
       case repo().transaction(fn -> use_magic_link(user, token_struct) end) do
         {:ok, {:ok, {user, _expired}} = result} ->
           Dwarpal.Workspaces.after_user_verified(user)

@@ -92,6 +92,11 @@ defmodule Dwarpal.Settings do
       config: [:passkeys, :enabled],
       requires: [[:passkeys, :rp_id], [:passkeys, :origin]]
     },
+    "sso.enabled" => %{
+      type: :boolean,
+      config: [:sso, :enabled],
+      requires: [[:encryption_key]]
+    },
     "api_tokens.enabled" => %{
       type: :boolean,
       config: [:api_tokens, :enabled],

@@ -49,6 +49,15 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Dashboard do
               {gettext("Audit log")}
             </.link>
           </.can>
+          <.can :if={Dwarpal.Sso.enabled?()} scope={@current_scope} permission="settings:edit">
+            <.link
+              navigate={Workspaces.path(@current_scope.workspace, "/sso")}
+              id="workspace_sso_link"
+              class="btn btn-soft"
+            >
+              {gettext("SSO")}
+            </.link>
+          </.can>
           <.can scope={@current_scope} permission="settings:edit">
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/settings")}

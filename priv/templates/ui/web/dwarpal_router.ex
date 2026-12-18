@@ -66,6 +66,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
               live("/custom-domains", WorkspaceLive.CustomDomains, :index)
               live("/apps", WorkspaceLive.Apps, :index)
               live("/audit", WorkspaceLive.Audit, :index)
+              live("/sso", WorkspaceLive.Sso, :index)
             end
 
             # File downloads, so plain controller routes rather than LiveViews.
@@ -81,6 +82,16 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
           get("/invitations/:token", InvitationController, :show)
           post("/invitations/:token/accept", InvitationController, :accept)
           post("/invitations/:token/register", InvitationController, :register)
+        end
+      end
+
+    # Enterprise SSO sign-in (ID-14) is per workspace, so it only exists with
+    # workspaces.
+    sso_routes =
+      if workspaces? do
+        quote do
+          post("/sso/start", SsoController, :start)
+          get("/sso/callback", SsoController, :callback)
         end
       end
 
@@ -157,6 +168,8 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
 
         get("/auth/:provider", UserOAuthController, :request)
         get("/auth/:provider/callback", UserOAuthController, :callback)
+
+        unquote(sso_routes)
 
         unquote(invitation_routes)
 

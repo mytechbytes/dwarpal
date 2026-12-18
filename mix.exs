@@ -135,6 +135,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Impersonation,
           Dwarpal.Passkeys,
           Dwarpal.Accounts.Passkey,
+          Dwarpal.Sso,
+          Dwarpal.Workspaces.SsoConnection,
           Dwarpal.LegacyHasher,
           Dwarpal.LegacyHasher.Bcrypt,
           Dwarpal.Import,

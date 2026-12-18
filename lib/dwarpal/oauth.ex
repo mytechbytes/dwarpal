@@ -167,6 +167,15 @@ defmodule Dwarpal.OAuth do
   end
 
   defp finish(conn, provider, _sign_in, claims) do
+    if is_binary(claims[:email]) and Dwarpal.Sso.enforced_for?(claims[:email]) do
+      # The email's domain is under enforced SSO (ID-14), so no social sign-in.
+      {conn, {:error, :sso_required}}
+    else
+      sign_in_with_claims(conn, provider, claims)
+    end
+  end
+
+  defp sign_in_with_claims(conn, provider, claims) do
     case Identities.sign_in_with_provider(provider, claims) do
       {:ok, user, status} ->
         {conn, {:signed_in, user, status}}

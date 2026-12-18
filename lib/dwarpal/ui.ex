@@ -68,11 +68,13 @@ defmodule Dwarpal.UI do
     live/workspace_live/new.ex
     live/workspace_live/roles.ex
     live/workspace_live/settings.ex
+    live/workspace_live/sso.ex
     controllers/invitation_controller.ex
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex
     controllers/workspace_controller.ex
     controllers/audit_controller.ex
+    controllers/sso_controller.ex
   )
 
   @components ~w(components/ui_components.ex components/auth_components.ex)
