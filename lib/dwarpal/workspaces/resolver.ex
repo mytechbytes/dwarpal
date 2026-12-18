@@ -181,3 +181,62 @@ defmodule Dwarpal.Workspaces.Resolver.CustomDomain do
   def path(_workspace, ""), do: "/"
   def path(_workspace, rest), do: rest
 end
+
+defmodule Dwarpal.Workspaces.Resolver.Subdomain do
+  @moduledoc """
+  Finds the workspace from the leftmost label of the request's **host** (WS-05):
+  under a base domain of `"app.com"`, `acme.app.com` is the `"acme"` workspace.
+
+  Configure it (both keys live under `:workspace`):
+
+      config :dwarpal,
+        workspace: [
+          resolver: Dwarpal.Workspaces.Resolver.Subdomain,
+          subdomain: [base: "app.com", reserved: ["www"]]
+        ]
+
+  It answers `:none` — a 404 inside a workspace scope — for the base domain
+  itself (`app.com`), a reserved subdomain (`www.app.com`), a host that is not
+  under the base domain, and a deeper host whose label would contain a dot
+  (`a.b.app.com`). Keep your marketing and root pages on the base domain, in a
+  scope that does not run `fetch_current_workspace`. With no `base` set it always
+  answers `:none`.
+
+  The workspace is served at the root of its subdomain, so links are
+  host-relative: `Dwarpal.Workspaces.path(workspace, "/members")` is
+  `"/members"`. To link to a *different* workspace, build that subdomain's host
+  yourself. Membership is still checked when the scope loads, so mapping a host
+  to a workspace never grants access on its own.
+  """
+  @behaviour Dwarpal.Workspaces.Resolver
+
+  @impl true
+  def resolve(%{host: host}, _user) when is_binary(host) do
+    label(host, base(), reserved())
+  end
+
+  def resolve(_request, _user), do: :none
+
+  @impl true
+  def path(_workspace, ""), do: "/"
+  def path(_workspace, rest), do: rest
+
+  defp base, do: Dwarpal.Config.get([:workspace, :subdomain, :base])
+  defp reserved, do: Dwarpal.Config.get([:workspace, :subdomain, :reserved]) || []
+
+  defp label(_host, base, _reserved) when base in [nil, ""], do: :none
+
+  defp label(host, base, reserved) do
+    host = String.downcase(host)
+    base = String.downcase(base)
+    suffix = "." <> base
+
+    with true <- String.ends_with?(host, suffix),
+         prefix = String.replace_suffix(host, suffix, ""),
+         true <- prefix != "" and not String.contains?(prefix, ".") and prefix not in reserved do
+      {:ok, prefix}
+    else
+      _ -> :none
+    end
+  end
+end

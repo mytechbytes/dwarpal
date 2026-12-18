@@ -123,6 +123,33 @@ they make a request, and `mix dwarpal.tenancy.backfill` makes them all at once.
 Everything in [Workspaces and data isolation](workspaces.md),
 [Roles and members](roles-and-members.md) and [Apps](apps.md).
 
+## Resolving by subdomain (WS-05)
+
+By default a workspace is the `:slug` in the URL (`/w/acme/...`). To put it in
+the host instead — `acme.app.com` is the `acme` workspace — point the resolver
+at the built-in subdomain resolver and name your base domain:
+
+```elixir
+config :dwarpal,
+  workspace: [
+    resolver: Dwarpal.Workspaces.Resolver.Subdomain,
+    subdomain: [base: "app.com", reserved: ["www"]]
+  ]
+```
+
+Mount the workspace screens at the **root** of the subdomain (a scope through
+`fetch_current_workspace`, with no `/w/:slug` in the path); the plug already
+reads the host. The resolver is strict: the base domain itself (`app.com`), a
+reserved subdomain (`www.app.com`), an unrelated host and a deeper host
+(`a.b.app.com`) all resolve to no workspace, so keep your marketing and root
+pages on the base domain in a scope that does not run `fetch_current_workspace`.
+Links within a workspace stay host-relative — `Dwarpal.Workspaces.path(workspace,
+"/members")` is `"/members"` — so to link to a *different* workspace, build that
+subdomain's host yourself. Membership is still checked when the scope loads, so
+mapping a host to a workspace never grants access on its own. See
+`Dwarpal.Workspaces.Resolver.Subdomain`; custom domains (WS-06) are
+`Dwarpal.Workspaces.Resolver.CustomDomain`.
+
 ## Mixing
 
 The mode is one setting for the whole app. If you need both kinds of data (some

@@ -8,6 +8,17 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Resolve a workspace from a subdomain (WS-05).** A built-in
+  `Dwarpal.Workspaces.Resolver.Subdomain` that reads the workspace from the
+  leftmost label of the request host — under a base domain of `app.com`,
+  `acme.app.com` is the `acme` workspace. Turn it on with
+  `workspace: [resolver: Dwarpal.Workspaces.Resolver.Subdomain, subdomain: [base:
+  "app.com", reserved: ["www"]]]` and mount the workspace screens at the root of
+  the subdomain (the resolution plug already reads the host). Strict: the base
+  domain itself, a reserved subdomain, an unrelated host and a deeper
+  multi-label host all resolve to no workspace. Membership is still checked when
+  the scope loads. No migration.
+
 - **Workspace audit viewer (AU-02).** A per-workspace screen at `/w/:slug/audit`
   (guarded by `audit:read`) that lists security events and filters them by
   action, actor and a date range, with a CSV export of the filtered log via

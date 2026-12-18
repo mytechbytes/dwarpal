@@ -98,6 +98,47 @@ defmodule Dwarpal.Workspaces.ResolverTest do
     end
   end
 
+  describe "Subdomain" do
+    alias Dwarpal.Workspaces.Resolver.Subdomain
+
+    test "answers nothing when no base domain is configured" do
+      assert Subdomain.resolve(%{host: "acme.app.com"}, nil) == :none
+    end
+
+    test "reads the leftmost label under the base domain, case-insensitively" do
+      put_config(workspace: [subdomain: [base: "app.com", reserved: ["www"]]])
+
+      assert Subdomain.resolve(%{host: "acme.app.com"}, nil) == {:ok, "acme"}
+      assert Subdomain.resolve(%{host: "ACME.App.Com"}, nil) == {:ok, "acme"}
+    end
+
+    test "is strict about the base domain, reserved, unrelated and multi-label hosts" do
+      put_config(workspace: [subdomain: [base: "app.com", reserved: ["www"]]])
+
+      for host <- ["app.com", "www.app.com", "acme.other.com", "a.b.app.com"] do
+        assert Subdomain.resolve(%{host: host}, nil) == :none
+      end
+
+      assert Subdomain.resolve(%{host: nil}, nil) == :none
+      assert Subdomain.resolve(%{}, nil) == :none
+    end
+
+    test "leaves the workspace out of paths" do
+      assert Subdomain.path(%{slug: "acme"}, "") == "/"
+      assert Subdomain.path("acme", "/members") == "/members"
+    end
+
+    test "the plug loads the workspace named by the subdomain" do
+      put_config(workspace: [resolver: Subdomain, subdomain: [base: "app.com"]])
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "tenant-two"})
+
+      conn = Plugs.fetch_current_workspace(conn_for(owner, %{}, "tenant-two.app.com"), [])
+
+      assert conn.assigns.current_scope.workspace.id == workspace.id
+    end
+  end
+
   describe "resolve/3 and path/3" do
     test "an answer that is not a slug is no answer" do
       defmodule Odd do

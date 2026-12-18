@@ -128,6 +128,26 @@ defmodule Dwarpal.Config.Schema do
             type: {:custom, __MODULE__, :validate_path_prefix, []},
             default: "/w"
           ],
+          subdomain: [
+            type: :keyword_list,
+            default: [],
+            doc: "Subdomain resolution (WS-05), read by `Dwarpal.Workspaces.Resolver.Subdomain`.",
+            keys: [
+              base: [
+                type: {:or, [:string, nil]},
+                default: nil,
+                doc:
+                  "The base domain under which a workspace is the leftmost label, e.g. " <>
+                    "\"app.com\" so \"acme.app.com\" is the \"acme\" workspace. Required by " <>
+                    "the subdomain resolver."
+              ],
+              reserved: [
+                type: {:list, :string},
+                default: ["www"],
+                doc: "Subdomains that are never a workspace, such as \"www\"."
+              ]
+            ]
+          ],
           personal_workspace: [
             type: :boolean,
             default: false,
