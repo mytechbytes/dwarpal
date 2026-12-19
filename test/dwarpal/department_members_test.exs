@@ -283,6 +283,35 @@ defmodule Dwarpal.DepartmentMembersTest do
       assert Members.for_user(scope, "nonsense") == []
     end
 
+    test "primaries/1 gives everyone's primary department",
+         %{workspace: workspace, scope: scope, eng: eng, support: support, qa: qa, agent: agent} do
+      one = person(workspace)
+      two = person(workspace)
+      none = person(workspace)
+      {:ok, _} = Members.add(scope, eng.id, one.id, qa.id)
+      {:ok, _} = Members.add(scope, support.id, one.id, agent.id)
+      {:ok, _} = Members.add(scope, support.id, two.id, agent.id)
+
+      primaries = Members.primaries(scope)
+
+      assert %{department: %{name: "Engineering"}, role: %{name: "QA"}} = primaries[one.id]
+      assert %{department: %{name: "Support"}} = primaries[two.id]
+      refute Map.has_key?(primaries, none.id)
+    end
+
+    test "department_ids/1 lists each person's departments",
+         %{workspace: workspace, scope: scope, eng: eng, support: support, qa: qa, agent: agent} do
+      one = person(workspace)
+      none = person(workspace)
+      {:ok, _} = Members.add(scope, eng.id, one.id, qa.id)
+      {:ok, _} = Members.add(scope, support.id, one.id, agent.id)
+
+      ids = Members.department_ids(scope)
+
+      assert Enum.sort(ids[one.id]) == Enum.sort([eng.id, support.id])
+      refute Map.has_key?(ids, none.id)
+    end
+
     test "removing a person from the workspace removes them from departments",
          %{workspace: workspace, scope: scope, eng: eng, qa: qa} do
       user = person(workspace)

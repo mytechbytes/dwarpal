@@ -85,6 +85,41 @@ defmodule Dwarpal.Departments.Members do
     end
   end
 
+  @doc """
+  Everyone's primary department, as `%{user_id => member}` with `department` and
+  `role` loaded. People with no primary department are left out. One query, for
+  screens that list many people.
+  """
+  @spec primaries(Scope.t()) :: %{Ecto.UUID.t() => Member.t()}
+  def primaries(%Scope{} = scope) do
+    read(scope, fn ->
+      Member
+      |> Query.scoped(scope)
+      |> where([m], m.is_primary)
+      |> join(:inner, [m], ms in Membership, on: ms.id == m.membership_id)
+      |> select([m, ms], {ms.user_id, m})
+      |> preload([:department, :role])
+      |> repo().all()
+      |> Map.new()
+    end)
+  end
+
+  @doc """
+  The departments each person is in, as `%{user_id => [department_id]}`. People in
+  none are left out. One query, for screens that list many people.
+  """
+  @spec department_ids(Scope.t()) :: %{Ecto.UUID.t() => [Ecto.UUID.t()]}
+  def department_ids(%Scope{} = scope) do
+    read(scope, fn ->
+      Member
+      |> Query.scoped(scope)
+      |> join(:inner, [m], ms in Membership, on: ms.id == m.membership_id)
+      |> select([m, ms], {ms.user_id, m.department_id})
+      |> repo().all()
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    end)
+  end
+
   @doc "How many people are in each department, as `%{department_id => count}`."
   @spec counts(Scope.t()) :: %{Ecto.UUID.t() => non_neg_integer()}
   def counts(%Scope{} = scope) do

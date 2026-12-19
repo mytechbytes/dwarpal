@@ -175,6 +175,13 @@ defmodule HostAppWeb.Layouts do
         {gettext("Invitations"), w.("/invitations"), can.("members:manage")}
       ]),
       %{label: gettext("Roles"), icon: "hero-shield-check", href: w.("/roles")},
+      if(Dwarpal.Departments.enabled?(),
+        do: %{
+          label: gettext("Departments"),
+          icon: "hero-building-office-2",
+          href: w.("/departments")
+        }
+      ),
       if(can.("audit:read"),
         do: %{
           label: gettext("Audit log"),

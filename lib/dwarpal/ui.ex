@@ -61,6 +61,9 @@ defmodule Dwarpal.UI do
     live/workspace_live/audit.ex
     live/workspace_live/custom_domains.ex
     live/workspace_live/dashboard.ex
+    live/workspace_live/department_form.ex
+    live/workspace_live/department_show.ex
+    live/workspace_live/departments.ex
     live/workspace_live/domains.ex
     live/workspace_live/index.ex
     live/workspace_live/invitations.ex
