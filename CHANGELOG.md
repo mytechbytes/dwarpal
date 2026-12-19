@@ -6,6 +6,16 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 1.1.2 (2026-12-19)
+
+### Fixed
+
+- **A failed settings reload no longer crashes the settings cache.** When another
+  node announces a settings change the cache reloads from the database. If that
+  read failed (a dropped connection, say), the cache process crashed and
+  restarted. It now logs a warning, keeps what it has and reloads on the next
+  change.
+
 ## 1.1.1 (2026-12-19)
 
 ### Fixed
