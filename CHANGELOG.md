@@ -6,6 +6,8 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 1.1.0 (2026-12-19)
+
 ### Added
 
 - **`metadata` on users and workspaces.** A free-form map (`jsonb`, default `%{}`)
