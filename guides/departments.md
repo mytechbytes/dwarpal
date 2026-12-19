@@ -5,30 +5,52 @@ set of roles inside each one, and one manager per person. Departments are for
 organising and reporting. They do not change what anyone may do: permissions
 stay workspace-wide (see [roles and members](roles-and-members.md)).
 
-Departments are optional. A workspace can have none, and nothing is created for
-you.
+Departments are optional, and they are **source code in your app**, not a
+library feature. You ask for them once, the code is copied into your project,
+and from then on it is yours to read and change. Nothing in Dwarpal's upgrades
+touches it.
 
-## Turn it on
+## Add it to your app
 
-```elixir
-config :dwarpal, departments: [enabled: true, max_depth: 8]
+During installation, for shared workspaces, `mix dwarpal.install` asks whether
+to add departments (`--departments` and `--no-departments` answer for you). Or at
+any time, in an app with workspaces:
+
+```bash
+mix dwarpal.gen.departments
+mix ecto.migrate
 ```
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `enabled` | `false` | Turns departments on. While off, every change returns `{:error, :disabled}`, reading returns nothing, and the screens say so. |
-| `max_depth` | `8` | The most levels a department tree may have. A top-level department is level 1. Checked when one is created or moved. |
+It copies, under your app's names:
 
-Reading is open to every member of the workspace. Changing anything needs the
-`departments:manage` permission. The owner holds it through `:all`; add it to a
-role to give it to others:
+| What | Where |
+| --- | --- |
+| The tree, roles, people and reporting lines | `lib/my_app/departments.ex` and `lib/my_app/departments/*.ex` |
+| The migrations (four) | `priv/repo/migrations/*_departments_*.exs` |
+| The screens | `lib/my_app_web/live/workspace_live/department*.ex` |
+| The department parts of the members list, the routes and the sidebar | the files that already exist |
+| Tests for all of it | `test/my_app/departments/` |
+
+Nothing that exists is replaced. A file that is there and differs, such as your
+members list, is shown as a diff and kept unless you answer `y` (the default is
+no); running the command again creates only what is missing. If you took your own
+layout rather than Dwarpal's, add a "Departments" link to your navigation
+yourself.
+
+Then give the roles that may manage departments the `departments:manage`
+permission. The owner holds it through `:all`:
 
 ```elixir
 config :dwarpal, roles: [admin: ["members:manage", "departments:manage", ...]]
 ```
 
-Departments only exist where there are workspaces. An app with `tenancy: :none`
-gets no department tables.
+Reading is open to every member of the workspace. Changing anything needs
+`departments:manage`. The deepest a tree may go is
+`config :my_app, MyApp.Departments, max_depth: 8` (8 when unset). Departments only
+exist where there are workspaces: an app with `tenancy: :none` or `:personal`
+cannot add them.
+
+The examples below use `MyApp` for your application's module.
 
 ## The tree
 
@@ -36,13 +58,13 @@ A department has a name, an optional code, and an optional parent. It has at
 most one parent, so the departments form a tree.
 
 ```elixir
-{:ok, eng} = Dwarpal.Departments.create(scope, %{name: "Engineering", code: "ENG"})
-{:ok, platform} = Dwarpal.Departments.create(scope, %{name: "Platform", parent_id: eng.id})
+{:ok, eng} = MyApp.Departments.create(scope, %{name: "Engineering", code: "ENG"})
+{:ok, platform} = MyApp.Departments.create(scope, %{name: "Platform", parent_id: eng.id})
 
-Dwarpal.Departments.tree(scope)              # nested, top level first
-Dwarpal.Departments.ancestors(scope, platform.id)
-Dwarpal.Departments.descendants(scope, eng.id)
-Dwarpal.Departments.move(scope, platform.id, nil)   # to the top level
+MyApp.Departments.tree(scope)              # nested, top level first
+MyApp.Departments.ancestors(scope, platform.id)
+MyApp.Departments.descendants(scope, eng.id)
+MyApp.Departments.move(scope, platform.id, nil)   # to the top level
 ```
 
 - Names are unique among siblings and codes are unique in a workspace, both
@@ -63,7 +85,7 @@ Each department has its own roles, such as "Project Manager" or "QA". A role can
 limit how many people hold it:
 
 ```elixir
-alias Dwarpal.Departments.Roles
+alias MyApp.Departments.Roles
 
 {:ok, pm} = Roles.create(scope, eng.id, %{name: "Project Manager", max_members: 1})
 {:ok, qa} = Roles.create(scope, eng.id, %{name: "QA", max_members: 10})
@@ -85,7 +107,7 @@ departments, with one role in each, and exactly one of them is their primary
 department.
 
 ```elixir
-alias Dwarpal.Departments.Members
+alias MyApp.Departments.Members
 
 {:ok, _} = Members.add(scope, eng.id, user.id, pm.id)
 {:ok, _} = Members.add(scope, support.id, user.id, agent.id, primary: true)
@@ -113,13 +135,13 @@ Each member has at most one manager, another member of the same workspace. This
 is separate from the department tree: a manager can sit in any department.
 
 ```elixir
-{:ok, _} = Dwarpal.Members.set_manager(scope, user.id, manager.id)
-{:ok, _} = Dwarpal.Members.clear_manager(scope, user.id)
+{:ok, _} = MyApp.Departments.Reporting.set_manager(scope, user.id, manager.id)
+{:ok, _} = MyApp.Departments.Reporting.clear_manager(scope, user.id)
 
-Dwarpal.Members.manager(scope, user.id)           # {:ok, membership | nil}
-Dwarpal.Members.direct_reports(scope, manager.id)
-Dwarpal.Members.all_reports(scope, manager.id)    # at any depth
-Dwarpal.Members.reporting_chain(scope, user.id)   # manager first, then theirs
+MyApp.Departments.Reporting.manager(scope, user.id)           # {:ok, membership | nil}
+MyApp.Departments.Reporting.direct_reports(scope, manager.id)
+MyApp.Departments.Reporting.all_reports(scope, manager.id)    # at any depth
+MyApp.Departments.Reporting.reporting_chain(scope, user.id)   # manager first, then theirs
 ```
 
 A person cannot manage themselves (`:self_manager`), and a manager who already
@@ -130,14 +152,14 @@ no manager.
 ## Errors
 
 Every change returns `{:ok, value}` or `{:error, reason}`. A reason is one of:
-`:forbidden`, `:disabled`, `:not_found`, `:cycle`, `:too_deep`, `:archived`,
+`:forbidden`, `:not_found`, `:cycle`, `:too_deep`, `:archived`,
 `:has_children`, `:role_full`, `:over_capacity`, `:not_a_member`,
 `:already_member`, `:role_mismatch` or `:self_manager`. A problem with a field,
 such as a name that is taken, comes back as an `Ecto.Changeset`.
 
 ## Audit
 
-Each change is recorded after it is saved. The events carry ids and names only:
+Each change is recorded with `Dwarpal.Audit` after it is saved. The events carry ids and names only:
 
 | Action | When |
 | --- | --- |
@@ -148,8 +170,6 @@ Each change is recorded after it is saved. The events carry ids and names only:
 
 ## Screens
 
-`mix dwarpal.gen.ui` copies the screens with the rest (workspaces only):
-
 - `/w/:slug/departments`: the tree, with search and an active, archived or all
   filter, and a **Reporting** tab with the manager tree.
 - `/w/:slug/departments/new` and `/departments/:id/edit`: create, rename and
@@ -157,9 +177,20 @@ Each change is recorded after it is saved. The events carry ids and names only:
 - `/w/:slug/departments/:id`: the people in a department, with their roles, and
   a **Roles** tab (`/departments/:id/roles`) for the roles and their limits.
 - The members list gains Department and Manager columns, a department filter,
-  and a "Change manager" action.
+  and a "Change manager" action (for people who hold both `members:manage` and
+  `departments:manage`).
+- A person's own profile (`/users/settings`, the Overview tab) gains a "Your
+  place in <workspace>" section for each workspace where there is something to
+  show: their departments with their role in each (the primary one marked), who
+  they report to, and their reporting line: everyone above them up to the top,
+  and everyone below them, with nobody beside them. A long team is cut off after
+  100 people and the rest counted. Someone in no department, with no manager and
+  no reports sees no such section. The code is `MyApp.Departments.Profile`.
 
-The sidebar shows "Departments" only while `departments.enabled` is on.
+They are ordinary LiveViews in your app, so change them as you would any other.
+The marked department parts of the members list, the routes and the sidebar sit
+between `@@IF departments@@` and `@@END departments@@` comment lines in the
+template Dwarpal copies from; in your app those marker lines are gone.
 
 ## Database
 
@@ -170,4 +201,15 @@ database itself refuses a parent, role or manager from another workspace, on top
 of row-level security.
 
 Clearing a manager when they leave uses `ON DELETE SET NULL (column)`, which
-needs **Postgres 15 or later**. See [upgrading](upgrading.md#departments).
+needs **Postgres 15 or later**. The migration fails on an older server, and no
+other part of Dwarpal needs 15.
+
+## Changing it
+
+Because the code is yours, the usual changes are edits: another field on a
+department, a different rule for who may be a manager, a department page with
+your own panels. Keep the database rules (the composite keys) when you add
+tables that point at departments, and keep the audit calls so changes still show
+in the audit log. Fixes to the copied code in later Dwarpal releases are listed
+in the changelog; apply them by hand, or compare with a fresh copy:
+`mix dwarpal.gen.departments --force` in a clean branch, then `git diff`.

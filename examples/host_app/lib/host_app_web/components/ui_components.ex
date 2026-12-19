@@ -70,7 +70,7 @@ defmodule HostAppWeb.UIComponents do
   attr(:name, :string, default: nil)
   attr(:email, :string, default: nil)
   attr(:src, :string, default: nil)
-  attr(:size, :string, default: "md", values: ~w(sm md lg))
+  attr(:size, :string, default: "md", values: ~w(sm md lg xl))
   attr(:rest, :global)
 
   def avatar(assigns) do
@@ -96,6 +96,7 @@ defmodule HostAppWeb.UIComponents do
   defp avatar_size("sm"), do: "size-8 text-xs"
   defp avatar_size("md"), do: "size-10 text-sm"
   defp avatar_size("lg"), do: "size-16 text-xl"
+  defp avatar_size("xl"), do: "size-24 text-3xl"
 
   @doc "Up to two capital letters for a name, else from the email."
   def initials(name, email) do
@@ -173,6 +174,200 @@ defmodule HostAppWeb.UIComponents do
       </.link>
     </nav>
     """
+  end
+
+  @doc """
+  The tab bar at the top of the account pages: overview, security, devices,
+  API tokens and data. Each page of the account renders it with its own tab
+  active, so the pages read as one profile.
+
+      <.profile_tabs active={:security} />
+  """
+  attr(:active, :atom, required: true, values: [:overview, :security, :sessions, :tokens, :data])
+
+  def profile_tabs(assigns) do
+    ~H"""
+    <.tabs label={gettext("Account")}>
+      <:tab navigate={~p"/users/settings"} active={@active == :overview}>
+        {gettext("Overview")}
+      </:tab>
+      <:tab navigate={~p"/users/settings/security"} active={@active == :security}>
+        {gettext("Security")}
+      </:tab>
+      <:tab navigate={~p"/users/sessions"} active={@active == :sessions}>
+        {gettext("Sessions & devices")}
+      </:tab>
+      <:tab
+        :if={Dwarpal.ApiTokens.enabled?()}
+        navigate={~p"/users/settings/api-tokens"}
+        active={@active == :tokens}
+      >
+        {gettext("API tokens")}
+      </:tab>
+      <:tab navigate={~p"/users/settings/data"} active={@active == :data}>
+        {gettext("Data & privacy")}
+      </:tab>
+    </.tabs>
+    """
+  end
+
+  @doc """
+  A section with a title and an Edit button that opens a drawer. The button
+  sends `phx-click` with `edit`, so the LiveView decides which drawer to show.
+
+      <.section_card title={gettext("About")} edit="profile">
+        <.detail label={gettext("Name")}>Asha Rao</.detail>
+      </.section_card>
+  """
+  attr(:id, :string, default: nil)
+  attr(:title, :string, required: true)
+  attr(:edit, :string, default: nil, doc: "The drawer the Edit button opens; none hides it.")
+  attr(:class, :any, default: nil)
+  slot(:inner_block, required: true)
+  slot(:actions, doc: "Extra buttons beside Edit.")
+
+  def section_card(assigns) do
+    ~H"""
+    <section
+      id={@id}
+      class={["group rounded-card border border-line bg-surface p-5 shadow-card", @class]}
+    >
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="text-base font-semibold text-ink">{@title}</h2>
+        <div class="flex items-center gap-1">
+          {render_slot(@actions)}
+          <button
+            :if={@edit}
+            type="button"
+            id={"edit_#{@edit}"}
+            phx-click="edit"
+            phx-value-section={@edit}
+            class="inline-flex cursor-pointer items-center gap-1 rounded-field px-2 py-1 text-sm font-medium text-primary hover:bg-primary-soft focus-visible:bg-primary-soft lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+            aria-label={gettext("Edit %{section}", section: @title)}
+          >
+            <.icon name="hero-pencil-square" class="size-4" />
+            {gettext("Edit")}
+          </button>
+        </div>
+      </div>
+      {render_slot(@inner_block)}
+    </section>
+    """
+  end
+
+  @doc "One label and value line inside a `section_card`."
+  attr(:label, :string, required: true)
+  attr(:class, :any, default: nil)
+  slot(:inner_block, required: true)
+
+  def detail(assigns) do
+    ~H"""
+    <div class={["flex gap-3 py-1.5 text-sm", @class]}>
+      <dt class="w-28 shrink-0 text-ink-faint">{@label}</dt>
+      <dd class="min-w-0 break-words text-ink">{render_slot(@inner_block)}</dd>
+    </div>
+    """
+  end
+
+  @doc """
+  The settings screens of a workspace, with their pages as vertical tabs on the
+  left. Each page wraps its content in it and names its own tab. A tab shows
+  only to someone who may open that page.
+
+      <.settings_shell scope={@current_scope} active={:sso}>
+        ...
+      </.settings_shell>
+  """
+  attr(:scope, :map, required: true)
+  attr(:active, :atom, required: true)
+  slot(:inner_block, required: true)
+
+  def settings_shell(assigns) do
+    assigns = assign(assigns, :groups, settings_groups(assigns.scope))
+
+    ~H"""
+    <div class="gap-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <nav aria-label={gettext("Settings")} class="mb-6 lg:mb-0">
+        <div :for={{label, items} <- @groups} class="mb-4">
+          <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">
+            {label}
+          </p>
+          <ul class="flex flex-wrap gap-1 lg:block lg:space-y-0.5">
+            <li :for={item <- items}>
+              <.link
+                navigate={item.href}
+                aria-current={item.key == @active && "page"}
+                class={[
+                  "block rounded-field border-l-[3px] px-3 py-2 text-sm transition-colors",
+                  item.key == @active &&
+                    "border-primary bg-primary-soft font-semibold text-primary",
+                  item.key != @active &&
+                    "border-transparent text-ink-muted hover:bg-surface-muted hover:text-ink",
+                  item[:danger] && item.key != @active && "text-danger"
+                ]}
+              >
+                {item.label}
+              </.link>
+            </li>
+          </ul>
+        </div>
+      </nav>
+      <div class="min-w-0">{render_slot(@inner_block)}</div>
+    </div>
+    """
+  end
+
+  defp settings_groups(scope) do
+    w = &Dwarpal.Workspaces.path(scope.workspace, &1)
+    can = &Dwarpal.can?(scope, &1)
+
+    [
+      {gettext("Workspace"),
+       [
+         if(can.("settings:edit"),
+           do: %{key: :general, label: gettext("General"), href: w.("/settings")}
+         ),
+         if(can.("settings:edit"),
+           do: %{key: :overrides, label: gettext("Overrides"), href: w.("/settings/overrides")}
+         )
+       ]},
+      {gettext("Access"),
+       [
+         if(Dwarpal.Sso.enabled?() and can.("settings:edit"),
+           do: %{key: :sso, label: gettext("Single sign-on"), href: w.("/sso")}
+         ),
+         if(can.("settings:edit"),
+           do: %{key: :domains, label: gettext("Domains"), href: w.("/domains")}
+         ),
+         if(can.("settings:edit"),
+           do: %{
+             key: :custom_domains,
+             label: gettext("Custom domains"),
+             href: w.("/custom-domains")
+           }
+         )
+       ]},
+      {gettext("Integrations"),
+       [
+         if(can.("apps:manage"), do: %{key: :apps, label: gettext("Apps"), href: w.("/apps")})
+       ]},
+      {gettext("Data"),
+       [
+         if(can.("settings:edit"),
+           do: %{key: :data, label: gettext("Export"), href: w.("/settings/data")}
+         ),
+         if(can.("workspace:delete"),
+           do: %{
+             key: :danger,
+             label: gettext("Delete workspace"),
+             href: w.("/settings/danger"),
+             danger: true
+           }
+         )
+       ]}
+    ]
+    |> Enum.map(fn {label, items} -> {label, Enum.reject(items, &is_nil/1)} end)
+    |> Enum.reject(fn {_label, items} -> items == [] end)
   end
 
   @doc """

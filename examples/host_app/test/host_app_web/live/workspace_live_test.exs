@@ -157,7 +157,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       scope = workspace_scope(owner, workspace)
       global = Dwarpal.Settings.get("invitations.max_bulk_rows")
 
-      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings/overrides")
       assert has_element?(lv, "#override_invitations-max_bulk_rows")
 
       lv
@@ -175,6 +175,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
 
     test "settings: saving changes the name and logo", %{conn: conn, workspace: workspace} do
       {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      lv |> element("#edit_details") |> render_click()
 
       lv
       |> form("#workspace_settings_form",
@@ -192,6 +193,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
 
     test "settings: changing the URL name moves to the new address", %{conn: conn, owner: owner} do
       {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      lv |> element("#edit_details") |> render_click()
 
       lv |> form("#workspace_settings_form", workspace: %{slug: "team-new"}) |> render_submit()
       {path, _} = assert_redirect(lv)
@@ -203,6 +205,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
 
     test "settings: validates while typing and shows errors on save", %{conn: conn} do
       {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      lv |> element("#edit_details") |> render_click()
 
       assert lv |> form("#workspace_settings_form", workspace: %{slug: "ab"}) |> render_change() =~
                "at least 3"
@@ -285,7 +288,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       owner: owner,
       workspace: workspace
     } do
-      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings/danger")
       assert has_element?(lv, "#delete_workspace")
 
       lv |> element("#delete_workspace") |> render_click()
@@ -304,7 +307,7 @@ defmodule HostAppWeb.WorkspaceLiveTest do
       membership_fixture(workspace, admin, ["admin"])
       conn = log_in_user(build_conn(), admin)
 
-      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings")
+      {:ok, lv, _} = live(conn, ~p"/w/team-co/settings/danger")
       refute has_element?(lv, "#delete_workspace")
 
       scope = workspace_scope(admin, workspace)

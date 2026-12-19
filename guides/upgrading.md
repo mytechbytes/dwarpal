@@ -76,36 +76,36 @@ nothing reads. Remove them yourself and set `tenancy: :none`.
 
 ## Departments
 
-Departments (see [departments](departments.md)) arrive with four new migrations
-and are off until you turn them on. An app that does not want them only needs the
-migrations, which add empty tables and one empty column.
+Departments (see [departments](departments.md)) are not part of the library: they
+are source that `mix dwarpal.gen.departments` copies into your app, with four
+migrations of their own. An upgrade never touches them, and never adds them.
+
+To add them to an existing app with workspaces:
 
 1. **Check your Postgres version.** Departments need Postgres 15 or later: a
    manager who leaves the workspace is cleared with `ON DELETE SET NULL
    (column)`, which older versions do not support. The migration fails on an
-   older server, so check before you run it.
+   older server. Nothing else in Dwarpal needs 15.
 
-2. Copy and run the migrations:
+2. Copy the code and the migrations, and run them:
 
    ```bash
-   mix deps.update dwarpal
-   mix dwarpal.gen.migrations
+   mix dwarpal.gen.departments
    mix ecto.migrate
    ```
 
-   One of them adds a unique index on `(workspace_id, id)` to
+   One migration adds a unique index on `(workspace_id, id)` to
    `dwarpal_memberships` and a nullable `manager_membership_id` column. Building
    the index locks that table for writes while it runs, which for the usual size
    of a memberships table is a moment. If yours is very large, run it in a quiet
    period.
 
-3. To use them, set `config :dwarpal, departments: [enabled: true]`, give the
-   roles that should manage them the `departments:manage` permission (the owner
-   already has it), and re-run `mix dwarpal.gen.ui` to take the new screens and
-   the changes to the members list.
+3. Give the roles that should manage them the `departments:manage` permission
+   (the owner already has it).
 
-With `tenancy: :none` there is nothing to do: the migrations are workspace-only
-and are not copied.
+The command never replaces a file you have: your members list, routes and
+sidebar are shown as a diff and kept unless you answer `y`. With `tenancy: :none`
+or `:personal` there is nothing to add.
 
 ## Screens belong to your app too
 

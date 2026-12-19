@@ -6,6 +6,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Settings do
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}})
 
   alias Dwarpal.{Settings, Workspaces}
+  alias Phoenix.LiveView.JS
 
   def render(assigns) do
     ~H"""
@@ -15,64 +16,109 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Settings do
         <:subtitle>{gettext("Changing the URL name keeps the old address working.")}</:subtitle>
       </.header>
 
-      <.form for={@form} id="workspace_settings_form" phx-change="validate" phx-submit="save">
-        <.input field={@form[:name]} type="text" label={gettext("Name")} required />
-        <.input field={@form[:slug]} type="text" label={gettext("URL name")} required />
-        <.input field={@form[:logo_url]} type="url" label={gettext("Logo URL")} />
-        <.input
-          field={@form[:locale]}
-          type="select"
-          label={gettext("Language")}
-          options={@locales}
-        />
-        <.input field={@form[:time_zone]} type="text" label={gettext("Time zone")} />
-        <.button phx-disable-with={gettext("Saving...")} variant="primary">
-          {gettext("Save settings")}
-        </.button>
-      </.form>
+      <.settings_shell scope={@current_scope} active={@live_action}>
+        <%= case @live_action do %>
+          <% :general -> %>
+            {general(assigns)}
+          <% :overrides -> %>
+            {overrides(assigns)}
+          <% :data -> %>
+            {data(assigns)}
+          <% :danger -> %>
+            {danger(assigns)}
+        <% end %>
+      </.settings_shell>
 
-      <section :if={@workspace_settings != []} id="workspace_overrides" class="mt-10">
-        <h2 class="font-semibold">{gettext("Overrides for this workspace")}</h2>
-        <p class="mt-1 text-sm text-ink-muted">
-          {gettext("Each replaces the site default for this workspace only.")}
-        </p>
-
-        <div
-          :for={setting <- @workspace_settings}
-          id={"override_#{dom_id(setting.key)}"}
-          class="mt-4"
-        >
-          <form phx-submit="save_override" class="flex flex-wrap items-end gap-3">
-            <input type="hidden" name="key" value={setting.key} />
-            <.input
-              name="value"
-              type="number"
-              label={setting.key}
-              value={to_string(setting.value)}
-            />
-            <.button variant="primary" size="sm">{gettext("Save")}</.button>
-            <button
-              :if={setting.overridden?}
-              type="button"
-              phx-click="reset_override"
-              phx-value-key={setting.key}
-              class={button_class(nil, "sm")}
-            >
-              {gettext("Use default (%{default})", default: setting.default)}
+      <.drawer :if={@drawer == "details"} id="details_drawer" show on_cancel={JS.push("cancel")}>
+        <:title>{gettext("Edit workspace details")}</:title>
+        <.form for={@form} id="workspace_settings_form" phx-change="validate" phx-submit="save">
+          <.input field={@form[:name]} type="text" label={gettext("Name")} required />
+          <.input field={@form[:slug]} type="text" label={gettext("URL name")} required />
+          <.input field={@form[:logo_url]} type="url" label={gettext("Logo URL")} />
+          <.input
+            field={@form[:locale]}
+            type="select"
+            label={gettext("Language")}
+            options={@locales}
+          />
+          <.input field={@form[:time_zone]} type="text" label={gettext("Time zone")} />
+          <div class="flex gap-2 pt-2">
+            <.button phx-disable-with={gettext("Saving...")} variant="primary">
+              {gettext("Save settings")}
+            </.button>
+            <button type="button" phx-click="cancel" class={button_class("outline")}>
+              {gettext("Cancel")}
             </button>
-          </form>
-          <p class="mt-1 text-xs text-ink-faint">
-            <%= if setting.overridden? do %>
-              {gettext("Custom for this workspace.")}
-            <% else %>
-              {gettext("Using the site default.")}
-            <% end %>
-          </p>
-        </div>
-      </section>
+          </div>
+        </.form>
+      </.drawer>
+    </Layouts.app>
+    """
+  end
 
-      <section :if={@can_export} id="export" class="mt-10">
-        <h2 class="font-semibold text-ink">{gettext("Export workspace data")}</h2>
+  defp general(assigns) do
+    ~H"""
+    <.section_card id="workspace_details" title={gettext("Details")} edit="details">
+      <dl>
+        <.detail label={gettext("Name")}>{@current_scope.workspace.name}</.detail>
+        <.detail label={gettext("URL name")}>{@current_scope.workspace.slug}</.detail>
+        <.detail label={gettext("Logo URL")}>{@current_scope.workspace.logo_url || "—"}</.detail>
+        <.detail label={gettext("Language")}>
+          {locale_label(@locales, @current_scope.workspace.locale)}
+        </.detail>
+        <.detail label={gettext("Time zone")}>{@current_scope.workspace.time_zone || "—"}</.detail>
+      </dl>
+    </.section_card>
+    """
+  end
+
+  defp overrides(assigns) do
+    ~H"""
+    <section id="workspace_overrides">
+      <h2 class="font-semibold">{gettext("Overrides for this workspace")}</h2>
+      <p class="mt-1 text-sm text-ink-muted">
+        {gettext("Each replaces the site default for this workspace only.")}
+      </p>
+      <p :if={@workspace_settings == []} class="mt-4 text-sm text-ink-muted">
+        {gettext("Nothing here can be overridden.")}
+      </p>
+
+      <div
+        :for={setting <- @workspace_settings}
+        id={"override_#{dom_id(setting.key)}"}
+        class="mt-4 rounded-card border border-line bg-surface p-4 shadow-card"
+      >
+        <form phx-submit="save_override" class="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="key" value={setting.key} />
+          <.input name="value" type="number" label={setting.key} value={to_string(setting.value)} />
+          <.button variant="primary" size="sm">{gettext("Save")}</.button>
+          <button
+            :if={setting.overridden?}
+            type="button"
+            phx-click="reset_override"
+            phx-value-key={setting.key}
+            class={button_class(nil, "sm")}
+          >
+            {gettext("Use default (%{default})", default: setting.default)}
+          </button>
+        </form>
+        <p class="mt-1 text-xs text-ink-faint">
+          <%= if setting.overridden? do %>
+            {gettext("Custom for this workspace.")}
+          <% else %>
+            {gettext("Using the site default.")}
+          <% end %>
+        </p>
+      </div>
+    </section>
+    """
+  end
+
+  defp data(assigns) do
+    ~H"""
+    <section id="export">
+      <h2 class="font-semibold text-ink">{gettext("Export workspace data")}</h2>
+      <%= if @can_export do %>
         <p class="mt-1 text-sm text-ink-muted">
           {gettext(
             "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
@@ -86,34 +132,45 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Settings do
         >
           {gettext("Download workspace data")}
         </.link>
-      </section>
-
-      <.can scope={@current_scope} permission="workspace:delete">
-        <section id="danger_zone" class="mt-10 rounded-card border border-error/40 p-4">
-          <h2 class="font-semibold text-ink">{gettext("Delete workspace")}</h2>
-          <p class="mt-1 text-sm text-ink-muted">
-            {gettext(
-              "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
-            )}
-          </p>
-          <button
-            id="delete_workspace"
-            phx-click="delete"
-            data-confirm={gettext("Delete %{name}?", name: @current_scope.workspace.name)}
-            class={[button_class("danger", "sm"), "mt-3"]}
-          >
-            {gettext("Delete workspace")}
-          </button>
-        </section>
-      </.can>
-    </Layouts.app>
+      <% else %>
+        <p class="mt-1 text-sm text-ink-muted">
+          {gettext("Only an owner can export this workspace's data.")}
+        </p>
+      <% end %>
+    </section>
     """
   end
+
+  defp danger(assigns) do
+    ~H"""
+    <.can scope={@current_scope} permission="workspace:delete">
+      <section id="danger_zone" class="rounded-card border border-error/40 p-4">
+        <h2 class="font-semibold text-ink">{gettext("Delete workspace")}</h2>
+        <p class="mt-1 text-sm text-ink-muted">
+          {gettext(
+            "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
+          )}
+        </p>
+        <button
+          id="delete_workspace"
+          phx-click="delete"
+          data-confirm={gettext("Delete %{name}?", name: @current_scope.workspace.name)}
+          class={[button_class("danger", "sm"), "mt-3"]}
+        >
+          {gettext("Delete workspace")}
+        </button>
+      </section>
+    </.can>
+    """
+  end
+
+  defp locale_label(locales, locale),
+    do: Enum.find_value(locales, locale || "—", fn {name, value} -> value == locale && name end)
 
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(locales: locale_options())
+     |> assign(drawer: nil, locales: locale_options())
      |> assign(workspace_settings: Settings.describe(socket.assigns.current_scope))
      |> assign(can_export: can_export?(socket.assigns.current_scope))
      |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
@@ -124,6 +181,11 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Settings do
     Settings.enabled?("workspace.export_enabled") and
       scope.membership != nil and "owner" in scope.membership.roles
   end
+
+  def handle_event("edit", %{"section" => "details"}, socket),
+    do: {:noreply, assign(socket, drawer: "details")}
+
+  def handle_event("cancel", _params, socket), do: {:noreply, assign(socket, drawer: nil)}
 
   def handle_event("validate", %{"workspace" => params}, socket) do
     changeset =

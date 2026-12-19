@@ -2,9 +2,10 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentShow do
   @moduledoc "One department: who is in it, and its roles."
   use HostAppWeb, :live_view
 
-  alias Dwarpal.{Departments, Members, Workspaces}
-  alias Dwarpal.Departments.{Department, Role, Roles}
-  alias Dwarpal.Departments.Members, as: DepartmentMembers
+  alias Dwarpal.Workspaces
+  alias HostApp.Departments
+  alias HostApp.Departments.{Department, Reporting, Role, Roles}
+  alias HostApp.Departments.Members, as: DepartmentMembers
 
   def render(assigns) do
     ~H"""
@@ -345,8 +346,7 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentShow do
         {:ok,
          assign(socket,
            department: department,
-           enabled: Departments.enabled?(),
-           can_manage: Departments.enabled?() and Dwarpal.can?(scope, "departments:manage"),
+           can_manage: Dwarpal.can?(scope, "departments:manage"),
            descendants: false,
            editing: nil
          )
@@ -487,7 +487,7 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentShow do
 
   defp load(socket, department) do
     scope = socket.assigns.current_scope
-    workspace_members = Members.list(scope)
+    workspace_members = Reporting.people(scope)
 
     people =
       DepartmentMembers.list(scope, department.id,
@@ -538,9 +538,9 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentShow do
   defp role_archived?(role), do: Role.archived?(role)
 
   defp manager(by_id, person) do
-    case by_id[person.membership.manager_membership_id] do
-      nil -> nil
-      manager -> manager
+    case by_id[person.membership_id] do
+      %{manager_membership_id: id} when not is_nil(id) -> by_id[id]
+      _ -> nil
     end
   end
 

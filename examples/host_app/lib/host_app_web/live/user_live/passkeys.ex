@@ -16,7 +16,6 @@ defmodule HostAppWeb.UserLive.Passkeys do
             {gettext("Sign in without a password using your device, fingerprint or a security key.")}
           </:subtitle>
           <:actions>
-            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
             <button
               :if={@step == :ready}
               type="button"
@@ -28,6 +27,8 @@ defmodule HostAppWeb.UserLive.Passkeys do
             </button>
           </:actions>
         </.header>
+
+        <.profile_tabs active={:security} />
 
         <.alert :if={@step == :unavailable} kind="info" id="passkeys_unavailable">
           {gettext("Passkeys are not available right now.")}

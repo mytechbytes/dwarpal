@@ -76,6 +76,44 @@ defmodule Dwarpal.Migrations do
   defp iso(<<y::binary-4, m::binary-2, d::binary-2, hh::binary-2, mm::binary-2, ss::binary-2>>),
     do: "#{y}-#{m}-#{d}T#{hh}:#{mm}:#{ss}Z"
 
+  # Features copied into the app as source (`mix dwarpal.gen.departments`). Their
+  # migrations are not part of `files/1`: they are copied only with the feature,
+  # in this order (a later one points at an earlier one).
+  @feature_migrations %{
+    departments:
+      ~w(create_departments add_member_manager create_department_roles create_department_memberships)
+  }
+
+  @doc """
+  The migrations of a feature that lives in your app as source, in the order
+  they must run. See `mix dwarpal.gen.departments`.
+  """
+  @spec feature_files(atom()) :: [Path.t()]
+  def feature_files(feature) do
+    for name <- Map.fetch!(@feature_migrations, feature) do
+      :dwarpal
+      |> :code.priv_dir()
+      |> Path.join("migrations/features/#{feature}/#{name}.exs")
+    end
+  end
+
+  @doc "The file-name slug of a feature migration: `departments_create_departments`."
+  @spec feature_slug(atom(), Path.t()) :: String.t()
+  def feature_slug(feature, file), do: "#{feature}_#{name(file)}"
+
+  @doc """
+  A feature migration with its module renamed under the host repo, for example
+  `MyApp.Repo.Migrations.DepartmentsCreateDepartments`.
+  """
+  @spec render_feature(atom(), Path.t(), module()) :: String.t()
+  def render_feature(feature, file, repo) do
+    camel = feature |> to_string() |> Macro.camelize()
+    original = "#{@source_prefix}Features.#{camel}.#{Macro.camelize(name(file))}"
+    renamed = "#{inspect(repo)}.Migrations.#{camel}#{Macro.camelize(name(file))}"
+
+    file |> File.read!() |> String.replace("defmodule #{original} do", "defmodule #{renamed} do")
+  end
+
   @doc "The migration's short name, such as `create_accounts`."
   @spec name(Path.t()) :: String.t()
   def name(file), do: file |> Path.basename() |> Path.rootname()

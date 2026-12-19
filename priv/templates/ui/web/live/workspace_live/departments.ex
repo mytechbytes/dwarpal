@@ -2,9 +2,11 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Departments do
   @moduledoc "The departments of a workspace as a tree, and who reports to whom."
   use @@WEB_MODULE@@, :live_view
 
-  alias Dwarpal.{Departments, Members, Workspaces}
-  alias Dwarpal.Departments.Department
-  alias Dwarpal.Departments.Members, as: DepartmentMembers
+  alias Dwarpal.Workspaces
+  alias @@APP_MODULE@@.Departments
+  alias @@APP_MODULE@@.Departments.Department
+  alias @@APP_MODULE@@.Departments.Members, as: DepartmentMembers
+  alias @@APP_MODULE@@.Departments.Reporting
 
   def render(assigns) do
     ~H"""
@@ -29,11 +31,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Departments do
           </:actions>
         </.header>
 
-        <.alert :if={not @enabled} kind="warning" id="departments_unavailable">
-          {gettext("Departments are not switched on for this application.")}
-        </.alert>
-
-        <div :if={@enabled} class="space-y-5">
+        <div class="space-y-5">
           <.tabs label={gettext("Departments")}>
             <:tab navigate={departments_path(@current_scope, "", %{})} active={@live_action == :index}>
               {gettext("Departments")}
@@ -310,8 +308,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Departments do
 
     {:ok,
      assign(socket,
-       enabled: Departments.enabled?(),
-       can_manage: Departments.enabled?() and Dwarpal.can?(scope, "departments:manage"),
+       can_manage: Dwarpal.can?(scope, "departments:manage"),
        q: "",
        status: :active,
        expanded: nil,
@@ -371,7 +368,6 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Departments do
   defp tab_path(%{assigns: %{live_action: :reporting}}), do: "/reporting"
   defp tab_path(_socket), do: ""
 
-  defp load(%{assigns: %{enabled: false}} = socket), do: socket
   defp load(%{assigns: %{live_action: :reporting}} = socket), do: load_reporting(socket)
   defp load(socket), do: load_departments(socket)
 
@@ -443,7 +439,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Departments do
 
   defp load_reporting(socket) do
     %{current_scope: scope, q: q} = socket.assigns
-    members = Members.list(scope)
+    members = Reporting.people(scope)
     primaries = DepartmentMembers.primaries(scope)
     by_manager = Enum.group_by(members, & &1.manager_membership_id)
     ids = MapSet.new(members, & &1.id)

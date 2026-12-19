@@ -7,73 +7,75 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Sso do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-xl space-y-6">
-        <.header>
-          {gettext("Single sign-on")}
-          <:subtitle>
-            {gettext("Let your team sign in through your identity provider (OIDC).")}
-          </:subtitle>
-        </.header>
+      <.settings_shell scope={@current_scope} active={:sso}>
+        <div class="mx-auto max-w-xl space-y-6">
+          <.header>
+            {gettext("Single sign-on")}
+            <:subtitle>
+              {gettext("Let your team sign in through your identity provider (OIDC).")}
+            </:subtitle>
+          </.header>
 
-        <.alert :if={not @feature_enabled?} kind="warning" id="sso_unavailable">
-          {gettext("SSO is not switched on for this application.")}
-        </.alert>
+          <.alert :if={not @feature_enabled?} kind="warning" id="sso_unavailable">
+            {gettext("SSO is not switched on for this application.")}
+          </.alert>
 
-        <.alert :if={@feature_enabled? and @verified_domains == []} kind="info" id="sso_no_domains">
-          {gettext("Verify an email domain first, under Domains, so SSO knows who to route.")}
-        </.alert>
+          <.alert :if={@feature_enabled? and @verified_domains == []} kind="info" id="sso_no_domains">
+            {gettext("Verify an email domain first, under Domains, so SSO knows who to route.")}
+          </.alert>
 
-        <p :if={@verified_domains != []} class="text-sm text-ink-muted" id="sso_domains">
-          {gettext("Covers:")} {Enum.join(@verified_domains, ", ")}
-        </p>
+          <p :if={@verified_domains != []} class="text-sm text-ink-muted" id="sso_domains">
+            {gettext("Covers:")} {Enum.join(@verified_domains, ", ")}
+          </p>
 
-        <.form
-          :if={@feature_enabled?}
-          for={@form}
-          id="sso_form"
-          phx-change="validate"
-          phx-submit="save"
-        >
-          <div class="space-y-4">
-            <.input
-              field={@form[:discovery_url]}
-              type="url"
-              label={gettext("Issuer / discovery URL")}
-              placeholder="https://login.example.com"
-            />
-            <.input field={@form[:client_id]} type="text" label={gettext("Client ID")} />
-            <.input
-              field={@form[:secret]}
-              type="password"
-              label={gettext("Client secret")}
-              placeholder={if @configured?, do: gettext("Leave blank to keep the current secret")}
-            />
-            <.input field={@form[:enabled]} type="checkbox" label={gettext("Enable SSO sign-in")} />
-            <.input
-              field={@form[:enforced]}
-              type="checkbox"
-              label={gettext("Require SSO (block password, magic link and social sign-in)")}
-            />
-          </div>
+          <.form
+            :if={@feature_enabled?}
+            for={@form}
+            id="sso_form"
+            phx-change="validate"
+            phx-submit="save"
+          >
+            <div class="space-y-4">
+              <.input
+                field={@form[:discovery_url]}
+                type="url"
+                label={gettext("Issuer / discovery URL")}
+                placeholder="https://login.example.com"
+              />
+              <.input field={@form[:client_id]} type="text" label={gettext("Client ID")} />
+              <.input
+                field={@form[:secret]}
+                type="password"
+                label={gettext("Client secret")}
+                placeholder={if @configured?, do: gettext("Leave blank to keep the current secret")}
+              />
+              <.input field={@form[:enabled]} type="checkbox" label={gettext("Enable SSO sign-in")} />
+              <.input
+                field={@form[:enforced]}
+                type="checkbox"
+                label={gettext("Require SSO (block password, magic link and social sign-in)")}
+              />
+            </div>
 
-          <div class="mt-4 flex gap-2">
-            <.button phx-disable-with={gettext("Saving...")} variant="primary">
-              {gettext("Save")}
-            </.button>
-          </div>
-        </.form>
+            <div class="mt-4 flex gap-2">
+              <.button phx-disable-with={gettext("Saving...")} variant="primary">
+                {gettext("Save")}
+              </.button>
+            </div>
+          </.form>
 
-        <%!-- Outside the form so the click fires the event without submitting it. --%>
-        <.button
-          :if={@feature_enabled? and @configured?}
-          phx-click="delete"
-          variant="danger-soft"
-          id="sso_delete"
-          data-confirm={gettext("Remove this SSO connection?")}
-        >
-          {gettext("Remove SSO")}
-        </.button>
-      </div>
+          <%!-- Outside the form so the click fires the event without submitting it. --%>
+          <.button
+            :if={@feature_enabled? and @configured?}
+            phx-click="delete"
+            variant="danger-soft"
+            id="sso_delete"
+            data-confirm={gettext("Remove this SSO connection?")}
+          >
+            {gettext("Remove SSO")}
+          </.button>
+        </div>
+      </.settings_shell>
     </Layouts.app>
     """
   end

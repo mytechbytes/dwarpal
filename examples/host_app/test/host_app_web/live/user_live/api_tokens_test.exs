@@ -61,7 +61,8 @@ defmodule HostAppWeb.UserLive.ApiTokensTest do
   end
 
   test "the settings page links to the token screen", %{conn: conn} do
-    {:ok, lv, _html} = live(conn, ~p"/users/settings")
-    assert has_element?(lv, "#api_tokens_link")
+    {:ok, lv, _html} = live(conn, ~p"/users/settings/api-tokens")
+    assert has_element?(lv, "a[href='/users/settings/security']")
+    assert has_element?(lv, "a[aria-current='page']", "API tokens")
   end
 end

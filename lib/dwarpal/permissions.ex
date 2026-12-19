@@ -17,8 +17,7 @@ defmodule Dwarpal.Permissions do
     "members:manage",
     "apps:manage",
     "roles:manage",
-    "settings:edit",
-    "departments:manage"
+    "settings:edit"
   ]
 
   @doc """

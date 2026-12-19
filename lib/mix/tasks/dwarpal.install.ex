@@ -12,7 +12,17 @@ if Code.ensure_loaded?(Igniter) do
         mix dwarpal.install
 
     It shows a diff of everything it changes and asks before writing. Running
-    it again changes nothing that is already in place.
+    it again changes nothing that is already in place: it creates only the files
+    that are missing and never replaces one you have.
+
+    At a terminal it first asks what your app needs: tenants (workspaces) or not,
+    and if so shared or personal workspaces; then, for shared workspaces,
+    whether to add departments. Say no to tenants and it asks nothing more about
+    them. Answers are remembered in the config and in the files, so a later run
+    does not ask again. Every question has a flag, and `--yes` takes the
+    defaults.
+
+    Igniter is added to your dev dependencies when it is not there.
 
     What it does:
 
@@ -52,6 +62,12 @@ if Code.ensure_loaded?(Igniter) do
         in your `config :dwarpal` when it is set, and to `workspaces`. It is
         written to the config. With `none` you get sign-in and the account
         only: no workspace tables, screens or routes. See `Dwarpal.Tenancy`.
+      * `--departments` / `--no-departments` - copy departments into your app as
+        source you own (the context, schemas, migrations, screens and tests; see
+        `mix dwarpal.gen.departments`), or not. Without either it asks, at a
+        terminal, only for shared workspaces and only when departments are not
+        already there; it does not add them with `--yes`, in CI or with no
+        terminal.
       * `--no-ui` - skip `mix dwarpal.gen.ui`; copy the screens later. The
         router then gets neither `import MyAppWeb.DwarpalRouter` nor the
         `dwarpal_routes` call, since the module that defines them comes with
@@ -95,7 +111,8 @@ if Code.ensure_loaded?(Igniter) do
           tenancy: :string,
           locale_plug: :boolean,
           layout: :boolean,
-          home: :boolean
+          home: :boolean,
+          departments: :boolean
         ],
         defaults: [ui: true, locale_plug: true],
         composes: ["dwarpal.gen.ui", "dwarpal.gen.layout"]
@@ -109,14 +126,16 @@ if Code.ensure_loaded?(Igniter) do
       web_module = IgniterPhoenix.web_module(igniter)
       repo = Module.module_name(igniter, "Repo")
       tenancy = tenancy(igniter)
+      departments? = departments?(igniter, tenancy, app)
 
       igniter
+      |> add_igniter_dep()
       |> check_not_going_down(tenancy)
       |> configure(app_module, web_module, repo)
       |> configure_tenancy(tenancy)
-      |> add_migrations(repo, tenancy)
+      |> add_migrations(repo, tenancy, departments?)
       |> patch_router(web_module, tenancy)
-      |> maybe_generate_ui(app_module, web_module, tenancy)
+      |> maybe_generate_ui(app_module, web_module, tenancy, departments?)
       |> maybe_home(app, app_module, web_module)
       |> maybe_layout(app_module, web_module, tenancy)
       |> maybe_import_components(web_module)
@@ -125,11 +144,81 @@ if Code.ensure_loaded?(Igniter) do
       |> notices(app, app_module, tenancy)
     end
 
-    # What was asked for, else what the config says, else the default.
+    # What was asked for, else what the config says. An app that has not chosen
+    # yet is asked, at a terminal: tenants or not, and if so, shared or personal.
+    # Without a terminal (CI, `--yes`) it gets the default.
     defp tenancy(igniter) do
       case igniter.args.options[:tenancy] do
-        nil -> Dwarpal.Tenancy.configured()
-        value -> Dwarpal.Tenancy.parse!(value)
+        nil ->
+          if Application.get_env(:dwarpal, :tenancy) == nil and interactive?(igniter),
+            do: ask_tenancy(),
+            else: Dwarpal.Tenancy.configured()
+
+        value ->
+          Dwarpal.Tenancy.parse!(value)
+      end
+    end
+
+    defp ask_tenancy do
+      cond do
+        not ask?(
+          "Does your app need tenants (workspaces, such as a team or a company, that own their data)?",
+          :yes
+        ) ->
+          :none
+
+        ask?(
+          "Will people share a workspace, with invitations and roles? (No gives each user only a personal workspace)",
+          :yes
+        ) ->
+          :workspaces
+
+        true ->
+          :personal
+      end
+    end
+
+    # Departments are copied into the app as source. Asked only for shared
+    # workspaces, and not again once the source is there.
+    defp departments?(igniter, tenancy, app) do
+      installed? = File.exists?("lib/#{app}/departments.ex")
+
+      cond do
+        not Dwarpal.Tenancy.workspaces?(tenancy) or tenancy == :personal -> false
+        installed? -> false
+        not igniter.args.options[:ui] -> false
+        true -> decide_departments(igniter)
+      end
+    end
+
+    defp decide_departments(igniter) do
+      case igniter.args.options[:departments] do
+        nil ->
+          interactive?(igniter) and
+            ask?(
+              "Add departments (a department tree, roles with member limits and one manager per person), copied into your app as source you can edit?",
+              :no
+            )
+
+        answer ->
+          answer
+      end
+    end
+
+    defp ask?(question, default), do: Mix.shell().yes?(question, default: default)
+
+    # The installer needs Igniter to run again later, and the apps that run it
+    # without `mix igniter.install` may not list it.
+    defp add_igniter_dep(igniter) do
+      if Igniter.Project.Deps.has_dep?(igniter, :igniter) do
+        igniter
+      else
+        Igniter.Project.Deps.add_dep(
+          igniter,
+          {:igniter, "~> 0.6", only: [:dev], runtime: false},
+          on_exists: :skip,
+          yes?: true
+        )
       end
     end
 
@@ -191,7 +280,7 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Migrations
 
-    defp add_migrations(igniter, repo, tenancy) do
+    defp add_migrations(igniter, repo, tenancy, departments?) do
       dir = "priv/repo/migrations"
 
       # On disk, and in files this run (or an earlier one in the same session)
@@ -208,22 +297,34 @@ if Code.ensure_loaded?(Igniter) do
       existing = on_disk ++ in_session
       base = Dwarpal.Migrations.base_seconds(existing)
 
-      Dwarpal.Migrations.files(tenancy)
-      |> Enum.reject(fn source ->
-        Enum.any?(
-          existing,
-          &String.ends_with?(&1, "_dwarpal_#{Dwarpal.Migrations.slug(source)}.exs")
-        )
+      core =
+        for source <- Dwarpal.Migrations.files(tenancy) do
+          {"dwarpal_#{Dwarpal.Migrations.slug(source)}",
+           fn -> Dwarpal.Migrations.render(source, repo) end}
+        end
+
+      feature =
+        if departments? do
+          for source <- Dwarpal.Migrations.feature_files(:departments) do
+            {Dwarpal.Migrations.feature_slug(:departments, source),
+             fn -> Dwarpal.Migrations.render_feature(:departments, source, repo) end}
+          end
+        else
+          []
+        end
+
+      (core ++ feature)
+      |> Enum.reject(fn {name, _render} ->
+        Enum.any?(existing, &String.ends_with?(&1, "_#{name}.exs"))
       end)
       |> Enum.with_index()
-      |> Enum.reduce(igniter, fn {source, offset}, igniter ->
+      |> Enum.reduce(igniter, fn {{name, render}, offset}, igniter ->
         stamp = timestamp(base + offset)
-        name = "dwarpal_#{Dwarpal.Migrations.slug(source)}"
 
         Igniter.create_new_file(
           igniter,
           Path.join(dir, "#{stamp}_#{name}.exs"),
-          Dwarpal.Migrations.render(source, repo),
+          render.(),
           on_exists: :skip
         )
       end)
@@ -420,16 +521,20 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Screens
 
-    defp maybe_generate_ui(igniter, app_module, web_module, tenancy) do
+    defp maybe_generate_ui(igniter, app_module, web_module, tenancy, departments?) do
       if igniter.args.options[:ui] do
-        Igniter.add_task(igniter, "dwarpal.gen.ui", [
-          "--app",
-          inspect(app_module),
-          "--web",
-          inspect(web_module),
-          "--tenancy",
-          Atom.to_string(tenancy)
-        ])
+        Igniter.add_task(
+          igniter,
+          "dwarpal.gen.ui",
+          [
+            "--app",
+            inspect(app_module),
+            "--web",
+            inspect(web_module),
+            "--tenancy",
+            Atom.to_string(tenancy)
+          ] ++ if(departments?, do: ["--departments"], else: [])
+        )
       else
         igniter
       end
@@ -527,7 +632,7 @@ if Code.ensure_loaded?(Igniter) do
     # terminal it does not replace anything.
     defp decide(igniter, key, question) do
       case igniter.args.options[key] do
-        nil -> interactive?(igniter) and Igniter.Util.IO.yes?(question)
+        nil -> interactive?(igniter) and Mix.shell().yes?(question, default: :no)
         answer -> answer
       end
     end

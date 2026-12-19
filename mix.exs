@@ -167,12 +167,6 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Members,
           Dwarpal.Roles,
           Dwarpal.Roles.WorkspaceRole,
-          Dwarpal.Departments,
-          Dwarpal.Departments.Department,
-          Dwarpal.Departments.Roles,
-          Dwarpal.Departments.Role,
-          Dwarpal.Departments.Members,
-          Dwarpal.Departments.Member,
           Dwarpal.Invitations,
           Dwarpal.Invitations.Invitation,
           Dwarpal.Workspaces.Domains,
@@ -187,7 +181,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Components,
           Dwarpal.Events
         ],
-        Files: [~r/^Dwarpal\.(Files|Storage)/],
+        Files: [~r/^Dwarpal\.(Files|Storage|Avatars)/],
         "Security and audit": [
           Dwarpal.Audit,
           Dwarpal.Audit.Event,

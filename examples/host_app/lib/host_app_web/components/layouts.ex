@@ -111,7 +111,7 @@ defmodule HostAppWeb.Layouts do
           </header>
 
           <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
-            <div class="mx-auto max-w-5xl space-y-5">
+            <div class="mx-auto max-w-8xl space-y-5">
               {render_slot(@inner_block)}
             </div>
           </main>
@@ -175,13 +175,13 @@ defmodule HostAppWeb.Layouts do
         {gettext("Invitations"), w.("/invitations"), can.("members:manage")}
       ]),
       %{label: gettext("Roles"), icon: "hero-shield-check", href: w.("/roles")},
-      if(Dwarpal.Departments.enabled?(),
-        do: %{
-          label: gettext("Departments"),
-          icon: "hero-building-office-2",
-          href: w.("/departments")
-        }
-      ),
+      # @@IF departments@@
+      %{
+        label: gettext("Departments"),
+        icon: "hero-building-office-2",
+        href: w.("/departments")
+      },
+      # @@END departments@@
       if(can.("audit:read"),
         do: %{
           label: gettext("Audit log"),

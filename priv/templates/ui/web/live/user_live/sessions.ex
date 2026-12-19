@@ -16,7 +16,6 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
             {gettext("Where you are signed in. Sign out of any you do not recognise.")}
           </:subtitle>
           <:actions>
-            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
             <button
               :if={Enum.any?(@all, &(!&1.current?))}
               id="revoke_others"
@@ -28,6 +27,8 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
             </button>
           </:actions>
         </.header>
+
+        <.profile_tabs active={:sessions} />
 
         <.list_toolbar
           id="session_search"

@@ -51,7 +51,7 @@ it the screens pick up daisyUI's colours and the brand panel has no background.
 
 `mix dwarpal.gen.ui` copies sign in, register, magic link, password reset,
 email verification, the workspace picker, workspace settings, members,
-invitations, roles, departments, apps, your sessions and your profile into your app. After
+invitations, roles, apps, your sessions and your profile into your app. After
 that the code is yours. A file that already exists is never overwritten unless
 you pass `--force`; `--only screens,components,gettext,emails` limits what is
 copied.

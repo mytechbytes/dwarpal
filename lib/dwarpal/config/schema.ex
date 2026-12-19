@@ -726,30 +726,6 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
-      departments: [
-        type: :keyword_list,
-        default: [],
-        doc:
-          "Departments inside a workspace: a tree of departments, roles with an optional " <>
-            "limit on how many people may hold them, and one manager per person. Off until " <>
-            "enabled; only meaningful with workspaces.",
-        keys: [
-          enabled: [
-            type: :boolean,
-            default: false,
-            doc:
-              "Turns departments on. When on, a member with `departments:manage` can " <>
-                "create and change departments, their roles and who is in them."
-          ],
-          max_depth: [
-            type: :pos_integer,
-            default: 8,
-            doc:
-              "The most levels a department tree may have. A top-level department is " <>
-                "level 1. Checked when a department is created or moved."
-          ]
-        ]
-      ],
       platform_roles: [
         type: :keyword_list,
         default: [
@@ -1047,7 +1023,7 @@ defmodule Dwarpal.Config.Schema do
 
   # Permissions Dwarpal itself checks. An app may not own them: switching the
   # app off would then lock people out of switching it back on.
-  @core_permissions ["members:manage", "apps:manage", "roles:manage", "departments:manage"]
+  @core_permissions ["members:manage", "apps:manage", "roles:manage"]
 
   defp check_apps(config) do
     apps = Keyword.fetch!(config, :apps)

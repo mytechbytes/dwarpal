@@ -104,6 +104,18 @@ with a password and see a notice.
 `Dwarpal.Accounts.update_user_profile/2`. For your own fields, see
 [extending users and workspaces](extending.html).
 
+**Profile photo.** A person can upload a picture or give a web address. The
+generated profile page opens a cropper: they pick a file, drag and zoom it inside
+a square with a round preview (the avatar style), and the browser sends a
+256 x 256 JPEG. `Dwarpal.Avatars.put/2` checks the size (1 MB) and the file's own
+bytes (PNG, JPEG or WebP), stores it with the configured `Dwarpal.Storage`
+adapter and sets `avatar_url` to `/avatars/<user id>/<random name>`, which the
+generated `AvatarController` serves with a one-year cache (each upload has a new
+name). Replacing or removing a picture, or deleting the account, deletes the
+file. A web address is stored as it is and must start with `http://` or
+`https://`. In production, point `storage` at S3 or a shared volume: the
+default local folder (`priv/dwarpal_storage`, keep it out of git) is for one server.
+
 ### Metadata
 
 A free-form map on every user and workspace for small app-owned extras.
@@ -347,15 +359,15 @@ role from members. Audit: `role.created`, `role.updated`, `role.deleted`.
 
 ### Departments
 
-`departments: [enabled: true, max_depth: 8]` lets a workspace organise people
-into a tree of departments, each with its own roles (optionally limited to a
+Optional, and copied into your app as source you own: `mix dwarpal.gen.departments`
+(or answer yes to the installer's question for shared workspaces). It gives a
+workspace a tree of departments, each with its own roles (optionally limited to a
 number of people) and one manager per person. Reading is open to members;
 changing needs `departments:manage`. Screens: `/w/:slug/departments`,
-`/departments/reporting`, `/departments/new`, `/departments/:id`. `Dwarpal.Departments`,
-`Dwarpal.Departments.Roles`, `Dwarpal.Departments.Members` and
-`Dwarpal.Members.set_manager/…`. Audit: `department.*`, `department_role.*`,
-`department_member.*`, `member.manager_set`, `member.manager_cleared`. See
-[departments](departments.html).
+`/departments/reporting`, `/departments/new`, `/departments/:id`. The code is
+`MyApp.Departments`, `.Roles`, `.Members` and `.Reporting`. Audit: `department.*`,
+`department_role.*`, `department_member.*`, `member.manager_set`,
+`member.manager_cleared`. See [departments](departments.html).
 
 ### Platform roles
 

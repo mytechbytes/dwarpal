@@ -52,7 +52,7 @@ defmodule Dwarpal.UITest do
 
     test "every screen file is listed, so none is forgotten" do
       listed =
-        for %{group: g, source: s} <- UI.entries([:screens, :components]), g != nil do
+        for %{group: g, source: s} <- UI.entries(UI.all_groups()), g != nil do
           Path.relative_to(s, "examples/host_app/lib/host_app_web")
         end
 
@@ -117,6 +117,36 @@ defmodule Dwarpal.UITest do
       assert UI.render(template, @names) =~ "defmodule ShopWeb.A"
       assert UI.render(template, @names) =~ "alias Shop.B"
       assert UI.render(template, @names) =~ "lib/shop_web/a.ex, :shop"
+    end
+  end
+
+  describe "strip/2" do
+    @marked """
+    keep
+    # @@IF departments@@
+    on only
+    # @@ELSE departments@@
+    # ~ off only
+    # @@END departments@@
+    end
+    """
+
+    test "keeps the feature's parts and drops its alternative when it is on" do
+      assert UI.strip(@marked, [:departments]) == "keep\non only\nend\n"
+    end
+
+    test "drops the feature's parts and uncomments the alternative when it is off" do
+      assert UI.strip(@marked, []) == "keep\noff only\nend\n"
+    end
+
+    test "a part with no alternative just goes when the feature is off" do
+      text = "a\n<%!-- @@IF departments@@ --%>\nb\n<%!-- @@END departments@@ --%>\nc"
+      assert UI.strip(text, []) == "a\nc"
+      assert UI.strip(text, [:departments]) == "a\nb\nc"
+    end
+
+    test "text with no marker is returned as it is" do
+      assert UI.strip("plain\n", []) == "plain\n"
     end
   end
 
@@ -223,6 +253,117 @@ defmodule Dwarpal.UITest do
       output = run_in(dir, args)
       assert File.read!(logo) == "my own logo"
       refute output =~ "differs from the current template"
+    end
+
+    test "a plain run has no departments, in the members list, routes or anywhere", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
+
+      refute File.exists?(Path.join(dir, "lib/shop/departments.ex"))
+      refute File.exists?(Path.join(dir, "lib/shop_web/live/workspace_live/departments.ex"))
+
+      for file <- ~w(live/workspace_live/members.ex live/user_live/settings.ex dwarpal_router.ex) do
+        text = File.read!(Path.join(dir, "lib/shop_web/#{file}"))
+        refute text =~ ~r/department/i, "#{file} still mentions departments"
+        refute text =~ "@@IF", "#{file} still has a marker"
+        refute text =~ "# ~", "#{file} still has a commented alternative"
+        Code.string_to_quoted!(text, file: file)
+      end
+    end
+
+    test "--departments copies the source, the screens and the tests", %{dir: dir} do
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--departments"])
+
+      for file <-
+            ~w(lib/shop/departments.ex lib/shop/departments/roles.ex lib/shop/departments/members.ex
+               lib/shop/departments/reporting.ex lib/shop/departments/person.ex
+               lib/shop/departments/profile.ex
+               lib/shop_web/live/workspace_live/departments.ex
+               lib/shop_web/live/workspace_live/department_form.ex
+               lib/shop_web/live/workspace_live/department_show.ex
+               test/shop/departments/departments_test.exs test/shop/departments/tables_test.exs) do
+        assert File.exists?(Path.join(dir, file)), "missing #{file}"
+      end
+
+      context = File.read!(Path.join(dir, "lib/shop/departments.ex"))
+      assert context =~ "defmodule Shop.Departments do"
+      assert context =~ "Shop.Repo"
+      refute context =~ "Dwarpal.Departments"
+
+      members = File.read!(Path.join(dir, "lib/shop_web/live/workspace_live/members.ex"))
+      assert members =~ "alias Shop.Departments.Reporting"
+      assert members =~ "Change manager"
+      refute members =~ "@@"
+
+      settings = File.read!(Path.join(dir, "lib/shop_web/live/user_live/settings.ex"))
+      assert settings =~ "Shop.Departments.Profile.for_user"
+      assert settings =~ "Your reporting line"
+      refute settings =~ "@@"
+
+      router = File.read!(Path.join(dir, "lib/shop_web/dwarpal_router.ex"))
+      assert router =~ ~s|live("/departments", WorkspaceLive.Departments, :index)|
+      assert output =~ "file(s) written"
+
+      for file <- Path.wildcard(Path.join(dir, "{lib,test}/**/*.{ex,exs}")) do
+        text = File.read!(file)
+        refute text =~ "@@", "placeholder left in #{file}"
+        refute text =~ "HostApp", "sample name in #{file}"
+        Code.string_to_quoted!(text, file: file)
+      end
+    end
+
+    test "--departments needs workspaces", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--tenancy", "none", "--departments"])
+      refute File.exists?(Path.join(dir, "lib/shop/departments.ex"))
+    end
+
+    test "a re-run never replaces a department file you changed", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--departments"]
+      run_in(dir, args)
+      context = Path.join(dir, "lib/shop/departments.ex")
+      File.write!(context, "# mine\n")
+
+      output = run_in(dir, args)
+
+      assert File.read!(context) == "# mine\n"
+      assert output =~ "0 file(s) written."
+      assert output =~ "changed file(s) left alone"
+    end
+
+    test "a re-run only creates what is missing", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--departments"]
+      run_in(dir, args)
+      File.rm!(Path.join(dir, "lib/shop/departments/roles.ex"))
+
+      output = run_in(dir, args)
+
+      assert File.exists?(Path.join(dir, "lib/shop/departments/roles.ex"))
+      assert output =~ "1 file(s) written."
+    end
+
+    test "once the departments are in the app, a plain run keeps their parts of shared files", %{
+      dir: dir
+    } do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--departments"])
+      members = Path.join(dir, "lib/shop_web/live/workspace_live/members.ex")
+      before = File.read!(members)
+
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
+
+      assert File.read!(members) == before
+      assert output =~ "0 file(s) written."
+      refute output =~ "differs from the current template"
+    end
+
+    test "turning departments on later asks before touching the members list", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
+      members = Path.join(dir, "lib/shop_web/live/workspace_live/members.ex")
+      before = File.read!(members)
+
+      output = run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--departments"])
+
+      assert File.read!(members) == before
+      assert output =~ "members.ex differs from the current template"
+      assert File.exists?(Path.join(dir, "lib/shop/departments.ex"))
     end
 
     test "a re-run leaves unchanged files alone and says so", %{dir: dir} do

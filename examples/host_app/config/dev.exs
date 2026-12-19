@@ -81,4 +81,3 @@ config :swoosh, :api_client, false
 config :dwarpal, auth: [secure_cookies: false]
 
 # Departments are off until an app turns them on.
-config :dwarpal, departments: [enabled: true]

@@ -113,7 +113,7 @@ defmodule HostAppWeb.UserLive.SessionsTest do
 
   test "is linked from the settings page", %{conn: conn} do
     {:ok, lv, _} = live(conn, ~p"/users/settings")
-    assert has_element?(lv, "#your_sessions")
+    assert has_element?(lv, "a[href='/users/sessions']", "Sessions & devices")
   end
 
   test "needs a signed-in user" do

@@ -58,17 +58,22 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
                 {Dwarpal.Auth.LiveHooks, :set_locale}
               ] do
               live("/", WorkspaceLive.Dashboard, :show)
-              live("/settings", WorkspaceLive.Settings, :edit)
+              live("/settings", WorkspaceLive.Settings, :general)
+              live("/settings/overrides", WorkspaceLive.Settings, :overrides)
+              live("/settings/data", WorkspaceLive.Settings, :data)
+              live("/settings/danger", WorkspaceLive.Settings, :danger)
               live("/members", WorkspaceLive.Members, :index)
               live("/roles", WorkspaceLive.Roles, :index)
               live("/roles/new", WorkspaceLive.RoleForm, :new)
               live("/roles/:id/edit", WorkspaceLive.RoleForm, :edit)
+              # @@IF departments@@
               live("/departments", WorkspaceLive.Departments, :index)
               live("/departments/reporting", WorkspaceLive.Departments, :reporting)
               live("/departments/new", WorkspaceLive.DepartmentForm, :new)
               live("/departments/:id/edit", WorkspaceLive.DepartmentForm, :edit)
               live("/departments/:id", WorkspaceLive.DepartmentShow, :members)
               live("/departments/:id/roles", WorkspaceLive.DepartmentShow, :roles)
+              # @@END departments@@
               live("/invitations", WorkspaceLive.Invitations, :index)
               live("/domains", WorkspaceLive.Domains, :index)
               live("/custom-domains", WorkspaceLive.CustomDomains, :index)
@@ -104,6 +109,14 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
       end
 
     quote do
+      ## Profile pictures people uploaded
+
+      scope "/", @@WEB_MODULE@@ do
+        pipe_through(:browser)
+
+        get("/avatars/:user_id/:name", AvatarController, :show)
+      end
+
       ## Sign in, register, reset
 
       scope "/", @@WEB_MODULE@@ do
@@ -132,7 +145,9 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :require_authenticated},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
-          live("/users/settings", UserLive.Settings, :edit)
+          live("/users/settings", UserLive.Settings, :overview)
+          live("/users/settings/security", UserLive.Settings, :security)
+          live("/users/settings/data", UserLive.Settings, :data)
           live("/users/settings/two-factor", UserLive.TwoFactorSetup, :edit)
           live("/users/settings/passkeys", UserLive.Passkeys, :index)
           live("/users/settings/api-tokens", UserLive.ApiTokens, :index)

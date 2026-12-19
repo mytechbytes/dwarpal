@@ -21,7 +21,6 @@ defmodule HostAppWeb.UserLive.ApiTokens do
             {gettext("Tokens let scripts and tools act as you. Treat them like passwords.")}
           </:subtitle>
           <:actions>
-            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
             <button
               :if={@enabled}
               type="button"
@@ -33,6 +32,8 @@ defmodule HostAppWeb.UserLive.ApiTokens do
             </button>
           </:actions>
         </.header>
+
+        <.profile_tabs active={:tokens} />
 
         <div :if={!@enabled} id="api_tokens_unavailable" class="text-sm">
           {gettext("API tokens are not available.")}
