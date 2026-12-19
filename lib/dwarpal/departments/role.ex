@@ -17,6 +17,8 @@ defmodule Dwarpal.Departments.Role do
     field :name, :string
     field :max_members, :integer
     field :archived_at, :utc_datetime
+    # How many people hold the role. Filled in by `Dwarpal.Departments.Roles.list/3`.
+    field :holders, :integer, virtual: true
 
     belongs_to :workspace, Workspace, type: :binary_id
     belongs_to :department, Department, type: :binary_id
