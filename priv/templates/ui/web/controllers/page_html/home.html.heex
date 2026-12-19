@@ -4,10 +4,13 @@
       <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
         {gettext("Welcome to %{name}", name: "@@APP_MODULE@@")}
       </h1>
-      <p class="mx-auto max-w-xl text-ink-muted">
+      <p :if={!(@current_scope && @current_scope.user)} class="mx-auto max-w-xl text-ink-muted">
         {gettext(
           "Sign-in, accounts and access control are already set up. Log in, or create an account to get started."
         )}
+      </p>
+      <p :if={@current_scope && @current_scope.user} class="mx-auto max-w-xl text-ink-muted">
+        {gettext("Sign-in, accounts and access control are already set up. You are signed in.")}
       </p>
     </div>
 
