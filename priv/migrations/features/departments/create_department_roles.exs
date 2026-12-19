@@ -1,4 +1,4 @@
-defmodule Dwarpal.Migrations.V1.WorkspaceDepartmentsRoles do
+defmodule Dwarpal.Migrations.Features.Departments.CreateDepartmentRoles do
   use Ecto.Migration
 
   # Roles inside one department, with an optional cap on how many people may

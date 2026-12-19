@@ -55,13 +55,13 @@ for {name, n} <- Enum.with_index(names) do
 end
 
 # Departments, with roles, people and a reporting line, so the departments
-# screens have something to show. Skipped when departments are off.
-if Dwarpal.Departments.enabled?() do
+# screens have something to show.
+if Code.ensure_loaded?(HostApp.Departments) do
   {:ok, scope} = Workspaces.load_scope(user, "a11y")
 
-  if Dwarpal.Departments.list(scope, status: :all) == [] do
-    alias Dwarpal.Departments
-    alias Dwarpal.Departments.{Members, Roles}
+  if HostApp.Departments.list(scope, status: :all) == [] do
+    alias HostApp.Departments
+    alias HostApp.Departments.{Members, Reporting, Roles}
 
     {:ok, eng} = Departments.create(scope, %{name: "Engineering", code: "ENG"})
     {:ok, platform} = Departments.create(scope, %{name: "Platform", parent_id: eng.id})
@@ -82,8 +82,8 @@ if Dwarpal.Departments.enabled?() do
 
     {:ok, _} = Members.add(scope, support.id, List.last(rest).id, agent.id)
 
-    for person <- rest, do: {:ok, _} = Dwarpal.Members.set_manager(scope, person.id, head.id)
-    {:ok, _} = Dwarpal.Members.set_manager(scope, head.id, user.id)
+    for person <- rest, do: {:ok, _} = Reporting.set_manager(scope, person.id, head.id)
+    {:ok, _} = Reporting.set_manager(scope, head.id, user.id)
   end
 end
 

@@ -50,16 +50,39 @@ rm -f lib/shop_web/controllers/invitation_controller.ex \
   lib/shop_web/controllers/user_session_controller.ex \
   lib/shop_web/controllers/user_settings_controller.ex
 rm -rf lib/shop_web/controllers/invitation_html
+# Departments are source the generator copies only when asked for.
+rm -rf lib/shop/departments.ex lib/shop/departments test/shop/departments
 # The layout and the home page are generated only when asked for.
 rm -f lib/shop_web/components/layouts.ex lib/shop_web/components/layouts/root.html.heex \
   lib/shop_web/controllers/page_html/home.html.heex priv/static/images/logo.webp \
   priv/static/images/logo-mark.webp
 
 mix deps.get >/dev/null
-mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens,components,gettext
+mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens,components,gettext --departments
 mix dwarpal.gen.layout --app Shop --web ShopWeb
 mix dwarpal.gen.ui --app Shop --web ShopWeb --only home
 
 mix compile --warnings-as-errors
 mix test
-echo "Generated screens compile and pass the app's tests."
+echo "Generated screens compile and pass the app's tests, with departments."
+
+# The same app without departments: their source, screens and tests are removed
+# and the shared files (members list, routes, sidebar) are generated again with
+# the department parts left out. It must still compile with no warnings.
+rm -rf lib/shop/departments.ex lib/shop/departments test/shop/departments \
+  lib/shop_web/live/workspace_live/department_form.ex \
+  lib/shop_web/live/workspace_live/department_show.ex \
+  lib/shop_web/live/workspace_live/departments.ex \
+  test/shop_web/live/workspace_live/departments_test.exs \
+  test/shop_web/live/workspace_live/members_departments_test.exs
+mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens --force
+mix dwarpal.gen.layout --app Shop --web ShopWeb --force
+
+if grep -rniE 'department' lib/shop_web/live/workspace_live/members.ex lib/shop_web/dwarpal_router.ex lib/shop_web/components/layouts.ex; then
+  echo "A department part was left in the shared files." >&2
+  exit 1
+fi
+
+mix compile --warnings-as-errors --force
+mix test
+echo "The app without departments compiles and passes its tests too."

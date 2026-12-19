@@ -1,4 +1,4 @@
-defmodule Dwarpal.Migrations.V1.WorkspaceDepartments do
+defmodule HostApp.Repo.Migrations.DepartmentsCreateDepartments do
   use Ecto.Migration
 
   # Departments: a tree inside a workspace. Workspace-scoped, so it is

@@ -8,45 +8,42 @@ is under **Upgrade notes**.
 
 ### Added
 
-- **Departments.** A workspace can organise its people into a tree of
-  departments (up to `departments.max_depth` levels, 8 by default), give each
-  department its own roles, and give each person one manager. Off until
-  `config :dwarpal, departments: [enabled: true]`. Departments are archived, not
-  deleted.
-  - `Dwarpal.Departments` (the tree), `Dwarpal.Departments.Roles` (roles, each
-    with an optional limit on how many people hold it) and
-    `Dwarpal.Departments.Members` (who is in which department, with one primary
-    department each). `Dwarpal.Members` gains `set_manager/3`, `clear_manager/2`,
-    `manager/2`, `direct_reports/2`, `all_reports/2` and `reporting_chain/2`.
-  - A new `departments:manage` permission. Everyone in the workspace can read;
-    changing needs it. The owner has it through `:all`.
+- **Departments, as source you own.** A workspace can organise its people into a
+  tree of departments, give each department its own roles (each with an optional
+  limit on how many people hold it) and give each person one manager. It is not a
+  library feature: `mix dwarpal.gen.departments` copies it into your app under
+  your own names (`MyApp.Departments`, `.Roles`, `.Members`, `.Reporting`), with
+  its migrations, screens and tests, and you change it freely. Dwarpal upgrades
+  never touch it. Departments are archived, not deleted.
   - Screens (workspaces only): `/w/:slug/departments` with a Departments tab and
     a Reporting tab, a department page with its people and roles, and a form to
     create, rename and move. The members list gains Department and Manager
     columns, a department filter and a "Change manager" action. English and
     Hindi.
-  - Audit events: `department.*`, `department_role.*`, `department_member.*`,
-    `member.manager_set` and `member.manager_cleared`.
   - The database refuses a parent, role or manager from another workspace
     (composite foreign keys that include `workspace_id`).
-
+  - Audit events: `department.*`, `department_role.*`, `department_member.*`,
+    `member.manager_set` and `member.manager_cleared`.
+- **The installer asks what your app needs.** At a terminal, `mix dwarpal.install`
+  asks whether you need tenants (no, and it asks nothing about them), then shared
+  or personal workspaces, then, for shared workspaces, whether to add departments.
+  `--departments` and `--no-departments` answer for you. It also adds Igniter to
+  your dev dependencies when it is missing.
+- A re-run of the installer, or of `mix dwarpal.gen.departments`, creates only the
+  files that are missing and never replaces one you have.
 - The page body in the generated layout is wider: `max-w-8xl` instead of
   `max-w-5xl`, with a `--container-8xl: 88rem` token in `theme.css`.
 - The installer's layout and home page questions now default to No.
 
 ### Upgrade notes
 
-- **Postgres 15 or later is now required** for the new migrations (a leaving
-  manager is cleared with `ON DELETE SET NULL (column)`).
-- Run `mix dwarpal.gen.migrations`, then `mix ecto.migrate`. Four migrations are
-  new. One adds a unique index and a nullable column to `dwarpal_memberships`,
-  which locks that table for writes while the index builds. Apps with
-  `tenancy: :none` are unaffected.
-- Departments are off by default. To use them, set
-  `departments: [enabled: true]`, give the roles that manage them
-  `departments:manage`, and re-run `mix dwarpal.gen.ui` for the new screens, the
-  sidebar item and the members list changes. See the [departments
-  guide](guides/departments.md).
+- Nothing changes for an app that does not add departments.
+- To add departments: Postgres 15 or later is required (a leaving manager is
+  cleared with `ON DELETE SET NULL (column)`). Run `mix dwarpal.gen.departments`
+  and `mix ecto.migrate`. One migration adds a unique index and a nullable column
+  to `dwarpal_memberships`, which locks that table for writes while the index
+  builds. Give the roles that manage departments `departments:manage`. See the
+  [departments guide](guides/departments.md).
 
 ## 1.1.2 (2026-12-19)
 

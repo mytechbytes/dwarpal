@@ -61,9 +61,6 @@ defmodule Dwarpal.UI do
     live/workspace_live/audit.ex
     live/workspace_live/custom_domains.ex
     live/workspace_live/dashboard.ex
-    live/workspace_live/department_form.ex
-    live/workspace_live/department_show.ex
-    live/workspace_live/departments.ex
     live/workspace_live/domains.ex
     live/workspace_live/index.ex
     live/workspace_live/invitations.ex
@@ -99,7 +96,41 @@ defmodule Dwarpal.UI do
 
   # Copied only when asked for, never by a plain `mix dwarpal.gen.ui`: they
   # replace files an app already has (its layout and its home page).
-  @optional_groups [:layout, :home]
+  @optional_groups [:layout, :home, :departments]
+
+  # Features that live in your app as source (`mix dwarpal.gen.departments`),
+  # not in the library. A shared file (the members list, the sidebar, the router)
+  # carries marker lines for each, and `render/3` keeps or drops those parts.
+  @features [:departments]
+
+  # Departments: the context and schemas, the screens and the tests of the
+  # parts that need no web test support. Paths are relative to the sample app's
+  # `lib/host_app`, `lib/host_app_web` and `test/host_app`.
+  @department_lib ~w(
+    departments.ex
+    departments/department.ex
+    departments/member.ex
+    departments/members.ex
+    departments/person.ex
+    departments/reporting.ex
+    departments/role.ex
+    departments/roles.ex
+  )
+
+  @department_screens ~w(
+    live/workspace_live/department_form.ex
+    live/workspace_live/department_show.ex
+    live/workspace_live/departments.ex
+  )
+
+  @department_tests ~w(
+    departments/departments_test.exs
+    departments/members_test.exs
+    departments/reporting_test.exs
+    departments/roles_test.exs
+    departments/schemas_test.exs
+    departments/tables_test.exs
+  )
 
   # The application layout: the sidebar, the header and the page shell, and the
   # root document that loads the theme. `mix dwarpal.gen.layout` copies them.
@@ -108,7 +139,7 @@ defmodule Dwarpal.UI do
     components/layouts/root.html.heex
   )
 
-  @type group :: :screens | :components | :gettext | :emails | :layout | :home
+  @type group :: :screens | :components | :gettext | :emails | :layout | :home | :departments
   @type entry :: %{
           group: group(),
           tenancy: :core | :workspaces,
@@ -153,6 +184,9 @@ defmodule Dwarpal.UI do
         images() ++
         for(f <- @layout_files, do: web(:layout, f)) ++
         [web(:home, "controllers/page_html/home.html.heex")] ++
+        for(f <- @department_screens, do: web(:departments, f, :workspaces)) ++
+        for(f <- @department_lib, do: app_file(:departments, "lib", f)) ++
+        for(f <- @department_tests, do: app_file(:departments, "test", f)) ++
         for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
@@ -160,6 +194,18 @@ defmodule Dwarpal.UI do
     all
     |> Enum.filter(&(&1.group in groups))
     |> Enum.filter(&(&1.tenancy == :core or Dwarpal.Tenancy.workspace_screens?(tenancy)))
+  end
+
+  # A file of the app's own code (not the web layer): `lib/host_app/...` or
+  # `test/host_app/...`, kept as `app/...` or `test/...` in the templates.
+  defp app_file(group, root, file) do
+    %{
+      group: group,
+      tenancy: :workspaces,
+      template: if(root == "lib", do: "app/#{file}", else: "test/#{file}"),
+      source: "#{@sample}/#{root}/host_app/#{file}",
+      target: "#{root}/@@APP@@/#{file}"
+    }
   end
 
   defp web(group, file, tenancy \\ :core) do
@@ -266,20 +312,88 @@ defmodule Dwarpal.UI do
     Enum.reduce(@placeholders, text, fn {name, token}, acc -> String.replace(acc, name, token) end)
   end
 
+  @doc "The features that are copied as source and marked in shared files."
+  @spec features() :: [atom()]
+  def features, do: @features
+
+  @doc """
+  Keeps or drops the marked parts of a file for the features that are on.
+
+  A part starts at a line holding `@@IF name@@` and ends at one holding
+  `@@END name@@`. With the feature on, the marker lines go and the part stays.
+  With it off, the whole part goes. A part may have `@@ELSE name@@` in the
+  middle: the lines after it are the code for when the feature is off, kept in
+  the sample app as comments starting `# ~ ` so the sample compiles; they are
+  uncommented when the feature is off and dropped when it is on.
+  """
+  @spec strip(String.t(), [atom()]) :: String.t()
+  def strip(text, on) do
+    if String.contains?(text, "@@IF ") do
+      text
+      |> String.split("\n")
+      |> do_strip(on, nil, [])
+      |> Enum.reverse()
+      |> Enum.join("\n")
+    else
+      text
+    end
+  end
+
+  # state: nil (outside), {:keep | :drop | :uncomment, feature}
+  defp do_strip([], _on, _state, acc), do: acc
+
+  defp do_strip([line | rest], on, state, acc) do
+    case marker(line) do
+      {:if, name} ->
+        do_strip(rest, on, {if(name in on, do: :keep, else: :drop), name}, acc)
+
+      {:else, name} ->
+        do_strip(rest, on, {if(name in on, do: :drop, else: :uncomment), name}, acc)
+
+      {:end, _name} ->
+        do_strip(rest, on, nil, acc)
+
+      nil ->
+        case state do
+          {:drop, _} ->
+            do_strip(rest, on, state, acc)
+
+          {:uncomment, _} ->
+            do_strip(rest, on, state, [Regex.replace(~r/^(\s*)# ?~ ?/, line, "\\1") | acc])
+
+          _ ->
+            do_strip(rest, on, state, [line | acc])
+        end
+    end
+  end
+
+  defp marker(line) do
+    case Regex.run(~r/@@(IF|ELSE|END) (\w+)@@/, line) do
+      [_, kind, name] ->
+        {kind |> String.downcase() |> String.to_atom(), String.to_existing_atom(name)}
+
+      _ ->
+        nil
+    end
+  end
+
   @doc """
   Fills the placeholders of a template. `names` has `:app` (an atom or string
   such as `:my_app`), `:app_module` and `:web_module` (such as `MyApp`).
+
+  The third argument is the list of features that are on (see `features/0`);
+  the marked parts of the other features are dropped.
   """
-  @spec render(String.t(), %{
-          app: atom() | String.t(),
-          app_module: String.t(),
-          web_module: String.t()
-        }) ::
-          String.t()
-  def render(text, names) do
+  @spec render(
+          String.t(),
+          %{app: atom() | String.t(), app_module: String.t(), web_module: String.t()},
+          [atom()]
+        ) :: String.t()
+  def render(text, names, features \\ []) do
     web_path = Macro.underscore(names.web_module)
 
     text
+    |> strip(features)
     |> String.replace("@@WEB_MODULE@@", names.web_module)
     |> String.replace("@@APP_MODULE@@", names.app_module)
     |> String.replace("@@WEB_PATH@@", web_path)

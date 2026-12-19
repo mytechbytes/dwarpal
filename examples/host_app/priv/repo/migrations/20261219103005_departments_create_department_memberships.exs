@@ -1,4 +1,4 @@
-defmodule Dwarpal.Migrations.V1.WorkspaceDepartmentsUsers do
+defmodule HostApp.Repo.Migrations.DepartmentsCreateDepartmentMemberships do
   use Ecto.Migration
 
   # Who is in which department, and in which role there. Links a workspace

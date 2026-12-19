@@ -1,12 +1,12 @@
-defmodule Dwarpal.Departments.Member do
+defmodule HostApp.Departments.Member do
   @moduledoc """
   A person's place in one department: which department, which of its roles,
   and whether it is their primary department. Links a workspace membership to
-  a department. See `Dwarpal.Departments.Members`.
+  a department. See `HostApp.Departments.Members`.
   """
   use Ecto.Schema
 
-  alias Dwarpal.Departments.{Department, Role}
+  alias HostApp.Departments.{Department, Role}
   alias Dwarpal.Workspaces.{Membership, Workspace}
 
   @primary_key {:id, :binary_id, autogenerate: true}

@@ -5,15 +5,12 @@ defmodule HostAppWeb.WorkspaceLive.MembersDepartmentsTest do
   import Phoenix.LiveViewTest
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Departments, Members}
-  alias Dwarpal.Departments.Members, as: DepartmentMembers
-  alias Dwarpal.Departments.Roles
+  alias HostApp.Departments
+  alias HostApp.Departments.Reporting, as: Members
+  alias HostApp.Departments.Members, as: DepartmentMembers
+  alias HostApp.Departments.Roles
 
   setup do
-    original = Dwarpal.Config.get()
-    Dwarpal.Config.load!(Keyword.put(original, :departments, enabled: true))
-    on_exit(fn -> Dwarpal.Config.load!(original) end)
-
     owner = confirmed_user_fixture()
     workspace = workspace_fixture(owner, %{name: "Acme Traders", slug: "members-dept"})
     scope = workspace_scope(owner, workspace)
@@ -51,16 +48,6 @@ defmodule HostAppWeb.WorkspaceLive.MembersDepartmentsTest do
     refute has_element?(lv, "#member_department_#{bob.id}", "+1")
     assert has_element?(lv, "#member_manager_#{bob.id}", "Ann Archer")
     assert has_element?(lv, "#departments_link")
-  end
-
-  test "has none of it while the feature is off", %{conn: conn, owner: owner, ann: ann} do
-    Dwarpal.Config.load!(Keyword.put(Dwarpal.Config.get(), :departments, enabled: false))
-
-    {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/members-dept/members")
-
-    refute has_element?(lv, "#member_department_#{ann.id}")
-    refute has_element?(lv, "#departments_link")
-    refute has_element?(lv, "#change_manager_#{ann.id}")
   end
 
   test "filters by department", %{conn: conn, owner: owner, ann: ann, bob: bob, cy: cy, eng: eng} do

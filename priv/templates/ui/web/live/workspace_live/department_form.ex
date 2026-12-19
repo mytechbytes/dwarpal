@@ -5,8 +5,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.DepartmentForm do
   # Needs departments:manage; a user demoted while the page is open is sent away.
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "departments:manage"}})
 
-  alias Dwarpal.{Departments, Workspaces}
-  alias Dwarpal.Departments.Department
+  alias Dwarpal.Workspaces
+  alias @@APP_MODULE@@.Departments
+  alias @@APP_MODULE@@.Departments.Department
 
   def render(assigns) do
     ~H"""
@@ -26,11 +27,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.DepartmentForm do
           </:actions>
         </.header>
 
-        <.alert :if={not Departments.enabled?()} kind="warning" id="departments_unavailable">
-          {gettext("Departments are not switched on for this application.")}
-        </.alert>
-
-        <.card :if={Departments.enabled?()}>
+        <.card>
           <.form for={@form} id="department_form" phx-submit="save" class="space-y-5">
             <.input
               field={@form[:name]}

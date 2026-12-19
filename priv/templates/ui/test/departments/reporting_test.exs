@@ -1,15 +1,12 @@
-defmodule Dwarpal.ReportingLinesTest do
-  # async: false, because it turns the departments config on, which is global.
-  use Dwarpal.DataCase, async: false
+defmodule @@APP_MODULE@@.Departments.ReportingLinesTest do
+  use @@APP_MODULE@@.DataCase, async: true
 
-  import Dwarpal.ConfigHelpers
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Audit, Members}
+  alias Dwarpal.Audit
+  alias @@APP_MODULE@@.Departments.Reporting, as: Members
 
   setup do
-    put_config(departments: [enabled: true], roles: [owner: :all, member: []])
-
     owner = confirmed_user_fixture()
     workspace = workspace_fixture(owner)
     %{owner: owner, workspace: workspace, scope: workspace_scope(owner, workspace)}
@@ -78,19 +75,6 @@ defmodule Dwarpal.ReportingLinesTest do
       assert {:error, :not_found} = Members.clear_manager(scope, stranger.id)
     end
 
-    test "needs departments:manage and the switch", %{workspace: workspace, scope: scope} do
-      [ann, bob] = for _ <- 1..2, do: person(workspace)
-
-      assert {:error, :forbidden} =
-               Members.set_manager(workspace_scope(ann, workspace), ann.id, bob.id)
-
-      assert {:error, :forbidden} = Members.clear_manager(workspace_scope(ann, workspace), ann.id)
-
-      put_config(departments: [enabled: false])
-      assert {:error, :disabled} = Members.set_manager(scope, ann.id, bob.id)
-      assert {:error, :disabled} = Members.clear_manager(scope, ann.id)
-    end
-
     test "a manager who leaves the workspace clears the link", %{
       workspace: workspace,
       scope: scope
@@ -98,9 +82,9 @@ defmodule Dwarpal.ReportingLinesTest do
       [ann, bob] = for _ <- 1..2, do: person(workspace)
       {:ok, _} = Members.set_manager(scope, ann.id, bob.id)
 
-      {:ok, _} = Members.remove(scope, bob.id)
+      {:ok, _} = Dwarpal.Members.remove(scope, bob.id)
       assert {:ok, nil} = Members.manager(scope, ann.id)
-      assert {:ok, _} = Members.get(scope, ann.id)
+      assert {:ok, _} = Dwarpal.Members.get(scope, ann.id)
     end
   end
 

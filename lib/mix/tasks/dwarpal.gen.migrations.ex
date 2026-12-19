@@ -15,6 +15,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
   ## Options
 
     * `--migrations-path` - destination folder (default `priv/repo/migrations`)
+    * `--departments` - also copy the departments migrations, for an app that
+      keeps the departments source (see `mix dwarpal.gen.departments`).
     * `--tenancy` - `none`, `personal` or `workspaces`. Defaults to `tenancy` in
       your `config :dwarpal`, or `workspaces`. With `none`
       only the identity tables are copied: no workspaces, members,
@@ -26,7 +28,9 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
   @impl Mix.Task
   def run(args) do
     {opts, _argv} =
-      OptionParser.parse!(args, strict: [migrations_path: :string, tenancy: :string])
+      OptionParser.parse!(args,
+        strict: [migrations_path: :string, tenancy: :string, departments: :boolean]
+      )
 
     Mix.Task.run("app.config")
 
@@ -37,9 +41,23 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
     File.mkdir_p!(path)
     base = Dwarpal.Migrations.base_seconds(File.ls!(path))
 
+    plan =
+      for(source <- Dwarpal.Migrations.files(tenancy), do: {source, nil}) ++
+        if(opts[:departments] && Dwarpal.Tenancy.workspaces?(tenancy),
+          do:
+            for(
+              source <- Dwarpal.Migrations.feature_files(:departments),
+              do: {source, :departments}
+            ),
+          else: []
+        )
+
     created =
-      Enum.reduce(Dwarpal.Migrations.files(tenancy), 0, fn source, count ->
-        name = "dwarpal_" <> Dwarpal.Migrations.slug(source)
+      Enum.reduce(plan, 0, fn {source, feature}, count ->
+        name =
+          if feature,
+            do: Dwarpal.Migrations.feature_slug(feature, source),
+            else: "dwarpal_" <> Dwarpal.Migrations.slug(source)
 
         if Enum.any?(File.ls!(path), &String.ends_with?(&1, "_#{name}.exs")) do
           Mix.shell().info("* skipping #{name} (already copied)")
@@ -47,7 +65,13 @@ defmodule Mix.Tasks.Dwarpal.Gen.Migrations do
         else
           timestamp = timestamp(base + count)
           destination = Path.join(path, "#{timestamp}_#{name}.exs")
-          File.write!(destination, Dwarpal.Migrations.render(source, repo))
+
+          text =
+            if feature,
+              do: Dwarpal.Migrations.render_feature(feature, source, repo),
+              else: Dwarpal.Migrations.render(source, repo)
+
+          File.write!(destination, text)
           Mix.shell().info("* creating #{destination}")
           count + 1
         end

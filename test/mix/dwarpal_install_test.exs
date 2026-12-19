@@ -151,6 +151,79 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     end
   end
 
+  describe "departments" do
+    defp migration_names(igniter) do
+      igniter.rewrite
+      |> Rewrite.sources()
+      |> Enum.map(& &1.path)
+      |> Enum.filter(&String.starts_with?(&1, "priv/repo/migrations/"))
+      |> Enum.map(&Path.basename/1)
+    end
+
+    test "are left out unless asked for, and nothing is asked without a terminal", %{
+      project: project
+    } do
+      igniter = install(project)
+
+      refute Enum.any?(migration_names(igniter), &(&1 =~ "_departments_"))
+      {"dwarpal.gen.ui", args} = Enum.find(igniter.tasks, &(elem(&1, 0) == "dwarpal.gen.ui"))
+      refute "--departments" in args
+    end
+
+    test "--departments copies the four migrations and asks the screens task for the source", %{
+      project: project
+    } do
+      igniter = install(project, ["--departments"])
+
+      names = migration_names(igniter)
+
+      for name <-
+            ~w(create_departments add_member_manager create_department_roles create_department_memberships) do
+        assert Enum.any?(names, &String.ends_with?(&1, "_departments_#{name}.exs")), name
+      end
+
+      path =
+        "priv/repo/migrations/" <> Enum.find(names, &(&1 =~ "_departments_create_departments"))
+
+      assert igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content) =~
+               "defmodule Test.Repo.Migrations.DepartmentsCreateDepartments"
+
+      {"dwarpal.gen.ui", args} = Enum.find(igniter.tasks, &(elem(&1, 0) == "dwarpal.gen.ui"))
+      assert "--departments" in args
+    end
+
+    test "--no-departments leaves them out", %{project: project} do
+      igniter = install(project, ["--no-departments"])
+      refute Enum.any?(migration_names(igniter), &(&1 =~ "_departments_"))
+    end
+
+    test "are not added without shared workspaces", %{project: project} do
+      for mode <- ~w(none personal) do
+        igniter = install(project, ["--tenancy", mode, "--departments"])
+        refute Enum.any?(migration_names(igniter), &(&1 =~ "_departments_")), mode
+      end
+    end
+
+    test "--no-ui does not add them either", %{project: project} do
+      igniter = install(project, ["--no-ui", "--departments"])
+      refute Enum.any?(migration_names(igniter), &(&1 =~ "_departments_"))
+    end
+
+    test "running again changes nothing that is in place", %{project: project} do
+      applied = project |> install(["--departments"]) |> apply_igniter!()
+      again = install(applied, ["--departments"])
+
+      assert_unchanged(again, ["config/config.exs", "lib/test_web/router.ex"])
+    end
+  end
+
+  test "adds Igniter to the dev dependencies when it is missing", %{project: project} do
+    igniter = install(project)
+    diff = diff(igniter, only: "mix.exs")
+    assert diff =~ "igniter"
+    assert diff =~ "only: [:dev]"
+  end
+
   test "--no-ui leaves the screens out", %{project: project} do
     igniter = install(project, ["--no-ui"])
     refute Enum.any?(igniter.tasks, fn {task, _args} -> task == "dwarpal.gen.ui" end)

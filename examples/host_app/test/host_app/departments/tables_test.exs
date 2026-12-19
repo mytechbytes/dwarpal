@@ -1,8 +1,8 @@
-defmodule Dwarpal.DepartmentTablesTest do
+defmodule HostApp.Departments.DepartmentTablesTest do
   # The database rules behind departments, tested with plain SQL: composite
   # keys that stop a link across workspaces, uniqueness, the single primary
   # department and the manager link.
-  use Dwarpal.DataCase, async: true
+  use HostApp.DataCase, async: true
 
   import Dwarpal.TestHelpers
 
@@ -15,7 +15,7 @@ defmodule Dwarpal.DepartmentTablesTest do
     %{a: a.id, b: b.id, owner_a: owner_a, owner_b: owner_b}
   end
 
-  defp sql(query, params \\ []), do: TestRepo.query!(query, params)
+  defp sql(query, params \\ []), do: HostApp.Repo.query!(query, params)
 
   defp uuid(value), do: Ecto.UUID.dump!(value)
 
@@ -73,7 +73,7 @@ defmodule Dwarpal.DepartmentTablesTest do
   defp refused(fun) do
     result =
       try do
-        TestRepo.transaction(fn -> fun.() end)
+        HostApp.Repo.transaction(fn -> fun.() end)
       rescue
         e in Postgrex.Error -> {:error, e}
       end

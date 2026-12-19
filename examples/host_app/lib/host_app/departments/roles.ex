@@ -1,26 +1,27 @@
-defmodule Dwarpal.Departments.Roles do
+defmodule HostApp.Departments.Roles do
   @moduledoc """
   The roles inside one department, such as "Project Manager" (one person) or
   "QA" (up to ten).
 
   `max_members` caps how many people may hold a role; leave it empty for no
-  limit. The cap is checked when someone is added (`Dwarpal.Departments.Members`)
+  limit. The cap is checked when someone is added (`HostApp.Departments.Members`)
   and when it is lowered here: it cannot go below the number of people who hold
   the role now (`{:error, :over_capacity}`).
 
   Roles are archived, never deleted. An archived role stays with the people who
   hold it and cannot be given to anyone new. Same access and switch as
-  `Dwarpal.Departments`: reading is open to members, changing needs
+  `HostApp.Departments`: reading is open to members, changing needs
   `departments:manage`, and changes are logged to `Dwarpal.Audit`.
   """
   import Ecto.Query, warn: false
 
-  alias Dwarpal.{Audit, Departments, Query, Scope}
-  alias Dwarpal.Departments.{Department, Member, Role}
+  alias Dwarpal.{Audit, Query, Scope}
+  alias HostApp.Departments
+  alias HostApp.Departments.{Department, Member, Role}
 
   @type error :: Departments.error() | :over_capacity
 
-  defp repo, do: Dwarpal.Config.get(:repo)
+  defp repo, do: HostApp.Repo
 
   @doc """
   The roles of a department, sorted by name, each with `holders` filled in.
@@ -71,8 +72,7 @@ defmodule Dwarpal.Departments.Roles do
     workspace_id = Query.workspace_id!(scope)
     attrs = Departments.normalize(attrs)
 
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Department{} = department <-
@@ -102,8 +102,7 @@ defmodule Dwarpal.Departments.Roles do
   def update(%Scope{} = scope, id, attrs) do
     attrs = attrs |> Departments.normalize() |> Map.take(["name", "max_members"])
 
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Role{} = role <- fetch_locked(scope, id) || {:error, :not_found} do
@@ -141,8 +140,7 @@ defmodule Dwarpal.Departments.Roles do
   def restore(%Scope{} = scope, id), do: set_archived(scope, id, :restore)
 
   defp set_archived(scope, id, direction) do
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Role{} = role <- fetch_locked(scope, id) || {:error, :not_found},

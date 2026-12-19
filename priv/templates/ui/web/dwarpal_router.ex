@@ -63,12 +63,14 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
               live("/roles", WorkspaceLive.Roles, :index)
               live("/roles/new", WorkspaceLive.RoleForm, :new)
               live("/roles/:id/edit", WorkspaceLive.RoleForm, :edit)
+              # @@IF departments@@
               live("/departments", WorkspaceLive.Departments, :index)
               live("/departments/reporting", WorkspaceLive.Departments, :reporting)
               live("/departments/new", WorkspaceLive.DepartmentForm, :new)
               live("/departments/:id/edit", WorkspaceLive.DepartmentForm, :edit)
               live("/departments/:id", WorkspaceLive.DepartmentShow, :members)
               live("/departments/:id/roles", WorkspaceLive.DepartmentShow, :roles)
+              # @@END departments@@
               live("/invitations", WorkspaceLive.Invitations, :index)
               live("/domains", WorkspaceLive.Domains, :index)
               live("/custom-domains", WorkspaceLive.CustomDomains, :index)

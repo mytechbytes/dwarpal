@@ -1,19 +1,21 @@
-defmodule Dwarpal.Departments do
+defmodule HostApp.Departments do
   @moduledoc """
   Departments inside a workspace.
 
+  This module is part of your application: edit it freely. It was copied by
+  `mix dwarpal.gen.departments` and is not updated by Dwarpal upgrades.
+
   Departments form a tree: each has at most one parent, and the tree is at most
-  `departments.max_depth` levels deep (a top-level department is level 1). A
+  `max_depth` levels deep (a top-level department is level 1; set it with
+  `config :host_app, HostApp.Departments, max_depth: 8`). A
   department is archived, never deleted: it keeps its history and its people,
   and takes no new ones. A department with active children cannot be archived.
 
   Reading is open to any member of the workspace. Changing needs the
-  `departments:manage` permission (the owner holds it through `:all`), and the
-  feature must be on with `config :dwarpal, departments: [enabled: true]`;
-  otherwise a change returns `{:error, :disabled}`.
+  `departments:manage` permission (the owner holds it through `:all`).
 
-  The roles in a department are in `Dwarpal.Departments.Roles`, and who is in
-  it in `Dwarpal.Departments.Members`. Everything here is logged to
+  The roles in a department are in `HostApp.Departments.Roles`, and who is in
+  it in `HostApp.Departments.Members`. Everything here is logged to
   `Dwarpal.Audit` once the change is saved.
 
   Changes that touch the shape of the tree take a lock for the workspace, so
@@ -22,11 +24,10 @@ defmodule Dwarpal.Departments do
   import Ecto.Query, warn: false
 
   alias Dwarpal.{Audit, Query, Scope, Tenant}
-  alias Dwarpal.Departments.Department
+  alias HostApp.Departments.Department
 
   @type error ::
           :forbidden
-          | :disabled
           | :not_found
           | :cycle
           | :too_deep
@@ -37,15 +38,13 @@ defmodule Dwarpal.Departments do
 
   @type node_t :: %{department: Department.t(), children: [node_t()]}
 
-  defp repo, do: Dwarpal.Config.get(:repo)
-
-  @doc "True when departments are turned on in config."
-  @spec enabled?() :: boolean()
-  def enabled?, do: Dwarpal.Config.get([:departments, :enabled]) == true
+  defp repo, do: HostApp.Repo
 
   @doc "The most levels a department tree may have."
   @spec max_depth() :: pos_integer()
-  def max_depth, do: Dwarpal.Config.get([:departments, :max_depth]) || 8
+  def max_depth do
+    :host_app |> Application.get_env(__MODULE__, []) |> Keyword.get(:max_depth, 8)
+  end
 
   ## Reading
 
@@ -183,8 +182,7 @@ defmodule Dwarpal.Departments do
     workspace_id = Query.workspace_id!(scope)
     attrs = normalize(attrs)
 
-    with :ok <- require_enabled(),
-         :ok <- require_manage(scope) do
+    with :ok <- require_manage(scope) do
       result =
         transact(scope, fn ->
           lock_tree(workspace_id)
@@ -213,8 +211,7 @@ defmodule Dwarpal.Departments do
     workspace_id = Query.workspace_id!(scope)
     attrs = attrs |> normalize() |> Map.take(["name", "code"])
 
-    with :ok <- require_enabled(),
-         :ok <- require_manage(scope) do
+    with :ok <- require_manage(scope) do
       result =
         transact(scope, fn ->
           case fetch(scope, id) do
@@ -261,8 +258,7 @@ defmodule Dwarpal.Departments do
     workspace_id = Query.workspace_id!(scope)
     new_parent_id = blank_to_nil(new_parent_id)
 
-    with :ok <- require_enabled(),
-         :ok <- require_manage(scope) do
+    with :ok <- require_manage(scope) do
       result =
         transact(scope, fn ->
           lock_tree(workspace_id)
@@ -309,8 +305,7 @@ defmodule Dwarpal.Departments do
   """
   @spec archive(Scope.t(), Ecto.UUID.t()) :: {:ok, Department.t()} | {:error, error()}
   def archive(%Scope{} = scope, id) do
-    with :ok <- require_enabled(),
-         :ok <- require_manage(scope) do
+    with :ok <- require_manage(scope) do
       scope
       |> transact(fn ->
         lock_tree(Query.workspace_id!(scope))
@@ -340,8 +335,7 @@ defmodule Dwarpal.Departments do
   """
   @spec restore(Scope.t(), Ecto.UUID.t()) :: {:ok, Department.t()} | {:error, error()}
   def restore(%Scope{} = scope, id) do
-    with :ok <- require_enabled(),
-         :ok <- require_manage(scope) do
+    with :ok <- require_manage(scope) do
       scope
       |> transact(fn ->
         lock_tree(Query.workspace_id!(scope))
@@ -368,9 +362,6 @@ defmodule Dwarpal.Departments do
   defp finish_archive({:error, reason}, _action, _scope), do: {:error, reason}
 
   ## Shared by the department modules
-
-  @doc false
-  def require_enabled, do: if(enabled?(), do: :ok, else: {:error, :disabled})
 
   @doc false
   def require_manage(scope) do

@@ -5,14 +5,20 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentsTest do
   import Phoenix.LiveViewTest
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Departments, Members}
-  alias Dwarpal.Departments.Members, as: DepartmentMembers
-  alias Dwarpal.Departments.Roles
+  alias HostApp.Departments
+  alias HostApp.Departments.Reporting, as: Members
+  alias HostApp.Departments.Members, as: DepartmentMembers
+  alias HostApp.Departments.Roles
 
   setup do
-    original = Dwarpal.Config.get()
-    Dwarpal.Config.load!(Keyword.put(original, :departments, enabled: true, max_depth: 3))
-    on_exit(fn -> Dwarpal.Config.load!(original) end)
+    original = Application.get_env(:host_app, HostApp.Departments)
+    Application.put_env(:host_app, HostApp.Departments, max_depth: 3)
+
+    on_exit(fn ->
+      if original,
+        do: Application.put_env(:host_app, HostApp.Departments, original),
+        else: Application.delete_env(:host_app, HostApp.Departments)
+    end)
 
     owner = confirmed_user_fixture()
     workspace = workspace_fixture(owner, %{name: "Acme Traders", slug: "dept-host"})
@@ -36,14 +42,6 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentsTest do
 
       assert html =~ "No departments yet"
       assert has_element?(lv, "#new_department_link")
-    end
-
-    test "is not available while the feature is off", %{conn: conn, owner: owner} do
-      Dwarpal.Config.load!(Keyword.put(Dwarpal.Config.get(), :departments, enabled: false))
-
-      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/dept-host/departments")
-      assert has_element?(lv, "#departments_unavailable")
-      refute has_element?(lv, "#department_search")
     end
 
     test "shows the tree, nested and collapsible", %{conn: conn, owner: owner, scope: scope} do
@@ -130,13 +128,9 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentsTest do
       refute has_element?(lv, "#department_actions_#{eng.id}")
     end
 
-    test "the sidebar links to it only while the feature is on", %{conn: conn, owner: owner} do
+    test "the sidebar links to it", %{conn: conn, owner: owner} do
       {:ok, _lv, html} = conn |> log_in_user(owner) |> live(~p"/w/dept-host")
       assert html =~ "/w/dept-host/departments"
-
-      Dwarpal.Config.load!(Keyword.put(Dwarpal.Config.get(), :departments, enabled: false))
-      {:ok, _lv, html} = conn |> log_in_user(owner) |> live(~p"/w/dept-host")
-      refute html =~ "/w/dept-host/departments"
     end
 
     test "reads in the language the person saved", %{conn: conn, owner: owner, scope: scope} do

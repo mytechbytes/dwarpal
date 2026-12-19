@@ -1,17 +1,21 @@
-defmodule Dwarpal.DepartmentsTest do
-  # async: false, because it turns the departments config on, which is global.
-  use Dwarpal.DataCase, async: false
+defmodule @@APP_MODULE@@.Departments.ContextTest do
+  # async: false, because it sets the tree depth, which is global.
+  use @@APP_MODULE@@.DataCase, async: false
 
-  import Dwarpal.ConfigHelpers
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Audit, Departments}
+  alias Dwarpal.Audit
+  alias @@APP_MODULE@@.Departments
 
   setup do
-    put_config(
-      departments: [enabled: true, max_depth: 4],
-      roles: [owner: :all, member: [], manager: ["departments:manage"]]
-    )
+    original = Application.get_env(:@@APP@@, @@APP_MODULE@@.Departments)
+    Application.put_env(:@@APP@@, @@APP_MODULE@@.Departments, max_depth: 4)
+
+    on_exit(fn ->
+      if original,
+        do: Application.put_env(:@@APP@@, @@APP_MODULE@@.Departments, original),
+        else: Application.delete_env(:@@APP@@, @@APP_MODULE@@.Departments)
+    end)
 
     owner = confirmed_user_fixture()
     workspace = workspace_fixture(owner)
@@ -116,21 +120,9 @@ defmodule Dwarpal.DepartmentsTest do
 
     test "a role with departments:manage can change", %{workspace: workspace} do
       user = confirmed_user_fixture()
-      membership_fixture(workspace, user, ["manager"])
+      membership_fixture(workspace, user, ["admin"])
 
       assert {:ok, _} = Departments.create(workspace_scope(user, workspace), %{name: "X"})
-    end
-
-    test "changes are refused while the feature is off", %{scope: scope} do
-      dept = create!(scope, "Engineering")
-      put_config(departments: [enabled: false])
-
-      assert {:error, :disabled} = Departments.create(scope, %{name: "X"})
-      assert {:error, :disabled} = Departments.update(scope, dept.id, %{name: "Y"})
-      assert {:error, :disabled} = Departments.move(scope, dept.id, nil)
-      assert {:error, :disabled} = Departments.archive(scope, dept.id)
-      assert {:error, :disabled} = Departments.restore(scope, dept.id)
-      assert names(Departments.list(scope)) == ["Engineering"]
     end
   end
 
@@ -387,7 +379,7 @@ defmodule Dwarpal.DepartmentsTest do
   end
 
   defp owner_of(workspace) do
-    Dwarpal.TestRepo.one!(
+    @@APP_MODULE@@.Repo.one!(
       from m in Dwarpal.Workspaces.Membership,
         where: m.workspace_id == ^workspace.id,
         join: u in assoc(m, :user),

@@ -1,4 +1,4 @@
-defmodule Dwarpal.Departments.Members do
+defmodule HostApp.Departments.Members do
   @moduledoc """
   Who is in which department, and in which of its roles.
 
@@ -7,20 +7,21 @@ defmodule Dwarpal.Departments.Members do
   becomes primary; if the primary one is removed they have none until
   `set_primary/3` picks one, and the next department they join becomes primary.
 
-  A role may have a cap (`max_members`, see `Dwarpal.Departments.Roles`).
+  A role may have a cap (`max_members`, see `HostApp.Departments.Roles`).
   Adding someone to a full role returns `{:error, :role_full}`. The role's row
   is locked while the people are counted, so two people added at the same moment
   cannot both take the last place.
 
   Only people who are already members of the workspace can be added. An
   archived department or role takes no new people. People are named by user id.
-  Same access and switch as `Dwarpal.Departments`: reading is open to members,
+  Same access and switch as `HostApp.Departments`: reading is open to members,
   changing needs `departments:manage`, and changes are logged to `Dwarpal.Audit`.
   """
   import Ecto.Query, warn: false
 
-  alias Dwarpal.{Audit, Departments, Query, Scope, Tenant}
-  alias Dwarpal.Departments.{Department, Member, Role, Roles}
+  alias Dwarpal.{Audit, Query, Scope, Tenant}
+  alias HostApp.Departments
+  alias HostApp.Departments.{Department, Member, Role, Roles}
   alias Dwarpal.Workspaces.Membership
 
   @type error ::
@@ -30,7 +31,7 @@ defmodule Dwarpal.Departments.Members do
           | :role_mismatch
           | :role_full
 
-  defp repo, do: Dwarpal.Config.get(:repo)
+  defp repo, do: HostApp.Repo
 
   @doc """
   The people in a department, oldest first, each with `role`, `department` and
@@ -138,7 +139,7 @@ defmodule Dwarpal.Departments.Members do
   `departments:manage`. Option `:primary` (default `false`) makes it their
   primary department; it also becomes primary when they have none.
 
-  Besides `:forbidden`, `:disabled` and `:not_found`: `:archived` (the
+  Besides `:forbidden` and `:not_found`: `:archived` (the
   department or role is archived), `:not_a_member` (not in the workspace),
   `:already_member` (already in this department), `:role_mismatch` (the role is
   from another department) and `:role_full`.
@@ -148,8 +149,7 @@ defmodule Dwarpal.Departments.Members do
   def add(%Scope{} = scope, department_id, user_id, role_id, opts \\ []) do
     workspace_id = Query.workspace_id!(scope)
 
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Role{} = role <- Roles.fetch_locked(scope, role_id) || {:error, :not_found},
@@ -188,8 +188,7 @@ defmodule Dwarpal.Departments.Members do
   @spec change_role(Scope.t(), Ecto.UUID.t(), Ecto.UUID.t(), Ecto.UUID.t()) ::
           {:ok, Member.t()} | {:error, error()}
   def change_role(%Scope{} = scope, department_id, user_id, role_id) do
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Role{} = role <- Roles.fetch_locked(scope, role_id) || {:error, :not_found},
@@ -233,8 +232,7 @@ defmodule Dwarpal.Departments.Members do
   @spec set_primary(Scope.t(), Ecto.UUID.t(), Ecto.UUID.t()) ::
           {:ok, Member.t()} | {:error, error()}
   def set_primary(%Scope{} = scope, department_id, user_id) do
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Member{} = member <- find(scope, department_id, user_id) do
@@ -272,8 +270,7 @@ defmodule Dwarpal.Departments.Members do
   """
   @spec remove(Scope.t(), Ecto.UUID.t(), Ecto.UUID.t()) :: {:ok, Member.t()} | {:error, error()}
   def remove(%Scope{} = scope, department_id, user_id) do
-    with :ok <- Departments.require_enabled(),
-         :ok <- Departments.require_manage(scope) do
+    with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
           with %Member{} = member <- find(scope, department_id, user_id) do

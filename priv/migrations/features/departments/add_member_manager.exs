@@ -1,4 +1,4 @@
-defmodule HostApp.Repo.Migrations.DwarpalV1WorkspaceDepartmentsManager do
+defmodule Dwarpal.Migrations.Features.Departments.AddMemberManager do
   use Ecto.Migration
 
   # Reporting line: each membership has at most one manager, another membership

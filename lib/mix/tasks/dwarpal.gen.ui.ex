@@ -30,6 +30,11 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       the workspace, member, invitation and app screens are left out, and the
       router macro is called as `dwarpal_routes(:none)`; the same for
       `personal`, with `dwarpal_routes(:personal)`. See `Dwarpal.Tenancy`.
+    * `--departments` - also copy the departments source: the context modules,
+      schemas, screens and tests, and keep the department parts of the members
+      list, the sidebar and the routes. The same as `--only` naming the
+      `departments` group on top of the default ones. Prefer
+      `mix dwarpal.gen.departments`, which copies the migrations too.
     * `--force` - overwrite every changed file without showing a diff or asking.
     * `--app` - your app's module, such as `MyApp`. Defaults to the Mix project.
     * `--web` - your web module, such as `MyAppWeb`. Defaults to the app plus
@@ -46,20 +51,29 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
   alias Dwarpal.UI
 
-  @switches [only: :keep, force: :boolean, app: :string, web: :string, tenancy: :string]
+  @switches [
+    only: :keep,
+    force: :boolean,
+    app: :string,
+    web: :string,
+    tenancy: :string,
+    departments: :boolean
+  ]
 
   @impl Mix.Task
   def run(args) do
     {opts, _argv} = OptionParser.parse!(args, strict: @switches)
 
     names = names(opts)
-    groups = groups(opts)
     tenancy = tenancy(opts)
+    groups = groups(opts)
+    groups = if opts[:departments], do: Enum.uniq(groups ++ [:departments]), else: groups
+    features = features(groups, names)
     force? = Keyword.get(opts, :force, false)
 
     results =
       for entry <- UI.entries(groups, tenancy) do
-        copy(entry, names, force?)
+        copy(entry, names, features, force?)
       end
 
     report(results, names, tenancy)
@@ -100,11 +114,22 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     end
   end
 
-  defp copy(entry, names, force?) do
+  # The features whose marked parts of shared files (the members list, the
+  # sidebar, the router) are kept: those being copied now, and those whose source
+  # is already in the app, so a re-run does not offer to take them out again.
+  defp features(groups, names) do
+    for feature <- UI.features(),
+        feature in groups or File.exists?(feature_marker(feature, names)),
+        do: feature
+  end
+
+  defp feature_marker(:departments, names), do: "lib/#{names.app}/departments.ex"
+
+  defp copy(entry, names, features, force?) do
     target = entry.target |> UI.render(names)
     template = Path.join(UI.template_root(), entry.template)
     raw = File.read!(template)
-    text = if UI.binary?(entry), do: raw, else: UI.render(raw, names)
+    text = if UI.binary?(entry), do: raw, else: UI.render(raw, names, features)
 
     cond do
       not File.exists?(target) ->

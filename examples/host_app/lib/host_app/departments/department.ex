@@ -1,8 +1,8 @@
-defmodule Dwarpal.Departments.Department do
+defmodule HostApp.Departments.Department do
   @moduledoc """
   One department of a workspace. Departments form a tree: a department has at
   most one parent, and `archived_at` is set once it is archived (departments
-  are never deleted). See `Dwarpal.Departments`.
+  are never deleted). See `HostApp.Departments`.
   """
   use Ecto.Schema
   import Ecto.Changeset

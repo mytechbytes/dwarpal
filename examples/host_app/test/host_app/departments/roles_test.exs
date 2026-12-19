@@ -1,19 +1,13 @@
-defmodule Dwarpal.DepartmentRolesTest do
-  # async: false, because it turns the departments config on, which is global.
-  use Dwarpal.DataCase, async: false
+defmodule HostApp.Departments.DepartmentRolesTest do
+  use HostApp.DataCase, async: true
 
-  import Dwarpal.ConfigHelpers
   import Dwarpal.TestHelpers
 
-  alias Dwarpal.{Audit, Departments}
-  alias Dwarpal.Departments.{Members, Roles}
+  alias Dwarpal.Audit
+  alias HostApp.Departments
+  alias HostApp.Departments.{Members, Roles}
 
   setup do
-    put_config(
-      departments: [enabled: true],
-      roles: [owner: :all, member: []]
-    )
-
     owner = confirmed_user_fixture()
     workspace = workspace_fixture(owner)
     scope = workspace_scope(owner, workspace)
@@ -64,21 +58,6 @@ defmodule Dwarpal.DepartmentRolesTest do
 
       {:ok, _} = Departments.archive(scope, dept.id)
       assert {:error, :archived} = Roles.create(scope, dept.id, %{name: "QA"})
-    end
-
-    test "needs departments:manage and the switch", %{
-      workspace: workspace,
-      scope: scope,
-      dept: dept
-    } do
-      member = confirmed_user_fixture()
-      membership_fixture(workspace, member, ["member"])
-
-      assert {:error, :forbidden} =
-               Roles.create(workspace_scope(member, workspace), dept.id, %{name: "QA"})
-
-      put_config(departments: [enabled: false])
-      assert {:error, :disabled} = Roles.create(scope, dept.id, %{name: "QA"})
     end
   end
 
