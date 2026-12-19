@@ -112,6 +112,7 @@ defmodule Dwarpal.UI do
     departments/member.ex
     departments/members.ex
     departments/person.ex
+    departments/profile.ex
     departments/reporting.ex
     departments/role.ex
     departments/roles.ex
@@ -126,6 +127,7 @@ defmodule Dwarpal.UI do
   @department_tests ~w(
     departments/departments_test.exs
     departments/members_test.exs
+    departments/profile_test.exs
     departments/reporting_test.exs
     departments/roles_test.exs
     departments/schemas_test.exs

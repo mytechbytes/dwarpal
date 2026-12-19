@@ -261,7 +261,7 @@ defmodule Dwarpal.UITest do
       refute File.exists?(Path.join(dir, "lib/shop/departments.ex"))
       refute File.exists?(Path.join(dir, "lib/shop_web/live/workspace_live/departments.ex"))
 
-      for file <- ~w(live/workspace_live/members.ex dwarpal_router.ex) do
+      for file <- ~w(live/workspace_live/members.ex live/user_live/settings.ex dwarpal_router.ex) do
         text = File.read!(Path.join(dir, "lib/shop_web/#{file}"))
         refute text =~ ~r/department/i, "#{file} still mentions departments"
         refute text =~ "@@IF", "#{file} still has a marker"
@@ -276,6 +276,7 @@ defmodule Dwarpal.UITest do
       for file <-
             ~w(lib/shop/departments.ex lib/shop/departments/roles.ex lib/shop/departments/members.ex
                lib/shop/departments/reporting.ex lib/shop/departments/person.ex
+               lib/shop/departments/profile.ex
                lib/shop_web/live/workspace_live/departments.ex
                lib/shop_web/live/workspace_live/department_form.ex
                lib/shop_web/live/workspace_live/department_show.ex
@@ -292,6 +293,11 @@ defmodule Dwarpal.UITest do
       assert members =~ "alias Shop.Departments.Reporting"
       assert members =~ "Change manager"
       refute members =~ "@@"
+
+      settings = File.read!(Path.join(dir, "lib/shop_web/live/user_live/settings.ex"))
+      assert settings =~ "Shop.Departments.Profile.for_user"
+      assert settings =~ "Your reporting line"
+      refute settings =~ "@@"
 
       router = File.read!(Path.join(dir, "lib/shop_web/dwarpal_router.ex"))
       assert router =~ ~s|live("/departments", WorkspaceLive.Departments, :index)|

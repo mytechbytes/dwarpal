@@ -179,6 +179,13 @@ Each change is recorded with `Dwarpal.Audit` after it is saved. The events carry
 - The members list gains Department and Manager columns, a department filter,
   and a "Change manager" action (for people who hold both `members:manage` and
   `departments:manage`).
+- A person's own profile (`/users/settings`, the Overview tab) gains a "Your
+  place in <workspace>" section for each workspace where there is something to
+  show: their departments with their role in each (the primary one marked), who
+  they report to, and their reporting line: everyone above them up to the top,
+  and everyone below them, with nobody beside them. A long team is cut off after
+  100 people and the rest counted. Someone in no department, with no manager and
+  no reports sees no such section. The code is `MyApp.Departments.Profile`.
 
 They are ordinary LiveViews in your app, so change them as you would any other.
 The marked department parts of the members list, the routes and the sidebar sit

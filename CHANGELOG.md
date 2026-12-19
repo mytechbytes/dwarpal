@@ -20,6 +20,8 @@ is under **Upgrade notes**.
     create, rename and move. The members list gains Department and Manager
     columns, a department filter and a "Change manager" action. English and
     Hindi.
+  - A person's profile shows, per workspace, their departments and roles, their
+    manager and their reporting line (everyone above them and everyone below).
   - The database refuses a parent, role or manager from another workspace
     (composite foreign keys that include `workspace_id`).
   - Audit events: `department.*`, `department_role.*`, `department_member.*`,

@@ -74,11 +74,12 @@ rm -rf lib/shop/departments.ex lib/shop/departments test/shop/departments \
   lib/shop_web/live/workspace_live/department_show.ex \
   lib/shop_web/live/workspace_live/departments.ex \
   test/shop_web/live/workspace_live/departments_test.exs \
-  test/shop_web/live/workspace_live/members_departments_test.exs
+  test/shop_web/live/workspace_live/members_departments_test.exs \
+  test/shop_web/live/user_live/settings_departments_test.exs
 mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens --force
 mix dwarpal.gen.layout --app Shop --web ShopWeb --force
 
-if grep -rniE 'department' lib/shop_web/live/workspace_live/members.ex lib/shop_web/dwarpal_router.ex lib/shop_web/components/layouts.ex; then
+if grep -rniE 'department' lib/shop_web/live/workspace_live/members.ex lib/shop_web/live/user_live/settings.ex lib/shop_web/dwarpal_router.ex lib/shop_web/components/layouts.ex; then
   echo "A department part was left in the shared files." >&2
   exit 1
 fi

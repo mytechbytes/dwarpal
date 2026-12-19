@@ -58,7 +58,10 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
                 {Dwarpal.Auth.LiveHooks, :set_locale}
               ] do
               live("/", WorkspaceLive.Dashboard, :show)
-              live("/settings", WorkspaceLive.Settings, :edit)
+              live("/settings", WorkspaceLive.Settings, :general)
+              live("/settings/overrides", WorkspaceLive.Settings, :overrides)
+              live("/settings/data", WorkspaceLive.Settings, :data)
+              live("/settings/danger", WorkspaceLive.Settings, :danger)
               live("/members", WorkspaceLive.Members, :index)
               live("/roles", WorkspaceLive.Roles, :index)
               live("/roles/new", WorkspaceLive.RoleForm, :new)
@@ -134,7 +137,9 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :require_authenticated},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
-          live("/users/settings", UserLive.Settings, :edit)
+          live("/users/settings", UserLive.Settings, :overview)
+          live("/users/settings/security", UserLive.Settings, :security)
+          live("/users/settings/data", UserLive.Settings, :data)
           live("/users/settings/two-factor", UserLive.TwoFactorSetup, :edit)
           live("/users/settings/passkeys", UserLive.Passkeys, :index)
           live("/users/settings/api-tokens", UserLive.ApiTokens, :index)

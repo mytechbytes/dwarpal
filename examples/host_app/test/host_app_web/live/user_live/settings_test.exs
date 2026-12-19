@@ -3,6 +3,9 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
   alias Dwarpal.Accounts
 
+  # Opens the drawer that holds a section's form.
+  defp open(lv, section), do: lv |> element("#edit_#{section}") |> render_click()
+
   describe "access" do
     test "redirects visitors to log in", %{conn: conn} do
       assert {:error, {:redirect, %{to: "/users/log-in", flash: flash}}} =
@@ -32,7 +35,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
     setup :register_and_log_in_user
 
     test "offers an export link and a delete button", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      {:ok, lv, _html} = live(conn, ~p"/users/settings/data")
       assert has_element?(lv, "#export_data")
       assert has_element?(lv, "#delete_account")
       refute has_element?(lv, "#cancel_deletion")
@@ -40,7 +43,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
     test "shows a cancel option once deletion is scheduled", %{user: user} do
       {:ok, _user, _} = Accounts.request_account_deletion(user)
-      {:ok, lv, _html} = build_conn() |> log_in_user(user) |> live(~p"/users/settings")
+      {:ok, lv, _html} = build_conn() |> log_in_user(user) |> live(~p"/users/settings/data")
 
       assert has_element?(lv, "#deletion_scheduled")
       assert has_element?(lv, "#cancel_deletion")
@@ -53,6 +56,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
     test "saves name, language and time zone", %{conn: conn, user: user} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      open(lv, "profile")
 
       html =
         lv
@@ -71,6 +75,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
     test "shows errors for bad values", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      open(lv, "profile")
 
       html =
         lv
@@ -92,6 +97,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
       user: user
     } do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      open(lv, "email")
       new_email = unique_user_email()
 
       html =
@@ -107,6 +113,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
     test "needs the right current password", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      open(lv, "email")
 
       html =
         lv
@@ -122,6 +129,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
     test "validates while typing", %{conn: conn, user: user} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      open(lv, "email")
 
       html =
         lv
@@ -172,7 +180,8 @@ defmodule HostAppWeb.UserLive.SettingsTest do
     setup :register_and_log_in_user
 
     test "validates while typing", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      {:ok, lv, _html} = live(conn, ~p"/users/settings/security")
+      open(lv, "password")
 
       html =
         lv
@@ -187,7 +196,8 @@ defmodule HostAppWeb.UserLive.SettingsTest do
     end
 
     test "does not post an invalid password", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      {:ok, lv, _html} = live(conn, ~p"/users/settings/security")
+      open(lv, "password")
 
       html =
         lv
@@ -202,7 +212,8 @@ defmodule HostAppWeb.UserLive.SettingsTest do
 
     test "changes the password, ends other sessions and signs in again", %{conn: conn, user: user} do
       other = Accounts.generate_user_session_token(user)
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      {:ok, lv, _html} = live(conn, ~p"/users/settings/security")
+      open(lv, "password")
 
       form =
         form(lv, "#password_form",
@@ -240,7 +251,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
     setup :register_and_log_in_user
 
     test "are shown", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      {:ok, lv, _html} = live(conn, ~p"/users/settings/security")
       assert has_element?(lv, "#log_out_everywhere")
       assert has_element?(lv, "#log_out_all")
     end
