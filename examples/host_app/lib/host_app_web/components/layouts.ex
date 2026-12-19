@@ -80,8 +80,8 @@ defmodule HostAppWeb.Layouts do
             </span>
             <span class="flex-1"></span>
             <.link
-              :if={not Dwarpal.Workspaces.dedicated?()}
-              href={~p"/workspaces"}
+              :if={workspaces?()}
+              href="/workspaces"
               class="hidden h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:inline-flex"
             >
               {gettext("Workspaces")}
@@ -119,9 +119,8 @@ defmodule HostAppWeb.Layouts do
       </div>
     <% else %>
       <header class="flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-8">
-        <a href="/" class="flex items-center gap-2.5">
-          <img src={~p"/images/logo.svg"} width="32" alt="" />
-          <span class="text-base font-bold tracking-tight text-ink">HostApp</span>
+        <a href="/" class="inline-flex">
+          <.brand_logo name="HostApp" />
         </a>
         <span class="flex-1"></span>
         <.button href={~p"/users/register"} variant="ghost" size="sm">{gettext("Register")}</.button>
@@ -144,43 +143,62 @@ defmodule HostAppWeb.Layouts do
   # Items the person cannot open are left out, and a group with nothing left
   # is dropped. IDs are left off on purpose: screens keep their own.
   defp nav_items(scope) do
-    case scope.workspace do
-      nil ->
+    cond do
+      not workspace_mode?() ->
         [
-          %{label: gettext("Workspaces"), icon: "hero-squares-2x2", href: ~p"/workspaces"},
+          %{label: gettext("Home"), icon: "hero-home", href: "/"},
           %{label: gettext("Account"), icon: "hero-user-circle", href: ~p"/users/settings"}
         ]
 
-      workspace ->
-        w = &Dwarpal.Workspaces.path(workspace, &1)
-        can = &Dwarpal.can?(scope, &1)
-
+      is_nil(scope.workspace) ->
         [
-          %{label: gettext("Dashboard"), icon: "hero-home", href: w.("")},
-          group(:members, gettext("Members"), "hero-users", [
-            {gettext("All members"), w.("/members"), true},
-            {gettext("Invitations"), w.("/invitations"), can.("members:manage")}
-          ]),
-          %{label: gettext("Roles"), icon: "hero-shield-check", href: w.("/roles")},
-          if(can.("audit:read"),
-            do: %{
-              label: gettext("Audit log"),
-              icon: "hero-clipboard-document-list",
-              href: w.("/audit")
-            }
+          if(workspaces?(),
+            do: %{label: gettext("Workspaces"), icon: "hero-squares-2x2", href: "/workspaces"}
           ),
-          group(:settings, gettext("Settings"), "hero-cog-6-tooth", [
-            {gettext("General"), w.("/settings"), can.("settings:edit")},
-            {gettext("Single sign-on"), w.("/sso"),
-             Dwarpal.Sso.enabled?() and can.("settings:edit")},
-            {gettext("Domains"), w.("/domains"), can.("settings:edit")},
-            {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
-            {gettext("Apps"), w.("/apps"), can.("apps:manage")}
-          ])
+          %{label: gettext("Account"), icon: "hero-user-circle", href: ~p"/users/settings"}
         ]
         |> Enum.reject(&is_nil/1)
+
+      true ->
+        workspace_nav_items(scope, scope.workspace)
     end
   end
+
+  defp workspace_nav_items(scope, workspace) do
+    w = &Dwarpal.Workspaces.path(workspace, &1)
+    can = &Dwarpal.can?(scope, &1)
+
+    [
+      %{label: gettext("Dashboard"), icon: "hero-home", href: w.("")},
+      group(:members, gettext("Members"), "hero-users", [
+        {gettext("All members"), w.("/members"), true},
+        {gettext("Invitations"), w.("/invitations"), can.("members:manage")}
+      ]),
+      %{label: gettext("Roles"), icon: "hero-shield-check", href: w.("/roles")},
+      if(can.("audit:read"),
+        do: %{
+          label: gettext("Audit log"),
+          icon: "hero-clipboard-document-list",
+          href: w.("/audit")
+        }
+      ),
+      group(:settings, gettext("Settings"), "hero-cog-6-tooth", [
+        {gettext("General"), w.("/settings"), can.("settings:edit")},
+        {gettext("Single sign-on"), w.("/sso"), Dwarpal.Sso.enabled?() and can.("settings:edit")},
+        {gettext("Domains"), w.("/domains"), can.("settings:edit")},
+        {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
+        {gettext("Apps"), w.("/apps"), can.("apps:manage")}
+      ])
+    ]
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Whether the app has the workspace screens (not `tenancy: :none` or
+  # `:personal`) and a workspace picker (not a dedicated instance).
+  defp workspaces?,
+    do: workspace_mode?() and not Dwarpal.Workspaces.dedicated?()
+
+  defp workspace_mode?, do: Dwarpal.Tenancy.workspace_screens?(Dwarpal.Tenancy.configured())
 
   defp group(key, label, icon, pages) do
     case for({text, href, true} <- pages, do: %{label: text, href: href}) do

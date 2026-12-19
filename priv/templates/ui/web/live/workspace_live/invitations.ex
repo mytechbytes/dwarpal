@@ -112,33 +112,38 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
       >
         <:col :let={invitation} label={gettext("Email")}>
           <span class="font-semibold">{invitation.email}</span>
+          <%!-- The Status column is hidden on a phone, so the status sits under the email there. --%>
+          <p class="mt-1 sm:hidden">
+            <.badge variant={if status(invitation) == :expired, do: "warning", else: "neutral"}>
+              {status_label(status(invitation))}
+            </.badge>
+          </p>
         </:col>
         <:col :let={invitation} label={gettext("Roles")}>
           <.badge :for={role <- invitation.roles} class="mr-1">{role}</.badge>
         </:col>
-        <:col :let={invitation} label={gettext("Status")}>
+        <:col :let={invitation} label={gettext("Status")} class="max-sm:hidden">
           <.badge variant={if status(invitation) == :expired, do: "warning", else: "neutral"}>
             {status_label(status(invitation))}
           </.badge>
         </:col>
         <:action :let={invitation}>
-          <div class="flex justify-end gap-2">
-            <button
-              phx-click="resend"
-              phx-value-id={invitation.id}
-              class={button_class("outline", "sm")}
-            >
+          <.row_actions
+            id={"invitation_actions_#{invitation.id}"}
+            label={gettext("Actions for %{email}", email: invitation.email)}
+          >
+            <:action phx-click="resend" phx-value-id={invitation.id}>
               {gettext("Resend")}
-            </button>
-            <button
+            </:action>
+            <:action
               phx-click="revoke"
               phx-value-id={invitation.id}
+              danger
               data-confirm={gettext("Cancel the invitation for %{email}?", email: invitation.email)}
-              class={button_class("danger-soft", "sm")}
             >
               {gettext("Revoke")}
-            </button>
-          </div>
+            </:action>
+          </.row_actions>
         </:action>
       </.table>
 

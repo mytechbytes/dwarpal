@@ -6,6 +6,36 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 1.1.1 (2026-12-19)
+
+### Fixed
+
+- **Invitations scrolled sideways on a phone.** A hidden "Actions" label in the
+  table header stuck out of the table's card and widened the page. The table card
+  now contains it, the status moves under the email on a phone, and the row
+  actions (Resend, Revoke) are one "⋯" menu there, like the members list. The
+  accessibility check now fails any list page that scrolls sideways on a phone.
+
+### Added
+
+- **Dwarpal's logo in the screens.** The brand panel, the sidebar and the page
+  headers show `priv/static/images/logo.webp` and `logo-mark.webp`. They are
+  copied only when missing, so your own logo replaces them for good.
+- **A short introduction home page.** `mix dwarpal.install` adds one when your
+  app has no home page template, and asks before replacing Phoenix's default
+  home page (`--home` / `--no-home`). A home page you wrote is never touched.
+- **`mix dwarpal.gen.layout`**: replaces your application layout with the one
+  the screens are designed for (sidebar, header, theme toggle). The installer
+  asks first (`--layout` / `--no-layout`). The account, workspace and admin
+  screens use that layout; sign-in, register, forgot password, reset password,
+  confirm email and the two-factor code stay standalone pages. The menu follows
+  your tenancy mode.
+
+### Upgrade notes
+
+- Nothing is replaced without asking. To get the logo and the new invitations
+  table run `mix dwarpal.gen.ui`; for the layout, `mix dwarpal.gen.layout`.
+
 ## 1.1.0 (2026-12-19)
 
 ### Added

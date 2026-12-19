@@ -39,6 +39,32 @@ const signedInPages = [
 const languages = ["en-IN", "hi-IN"];
 const themes = ["light", "dark"];
 
+// On a phone no page may scroll sideways: a wide table scrolls inside its card,
+// and nothing hidden may stick out beyond it.
+async function noSideways(page, label) {
+  for (const path of [
+    "/w/a11y/members",
+    "/w/a11y/invitations",
+    "/w/a11y/roles",
+    "/w/a11y/audit",
+    "/w/a11y/domains",
+    "/w/a11y/custom-domains",
+    "/users/sessions",
+    "/users/settings/api-tokens",
+    "/admin/users",
+    "/admin/workspaces",
+  ]) {
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    if (extra > 1) {
+      failures++;
+      console.error(`✗ ${label} phone: ${path} scrolls sideways by ${extra}px`);
+    }
+  }
+}
+
 const browser = await chromium.launch();
 let failures = 0;
 
@@ -144,6 +170,7 @@ for (const locale of languages) {
     });
     await keyboardFlyout(page, label);
     await page.setViewportSize({ width: 390, height: 800 });
+    await noSideways(page, label);
     await check(page, "/w/a11y/members", `${label} phone`, async () => {});
     await check(page, "/w/a11y/members", `${label} phone row menu`, async (p) => {
       await p.getByRole("button", { name: /^Actions for/ }).first().click();

@@ -454,7 +454,7 @@ defmodule @@WEB_MODULE@@.CoreComponents do
       end
 
     ~H"""
-    <div class="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
+    <div class="relative overflow-x-auto rounded-card border border-line bg-surface shadow-card">
       <table class="w-full border-collapse text-sm">
         <thead>
           <tr class="bg-surface-muted text-left text-xs font-semibold text-ink-muted">

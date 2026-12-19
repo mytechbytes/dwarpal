@@ -35,6 +35,51 @@ and the `.header`, `.input`, `.button` and `.flash` components that Phoenix 1.8
 generates. Replace the sample app's dashboard (one link per enabled app, at
 `/w/:slug/<app id>`) with your own at the same route.
 
+## Which page gets which layout
+
+Two kinds of page, on purpose:
+
+| Pages | Layout |
+|---|---|
+| Sign in, register, magic link, forgot password, reset password, confirm email, two-factor code | a standalone page: the form beside a brand panel (`AuthComponents.auth_page/1`). No sidebar. |
+| Account settings, sessions, passkeys, API tokens, workspaces and every workspace screen, the admin console, the invitation page | your application layout, `Layouts.app/1`: the sidebar, the header and the theme toggle. |
+
+## The application layout
+
+`mix dwarpal.gen.ui` does not touch your layout. A fresh Phoenix app has its own
+`Layouts.app/1` (a plain header), so the workspace screens are shown inside that.
+To use the layout the screens are designed for instead:
+
+```bash
+mix dwarpal.gen.layout
+```
+
+It writes `components/layouts.ex` (with `Layouts.app/1`, `flash_group/1`,
+`theme_toggle/1` and the side navigation) and `components/layouts/root.html.heex`.
+Where a file exists and differs you see a diff and are asked first; `--force`
+replaces without asking. `mix dwarpal.install` asks the same question
+(`--layout` or `--no-layout` answers it for you). The menu follows the mode:
+with `tenancy: :none` or `:personal` it is Home and Account; with workspaces it
+adds the workspace menu, filtered by what the person may do. The layout includes
+the impersonation banner.
+
+## The logo
+
+The screens show `priv/static/images/logo.webp` (the full logo, on light
+backgrounds) and `priv/static/images/logo-mark.webp` (the small mark, on a white
+tile in the dark sidebar and brand panel). `mix dwarpal.install` and
+`mix dwarpal.gen.ui` copy Dwarpal's logo there **only if the files are missing**,
+so to use your own, replace the two files: a later run never puts ours back.
+
+## A home page
+
+If your app has no home page template, `mix dwarpal.install` adds a short
+introduction (`controllers/page_html/home.html.heex`): the app name, three
+sentences on what is ready, and Log in and Register buttons (Workspaces and
+Account once signed in). If the home page is still Phoenix's default it asks
+before replacing it (`--home` or `--no-home` answers). A home page you wrote is
+never touched. Later: `mix dwarpal.gen.ui --only home`.
+
 ## Theming
 
 The screens use plain Tailwind v4 with a small set of tokens, kept in

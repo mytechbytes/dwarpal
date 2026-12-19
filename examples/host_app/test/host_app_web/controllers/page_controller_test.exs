@@ -3,6 +3,6 @@ defmodule HostAppWeb.PageControllerTest do
 
   test "GET /", %{conn: conn} do
     conn = get(conn, ~p"/")
-    assert html_response(conn, 200) =~ "A host app for developing Dwarpal"
+    assert html_response(conn, 200) =~ "Welcome to HostApp"
   end
 end

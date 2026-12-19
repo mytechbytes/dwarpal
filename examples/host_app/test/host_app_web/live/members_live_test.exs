@@ -274,10 +274,14 @@ defmodule HostAppWeb.MembersLiveTest do
       {:ok, invitation} = Invitations.invite(scope, "pending@example.com", ["member"], & &1)
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
 
-      assert lv |> element("#invitation_#{invitation.id} button", "Resend") |> render_click() =~
+      assert lv
+             |> element("#invitation_actions_#{invitation.id} button", "Resend")
+             |> render_click() =~
                "sent again to pending@example.com"
 
-      assert lv |> element("#invitation_#{invitation.id} button", "Revoke") |> render_click() =~
+      assert lv
+             |> element("#invitation_actions_#{invitation.id} button", "Revoke")
+             |> render_click() =~
                "Invitation cancelled."
 
       refute has_element?(lv, "#invitation_#{invitation.id}")
@@ -289,7 +293,9 @@ defmodule HostAppWeb.MembersLiveTest do
       {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
       {:ok, _} = Invitations.revoke(scope, invitation.id)
 
-      assert lv |> element("#invitation_#{invitation.id} button", "Revoke") |> render_click() =~
+      assert lv
+             |> element("#invitation_actions_#{invitation.id} button", "Revoke")
+             |> render_click() =~
                "no longer open"
     end
 

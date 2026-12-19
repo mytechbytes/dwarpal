@@ -1,16 +1,56 @@
 <Layouts.app flash={@flash} current_scope={@current_scope}>
-  <div class="mx-auto max-w-xl space-y-4 text-center">
-    <h1 class="text-3xl font-bold">HostApp</h1>
-    <p class="text-ink-muted">
-      {gettext("A host app for developing Dwarpal: identity, workspaces and roles.")}
-    </p>
+  <div class="mx-auto max-w-3xl space-y-10 py-8 text-center">
+    <div class="space-y-4">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+        {gettext("Welcome to %{name}", name: "HostApp")}
+      </h1>
+      <p class="mx-auto max-w-xl text-ink-muted">
+        {gettext(
+          "Sign-in, accounts and access control are already set up. Log in, or create an account to get started."
+        )}
+      </p>
+    </div>
 
-    <div id="signed_out" class="space-x-2">
+    <ul class="grid gap-4 text-left sm:grid-cols-3">
+      <li class="rounded-card border border-line bg-surface p-4 shadow-card">
+        <p class="font-semibold">{gettext("Sign in your way")}</p>
+        <p class="mt-1 text-sm text-ink-muted">
+          {gettext("Password, magic link, passkeys and single sign-on.")}
+        </p>
+      </li>
+      <li class="rounded-card border border-line bg-surface p-4 shadow-card">
+        <p class="font-semibold">{gettext("Teams and roles")}</p>
+        <p class="mt-1 text-sm text-ink-muted">
+          {gettext("Workspaces, members, invitations and custom roles.")}
+        </p>
+      </li>
+      <li class="rounded-card border border-line bg-surface p-4 shadow-card">
+        <p class="font-semibold">{gettext("Secure by default")}</p>
+        <p class="mt-1 text-sm text-ink-muted">
+          {gettext("Two-factor sign-in, an audit log and rate limits.")}
+        </p>
+      </li>
+    </ul>
+
+    <div :if={!(@current_scope && @current_scope.user)} id="signed_out" class="space-x-2">
       <.link navigate={~p"/users/log-in"} class={button_class("primary")}>
         {gettext("Log in")}
       </.link>
       <.link navigate={~p"/users/register"} class={button_class(nil)}>
         {gettext("Register")}
+      </.link>
+    </div>
+
+    <div :if={@current_scope && @current_scope.user} id="signed_in" class="space-x-2">
+      <.link
+        :if={Dwarpal.Tenancy.workspace_screens?(Dwarpal.Tenancy.configured())}
+        navigate={~p"/workspaces"}
+        class={button_class("primary")}
+      >
+        {gettext("Workspaces")}
+      </.link>
+      <.link navigate={~p"/users/settings"} class={button_class(nil)}>
+        {gettext("Account")}
       </.link>
     </div>
   </div>

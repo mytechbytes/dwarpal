@@ -31,7 +31,7 @@ defmodule Dwarpal.UITest do
 
   describe "templates" do
     test "match the files they are made from" do
-      for entry <- UI.entries() do
+      for entry <- UI.entries(UI.all_groups()) do
         template = Path.join(UI.template_root(), entry.template)
 
         assert File.exists?(template),
@@ -43,7 +43,7 @@ defmodule Dwarpal.UITest do
     end
 
     test "hold no name of the sample app" do
-      for entry <- UI.entries(), entry.template != "app/emails.ex" do
+      for entry <- UI.entries(UI.all_groups()), entry.template != "app/emails.ex" do
         text = File.read!(Path.join(UI.template_root(), entry.template))
         refute text =~ "HostApp", "#{entry.template} still names HostApp"
         refute text =~ "host_app", "#{entry.template} still names host_app"
@@ -159,7 +159,7 @@ defmodule Dwarpal.UITest do
       files =
         for file <- Path.wildcard(Path.join(dir, "**/*")),
             File.regular?(file),
-            Path.extname(file) != ".woff2",
+            Path.extname(file) not in ~w(.woff2 .webp),
             do: file
 
       for file <- files do
@@ -178,6 +178,51 @@ defmodule Dwarpal.UITest do
 
       assert File.read!(font) ==
                File.read!("examples/host_app/priv/static/fonts/InterVariable.woff2")
+    end
+
+    test "a plain run copies neither the layout nor the home page", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
+
+      refute File.exists?(Path.join(dir, "lib/shop_web/components/layouts.ex"))
+      refute File.exists?(Path.join(dir, "lib/shop_web/controllers/page_html/home.html.heex"))
+    end
+
+    test "the layout and the home page are copied when named", %{dir: dir} do
+      run_in(dir, ["--app", "Shop", "--web", "ShopWeb", "--only", "layout,home"])
+
+      layouts = File.read!(Path.join(dir, "lib/shop_web/components/layouts.ex"))
+      assert layouts =~ "defmodule ShopWeb.Layouts"
+      assert layouts =~ "def app(assigns)"
+      assert layouts =~ "impersonation_banner"
+      assert File.exists?(Path.join(dir, "lib/shop_web/components/layouts/root.html.heex"))
+
+      home = File.read!(Path.join(dir, "lib/shop_web/controllers/page_html/home.html.heex"))
+      assert home =~ ~s|name: "Shop"|
+    end
+
+    test "mix dwarpal.gen.layout is the layout group, and asks before replacing", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb"]
+      capture_io(fn -> File.cd!(dir, fn -> Mix.Tasks.Dwarpal.Gen.Layout.run(args) end) end)
+
+      layouts = Path.join(dir, "lib/shop_web/components/layouts.ex")
+      assert File.exists?(layouts)
+
+      File.write!(layouts, "# mine\n")
+      output = run_in(dir, ["--only", "layout" | args], "n\n")
+      assert output =~ "differs from the current template"
+      assert File.read!(layouts) == "# mine\n"
+    end
+
+    test "the logo is copied once and never put back over your own", %{dir: dir} do
+      args = ["--app", "Shop", "--web", "ShopWeb", "--only", "components"]
+      run_in(dir, args)
+      logo = Path.join(dir, "priv/static/images/logo.webp")
+      assert File.read!(logo) == File.read!("examples/host_app/priv/static/images/logo.webp")
+
+      File.write!(logo, "my own logo")
+      output = run_in(dir, args)
+      assert File.read!(logo) == "my own logo"
+      refute output =~ "differs from the current template"
     end
 
     test "a re-run leaves unchanged files alone and says so", %{dir: dir} do

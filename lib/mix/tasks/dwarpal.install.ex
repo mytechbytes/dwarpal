@@ -60,7 +60,19 @@ if Code.ensure_loaded?(Igniter) do
       * `--no-locale-plug` - do not add `plug Dwarpal.Locale`. Use it when your
         app has its own locale plug: both assign `:locale` and the second one
         would win.
+      * `--layout` / `--no-layout` - replace your application layout with the one
+        the screens are designed for (a sidebar, a header and the theme
+        toggle), or leave it. Without either it asks at a terminal, and does not
+        replace it with `--yes`, in CI or with no terminal. The same change later:
+        `mix dwarpal.gen.layout`.
+      * `--home` / `--no-home` - replace Phoenix's default home page with a
+        short introduction, or leave it. Without either it asks, as above. An app
+        with no home page template gets the introduction either way; a home page
+        you wrote is never touched.
       * `--yes` - do not ask before writing.
+
+    The logo the screens show is copied to `priv/static/images/logo.webp` and
+    `logo-mark.webp`, unless those files exist: replace them with your own.
 
     Dwarpal replaces the sign-in that `mix phx.gen.auth` writes. If your app
     already has a `fetch_current_scope_for_user` plug from it, remove that
@@ -78,9 +90,15 @@ if Code.ensure_loaded?(Igniter) do
       %Igniter.Mix.Task.Info{
         group: :dwarpal,
         example: "mix igniter.install dwarpal",
-        schema: [ui: :boolean, tenancy: :string, locale_plug: :boolean],
+        schema: [
+          ui: :boolean,
+          tenancy: :string,
+          locale_plug: :boolean,
+          layout: :boolean,
+          home: :boolean
+        ],
         defaults: [ui: true, locale_plug: true],
-        composes: ["dwarpal.gen.ui"]
+        composes: ["dwarpal.gen.ui", "dwarpal.gen.layout"]
       }
     end
 
@@ -99,6 +117,8 @@ if Code.ensure_loaded?(Igniter) do
       |> add_migrations(repo, tenancy)
       |> patch_router(web_module, tenancy)
       |> maybe_generate_ui(app_module, web_module, tenancy)
+      |> maybe_home(app, app_module, web_module)
+      |> maybe_layout(app_module, web_module, tenancy)
       |> maybe_import_components(web_module)
       |> maybe_patch_css()
       |> maybe_add_banner(web_module)
@@ -415,6 +435,113 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
+    ## Home page
+
+    # A short introduction page when the app has none, and in place of Phoenix's
+    # own default page when the person agrees. Any other home page is theirs
+    # and is left alone.
+    @home_template "web/controllers/page_html/home.html.heex"
+
+    defp maybe_home(igniter, app, app_module, web_module) do
+      dir = "lib/#{Macro.underscore(web_module)}/controllers"
+      path = "#{dir}/page_html/home.html.heex"
+
+      cond do
+        not igniter.args.options[:ui] ->
+          igniter
+
+        not Igniter.exists?(igniter, "#{dir}/page_html.ex") ->
+          igniter
+
+        not Igniter.exists?(igniter, path) ->
+          write_home(igniter, path, app, app_module, web_module)
+
+        default_home?(read_content(Igniter.include_existing_file(igniter, path), path)) ->
+          if decide(
+               igniter,
+               :home,
+               "Replace Phoenix's default home page with a short introduction?"
+             ) do
+            write_home(igniter, path, app, app_module, web_module)
+          else
+            Igniter.add_notice(igniter, """
+            Your home page is still Phoenix's default. `mix dwarpal.install --home` (or copying
+            `#{@home_template}` from `mix dwarpal.gen.ui --only home`) replaces it with a short introduction.
+            """)
+          end
+
+        true ->
+          igniter
+      end
+    end
+
+    defp write_home(igniter, path, app, app_module, web_module) do
+      names = %{app: app, app_module: inspect(app_module), web_module: inspect(web_module)}
+
+      text =
+        Path.join(Dwarpal.UI.template_root(), @home_template)
+        |> File.read!()
+        |> Dwarpal.UI.render(names)
+
+      if Igniter.exists?(igniter, path) do
+        Igniter.update_file(igniter, path, fn source ->
+          Rewrite.Source.update(source, :content, text)
+        end)
+      else
+        Igniter.create_new_file(igniter, path, text)
+      end
+    end
+
+    @doc false
+    # Phoenix 1.8's generated home page, recognised by its own tagline.
+    def default_home?(content),
+      do: String.contains?(content, "Peace of mind from prototype to production")
+
+    ## Application layout
+
+    # Replacing the app's layout is the person's call: it is asked, and the same
+    # change is one command (`mix dwarpal.gen.layout`) for later.
+    defp maybe_layout(igniter, app_module, web_module, tenancy) do
+      if igniter.args.options[:ui] and
+           decide(
+             igniter,
+             :layout,
+             "Replace your application layout with Dwarpal's (sidebar, header, theme toggle)?"
+           ) do
+        Igniter.add_task(igniter, "dwarpal.gen.layout", [
+          "--force",
+          "--app",
+          inspect(app_module),
+          "--web",
+          inspect(web_module),
+          "--tenancy",
+          Atom.to_string(tenancy)
+        ])
+      else
+        igniter
+      end
+    end
+
+    # `--layout` or `--no-layout` (and `--home`, `--no-home`) answer for you.
+    # Otherwise it asks at a terminal, and with `--yes`, in CI or with no
+    # terminal it does not replace anything.
+    defp decide(igniter, key, question) do
+      case igniter.args.options[key] do
+        nil -> interactive?(igniter) and Igniter.Util.IO.yes?(question)
+        answer -> answer
+      end
+    end
+
+    defp interactive?(igniter) do
+      !igniter.args.options[:yes] and System.get_env("CI") in [nil, ""] and terminal?()
+    end
+
+    defp terminal? do
+      match?({:ok, _}, :io.columns())
+    rescue
+      _ -> false
+    end
+
     # The screens use `<.badge>`, `<.can>` and the like, so the web module's
     # `html_helpers` must import them, beside Phoenix's own core components.
     defp maybe_import_components(igniter, web_module) do
@@ -548,6 +675,10 @@ if Code.ensure_loaded?(Igniter) do
            (`assets/css/app.css` now imports `theme.css` and no longer loads
            daisyUI; check it, and drop `:daisyui` from your deps if you like.)
         4. mix gettext.extract --merge   (after you change any text)
+
+      Your own logo: replace `priv/static/images/logo.webp` and `logo-mark.webp`.
+      Your application layout: `mix dwarpal.gen.layout` replaces it with the one
+      the screens are designed for (it asks before replacing a changed file).
       """)
     end
 

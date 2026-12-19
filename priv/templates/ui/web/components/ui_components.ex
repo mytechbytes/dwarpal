@@ -414,6 +414,47 @@ defmodule @@WEB_MODULE@@.UIComponents do
   ## Feedback and layout pieces
 
   @doc """
+  The application's small logo, on a white tile so it reads on the dark sidebar
+  and brand panel. The picture is `priv/static/images/logo-mark.webp`: replace
+  that file with your own.
+
+      <.brand_mark />
+  """
+  attr(:size, :string, default: "md", values: ~w(sm md))
+  attr(:class, :any, default: nil)
+
+  def brand_mark(assigns) do
+    ~H"""
+    <span class={[
+      "inline-flex shrink-0 items-center justify-center rounded-field bg-white shadow-card",
+      @size == "sm" && "size-8 p-1",
+      @size == "md" && "size-10 p-1.5",
+      @class
+    ]}>
+      <img src={~p"/images/logo-mark.webp"} class="size-full object-contain" alt="" />
+    </span>
+    """
+  end
+
+  @doc """
+  The application's full logo (mark and name) for light backgrounds. The picture
+  is `priv/static/images/logo.webp`: replace that file with your own. On a dark
+  theme it sits on a white tile.
+
+      <.brand_logo name="My App" />
+  """
+  attr(:name, :string, required: true, doc: "The accessible name of the logo.")
+  attr(:class, :any, default: "h-9")
+
+  def brand_logo(assigns) do
+    ~H"""
+    <span class="inline-flex items-center rounded-field dark:bg-white dark:px-2 dark:py-1">
+      <img src={~p"/images/logo.webp"} class={["w-auto", @class]} alt={@name} />
+    </span>
+    """
+  end
+
+  @doc """
   A message box in the page, for notices that stay until the page changes.
 
       <.alert kind="warning">Two-factor is off for 3 admins.</.alert>
@@ -1157,7 +1198,7 @@ defmodule @@WEB_MODULE@@.UIComponents do
     >
       <div class="flex items-center justify-between px-2 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
         <a href="/" class="flex items-center gap-2.5 text-on-sidebar-strong">
-          <img src={~p"/images/logo.svg"} width="28" alt="" />
+          <.brand_mark size="sm" />
           <span class="text-base font-bold tracking-tight lg:sidebar-collapsed:sr-only">
             {render_slot(@brand)}
           </span>

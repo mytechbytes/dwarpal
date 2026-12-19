@@ -4,7 +4,7 @@ defmodule @@WEB_MODULE@@.AuthComponents do
   use @@WEB_MODULE@@, :verified_routes
   use Gettext, backend: @@WEB_MODULE@@.Gettext
   import @@WEB_MODULE@@.CoreComponents, only: [icon: 1, button_class: 2]
-  import @@WEB_MODULE@@.UIComponents, only: [divider: 1]
+  import @@WEB_MODULE@@.UIComponents, only: [divider: 1, brand_logo: 1, brand_mark: 1]
 
   @labels %{google: "Google", microsoft: "Microsoft"}
 
@@ -35,16 +35,15 @@ defmodule @@WEB_MODULE@@.AuthComponents do
     <div class="flex min-h-screen bg-surface">
       <main id="main" tabindex="-1" class="flex flex-1 items-center justify-center px-6 py-10">
         <div class="w-full max-w-sm space-y-5">
-          <a href="/" class="mb-2 flex items-center gap-2.5 lg:hidden">
-            <img src={~p"/images/logo.svg"} width="32" alt="" />
-            <span class="text-base font-bold tracking-tight text-ink">@@APP_MODULE@@</span>
+          <a href="/" class="mb-2 inline-flex lg:hidden">
+            <.brand_logo name="@@APP_MODULE@@" />
           </a>
           {render_slot(@inner_block)}
         </div>
       </main>
       <aside class="hidden w-1/2 flex-col justify-between bg-sidebar p-14 text-on-sidebar lg:flex">
         <a href="/" class="flex items-center gap-2.5 text-on-sidebar-strong">
-          <img src={~p"/images/logo.svg"} width="32" alt="" />
+          <.brand_mark />
           <span class="text-lg font-bold tracking-tight">@@APP_MODULE@@</span>
         </a>
         <div>

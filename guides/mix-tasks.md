@@ -7,6 +7,7 @@ Every task Dwarpal ships. All are run from your app.
 | `mix dwarpal.install` | add Dwarpal to a Phoenix app (needs Igniter) | no |
 | `mix dwarpal.gen.migrations` | copy Dwarpal's migrations into your app | no |
 | `mix dwarpal.gen.ui` | copy the screens, components, translations and emails | no |
+| `mix dwarpal.gen.layout` | replace your application layout with Dwarpal's | no |
 | `mix dwarpal.config.check` | print the configuration Dwarpal is running with | reads |
 | `mix dwarpal.settings` | list, set and unset runtime settings | yes |
 | `mix dwarpal.service_token` | create, list and revoke service tokens | yes |
@@ -19,13 +20,15 @@ mix igniter.install dwarpal                       # needs: mix archive.install h
 mix dwarpal.install                               # when dwarpal and igniter are already deps
 mix dwarpal.install --tenancy none|personal|workspaces
 mix dwarpal.install --no-ui                       # skip the screens and the CSS change
+mix dwarpal.install --layout --home               # answer the two questions: replace the layout and the default home page
+mix dwarpal.install --no-layout --no-home         # ...or decline them
 ```
 
 It writes the config (`repo`, `endpoint`, `mailer`, `tenancy`), copies the
 migrations, adds `dwarpal_routes/1` and the plugs to the router, copies the
 screens, imports the components, patches `assets/css/app.css` (removes
 Phoenix's daisyUI plugin, imports `theme.css`) and puts the impersonation banner
-at the top of `Layouts.app/1`. Running it again is safe. It ends with a list of
+at the top of `Layouts.app/1`. It copies the logo (`priv/static/images/logo.webp`, `logo-mark.webp`) when those files are missing, adds a short introduction home page when your app has none, and asks before replacing Phoenix's default home page or your application layout. Running it again is safe. It ends with a list of
 what to do next.
 
 ## mix dwarpal.gen.migrations
@@ -51,6 +54,21 @@ mix dwarpal.gen.ui --force                         # overwrite every changed fil
 The code is yours afterwards. On a re-run an untouched file is left alone, and a
 changed one is shown as a diff and you are asked, file by file. With no terminal
 (CI) an unanswered prompt keeps your file.
+
+## mix dwarpal.gen.layout
+
+```bash
+mix dwarpal.gen.layout
+mix dwarpal.gen.layout --force                     # replace without asking
+```
+
+Replaces `components/layouts.ex` and `components/layouts/root.html.heex` with the
+application layout the screens are designed for: the sidebar, the header, the
+theme toggle and the impersonation banner. Where a file exists and differs, it
+shows a diff and asks. It is `mix dwarpal.gen.ui --only layout`. See
+[screens and translations](screens-and-translations.html#the-application-layout).
+
+`mix dwarpal.gen.ui --only home` copies the short introduction home page the same way.
 
 ## mix dwarpal.config.check
 

@@ -8,7 +8,7 @@
 
 root = File.cwd!()
 
-for entry <- Dwarpal.UI.entries() do
+for entry <- Dwarpal.UI.entries(Dwarpal.UI.all_groups()) do
   source = Path.join(root, entry.source)
   template = Path.join([root, "priv/templates/ui", entry.template])
 
@@ -16,4 +16,4 @@ for entry <- Dwarpal.UI.entries() do
   File.write!(template, Dwarpal.UI.to_template(entry, File.read!(source)))
 end
 
-IO.puts("Wrote #{length(Dwarpal.UI.entries())} templates.")
+IO.puts("Wrote #{length(Dwarpal.UI.entries(Dwarpal.UI.all_groups()))} templates.")

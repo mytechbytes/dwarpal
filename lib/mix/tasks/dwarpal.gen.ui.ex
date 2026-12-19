@@ -21,7 +21,10 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
   ## Options
 
     * `--only` - what to copy: `screens`, `components`, `gettext`, `emails`.
-      Repeat it or separate with commas: `--only screens,components`.
+      Repeat it or separate with commas: `--only screens,components`. Two more
+      groups are copied only when named: `layout` (see `mix dwarpal.gen.layout`)
+      and `home` (a short introduction home page, which replaces your home
+      template).
     * `--tenancy` - `none`, `personal` or `workspaces`. Defaults to `tenancy` in
       your `config :dwarpal`, or `workspaces`. With `none`
       the workspace, member, invitation and app screens are left out, and the
@@ -89,10 +92,10 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
         values
         |> Enum.flat_map(&String.split(&1, ",", trim: true))
         |> Enum.map(fn value ->
-          group = Enum.find(UI.groups(), &(Atom.to_string(&1) == String.trim(value)))
+          group = Enum.find(UI.all_groups(), &(Atom.to_string(&1) == String.trim(value)))
 
           group ||
-            Mix.raise("Unknown group #{inspect(value)}. Use #{Enum.join(UI.groups(), ", ")}.")
+            Mix.raise("Unknown group #{inspect(value)}. Use #{Enum.join(UI.all_groups(), ", ")}.")
         end)
     end
   end
@@ -107,6 +110,10 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       not File.exists?(target) ->
         write(target, text)
         {:created, target}
+
+      Map.get(entry, :keep, false) ->
+        # Your own logo, say: never replaced, never asked about.
+        {:kept, target}
 
       File.read!(target) == text ->
         {:unchanged, target}
@@ -152,7 +159,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
   end
 
   defp report(results, names, tenancy) do
-    for {status, target} <- results, status != :unchanged do
+    for {status, target} <- results, status not in [:unchanged, :kept] do
       Mix.shell().info("* #{status} #{target}")
     end
 

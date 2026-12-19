@@ -50,9 +50,15 @@ rm -f lib/shop_web/controllers/invitation_controller.ex \
   lib/shop_web/controllers/user_session_controller.ex \
   lib/shop_web/controllers/user_settings_controller.ex
 rm -rf lib/shop_web/controllers/invitation_html
+# The layout and the home page are generated only when asked for.
+rm -f lib/shop_web/components/layouts.ex lib/shop_web/components/layouts/root.html.heex \
+  lib/shop_web/controllers/page_html/home.html.heex priv/static/images/logo.webp \
+  priv/static/images/logo-mark.webp
 
 mix deps.get >/dev/null
 mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens,components,gettext
+mix dwarpal.gen.layout --app Shop --web ShopWeb
+mix dwarpal.gen.ui --app Shop --web ShopWeb --only home
 
 mix compile --warnings-as-errors
 mix test

@@ -352,4 +352,74 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
       assert Mix.Tasks.Dwarpal.Install.add_banner(once) == once
     end
   end
+
+  describe "home page" do
+    @home "lib/test_web/controllers/page_html/home.html.heex"
+    @phoenix_home ~S"""
+    <Layouts.app flash={@flash}>
+      <p>Peace of mind from prototype to production</p>
+    </Layouts.app>
+    """
+
+    # The test project has Phoenix's own home page; swap it for `content`, or
+    # take it away with `nil`.
+    defp with_home(project, nil), do: Igniter.rm(project, @home)
+
+    defp with_home(project, content),
+      do: Igniter.create_new_file(project, @home, content, on_exists: :overwrite)
+
+    defp home_content(igniter) do
+      igniter.rewrite |> Rewrite.source!(@home) |> Rewrite.Source.get(:content)
+    end
+
+    test "an app with no home page template gets the introduction", %{project: project} do
+      out = project |> with_home(nil) |> install() |> home_content()
+
+      assert out =~ ~s|gettext("Welcome to %{name}", name: "Test")|
+      refute out =~ "HostApp"
+    end
+
+    test "Phoenix's default page is replaced when asked, and kept when not", %{project: project} do
+      base = project
+      stock = home_content(project)
+      assert Mix.Tasks.Dwarpal.Install.default_home?(stock)
+
+      assert base |> install(["--home"]) |> home_content() =~ "Welcome to %{name}"
+      assert base |> install(["--no-home"]) |> home_content() == stock
+      # With no terminal to ask at, nothing is replaced.
+      assert base |> install() |> home_content() == stock
+    end
+
+    test "a home page the app wrote is never touched", %{project: project} do
+      mine = "<h1>My own home</h1>\n"
+      assert project |> with_home(mine) |> install(["--home"]) |> home_content() == mine
+    end
+
+    test "--no-ui leaves the home page alone", %{project: project} do
+      refute project |> with_home(nil) |> install(["--no-ui"]) |> Igniter.exists?(@home)
+    end
+
+    test "default_home?/1 recognises Phoenix's own page, and only that" do
+      assert Mix.Tasks.Dwarpal.Install.default_home?(@phoenix_home)
+      refute Mix.Tasks.Dwarpal.Install.default_home?("<h1>My own home</h1>")
+    end
+  end
+
+  describe "application layout" do
+    defp layout_task?(igniter),
+      do: Enum.any?(igniter.tasks, &(elem(&1, 0) == "dwarpal.gen.layout"))
+
+    test "is replaced only when asked", %{project: project} do
+      assert project |> install(["--layout"]) |> layout_task?()
+      refute project |> install(["--no-layout"]) |> layout_task?()
+      # No terminal to ask at: nothing is replaced.
+      refute project |> install() |> layout_task?()
+      refute project |> install(["--no-ui", "--layout"]) |> layout_task?()
+    end
+
+    test "the install notice names the command for later", %{project: project} do
+      assert project |> install() |> Map.fetch!(:notices) |> Enum.join() =~
+               "mix dwarpal.gen.layout"
+    end
+  end
 end

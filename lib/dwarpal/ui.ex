@@ -94,7 +94,18 @@ defmodule Dwarpal.UI do
 
   @email_gettext ~w(emails.pot en/LC_MESSAGES/emails.po hi/LC_MESSAGES/emails.po)
 
-  @type group :: :screens | :components | :gettext | :emails
+  # Copied only when asked for, never by a plain `mix dwarpal.gen.ui`: they
+  # replace files an app already has (its layout and its home page).
+  @optional_groups [:layout, :home]
+
+  # The application layout: the sidebar, the header and the page shell, and the
+  # root document that loads the theme. `mix dwarpal.gen.layout` copies them.
+  @layout_files ~w(
+    components/layouts.ex
+    components/layouts/root.html.heex
+  )
+
+  @type group :: :screens | :components | :gettext | :emails | :layout | :home
   @type entry :: %{
           group: group(),
           tenancy: :core | :workspaces,
@@ -103,9 +114,21 @@ defmodule Dwarpal.UI do
           target: Path.t()
         }
 
-  @doc "The groups `mix dwarpal.gen.ui --only` accepts."
+  @doc "The groups `mix dwarpal.gen.ui` copies when it is given no `--only`."
   @spec groups() :: [group()]
   def groups, do: [:screens, :components, :gettext, :emails]
+
+  @doc """
+  The groups that are copied only when named: `:layout` (the application layout,
+  see `mix dwarpal.gen.layout`) and `:home` (a short introduction home page,
+  which `mix dwarpal.install` offers to add).
+  """
+  @spec optional_groups() :: [group()]
+  def optional_groups, do: @optional_groups
+
+  @doc "Every group, the optional ones too. The templates are kept in step for all of them."
+  @spec all_groups() :: [group()]
+  def all_groups, do: groups() ++ @optional_groups
 
   @doc """
   Every file of the given groups (all by default). Each entry has the
@@ -124,6 +147,9 @@ defmodule Dwarpal.UI do
         for(f <- @components, do: web(:components, f)) ++
         [theme()] ++
         font() ++
+        images() ++
+        for(f <- @layout_files, do: web(:layout, f)) ++
+        [web(:home, "controllers/page_html/home.html.heex")] ++
         for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
@@ -164,6 +190,21 @@ defmodule Dwarpal.UI do
         template: "static/fonts/#{file}",
         source: "#{@sample}/priv/static/fonts/#{file}",
         target: "priv/static/fonts/#{file}"
+      }
+    end
+  end
+
+  # The logo: a full logo and a small mark. An app that already has its own
+  # keeps it (`keep: true`), so a later run never puts ours back.
+  defp images do
+    for file <- ~w(logo.webp logo-mark.webp) do
+      %{
+        group: :components,
+        tenancy: :core,
+        keep: true,
+        template: "static/images/#{file}",
+        source: "#{@sample}/priv/static/images/#{file}",
+        target: "priv/static/images/#{file}"
       }
     end
   end
@@ -215,8 +256,8 @@ defmodule Dwarpal.UI do
     if binary?(entry), do: text, else: replace_names(text)
   end
 
-  @doc "Whether the entry is a binary file (a font), copied as it is, with no placeholders."
-  def binary?(%{template: template}), do: Path.extname(template) in ~w(.woff2)
+  @doc "Whether the entry is a binary file (a font or an image), copied as it is, with no placeholders."
+  def binary?(%{template: template}), do: Path.extname(template) in ~w(.woff2 .webp)
 
   defp replace_names(text) do
     Enum.reduce(@placeholders, text, fn {name, token}, acc -> String.replace(acc, name, token) end)
