@@ -31,6 +31,242 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
       <% end %>
 
       <%!-- Each edit is a short form, so it opens in a drawer over the page. --%>
+      <.drawer :if={@drawer == "photo"} id="photo_drawer" show on_cancel={JS.push("cancel")}>
+        <:title>{gettext("Profile photo")}</:title>
+
+        <div
+          id="avatar_editor"
+          phx-hook=".AvatarEditor"
+          phx-update="ignore"
+          data-not-image={gettext("That file is not a picture.")}
+          data-failed={gettext("The picture could not be prepared.")}
+          class="space-y-4"
+        >
+          <p class="text-sm text-ink-muted">
+            {gettext(
+              "Choose a picture, then drag it and zoom until your face sits inside the circle."
+            )}
+          </p>
+
+          <div class="flex flex-col items-center gap-3">
+            <div
+              data-stage
+              tabindex="0"
+              role="group"
+              aria-label={gettext("Crop area. Use the arrow keys to move the picture.")}
+              class="relative size-[280px] touch-none select-none overflow-hidden rounded-card bg-surface-muted outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <canvas data-canvas width="280" height="280" class="size-full cursor-grab"></canvas>
+              <div
+                data-empty
+                class="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-ink-faint"
+              >
+                {gettext("No picture chosen yet")}
+              </div>
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_999px_rgb(0_0_0/0.5)] ring-2 ring-white/80"
+              >
+              </div>
+            </div>
+
+            <label class="flex w-[280px] items-center gap-3 text-sm text-ink-muted">
+              <span>{gettext("Zoom")}</span>
+              <input
+                data-zoom
+                type="range"
+                min="1"
+                max="4"
+                step="0.01"
+                value="1"
+                disabled
+                class="w-full accent-primary"
+              />
+            </label>
+
+            <p data-error role="alert" class="hidden text-sm text-danger"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class={button_class("secondary")}>
+              {gettext("Choose picture")}
+              <input
+                data-file
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                class="sr-only"
+              />
+            </label>
+            <.button type="button" data-save variant="primary" disabled>
+              {gettext("Use this crop")}
+            </.button>
+          </div>
+        </div>
+
+        <.form
+          for={@avatar_form}
+          id="avatar_url_form"
+          phx-submit="use_avatar_url"
+          class="mt-6 border-t border-line pt-4"
+        >
+          <.input
+            field={@avatar_form[:avatar_url]}
+            type="url"
+            label={gettext("Or use a picture from a web address")}
+            placeholder="https://"
+          />
+          <.button type="submit" variant="secondary">{gettext("Use this address")}</.button>
+        </.form>
+
+        <.button
+          :if={@user.avatar_url}
+          type="button"
+          id="remove_avatar"
+          variant="danger-outline"
+          class="mt-4"
+          phx-click="remove_avatar"
+        >
+          {gettext("Remove photo")}
+        </.button>
+
+        <script :type={Phoenix.LiveView.ColocatedHook} name=".AvatarEditor">
+          // Crops a picture to a square in the browser and sends it as a small JPEG.
+          const VIEW = 280;
+          const OUT = 256;
+          export default {
+            mounted() {
+              const el = this.el;
+              this.stage = el.querySelector("[data-stage]");
+              this.canvas = el.querySelector("[data-canvas]");
+              this.ctx = this.canvas.getContext("2d");
+              this.zoom = el.querySelector("[data-zoom]");
+              this.save = el.querySelector("[data-save]");
+              this.error = el.querySelector("[data-error]");
+              this.empty = el.querySelector("[data-empty]");
+              this.img = null;
+              this.x = 0;
+              this.y = 0;
+              this.scale = 1;
+              this.min = 1;
+
+              el.querySelector("[data-file]").addEventListener("change", (e) => this.load(e.target.files[0]));
+              this.zoom.addEventListener("input", () => this.setZoom(parseFloat(this.zoom.value)));
+              this.save.addEventListener("click", () => this.send());
+
+              let drag = null;
+              this.canvas.addEventListener("pointerdown", (e) => {
+                if (!this.img) return;
+                drag = { x: e.clientX, y: e.clientY, ox: this.x, oy: this.y };
+                this.canvas.setPointerCapture(e.pointerId);
+                this.canvas.classList.replace("cursor-grab", "cursor-grabbing");
+              });
+              this.canvas.addEventListener("pointermove", (e) => {
+                if (!drag) return;
+                this.x = drag.ox + (e.clientX - drag.x);
+                this.y = drag.oy + (e.clientY - drag.y);
+                this.draw();
+              });
+              const end = () => {
+                drag = null;
+                this.canvas.classList.replace("cursor-grabbing", "cursor-grab");
+              };
+              this.canvas.addEventListener("pointerup", end);
+              this.canvas.addEventListener("pointercancel", end);
+              this.stage.addEventListener("keydown", (e) => {
+                if (!this.img) return;
+                const step = e.shiftKey ? 20 : 5;
+                const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+                if (move) {
+                  e.preventDefault();
+                  this.x += move[0];
+                  this.y += move[1];
+                  this.draw();
+                } else if (e.key === "+" || e.key === "=") this.setZoom(this.scale / this.min + 0.1);
+                else if (e.key === "-") this.setZoom(this.scale / this.min - 0.1);
+              });
+            },
+            fail(message) {
+              this.error.textContent = message;
+              this.error.classList.remove("hidden");
+            },
+            load(file) {
+              this.error.classList.add("hidden");
+              if (!file) return;
+              const bad = this.el.dataset.notImage;
+              if (!file.type.startsWith("image/")) return this.fail(bad);
+              const url = URL.createObjectURL(file);
+              const img = new Image();
+              img.onload = () => {
+                URL.revokeObjectURL(url);
+                this.img = img;
+                // The shorter side fits the square, so the picture always covers it.
+                this.min = VIEW / Math.min(img.width, img.height);
+                this.scale = this.min;
+                this.x = (VIEW - img.width * this.scale) / 2;
+                this.y = (VIEW - img.height * this.scale) / 2;
+                this.zoom.value = 1;
+                this.zoom.disabled = false;
+                this.save.disabled = false;
+                this.empty.classList.add("hidden");
+                this.draw();
+              };
+              img.onerror = () => {
+                URL.revokeObjectURL(url);
+                this.fail(bad);
+              };
+              img.src = url;
+            },
+            setZoom(factor) {
+              if (!this.img) return;
+              factor = Math.min(4, Math.max(1, factor));
+              // Zoom around the centre of the square.
+              const next = this.min * factor;
+              const c = VIEW / 2;
+              this.x = c - ((c - this.x) / this.scale) * next;
+              this.y = c - ((c - this.y) / this.scale) * next;
+              this.scale = next;
+              this.zoom.value = factor;
+              this.draw();
+            },
+            // The picture can be moved but never off the square, so no gap shows.
+            clamp() {
+              const w = this.img.width * this.scale;
+              const h = this.img.height * this.scale;
+              this.x = Math.min(0, Math.max(VIEW - w, this.x));
+              this.y = Math.min(0, Math.max(VIEW - h, this.y));
+            },
+            paint(ctx, size) {
+              const k = size / VIEW;
+              ctx.fillStyle = "#fff";
+              ctx.fillRect(0, 0, size, size);
+              ctx.drawImage(this.img, this.x * k, this.y * k, this.img.width * this.scale * k, this.img.height * this.scale * k);
+            },
+            draw() {
+              this.clamp();
+              this.paint(this.ctx, VIEW);
+            },
+            send() {
+              if (!this.img) return;
+              const out = document.createElement("canvas");
+              out.width = out.height = OUT;
+              this.paint(out.getContext("2d"), OUT);
+              this.save.disabled = true;
+              out.toBlob((blob) => {
+                if (!blob) {
+                  this.save.disabled = false;
+                  return this.fail(this.el.dataset.failed);
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                  this.pushEvent("avatar_cropped", { data: reader.result }, () => (this.save.disabled = false));
+                };
+                reader.readAsDataURL(blob);
+              }, "image/jpeg", 0.9);
+            },
+          };
+        </script>
+      </.drawer>
+
       <.drawer :if={@drawer == "profile"} id="profile_drawer" show on_cancel={JS.push("cancel")}>
         <:title>{gettext("Edit profile")}</:title>
         <.form
@@ -40,7 +276,6 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
           phx-submit="update_profile"
         >
           <.input field={@profile_form[:name]} type="text" label={gettext("Name")} />
-          <.input field={@profile_form[:avatar_url]} type="url" label={gettext("Avatar URL")} />
           <.input
             field={@profile_form[:locale]}
             type="select"
@@ -134,7 +369,22 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
       <div class="space-y-5">
         <.card id="profile_card">
           <div class="flex items-center gap-4">
-            <.avatar name={@user.name} email={@user.email} src={@user.avatar_url} size="lg" />
+            <button
+              type="button"
+              id="change_photo"
+              phx-click="edit"
+              phx-value-section="photo"
+              class="group relative rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              aria-label={gettext("Change profile photo")}
+            >
+              <.avatar name={@user.name} email={@user.email} src={@user.avatar_url} size="xl" />
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-xs font-medium text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                {gettext("Change")}
+              </span>
+            </button>
             <div class="min-w-0">
               <p class="truncate text-lg font-semibold text-ink">{@user.name || @user.email}</p>
               <p class="truncate text-sm text-ink-faint">{@user.email}</p>
@@ -522,6 +772,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
         deletion_scheduled_at: user.deletion_scheduled_at
       )
       |> assign_profile_form(Accounts.change_user_profile(user))
+      |> assign_avatar_form(user)
       |> assign_email_form(Accounts.change_user_email(user))
       |> assign_password_form(Accounts.change_user_password(user))
       # @@IF departments@@
@@ -533,10 +784,53 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
   ## Drawers
 
   def handle_event("edit", %{"section" => section}, socket)
-      when section in ~w(profile email password),
+      when section in ~w(profile email password photo),
       do: {:noreply, assign(socket, drawer: section)}
 
   def handle_event("cancel", _params, socket), do: {:noreply, assign(socket, drawer: nil)}
+
+  ## Profile photo
+
+  def handle_event("avatar_cropped", %{"data" => "data:image/jpeg;base64," <> encoded}, socket) do
+    with {:ok, bytes} <- Base.decode64(encoded),
+         {:ok, user} <- Dwarpal.Avatars.put(socket.assigns.user, bytes) do
+      {:reply, %{}, photo_saved(socket, user, gettext("Profile photo updated."))}
+    else
+      {:error, reason} ->
+        {:reply, %{}, put_flash(socket, :error, avatar_error(reason))}
+
+      :error ->
+        {:reply, %{}, put_flash(socket, :error, avatar_error(:type_not_allowed))}
+    end
+  end
+
+  def handle_event("avatar_cropped", _params, socket),
+    do: {:reply, %{}, put_flash(socket, :error, avatar_error(:type_not_allowed))}
+
+  def handle_event("use_avatar_url", %{"user" => %{"avatar_url" => url}}, socket) do
+    user = socket.assigns.user
+
+    case Accounts.update_user_profile(user, %{
+           "name" => user.name,
+           "locale" => user.locale,
+           "time_zone" => user.time_zone,
+           "avatar_url" => String.trim(url)
+         }) do
+      {:ok, updated} ->
+        {:noreply, photo_saved(socket, updated, gettext("Profile photo updated."))}
+
+      {:error, changeset} ->
+        errors = for {:avatar_url, error} <- changeset.errors, do: {:avatar_url, error}
+        {:noreply, assign(socket, avatar_form: avatar_form(String.trim(url), errors))}
+    end
+  end
+
+  def handle_event("remove_avatar", _params, socket) do
+    case Dwarpal.Avatars.remove(socket.assigns.user) do
+      {:ok, user} -> {:noreply, photo_saved(socket, user, gettext("Profile photo removed."))}
+      {:error, _} -> {:noreply, put_flash(socket, :error, avatar_error(:storage))}
+    end
+  end
 
   ## Sign-in methods
 
@@ -678,6 +972,28 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
   end
 
   # @@END departments@@
+  defp photo_saved(socket, user, message) do
+    socket
+    |> put_flash(:info, message)
+    |> assign(user: user, drawer: nil)
+    |> assign_profile_form(Accounts.change_user_profile(user))
+    |> assign_avatar_form(user)
+  end
+
+  # The address field never shows the path of an uploaded picture.
+  defp assign_avatar_form(socket, user) do
+    url = if Dwarpal.Avatars.uploaded?(user.avatar_url), do: "", else: user.avatar_url
+    assign(socket, avatar_form: avatar_form(url, []))
+  end
+
+  defp avatar_form(url, errors),
+    do: to_form(%{"avatar_url" => url}, as: "user", id: "avatar_url_form", errors: errors)
+
+  defp avatar_error(:too_large), do: gettext("That picture is too large.")
+  defp avatar_error(:type_not_allowed), do: gettext("Use a PNG, JPEG or WebP picture.")
+  defp avatar_error(:empty), do: gettext("That picture is empty.")
+  defp avatar_error(_), do: gettext("The picture could not be saved. Try again.")
+
   defp assign_profile_form(socket, changeset),
     do: assign(socket, profile_form: to_form(changeset, as: "user", id: "profile_form"))
 

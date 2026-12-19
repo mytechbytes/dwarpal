@@ -109,6 +109,14 @@ defmodule HostAppWeb.DwarpalRouter do
       end
 
     quote do
+      ## Profile pictures people uploaded
+
+      scope "/", HostAppWeb do
+        pipe_through(:browser)
+
+        get("/avatars/:user_id/:name", AvatarController, :show)
+      end
+
       ## Sign in, register, reset
 
       scope "/", HostAppWeb do

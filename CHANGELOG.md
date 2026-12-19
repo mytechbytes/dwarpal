@@ -8,6 +8,13 @@ is under **Upgrade notes**.
 
 ### Added
 
+- **Profile photo upload.** The profile page opens a cropper (drag, zoom, square
+  crop with a round preview) and stores a 256 x 256 JPEG through
+  `Dwarpal.Storage`; a web address still works. New `Dwarpal.Avatars`, and
+  `update_user_profile/2` keeps an uploaded photo when the address is left empty
+  and deletes its file when it is replaced. Generated apps get an
+  `AvatarController` and a public `/avatars/:user_id/:name` route; add
+  `/priv/dwarpal_storage/` to `.gitignore`. Re-run `mix dwarpal.gen.ui` to get it.
 - **Departments, as source you own.** A workspace can organise its people into a
   tree of departments, give each department its own roles (each with an optional
   limit on how many people hold it) and give each person one manager. It is not a

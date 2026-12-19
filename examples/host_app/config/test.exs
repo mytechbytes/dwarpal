@@ -69,3 +69,6 @@ config :dwarpal,
     reset_password: {20, :minute},
     invite: {200, :hour}
   ]
+
+# Uploaded profile pictures go to a throwaway folder.
+config :dwarpal, storage: [local: [root: Path.join(System.tmp_dir!(), "host_app_test_storage")]]

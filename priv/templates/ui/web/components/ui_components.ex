@@ -70,7 +70,7 @@ defmodule @@WEB_MODULE@@.UIComponents do
   attr(:name, :string, default: nil)
   attr(:email, :string, default: nil)
   attr(:src, :string, default: nil)
-  attr(:size, :string, default: "md", values: ~w(sm md lg))
+  attr(:size, :string, default: "md", values: ~w(sm md lg xl))
   attr(:rest, :global)
 
   def avatar(assigns) do
@@ -96,6 +96,7 @@ defmodule @@WEB_MODULE@@.UIComponents do
   defp avatar_size("sm"), do: "size-8 text-xs"
   defp avatar_size("md"), do: "size-10 text-sm"
   defp avatar_size("lg"), do: "size-16 text-xl"
+  defp avatar_size("xl"), do: "size-24 text-3xl"
 
   @doc "Up to two capital letters for a name, else from the email."
   def initials(name, email) do

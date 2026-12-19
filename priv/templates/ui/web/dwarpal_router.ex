@@ -109,6 +109,14 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
       end
 
     quote do
+      ## Profile pictures people uploaded
+
+      scope "/", @@WEB_MODULE@@ do
+        pipe_through(:browser)
+
+        get("/avatars/:user_id/:name", AvatarController, :show)
+      end
+
       ## Sign in, register, reset
 
       scope "/", @@WEB_MODULE@@ do

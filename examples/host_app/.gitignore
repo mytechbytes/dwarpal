@@ -35,3 +35,6 @@ host_app-*.tar
 npm-debug.log
 /assets/node_modules/
 
+
+# Files people upload (profile pictures), kept by Dwarpal.Storage.Local.
+/priv/dwarpal_storage/

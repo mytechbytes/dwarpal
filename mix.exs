@@ -181,7 +181,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Components,
           Dwarpal.Events
         ],
-        Files: [~r/^Dwarpal\.(Files|Storage)/],
+        Files: [~r/^Dwarpal\.(Files|Storage|Avatars)/],
         "Security and audit": [
           Dwarpal.Audit,
           Dwarpal.Audit.Event,

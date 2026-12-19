@@ -21,12 +21,12 @@ msgstr "%{app} अब बंद है।"
 msgid "%{app} is now on."
 msgstr "%{app} अब चालू है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:552
+#: lib/host_app_web/live/user_live/settings.ex:846
 #, elixir-autogen, elixir-format
 msgid "%{provider} account unlinked."
 msgstr "%{provider} खाता अलग कर दिया गया।"
 
-#: lib/host_app_web/live/user_live/settings.ex:620
+#: lib/host_app_web/live/user_live/settings.ex:914
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr "ईमेल बदलने की पुष्टि का लिंक नए पते पर भेज दिया गया है।"
@@ -82,7 +82,7 @@ msgid "An email was sent to %{email}, please follow the link in it to confirm yo
 msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
 
 #: lib/host_app_web/components/layouts.ex:197
-#: lib/host_app_web/components/ui_components.ex:351
+#: lib/host_app_web/components/ui_components.ex:352
 #: lib/host_app_web/live/workspace_live/apps.ex:18
 #: lib/host_app_web/live/workspace_live/dashboard.ex:58
 #, elixir-autogen, elixir-format
@@ -94,11 +94,6 @@ msgstr "ऐप्स"
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "दोबारा जुड़ने की कोशिश हो रही है"
-
-#: lib/host_app_web/live/user_live/settings.ex:43
-#, elixir-autogen, elixir-format
-msgid "Avatar URL"
-msgstr "अवतार का URL"
 
 #: lib/host_app_web/live/workspace_live/apps.ex:26
 #, elixir-autogen, elixir-format
@@ -113,10 +108,10 @@ msgstr "वापस"
 msgid "Back to log in"
 msgstr "लॉग इन पर वापस जाएँ"
 
-#: lib/host_app_web/components/ui_components.ex:1048
+#: lib/host_app_web/components/ui_components.ex:1049
 #: lib/host_app_web/live/user_live/api_tokens.ex:152
 #: lib/host_app_web/live/user_live/passkeys.ex:117
-#: lib/host_app_web/live/user_live/settings.ex:492
+#: lib/host_app_web/live/user_live/settings.ex:742
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:146
 #: lib/host_app_web/live/workspace_live/department_form.ex:54
 #: lib/host_app_web/live/workspace_live/department_show.ex:282
@@ -136,8 +131,8 @@ msgstr "रद्द करें"
 msgid "Cancel the invitation for %{email}?"
 msgstr "%{email} का निमंत्रण रद्द करें?"
 
-#: lib/host_app_web/live/user_live/settings.ex:56
-#: lib/host_app_web/live/user_live/settings.ex:82
+#: lib/host_app_web/live/user_live/settings.ex:291
+#: lib/host_app_web/live/user_live/settings.ex:317
 #, elixir-autogen, elixir-format
 msgid "Change email"
 msgstr "ईमेल बदलें"
@@ -159,8 +154,8 @@ msgstr "URL नाम बदलने पर भी पुराना पता
 msgid "Choose a password"
 msgstr "पासवर्ड चुनें"
 
-#: lib/host_app_web/components/ui_components.ex:416
-#: lib/host_app_web/components/ui_components.ex:805
+#: lib/host_app_web/components/ui_components.ex:417
+#: lib/host_app_web/components/ui_components.ex:806
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr "बंद करें"
@@ -171,7 +166,7 @@ msgid "Confirm my account"
 msgstr "मेरे खाते की पुष्टि करें"
 
 #: lib/host_app_web/live/user_live/reset_password.ex:35
-#: lib/host_app_web/live/user_live/settings.ex:118
+#: lib/host_app_web/live/user_live/settings.ex:353
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
 msgstr "नए पासवर्ड की पुष्टि करें"
@@ -232,8 +227,8 @@ msgstr "खाता बनाया जा रहा है..."
 msgid "Creating..."
 msgstr "बनाया जा रहा है..."
 
-#: lib/host_app_web/live/user_live/settings.ex:76
-#: lib/host_app_web/live/user_live/settings.ex:102
+#: lib/host_app_web/live/user_live/settings.ex:311
+#: lib/host_app_web/live/user_live/settings.ex:337
 #, elixir-autogen, elixir-format
 msgid "Current password"
 msgstr "वर्तमान पासवर्ड"
@@ -257,8 +252,8 @@ msgstr "खाता नहीं है?"
 #: lib/host_app_web/live/user_live/forgot_password.ex:24
 #: lib/host_app_web/live/user_live/login.ex:32
 #: lib/host_app_web/live/user_live/registration.ex:31
-#: lib/host_app_web/live/user_live/settings.ex:66
-#: lib/host_app_web/live/user_live/settings.ex:156
+#: lib/host_app_web/live/user_live/settings.ex:301
+#: lib/host_app_web/live/user_live/settings.ex:406
 #: lib/host_app_web/live/workspace_live/invitations.ex:113
 #: lib/host_app_web/live/workspace_live/invitations.ex:159
 #, elixir-autogen, elixir-format
@@ -390,8 +385,8 @@ msgstr "%{workspace} से जुड़ें"
 msgid "Keep me logged in"
 msgstr "मुझे लॉग इन रखें"
 
-#: lib/host_app_web/live/user_live/settings.ex:47
-#: lib/host_app_web/live/user_live/settings.ex:151
+#: lib/host_app_web/live/user_live/settings.ex:282
+#: lib/host_app_web/live/user_live/settings.ex:401
 #: lib/host_app_web/live/workspace_live/settings.ex:41
 #: lib/host_app_web/live/workspace_live/settings.ex:66
 #, elixir-autogen, elixir-format
@@ -414,7 +409,7 @@ msgstr "इस वर्कस्पेस को छोड़ें?"
 msgid "Leave workspace"
 msgstr "वर्कस्पेस छोड़ें"
 
-#: lib/host_app_web/live/user_live/settings.ex:398
+#: lib/host_app_web/live/user_live/settings.ex:648
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr "जोड़ें"
@@ -441,12 +436,12 @@ msgstr "खाता जोड़ने के लिए पहले लॉग 
 msgid "Log out"
 msgstr "लॉग आउट"
 
-#: lib/host_app_web/live/user_live/settings.ex:369
+#: lib/host_app_web/live/user_live/settings.ex:619
 #, elixir-autogen, elixir-format
 msgid "Log out of all devices"
 msgstr "सभी डिवाइस से लॉग आउट करें"
 
-#: lib/host_app_web/live/user_live/settings.ex:361
+#: lib/host_app_web/live/user_live/settings.ex:611
 #, elixir-autogen, elixir-format
 msgid "Log out of this device"
 msgstr "इस डिवाइस से लॉग आउट करें"
@@ -486,8 +481,8 @@ msgstr "सदस्य"
 #: lib/host_app_web/live/user_live/api_tokens.ex:85
 #: lib/host_app_web/live/user_live/api_tokens.ex:135
 #: lib/host_app_web/live/user_live/passkeys.ex:67
-#: lib/host_app_web/live/user_live/settings.ex:42
-#: lib/host_app_web/live/user_live/settings.ex:150
+#: lib/host_app_web/live/user_live/settings.ex:278
+#: lib/host_app_web/live/user_live/settings.ex:400
 #: lib/host_app_web/live/workspace_live/department_form.ex:35
 #: lib/host_app_web/live/workspace_live/department_show.ex:249
 #: lib/host_app_web/live/workspace_live/new.ex:31
@@ -500,7 +495,7 @@ msgid "Name"
 msgstr "नाम"
 
 #: lib/host_app_web/live/user_live/reset_password.ex:26
-#: lib/host_app_web/live/user_live/settings.ex:110
+#: lib/host_app_web/live/user_live/settings.ex:345
 #, elixir-autogen, elixir-format
 msgid "New password"
 msgstr "नया पासवर्ड"
@@ -525,7 +520,7 @@ msgstr "कोई विशेष अनुमति नहीं।"
 msgid "Number"
 msgstr "संख्या"
 
-#: lib/host_app_web/live/user_live/settings.ex:479
+#: lib/host_app_web/live/user_live/settings.ex:729
 #: lib/host_app_web/live/workspace_live/apps.ex:61
 #: lib/host_app_web/live/workspace_live/apps.ex:93
 #: lib/host_app_web/live/workspace_live/apps.ex:170
@@ -534,7 +529,7 @@ msgstr "संख्या"
 msgid "Off"
 msgstr "बंद"
 
-#: lib/host_app_web/live/user_live/settings.ex:479
+#: lib/host_app_web/live/user_live/settings.ex:729
 #: lib/host_app_web/live/workspace_live/apps.ex:61
 #: lib/host_app_web/live/workspace_live/apps.ex:93
 #: lib/host_app_web/live/workspace_live/apps.ex:169
@@ -549,8 +544,8 @@ msgstr "खोलें"
 
 #: lib/host_app_web/live/user_live/login.ex:42
 #: lib/host_app_web/live/user_live/registration.ex:40
-#: lib/host_app_web/live/user_live/settings.ex:260
-#: lib/host_app_web/live/user_live/settings.ex:289
+#: lib/host_app_web/live/user_live/settings.ex:510
+#: lib/host_app_web/live/user_live/settings.ex:539
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "पासवर्ड"
@@ -581,7 +576,7 @@ msgstr "कम से कम एक भूमिका चुनें।"
 msgid "Prefer a social account? Sign in with one that uses %{email}."
 msgstr "सोशल खाता पसंद है? ऐसे खाते से साइन इन करें जो %{email} का उपयोग करता हो।"
 
-#: lib/host_app_web/live/user_live/settings.ex:585
+#: lib/host_app_web/live/user_live/settings.ex:879
 #, elixir-autogen, elixir-format
 msgid "Profile updated."
 msgstr "प्रोफ़ाइल अपडेट हो गई।"
@@ -667,7 +662,7 @@ msgid "Revoke"
 msgstr "रद्द करें"
 
 #: lib/host_app_web/components/layouts.ex:177
-#: lib/host_app_web/live/user_live/settings.ex:171
+#: lib/host_app_web/live/user_live/settings.ex:421
 #: lib/host_app_web/live/workspace_live/department_show.ex:84
 #: lib/host_app_web/live/workspace_live/invitations.ex:122
 #: lib/host_app_web/live/workspace_live/invitations.ex:161
@@ -683,12 +678,12 @@ msgstr "भूमिकाएँ"
 msgid "Roles saved."
 msgstr "भूमिकाएँ सहेज ली गईं।"
 
-#: lib/host_app_web/live/user_live/settings.ex:122
+#: lib/host_app_web/live/user_live/settings.ex:357
 #, elixir-autogen, elixir-format
 msgid "Save password"
 msgstr "पासवर्ड सहेजें"
 
-#: lib/host_app_web/live/user_live/settings.ex:51
+#: lib/host_app_web/live/user_live/settings.ex:286
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr "प्रोफ़ाइल सहेजें"
@@ -704,7 +699,7 @@ msgid "Save settings"
 msgstr "सेटिंग सहेजें"
 
 #: lib/host_app_web/live/invoice_live/index.ex:24
-#: lib/host_app_web/live/user_live/settings.ex:490
+#: lib/host_app_web/live/user_live/settings.ex:740
 #: lib/host_app_web/live/workspace_live/role_form.ex:66
 #: lib/host_app_web/live/workspace_live/settings.ex:46
 #: lib/host_app_web/live/workspace_live/sso.ex:61
@@ -732,7 +727,7 @@ msgstr "भेजा जा रहा है..."
 
 #: lib/host_app_web/components/layouts.ex:101
 #: lib/host_app_web/components/layouts.ex:192
-#: lib/host_app_web/components/ui_components.ex:289
+#: lib/host_app_web/components/ui_components.ex:290
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:29
 #: lib/host_app_web/live/workspace_live/dashboard.ex:85
 #, elixir-autogen, elixir-format
@@ -759,7 +754,7 @@ msgstr "इस डिवाइस से साइन आउट करें?"
 msgid "Sign up"
 msgstr "साइन अप करें"
 
-#: lib/host_app_web/live/user_live/settings.ex:374
+#: lib/host_app_web/live/user_live/settings.ex:624
 #, elixir-autogen, elixir-format
 msgid "Sign-in methods"
 msgstr "साइन इन के तरीके"
@@ -795,7 +790,7 @@ msgstr "चालू करें"
 msgid "That account is already linked to another user."
 msgstr "वह खाता पहले से किसी अन्य उपयोगकर्ता से जुड़ा है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:565
+#: lib/host_app_web/live/user_live/settings.ex:859
 #, elixir-autogen, elixir-format
 msgid "That account is not linked."
 msgstr "वह खाता जुड़ा हुआ नहीं है।"
@@ -824,7 +819,7 @@ msgstr "उस ईमेल का खाता पहले से है। �
 msgid "That invitation is no longer open."
 msgstr "वह निमंत्रण अब खुला नहीं है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:561
+#: lib/host_app_web/live/user_live/settings.ex:855
 #, elixir-autogen, elixir-format
 msgid "That is your only way to sign in, so it cannot be removed."
 msgstr "साइन इन का यही आपका एकमात्र तरीका है, इसलिए इसे हटाया नहीं जा सकता।"
@@ -927,8 +922,8 @@ msgstr "यह निमंत्रण रद्द कर दिया गय�
 msgid "This is where the workspace's apps go. Everything under"
 msgstr "यहाँ वर्कस्पेस के ऐप्स आते हैं। इसके अंतर्गत सब कुछ"
 
-#: lib/host_app_web/live/user_live/settings.ex:50
-#: lib/host_app_web/live/user_live/settings.ex:152
+#: lib/host_app_web/live/user_live/settings.ex:285
+#: lib/host_app_web/live/user_live/settings.ex:402
 #: lib/host_app_web/live/workspace_live/settings.ex:44
 #: lib/host_app_web/live/workspace_live/settings.ex:69
 #, elixir-autogen, elixir-format
@@ -954,7 +949,7 @@ msgstr "URL नाम"
 msgid "Unknown device"
 msgstr "अज्ञात डिवाइस"
 
-#: lib/host_app_web/live/user_live/settings.ex:390
+#: lib/host_app_web/live/user_live/settings.ex:640
 #, elixir-autogen, elixir-format
 msgid "Unlink"
 msgstr "अलग करें"
@@ -1052,7 +1047,7 @@ msgstr "वर्कस्पेस सेटिंग"
 msgid "Workspaces"
 msgstr "वर्कस्पेस"
 
-#: lib/host_app_web/live/user_live/settings.ex:233
+#: lib/host_app_web/live/user_live/settings.ex:483
 #: lib/host_app_web/live/workspace_live/roles.ex:67
 #, elixir-autogen, elixir-format
 msgid "You"
@@ -1153,7 +1148,7 @@ msgstr "आपका नाम"
 msgid "Your workspace will live at %{path}"
 msgstr "आपका वर्कस्पेस %{path} पर रहेगा"
 
-#: lib/host_app_web/live/user_live/settings.ex:165
+#: lib/host_app_web/live/user_live/settings.ex:415
 #: lib/host_app_web/live/workspace_live/index.ex:10
 #, elixir-autogen, elixir-format
 msgid "Your workspaces"
@@ -1240,7 +1235,7 @@ msgid_plural "%{count} workspaces"
 msgstr[0] "%{count} वर्कस्पेस"
 msgstr[1] "%{count} वर्कस्पेस"
 
-#: lib/host_app_web/components/ui_components.ex:859
+#: lib/host_app_web/components/ui_components.ex:860
 #, elixir-autogen, elixir-format
 msgid "%{label} filter"
 msgstr "%{label} फ़िल्टर"
@@ -1286,7 +1281,7 @@ msgstr "कोई भूमिका केवल वही अनुमति�
 msgid "A second step keeps your account yours."
 msgstr "दूसरा चरण आपके खाते को सुरक्षित रखता है।"
 
-#: lib/host_app_web/components/ui_components.ex:204
+#: lib/host_app_web/components/ui_components.ex:205
 #, elixir-autogen, elixir-format
 msgid "API tokens"
 msgstr "API टोकन"
@@ -1298,7 +1293,7 @@ msgstr "API टोकन उपलब्ध नहीं हैं।"
 
 #: lib/host_app_web/components/layouts.ex:150
 #: lib/host_app_web/components/layouts.ex:158
-#: lib/host_app_web/components/ui_components.ex:189
+#: lib/host_app_web/components/ui_components.ex:190
 #: lib/host_app_web/controllers/page_html/home.html.heex:53
 #, elixir-autogen, elixir-format
 msgid "Account"
@@ -1376,7 +1371,7 @@ msgstr "किसी अन्य वर्कस्पेस ने यह ह�
 msgid "Any actor"
 msgstr "कोई भी"
 
-#: lib/host_app_web/components/ui_components.ex:1051
+#: lib/host_app_web/components/ui_components.ex:1052
 #: lib/host_app_web/live/admin_live/users.ex:171
 #: lib/host_app_web/live/admin_live/workspaces.ex:145
 #: lib/host_app_web/live/workspace_live/audit.ex:125
@@ -1403,7 +1398,7 @@ msgstr "ऑडिट लॉग"
 msgid "Auto-join"
 msgstr "अपने-आप जुड़ना"
 
-#: lib/host_app_web/live/user_live/settings.ex:448
+#: lib/host_app_web/live/user_live/settings.ex:698
 #, elixir-autogen, elixir-format
 msgid "Cancel deletion"
 msgstr "हटाना रद्द करें"
@@ -1428,7 +1423,7 @@ msgstr "होस्ट पर दावा करें"
 msgid "Claiming..."
 msgstr "दावा किया जा रहा है..."
 
-#: lib/host_app_web/components/ui_components.ex:1026
+#: lib/host_app_web/components/ui_components.ex:1027
 #: lib/host_app_web/live/admin_live/users.ex:65
 #: lib/host_app_web/live/admin_live/workspaces.ex:59
 #: lib/host_app_web/live/workspace_live/audit.ex:46
@@ -1448,7 +1443,7 @@ msgstr "क्लाइंट ID"
 msgid "Client secret"
 msgstr "क्लाइंट सीक्रेट"
 
-#: lib/host_app_web/components/ui_components.ex:1404
+#: lib/host_app_web/components/ui_components.ex:1405
 #, elixir-autogen, elixir-format
 msgid "Close menu"
 msgstr "मेनू बंद करें"
@@ -1464,9 +1459,9 @@ msgstr "कोड"
 msgid "Code from your app"
 msgstr "आपके ऐप का कोड"
 
-#: lib/host_app_web/components/ui_components.ex:1421
-#: lib/host_app_web/components/ui_components.ex:1423
-#: lib/host_app_web/components/ui_components.ex:1433
+#: lib/host_app_web/components/ui_components.ex:1422
+#: lib/host_app_web/components/ui_components.ex:1424
+#: lib/host_app_web/components/ui_components.ex:1434
 #, elixir-autogen, elixir-format
 msgid "Collapse sidebar"
 msgstr "साइडबार समेटें"
@@ -1514,7 +1509,7 @@ msgid "Create your account."
 msgstr "अपना खाता बनाएँ।"
 
 #: lib/host_app_web/components/layouts.ex:196
-#: lib/host_app_web/components/ui_components.ex:344
+#: lib/host_app_web/components/ui_components.ex:345
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:20
 #, elixir-autogen, elixir-format
 msgid "Custom domains"
@@ -1557,8 +1552,8 @@ msgstr "हटाएँ"
 msgid "Delete %{name}?"
 msgstr "%{name} हटाएँ?"
 
-#: lib/host_app_web/live/user_live/settings.ex:435
-#: lib/host_app_web/live/user_live/settings.ex:463
+#: lib/host_app_web/live/user_live/settings.ex:685
+#: lib/host_app_web/live/user_live/settings.ex:713
 #, elixir-autogen, elixir-format
 msgid "Delete account"
 msgstr "खाता हटाएँ"
@@ -1568,14 +1563,14 @@ msgstr "खाता हटाएँ"
 msgid "Delete the %{name} role? Members keep their other roles."
 msgstr "%{name} भूमिका हटाएँ? सदस्यों की बाकी भूमिकाएँ बनी रहेंगी।"
 
-#: lib/host_app_web/components/ui_components.ex:361
+#: lib/host_app_web/components/ui_components.ex:362
 #: lib/host_app_web/live/workspace_live/settings.ex:148
 #: lib/host_app_web/live/workspace_live/settings.ex:160
 #, elixir-autogen, elixir-format
 msgid "Delete workspace"
 msgstr "वर्कस्पेस हटाएँ"
 
-#: lib/host_app_web/live/user_live/settings.ex:460
+#: lib/host_app_web/live/user_live/settings.ex:710
 #, elixir-autogen, elixir-format
 msgid "Delete your account? Sign back in during the grace window to cancel."
 msgstr "अपना खाता हटाएँ? रद्द करने के लिए निर्धारित अवधि के भीतर दोबारा साइन इन करें।"
@@ -1619,7 +1614,7 @@ msgid "Domain verified."
 msgstr "डोमेन सत्यापित हुआ।"
 
 #: lib/host_app_web/components/layouts.ex:195
-#: lib/host_app_web/components/ui_components.ex:339
+#: lib/host_app_web/components/ui_components.ex:340
 #: lib/host_app_web/live/workspace_live/domains.ex:20
 #, elixir-autogen, elixir-format
 msgid "Domains"
@@ -1641,7 +1636,7 @@ msgstr "CSV डाउनलोड करें"
 msgid "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
 msgstr "इस वर्कस्पेस के सदस्यों, भूमिकाओं, सेटिंग, डोमेन, ऐप्स, निमंत्रणों और ऐप डेटा की JSON फ़ाइल डाउनलोड करें।"
 
-#: lib/host_app_web/live/user_live/settings.ex:426
+#: lib/host_app_web/live/user_live/settings.ex:676
 #, elixir-autogen, elixir-format
 msgid "Download a copy of your data"
 msgstr "अपने डेटा की प्रति डाउनलोड करें"
@@ -1681,7 +1676,7 @@ msgstr "शून्य से बड़ी पूर्ण संख्या �
 msgid "Enter the code from your authenticator app, or one of your recovery codes."
 msgstr "अपने ऑथेंटिकेटर ऐप का कोड या अपना कोई रिकवरी कोड दर्ज करें।"
 
-#: lib/host_app_web/components/ui_components.ex:1422
+#: lib/host_app_web/components/ui_components.ex:1423
 #, elixir-autogen, elixir-format
 msgid "Expand sidebar"
 msgstr "साइडबार फैलाएँ"
@@ -1701,7 +1696,7 @@ msgstr "अपना डेटा कभी भी निर्यात या 
 msgid "Export workspace data"
 msgstr "वर्कस्पेस डेटा निर्यात करें"
 
-#: lib/host_app_web/components/ui_components.ex:945
+#: lib/host_app_web/components/ui_components.ex:946
 #: lib/host_app_web/live/admin_live/users.ex:152
 #: lib/host_app_web/live/admin_live/workspaces.ex:126
 #: lib/host_app_web/live/user_live/api_tokens.ex:159
@@ -1725,7 +1720,7 @@ msgid "From"
 msgstr "से"
 
 #: lib/host_app_web/components/layouts.ex:193
-#: lib/host_app_web/components/ui_components.ex:327
+#: lib/host_app_web/components/ui_components.ex:328
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr "सामान्य"
@@ -1863,12 +1858,12 @@ msgstr "इस पासकी को नाम दें (जैसे \"मे
 msgid "New role"
 msgstr "नई भूमिका"
 
-#: lib/host_app_web/components/ui_components.ex:928
+#: lib/host_app_web/components/ui_components.ex:929
 #, elixir-autogen, elixir-format
 msgid "Next page"
 msgstr "अगला पृष्ठ"
 
-#: lib/host_app_web/components/ui_components.ex:929
+#: lib/host_app_web/components/ui_components.ex:930
 #, elixir-autogen, elixir-format
 msgid "Next ›"
 msgstr "अगला ›"
@@ -1888,7 +1883,7 @@ msgstr "अभी तक किसी डोमेन पर दावा नह
 msgid "No events match"
 msgstr "कोई घटना नहीं मिली"
 
-#: lib/host_app_web/components/ui_components.ex:1260
+#: lib/host_app_web/components/ui_components.ex:1261
 #, elixir-autogen, elixir-format
 msgid "No match"
 msgstr "कोई परिणाम नहीं"
@@ -1970,12 +1965,12 @@ msgstr "इस वर्कस्पेस के बदलाव"
 msgid "Ownership transferred."
 msgstr "स्वामित्व सौंप दिया गया।"
 
-#: lib/host_app_web/components/ui_components.ex:923
+#: lib/host_app_web/components/ui_components.ex:924
 #, elixir-autogen, elixir-format
 msgid "Page %{n}"
 msgstr "पृष्ठ %{n}"
 
-#: lib/host_app_web/components/ui_components.ex:911
+#: lib/host_app_web/components/ui_components.ex:912
 #, elixir-autogen, elixir-format
 msgid "Pagination"
 msgstr "पृष्ठ नेविगेशन"
@@ -1996,8 +1991,8 @@ msgid "Passkey sign-in was cancelled or failed."
 msgstr "पासकी साइन-इन रद्द हुआ या विफल रहा।"
 
 #: lib/host_app_web/live/user_live/passkeys.ex:14
-#: lib/host_app_web/live/user_live/settings.ex:268
-#: lib/host_app_web/live/user_live/settings.ex:332
+#: lib/host_app_web/live/user_live/settings.ex:518
+#: lib/host_app_web/live/user_live/settings.ex:582
 #, elixir-autogen, elixir-format
 msgid "Passkeys"
 msgstr "पासकी"
@@ -2038,7 +2033,7 @@ msgstr "अनुमतियाँ"
 msgid "Personal API tokens"
 msgstr "निजी API टोकन"
 
-#: lib/host_app_web/components/ui_components.ex:914
+#: lib/host_app_web/components/ui_components.ex:915
 #, elixir-autogen, elixir-format
 msgid "Previous page"
 msgstr "पिछला पृष्ठ"
@@ -2078,7 +2073,7 @@ msgstr "%{domain} हटाएँ?"
 msgid "Remove %{host}?"
 msgstr "%{host} हटाएँ?"
 
-#: lib/host_app_web/components/ui_components.ex:874
+#: lib/host_app_web/components/ui_components.ex:875
 #, elixir-autogen, elixir-format
 msgid "Remove %{label} %{value}"
 msgstr "%{label} %{value} हटाएँ"
@@ -2088,7 +2083,7 @@ msgstr "%{label} %{value} हटाएँ"
 msgid "Remove SSO"
 msgstr "SSO हटाएँ"
 
-#: lib/host_app_web/components/ui_components.ex:885
+#: lib/host_app_web/components/ui_components.ex:886
 #, elixir-autogen, elixir-format
 msgid "Remove all %{label} filters"
 msgstr "सभी %{label} फ़िल्टर हटाएँ"
@@ -2108,7 +2103,7 @@ msgstr "यह पासकी हटाएँ?"
 msgid "Require SSO (block password, magic link and social sign-in)"
 msgstr "SSO अनिवार्य करें (पासवर्ड, मैजिक लिंक और सोशल साइन-इन रोकें)"
 
-#: lib/host_app_web/components/ui_components.ex:1044
+#: lib/host_app_web/components/ui_components.ex:1045
 #: lib/host_app_web/live/admin_live/users.ex:168
 #: lib/host_app_web/live/admin_live/workspaces.ex:142
 #: lib/host_app_web/live/workspace_live/audit.ex:122
@@ -2249,12 +2244,12 @@ msgstr "खोजें"
 msgid "Search accounts across the platform."
 msgstr "पूरे प्लेटफ़ॉर्म पर खाते खोजें।"
 
-#: lib/host_app_web/components/ui_components.ex:1216
+#: lib/host_app_web/components/ui_components.ex:1217
 #, elixir-autogen, elixir-format
 msgid "Search and pick one"
 msgstr "खोजकर एक चुनें"
 
-#: lib/host_app_web/components/ui_components.ex:1216
+#: lib/host_app_web/components/ui_components.ex:1217
 #, elixir-autogen, elixir-format
 msgid "Search and pick several"
 msgstr "खोजकर कई चुनें"
@@ -2305,7 +2300,7 @@ msgstr "वर्कस्पेस खोजें"
 msgid "Search workspaces across the platform."
 msgstr "पूरे प्लेटफ़ॉर्म पर वर्कस्पेस खोजें।"
 
-#: lib/host_app_web/components/ui_components.ex:1232
+#: lib/host_app_web/components/ui_components.ex:1233
 #, elixir-autogen, elixir-format
 msgid "Search…"
 msgstr "खोजें…"
@@ -2369,7 +2364,7 @@ msgstr "सेटअप कुंजी"
 msgid "Shortcuts"
 msgstr "शॉर्टकट"
 
-#: lib/host_app_web/components/ui_components.ex:1069
+#: lib/host_app_web/components/ui_components.ex:1070
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} of %{total}"
 msgstr "%{total} में से %{from} से %{to} दिख रहे हैं"
@@ -2405,7 +2400,7 @@ msgid "Signed out of your other devices."
 msgstr "आपके बाकी डिवाइस से साइन आउट हो गया।"
 
 #: lib/host_app_web/components/layouts.ex:194
-#: lib/host_app_web/components/ui_components.ex:336
+#: lib/host_app_web/components/ui_components.ex:337
 #: lib/host_app_web/live/workspace_live/sso.ex:13
 #, elixir-autogen, elixir-format
 msgid "Single sign-on"
@@ -2611,8 +2606,8 @@ msgid "Turn on two-factor"
 msgstr "टू-फ़ैक्टर चालू करें"
 
 #: lib/host_app_web/controllers/user_session_html/two_factor.html.heex:8
-#: lib/host_app_web/live/user_live/settings.ex:263
-#: lib/host_app_web/live/user_live/settings.ex:311
+#: lib/host_app_web/live/user_live/settings.ex:513
+#: lib/host_app_web/live/user_live/settings.ex:561
 #: lib/host_app_web/live/user_live/two_factor_setup.ex:11
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication"
@@ -2750,7 +2745,7 @@ msgstr "आपके पास अभी कोई पासकी नहीं 
 msgid "You have no tokens yet."
 msgstr "आपके पास अभी कोई टोकन नहीं है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:438
+#: lib/host_app_web/live/user_live/settings.ex:688
 #, elixir-autogen, elixir-format
 msgid "Your account is scheduled for deletion on %{date}."
 msgstr "आपका खाता %{date} को हटाया जाएगा।"
@@ -2765,7 +2760,7 @@ msgstr "आपका खाता हटाने के लिए निर्�
 msgid "Your account will no longer be deleted."
 msgstr "आपका खाता अब नहीं हटाया जाएगा।"
 
-#: lib/host_app_web/live/user_live/settings.ex:416
+#: lib/host_app_web/live/user_live/settings.ex:666
 #, elixir-autogen, elixir-format
 msgid "Your data"
 msgstr "आपका डेटा"
@@ -2775,7 +2770,7 @@ msgstr "आपका डेटा"
 msgid "Your device could not create a passkey."
 msgstr "आपका डिवाइस पासकी नहीं बना सका।"
 
-#: lib/host_app_web/components/ui_components.ex:915
+#: lib/host_app_web/components/ui_components.ex:916
 #, elixir-autogen, elixir-format
 msgid "‹ Previous"
 msgstr "‹ पिछला"
@@ -2909,7 +2904,7 @@ msgstr "कस्टम"
 msgid "Device"
 msgstr "डिवाइस"
 
-#: lib/host_app_web/components/ui_components.ex:248
+#: lib/host_app_web/components/ui_components.ex:249
 #: lib/host_app_web/live/workspace_live/department_show.ex:45
 #: lib/host_app_web/live/workspace_live/department_show.ex:315
 #: lib/host_app_web/live/workspace_live/departments.ex:191
@@ -3322,7 +3317,7 @@ msgid "Department saved."
 msgstr "विभाग सहेजा गया।"
 
 #: lib/host_app_web/components/layouts.ex:180
-#: lib/host_app_web/live/user_live/settings.ex:199
+#: lib/host_app_web/live/user_live/settings.ex:449
 #: lib/host_app_web/live/workspace_live/department_show.ex:23
 #: lib/host_app_web/live/workspace_live/departments.ex:16
 #: lib/host_app_web/live/workspace_live/departments.ex:35
@@ -3447,7 +3442,7 @@ msgstr "अभी कोई विभाग नहीं"
 msgid "No limit"
 msgstr "कोई सीमा नहीं"
 
-#: lib/host_app_web/live/user_live/settings.ex:211
+#: lib/host_app_web/live/user_live/settings.ex:461
 #: lib/host_app_web/live/workspace_live/members.ex:303
 #, elixir-autogen, elixir-format
 msgid "No manager"
@@ -3510,7 +3505,7 @@ msgstr "व्यक्ति जोड़ा गया।"
 msgid "Person removed."
 msgstr "व्यक्ति हटाया गया।"
 
-#: lib/host_app_web/live/user_live/settings.ex:205
+#: lib/host_app_web/live/user_live/settings.ex:455
 #: lib/host_app_web/live/workspace_live/department_show.ex:202
 #, elixir-autogen, elixir-format
 msgid "Primary"
@@ -3526,7 +3521,7 @@ msgstr "मुख्य विभाग बदला गया।"
 msgid "Reporting"
 msgstr "रिपोर्टिंग"
 
-#: lib/host_app_web/live/user_live/settings.ex:209
+#: lib/host_app_web/live/user_live/settings.ex:459
 #: lib/host_app_web/live/workspace_live/members.ex:301
 #, elixir-autogen, elixir-format
 msgid "Reports to"
@@ -3682,70 +3677,70 @@ msgstr "यह विभाग कहाँ है"
 msgid "You cannot manage departments."
 msgstr "आप विभाग प्रबंधित नहीं कर सकते।"
 
-#: lib/host_app_web/live/user_live/settings.ex:274
+#: lib/host_app_web/live/user_live/settings.ex:524
 #, elixir-autogen, elixir-format
 msgid "%{count} linked"
 msgid_plural "%{count} linked"
 msgstr[0] "%{count} जुड़ा"
 msgstr[1] "%{count} जुड़े"
 
-#: lib/host_app_web/live/user_live/settings.ex:324
+#: lib/host_app_web/live/user_live/settings.ex:574
 #, elixir-autogen, elixir-format
 msgid "A second step is on for every sign-in."
 msgstr "हर साइन-इन पर दूसरा चरण चालू है।"
 
-#: lib/host_app_web/live/user_live/settings.ex:148
+#: lib/host_app_web/live/user_live/settings.ex:398
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr "परिचय"
 
-#: lib/host_app_web/components/ui_components.ex:333
+#: lib/host_app_web/components/ui_components.ex:334
 #, elixir-autogen, elixir-format
 msgid "Access"
 msgstr "एक्सेस"
 
-#: lib/host_app_web/live/user_live/settings.ex:325
+#: lib/host_app_web/live/user_live/settings.ex:575
 #, elixir-autogen, elixir-format
 msgid "Add a second step to every sign-in."
 msgstr "हर साइन-इन में एक दूसरा चरण जोड़ें।"
 
-#: lib/host_app_web/live/user_live/settings.ex:158
+#: lib/host_app_web/live/user_live/settings.ex:408
 #, elixir-autogen, elixir-format
 msgid "Address"
 msgstr "पता"
 
-#: lib/host_app_web/live/user_live/settings.ex:87
-#: lib/host_app_web/live/user_live/settings.ex:298
+#: lib/host_app_web/live/user_live/settings.ex:322
+#: lib/host_app_web/live/user_live/settings.ex:548
 #, elixir-autogen, elixir-format
 msgid "Change password"
 msgstr "पासवर्ड बदलें"
 
-#: lib/host_app_web/live/user_live/settings.ex:142
+#: lib/host_app_web/live/user_live/settings.ex:392
 #, elixir-autogen, elixir-format
 msgid "Confirmed"
 msgstr "पुष्टि हो चुकी"
 
-#: lib/host_app_web/components/ui_components.ex:353
+#: lib/host_app_web/components/ui_components.ex:354
 #, elixir-autogen, elixir-format
 msgid "Data"
 msgstr "डेटा"
 
-#: lib/host_app_web/components/ui_components.ex:207
+#: lib/host_app_web/components/ui_components.ex:208
 #, elixir-autogen, elixir-format
 msgid "Data & privacy"
 msgstr "डेटा और गोपनीयता"
 
-#: lib/host_app_web/live/user_live/settings.ex:419
+#: lib/host_app_web/live/user_live/settings.ex:669
 #, elixir-autogen, elixir-format
 msgid "Download a copy of everything we hold about you."
 msgstr "हमारे पास आपके बारे में जो भी है, उसकी एक प्रति डाउनलोड करें।"
 
-#: lib/host_app_web/components/ui_components.ex:245
+#: lib/host_app_web/components/ui_components.ex:246
 #, elixir-autogen, elixir-format
 msgid "Edit %{section}"
 msgstr "%{section} बदलें"
 
-#: lib/host_app_web/live/user_live/settings.ex:35
+#: lib/host_app_web/live/user_live/settings.ex:271
 #, elixir-autogen, elixir-format
 msgid "Edit profile"
 msgstr "प्रोफ़ाइल बदलें"
@@ -3755,34 +3750,34 @@ msgstr "प्रोफ़ाइल बदलें"
 msgid "Edit workspace details"
 msgstr "वर्कस्पेस का विवरण बदलें"
 
-#: lib/host_app_web/components/ui_components.ex:356
+#: lib/host_app_web/components/ui_components.ex:357
 #, elixir-autogen, elixir-format
 msgid "Export"
 msgstr "एक्सपोर्ट"
 
-#: lib/host_app_web/components/ui_components.ex:349
+#: lib/host_app_web/components/ui_components.ex:350
 #, elixir-autogen, elixir-format
 msgid "Integrations"
 msgstr "इंटीग्रेशन"
 
-#: lib/host_app_web/live/user_live/settings.ex:172
+#: lib/host_app_web/live/user_live/settings.ex:422
 #, elixir-autogen, elixir-format
 msgid "Joined"
 msgstr "जुड़े"
 
-#: lib/host_app_web/live/user_live/settings.ex:272
+#: lib/host_app_web/live/user_live/settings.ex:522
 #, elixir-autogen, elixir-format
 msgid "Linked accounts"
 msgstr "जुड़े हुए खाते"
 
-#: lib/host_app_web/live/user_live/settings.ex:256
-#: lib/host_app_web/live/user_live/settings.ex:319
-#: lib/host_app_web/live/user_live/settings.ex:340
+#: lib/host_app_web/live/user_live/settings.ex:506
+#: lib/host_app_web/live/user_live/settings.ex:569
+#: lib/host_app_web/live/user_live/settings.ex:590
 #, elixir-autogen, elixir-format
 msgid "Manage"
 msgstr "प्रबंधित करें"
 
-#: lib/host_app_web/live/user_live/settings.ex:142
+#: lib/host_app_web/live/user_live/settings.ex:392
 #, elixir-autogen, elixir-format
 msgid "Not confirmed"
 msgstr "पुष्टि नहीं हुई"
@@ -3797,90 +3792,191 @@ msgstr "यहाँ कुछ भी ओवरराइड नहीं कि�
 msgid "Only an owner can export this workspace's data."
 msgstr "केवल मालिक ही इस वर्कस्पेस का डेटा एक्सपोर्ट कर सकता है।"
 
-#: lib/host_app_web/components/ui_components.ex:330
+#: lib/host_app_web/components/ui_components.ex:331
 #, elixir-autogen, elixir-format
 msgid "Overrides"
 msgstr "ओवरराइड"
 
-#: lib/host_app_web/components/ui_components.ex:191
+#: lib/host_app_web/components/ui_components.ex:192
 #, elixir-autogen, elixir-format
 msgid "Overview"
 msgstr "अवलोकन"
 
-#: lib/host_app_web/components/ui_components.ex:194
+#: lib/host_app_web/components/ui_components.ex:195
 #, elixir-autogen, elixir-format
 msgid "Security"
 msgstr "सुरक्षा"
 
-#: lib/host_app_web/live/user_live/settings.ex:350
+#: lib/host_app_web/live/user_live/settings.ex:600
 #, elixir-autogen, elixir-format
 msgid "Sessions"
 msgstr "सेशन"
 
-#: lib/host_app_web/components/ui_components.ex:197
+#: lib/host_app_web/components/ui_components.ex:198
 #, elixir-autogen, elixir-format
 msgid "Sessions & devices"
 msgstr "सेशन और डिवाइस"
 
-#: lib/host_app_web/live/user_live/settings.ex:452
+#: lib/host_app_web/live/user_live/settings.ex:702
 #, elixir-autogen, elixir-format
 msgid "Sign back in during the grace window to cancel."
 msgstr "रद्द करने के लिए छूट की अवधि में दोबारा साइन इन करें।"
 
-#: lib/host_app_web/live/user_live/settings.ex:346
+#: lib/host_app_web/live/user_live/settings.ex:596
 #, elixir-autogen, elixir-format
 msgid "Sign in with your fingerprint, face or device PIN."
 msgstr "अपने फ़िंगरप्रिंट, चेहरे या डिवाइस पिन से साइन इन करें।"
 
-#: lib/host_app_web/live/user_live/settings.ex:352
+#: lib/host_app_web/live/user_live/settings.ex:602
 #, elixir-autogen, elixir-format
 msgid "Sign out of this device, or everywhere you are signed in."
 msgstr "इस डिवाइस से, या जहाँ-जहाँ साइन इन हैं वहाँ से साइन आउट करें।"
 
-#: lib/host_app_web/live/user_live/settings.ex:251
+#: lib/host_app_web/live/user_live/settings.ex:501
 #, elixir-autogen, elixir-format
 msgid "Sign-in & security"
 msgstr "साइन-इन और सुरक्षा"
 
-#: lib/host_app_web/components/ui_components.ex:324
-#: lib/host_app_web/live/user_live/settings.ex:170
+#: lib/host_app_web/components/ui_components.ex:325
+#: lib/host_app_web/live/user_live/settings.ex:420
 #, elixir-autogen, elixir-format
 msgid "Workspace"
 msgstr "वर्कस्पेस"
 
-#: lib/host_app_web/live/user_live/settings.ex:345
+#: lib/host_app_web/live/user_live/settings.ex:595
 #, elixir-autogen, elixir-format
 msgid "You can sign in with a passkey on this device."
 msgstr "आप इस डिवाइस पर पासकी से साइन इन कर सकते हैं।"
 
-#: lib/host_app_web/live/user_live/settings.ex:304
+#: lib/host_app_web/live/user_live/settings.ex:554
 #, elixir-autogen, elixir-format
 msgid "You have no password yet. Set one to sign in with it."
 msgstr "अभी आपका कोई पासवर्ड नहीं है। उससे साइन इन करने के लिए एक सेट करें।"
 
-#: lib/host_app_web/live/user_live/settings.ex:303
+#: lib/host_app_web/live/user_live/settings.ex:553
 #, elixir-autogen, elixir-format
 msgid "You sign in with a password."
 msgstr "आप पासवर्ड से साइन इन करते हैं।"
 
-#: lib/host_app_web/live/user_live/settings.ex:218
+#: lib/host_app_web/live/user_live/settings.ex:468
 #, elixir-autogen, elixir-format
 msgid "Everyone above you, up to the top, and everyone below you."
 msgstr "आपके ऊपर शीर्ष तक सभी लोग, और आपके नीचे सभी लोग।"
 
-#: lib/host_app_web/live/user_live/settings.ex:195
+#: lib/host_app_web/live/user_live/settings.ex:445
 #, elixir-autogen, elixir-format
 msgid "Your place in %{workspace}"
 msgstr "%{workspace} में आपका स्थान"
 
-#: lib/host_app_web/live/user_live/settings.ex:216
+#: lib/host_app_web/live/user_live/settings.ex:466
 #, elixir-autogen, elixir-format
 msgid "Your reporting line"
 msgstr "आपकी रिपोर्टिंग लाइन"
 
-#: lib/host_app_web/live/user_live/settings.ex:240
+#: lib/host_app_web/live/user_live/settings.ex:490
 #, elixir-autogen, elixir-format
 msgid "and %{count} more below"
 msgid_plural "and %{count} more below"
 msgstr[0] "और %{count} नीचे"
 msgstr[1] "और %{count} नीचे"
+
+#: lib/host_app_web/live/user_live/settings.ex:385
+#, elixir-autogen, elixir-format
+msgid "Change"
+msgstr "बदलें"
+
+#: lib/host_app_web/live/user_live/settings.ex:378
+#, elixir-autogen, elixir-format
+msgid "Change profile photo"
+msgstr "प्रोफ़ाइल फ़ोटो बदलें"
+
+#: lib/host_app_web/live/user_live/settings.ex:46
+#, elixir-autogen, elixir-format
+msgid "Choose a picture, then drag it and zoom until your face sits inside the circle."
+msgstr "एक तस्वीर चुनें, फिर उसे खींचें और ज़ूम करें ताकि आपका चेहरा गोले के भीतर आ जाए।"
+
+#: lib/host_app_web/live/user_live/settings.ex:92
+#, elixir-autogen, elixir-format
+msgid "Choose picture"
+msgstr "तस्वीर चुनें"
+
+#: lib/host_app_web/live/user_live/settings.ex:56
+#, elixir-autogen, elixir-format
+msgid "Crop area. Use the arrow keys to move the picture."
+msgstr "क्रॉप क्षेत्र। तस्वीर हिलाने के लिए तीर कुंजियों का उपयोग करें।"
+
+#: lib/host_app_web/live/user_live/settings.ex:64
+#, elixir-autogen, elixir-format
+msgid "No picture chosen yet"
+msgstr "अभी कोई तस्वीर नहीं चुनी गई"
+
+#: lib/host_app_web/live/user_live/settings.ex:115
+#, elixir-autogen, elixir-format
+msgid "Or use a picture from a web address"
+msgstr "या वेब पते से कोई तस्वीर उपयोग करें"
+
+#: lib/host_app_web/live/user_live/settings.ex:35
+#, elixir-autogen, elixir-format
+msgid "Profile photo"
+msgstr "प्रोफ़ाइल फ़ोटो"
+
+#: lib/host_app_web/live/user_live/settings.ex:830
+#, elixir-autogen, elixir-format
+msgid "Profile photo removed."
+msgstr "प्रोफ़ाइल फ़ोटो हटा दी गई।"
+
+#: lib/host_app_web/live/user_live/settings.ex:797
+#: lib/host_app_web/live/user_live/settings.ex:820
+#, elixir-autogen, elixir-format
+msgid "Profile photo updated."
+msgstr "प्रोफ़ाइल फ़ोटो अपडेट हो गई।"
+
+#: lib/host_app_web/live/user_live/settings.ex:129
+#, elixir-autogen, elixir-format
+msgid "Remove photo"
+msgstr "फ़ोटो हटाएँ"
+
+#: lib/host_app_web/live/user_live/settings.ex:41
+#, elixir-autogen, elixir-format
+msgid "That file is not a picture."
+msgstr "वह फ़ाइल कोई तस्वीर नहीं है।"
+
+#: lib/host_app_web/live/user_live/settings.ex:994
+#, elixir-autogen, elixir-format
+msgid "That picture is empty."
+msgstr "वह तस्वीर खाली है।"
+
+#: lib/host_app_web/live/user_live/settings.ex:992
+#, elixir-autogen, elixir-format
+msgid "That picture is too large."
+msgstr "वह तस्वीर बहुत बड़ी है।"
+
+#: lib/host_app_web/live/user_live/settings.ex:42
+#, elixir-autogen, elixir-format
+msgid "The picture could not be prepared."
+msgstr "तस्वीर तैयार नहीं की जा सकी।"
+
+#: lib/host_app_web/live/user_live/settings.ex:995
+#, elixir-autogen, elixir-format
+msgid "The picture could not be saved. Try again."
+msgstr "तस्वीर सहेजी नहीं जा सकी। दोबारा कोशिश करें।"
+
+#: lib/host_app_web/live/user_live/settings.ex:993
+#, elixir-autogen, elixir-format
+msgid "Use a PNG, JPEG or WebP picture."
+msgstr "PNG, JPEG या WebP तस्वीर उपयोग करें।"
+
+#: lib/host_app_web/live/user_live/settings.ex:118
+#, elixir-autogen, elixir-format
+msgid "Use this address"
+msgstr "यह पता उपयोग करें"
+
+#: lib/host_app_web/live/user_live/settings.ex:101
+#, elixir-autogen, elixir-format
+msgid "Use this crop"
+msgstr "यह क्रॉप उपयोग करें"
+
+#: lib/host_app_web/live/user_live/settings.ex:74
+#, elixir-autogen, elixir-format
+msgid "Zoom"
+msgstr "ज़ूम"

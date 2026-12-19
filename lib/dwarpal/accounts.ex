@@ -830,11 +830,23 @@ defmodule Dwarpal.Accounts do
   ## Profile (ID-15)
 
   @doc "Changeset for the profile form."
-  def change_user_profile(user, attrs \\ %{}), do: User.profile_changeset(user, attrs)
+  def change_user_profile(user, attrs \\ %{}) do
+    attrs = if is_map(attrs), do: Dwarpal.Avatars.keep_upload(user, attrs), else: attrs
+    User.profile_changeset(user, attrs)
+  end
 
-  @doc "Updates name, avatar, locale and time zone."
+  @doc """
+  Updates name, avatar, locale and time zone. An uploaded picture
+  (`Dwarpal.Avatars`) is kept when the avatar URL is left empty, and its file is
+  deleted when a URL replaces it.
+  """
   def update_user_profile(user, attrs) do
-    user |> User.profile_changeset(attrs) |> repo().update()
+    attrs = if is_map(attrs), do: Dwarpal.Avatars.keep_upload(user, attrs), else: attrs
+
+    with {:ok, updated} <- user |> User.profile_changeset(attrs) |> repo().update() do
+      if updated.avatar_url != user.avatar_url, do: Dwarpal.Avatars.cleanup(user.avatar_url)
+      {:ok, updated}
+    end
   end
 
   @doc """
@@ -1131,8 +1143,12 @@ defmodule Dwarpal.Accounts do
     result =
       repo().transaction(fn ->
         case Dwarpal.Callbacks.delete_user_data(user) do
-          :ok -> repo().delete!(user)
-          {:error, reason} -> repo().rollback(reason)
+          :ok ->
+            repo().delete!(user)
+            Dwarpal.Avatars.cleanup(user.avatar_url)
+
+          {:error, reason} ->
+            repo().rollback(reason)
         end
       end)
 
