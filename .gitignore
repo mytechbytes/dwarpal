@@ -10,3 +10,6 @@ dwarpal-*.tar
 /tmp/
 .elixir_ls/
 .env
+
+# A throwaway app installed from the published package, for manual review.
+/examples/test_host_app/
