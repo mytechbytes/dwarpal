@@ -233,7 +233,8 @@ if Code.ensure_loaded?(Igniter) do
         {[:email, :from], ~s({"#{inspect(app_module)}", "no-reply@example.com"})}
       ]
 
-      Enum.reduce(settings, igniter, fn {path, code}, igniter ->
+      settings
+      |> Enum.reduce(igniter, fn {path, code}, igniter ->
         Config.configure_new(
           igniter,
           "config.exs",
@@ -242,6 +243,38 @@ if Code.ensure_loaded?(Igniter) do
           {:code, Sourceror.parse_string!(code)}
         )
       end)
+      |> ensure_mailer()
+    end
+
+    # Dwarpal sends mail through the configured mailer. An app made with
+    # `mix phx.new --no-mailer` has none, and would crash on boot, so add the
+    # module and a local adapter that keeps mail in memory. The notices already
+    # say to set a real one.
+    defp ensure_mailer(igniter) do
+      mailer = Module.module_name(igniter, "Mailer")
+      {exists?, igniter} = Igniter.Project.Module.module_exists(igniter, mailer)
+
+      if exists? do
+        igniter
+      else
+        app = Igniter.Project.Application.app_name(igniter)
+
+        igniter
+        |> Igniter.Project.Module.create_module(mailer, """
+        use Swoosh.Mailer, otp_app: #{inspect(app)}
+        """)
+        |> Config.configure_new(
+          "config.exs",
+          app,
+          [mailer, :adapter],
+          {:code, Sourceror.parse_string!("Swoosh.Adapters.Local")}
+        )
+        |> Config.configure_new("config.exs", :swoosh, [:api_client], false)
+        |> Igniter.add_notice(
+          "Your app had no mailer, so #{inspect(mailer)} was added with the local adapter " <>
+            "(mail is kept in memory and never sent). Set a real adapter before production."
+        )
+      end
     end
 
     # Dropping workspaces from an app that has them would leave tables, screens

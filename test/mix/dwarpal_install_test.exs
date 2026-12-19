@@ -24,6 +24,25 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     assert diff =~ "tenancy: :workspaces"
   end
 
+  test "adds a mailer when the app has none, and leaves an existing one alone", %{
+    project: project
+  } do
+    kept = install(project)
+    assert Igniter.Project.Module.module_exists(kept, Test.Mailer) |> elem(0)
+    refute Enum.any?(kept.notices, &(&1 =~ "had no mailer"))
+
+    # An app made with --no-mailer: no Mailer module.
+    bare = Igniter.rm(project, "lib/test/mailer.ex")
+    igniter = install(bare)
+
+    mailer = Rewrite.source!(igniter.rewrite, "lib/test/mailer.ex")
+    assert Rewrite.Source.get(mailer, :content) =~ "use Swoosh.Mailer, otp_app: :test"
+    config = diff(igniter, only: "config/config.exs")
+    # The generated config.exs already has the adapter line, so it is kept.
+    assert config =~ "api_client"
+    assert Enum.any?(igniter.notices, &(&1 =~ "had no mailer"))
+  end
+
   test "writes the mode that was asked for", %{project: project} do
     diff = project |> install(["--tenancy", "none"]) |> diff(only: "config/config.exs")
     assert diff =~ "tenancy: :none"

@@ -44,6 +44,13 @@ is under **Upgrade notes**.
   `max-w-5xl`, with a `--container-8xl: 88rem` token in `theme.css`.
 - The installer's layout and home page questions now default to No.
 
+### Fixed
+
+- **The installer adds a mailer when the app has none.** An app made with
+  `mix phx.new --no-mailer` had `mailer` pointing at a module that did not exist
+  and crashed on boot. The installer now creates `MyApp.Mailer` with the local
+  Swoosh adapter and says so; an existing mailer is left alone.
+
 ### Upgrade notes
 
 - Nothing changes for an app that does not add departments.
