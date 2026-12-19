@@ -111,7 +111,7 @@ defmodule HostAppWeb.Layouts do
           </header>
 
           <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
-            <div class="mx-auto max-w-5xl space-y-5">
+            <div class="mx-auto max-w-8xl space-y-5">
               {render_slot(@inner_block)}
             </div>
           </main>

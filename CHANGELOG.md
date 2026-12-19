@@ -30,6 +30,10 @@ is under **Upgrade notes**.
   - The database refuses a parent, role or manager from another workspace
     (composite foreign keys that include `workspace_id`).
 
+- The page body in the generated layout is wider: `max-w-8xl` instead of
+  `max-w-5xl`, with a `--container-8xl: 88rem` token in `theme.css`.
+- The installer's layout and home page questions now default to No.
+
 ### Upgrade notes
 
 - **Postgres 15 or later is now required** for the new migrations (a leaving

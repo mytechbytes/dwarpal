@@ -527,7 +527,7 @@ if Code.ensure_loaded?(Igniter) do
     # terminal it does not replace anything.
     defp decide(igniter, key, question) do
       case igniter.args.options[key] do
-        nil -> interactive?(igniter) and Igniter.Util.IO.yes?(question)
+        nil -> interactive?(igniter) and Mix.shell().yes?(question, default: :no)
         answer -> answer
       end
     end

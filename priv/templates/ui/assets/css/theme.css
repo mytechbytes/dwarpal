@@ -183,6 +183,9 @@
   --radius-dialog: 0.75rem;
 
   --spacing: 0.25rem;
+
+  /* The page body in the layout: wider than Tailwind's largest, 7xl. */
+  --container-8xl: 88rem;
 }
 
 /* Dark mode utilities follow the data attribute, like the theme above. */
