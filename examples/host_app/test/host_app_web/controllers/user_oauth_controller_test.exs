@@ -200,7 +200,7 @@ defmodule HostAppWeb.UserOAuthControllerTest do
     test "the settings page lists the providers and unlinks one", %{conn: conn, user: user} do
       {:ok, _} = Identities.link_identity(user, :google, %{uid: "g-1", email: nil})
 
-      {:ok, lv, html} = live(conn, ~p"/users/settings")
+      {:ok, lv, html} = live(conn, ~p"/users/settings/security")
       assert html =~ "Sign-in methods"
       assert has_element?(lv, "#unlink_google")
       assert has_element?(lv, "#link_microsoft")

@@ -51,12 +51,12 @@ defmodule HostAppWeb.WorkspaceControllerTest do
   describe "the settings screen button" do
     test "an owner sees the download button when the feature is on", %{conn: conn, owner: owner} do
       enable_export()
-      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/ws-export/settings")
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/ws-export/settings/data")
       assert has_element?(lv, "#export_workspace")
     end
 
     test "the button is hidden when the feature is off", %{conn: conn, owner: owner} do
-      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/ws-export/settings")
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/ws-export/settings/data")
       refute has_element?(lv, "#export_workspace")
     end
 
@@ -70,7 +70,7 @@ defmodule HostAppWeb.WorkspaceControllerTest do
       admin = confirmed_user_fixture()
       membership_fixture(workspace, admin, ["admin"])
 
-      {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/ws-export/settings")
+      {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/ws-export/settings/data")
       refute has_element?(lv, "#export_workspace")
     end
   end

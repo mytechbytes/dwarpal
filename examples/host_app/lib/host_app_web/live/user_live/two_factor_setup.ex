@@ -12,10 +12,9 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
           <:subtitle>
             {gettext("Protect your account with a code from an authenticator app.")}
           </:subtitle>
-          <:actions>
-            <.link navigate={~p"/users/settings"} class={button_class(nil)}>{gettext("Back")}</.link>
-          </:actions>
         </.header>
+
+        <.profile_tabs active={:security} />
 
         <.alert :if={@step == :unavailable} kind="info" id="two_factor_unavailable">
           {gettext("Two-factor authentication is not available right now.")}

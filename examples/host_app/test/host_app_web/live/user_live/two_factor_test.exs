@@ -52,7 +52,7 @@ defmodule HostAppWeb.UserLive.TwoFactorTest do
     end
 
     test "is linked from the settings page", %{conn: conn} do
-      {:ok, lv, _} = live(conn, ~p"/users/settings")
+      {:ok, lv, _} = live(conn, ~p"/users/settings/security")
       assert has_element?(lv, "#two_factor_link")
     end
   end

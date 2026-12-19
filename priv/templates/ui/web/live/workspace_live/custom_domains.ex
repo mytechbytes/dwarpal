@@ -14,154 +14,159 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.CustomDomains do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="space-y-5">
-        <.header>
-          {gettext("Custom domains")}
-          <:subtitle>
-            {gettext("Serve this workspace on your own hostname once you've verified it.")}
-          </:subtitle>
-          <:actions>
-            <.link
-              navigate={Workspaces.path(@current_scope.workspace, "/settings")}
-              class={button_class(nil)}
-            >
-              {gettext("Settings")}
-            </.link>
-            <button
-              type="button"
-              phx-click="open_claim"
-              class={button_class("primary")}
-              id="claim_host_button"
-            >
-              {gettext("Claim host")}
-            </button>
-          </:actions>
-        </.header>
-
-        <p :if={not @enabled} id="custom_domains_disabled" class="text-sm text-warning">
-          {gettext("Custom domains are switched off for this site.")}
-        </p>
-
-        <.list_toolbar
-          id="host_search"
-          q={@state.q}
-          label={gettext("Search hosts")}
-          placeholder={gettext("Search by hostname")}
-          drawer="host_filters_drawer"
-          count={ListParams.count(@state)}
-        >
-          {ngettext("%{count} host", "%{count} hosts", @info.total)}
-        </.list_toolbar>
-
-        <.applied_filters
-          state={@state}
-          clear_path={hosts_path(@current_scope, %{})}
-          chips={[
-            {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
-            {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
-          ]}
-        />
-
-        <div :if={@total == 0} id="no_custom_domains">
-          <.empty_state title={gettext("No custom domains claimed yet.")} icon="hero-globe-alt">
-            {gettext("Claim a hostname, then verify it with a DNS record.")}
-          </.empty_state>
-        </div>
-        <.empty_state :if={@total > 0 and @info.rows == []} title={gettext("No hosts match")}>
-          {gettext("Try a different search, or clear the filters.")}
-        </.empty_state>
-
-        <.table
-          :if={@info.rows != []}
-          id="custom_domains"
-          rows={@info.rows}
-          row_id={&"custom_domain_#{&1.id}"}
-        >
-          <:col :let={domain} label={gettext("Hostname")}>
-            <p class="font-semibold">{domain.host}</p>
-            <div :if={not CustomDomain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
-              {gettext("Add this DNS TXT record on the host, then verify:")}
-              <code class="block break-all">
-                dwarpal-verify={domain.verification_token}
-              </code>
-            </div>
-          </:col>
-          <:col :let={domain} label={gettext("Status")}>
-            <.badge :if={CustomDomain.verified?(domain)} variant="success">
-              {gettext("Verified")}
-            </.badge>
-            <.badge :if={not CustomDomain.verified?(domain)} variant="neutral">
-              {gettext("Pending")}
-            </.badge>
-          </:col>
-          <:action :let={domain}>
-            <.row_actions
-              id={"host_actions_#{domain.id}"}
-              label={gettext("Actions for %{host}", host: domain.host)}
-            >
-              <:action
-                :if={not CustomDomain.verified?(domain)}
-                phx-click="verify"
-                phx-value-id={domain.id}
-                variant="primary"
+      <.settings_shell scope={@current_scope} active={:custom_domains}>
+        <div class="space-y-5">
+          <.header>
+            {gettext("Custom domains")}
+            <:subtitle>
+              {gettext("Serve this workspace on your own hostname once you've verified it.")}
+            </:subtitle>
+            <:actions>
+              <.link
+                navigate={Workspaces.path(@current_scope.workspace, "/settings")}
+                class={button_class(nil)}
               >
-                {gettext("Verify")}
-              </:action>
-              <:action
-                phx-click="remove"
-                phx-value-id={domain.id}
-                danger
-                data-confirm={gettext("Remove %{host}?", host: domain.host)}
+                {gettext("Settings")}
+              </.link>
+              <button
+                type="button"
+                phx-click="open_claim"
+                class={button_class("primary")}
+                id="claim_host_button"
               >
-                {gettext("Remove")}
-              </:action>
-            </.row_actions>
-          </:action>
-        </.table>
+                {gettext("Claim host")}
+              </button>
+            </:actions>
+          </.header>
 
-        <.list_footer
-          info={@info}
-          path={&hosts_path(@current_scope, ListParams.query(@state, &1))}
-        />
-      </div>
+          <p :if={not @enabled} id="custom_domains_disabled" class="text-sm text-warning">
+            {gettext("Custom domains are switched off for this site.")}
+          </p>
 
-      <.drawer :if={@drawer == :claim} id="claim_drawer" show on_cancel={JS.push("cancel")}>
-        <:title>{gettext("Claim host")}</:title>
-        <form id="claim_form" phx-submit="claim" class="space-y-4">
-          <.input
-            name="host"
-            value=""
-            type="text"
-            label={gettext("Hostname")}
-            placeholder="app.example.com"
-            phx-mounted={JS.focus()}
+          <.list_toolbar
+            id="host_search"
+            q={@state.q}
+            label={gettext("Search hosts")}
+            placeholder={gettext("Search by hostname")}
+            drawer="host_filters_drawer"
+            count={ListParams.count(@state)}
+          >
+            {ngettext("%{count} host", "%{count} hosts", @info.total)}
+          </.list_toolbar>
+
+          <.applied_filters
+            state={@state}
+            clear_path={hosts_path(@current_scope, %{})}
+            chips={[
+              {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+              {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
+            ]}
           />
-          <p :if={@claim_error} role="alert" class="text-sm text-danger">{@claim_error}</p>
-          <div class="flex gap-2">
-            <.button phx-disable-with={gettext("Claiming...")} variant="primary">
-              {gettext("Claim host")}
-            </.button>
-            <button type="button" phx-click="cancel" class={button_class("outline")}>
-              {gettext("Cancel")}
-            </button>
+
+          <div :if={@total == 0} id="no_custom_domains">
+            <.empty_state title={gettext("No custom domains claimed yet.")} icon="hero-globe-alt">
+              {gettext("Claim a hostname, then verify it with a DNS record.")}
+            </.empty_state>
           </div>
-        </form>
-      </.drawer>
+          <.empty_state :if={@total > 0 and @info.rows == []} title={gettext("No hosts match")}>
+            {gettext("Try a different search, or clear the filters.")}
+          </.empty_state>
 
-      <.drawer id="host_filters_drawer">
-        <:title>{gettext("Filters")}</:title>
-        <form id="host_filters" phx-submit="apply_filters">
-          <.choice_group
-            name="status[]"
-            label={gettext("Status")}
-            multiple
-            hint={gettext("Select one or more")}
-            options={[{gettext("Verified"), "verified"}, {gettext("Pending"), "pending"}]}
-            selected={@state.filters["status"]}
+          <.table
+            :if={@info.rows != []}
+            id="custom_domains"
+            rows={@info.rows}
+            row_id={&"custom_domain_#{&1.id}"}
+          >
+            <:col :let={domain} label={gettext("Hostname")}>
+              <p class="font-semibold">{domain.host}</p>
+              <div :if={not CustomDomain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
+                {gettext("Add this DNS TXT record on the host, then verify:")}
+                <code class="block break-all">
+                  dwarpal-verify={domain.verification_token}
+                </code>
+              </div>
+            </:col>
+            <:col :let={domain} label={gettext("Status")}>
+              <.badge :if={CustomDomain.verified?(domain)} variant="success">
+                {gettext("Verified")}
+              </.badge>
+              <.badge :if={not CustomDomain.verified?(domain)} variant="neutral">
+                {gettext("Pending")}
+              </.badge>
+            </:col>
+            <:action :let={domain}>
+              <.row_actions
+                id={"host_actions_#{domain.id}"}
+                label={gettext("Actions for %{host}", host: domain.host)}
+              >
+                <:action
+                  :if={not CustomDomain.verified?(domain)}
+                  phx-click="verify"
+                  phx-value-id={domain.id}
+                  variant="primary"
+                >
+                  {gettext("Verify")}
+                </:action>
+                <:action
+                  phx-click="remove"
+                  phx-value-id={domain.id}
+                  danger
+                  data-confirm={gettext("Remove %{host}?", host: domain.host)}
+                >
+                  {gettext("Remove")}
+                </:action>
+              </.row_actions>
+            </:action>
+          </.table>
+
+          <.list_footer
+            info={@info}
+            path={&hosts_path(@current_scope, ListParams.query(@state, &1))}
           />
-          <.filter_actions drawer="host_filters_drawer" reset_path={hosts_path(@current_scope, %{})} />
-        </form>
-      </.drawer>
+        </div>
+
+        <.drawer :if={@drawer == :claim} id="claim_drawer" show on_cancel={JS.push("cancel")}>
+          <:title>{gettext("Claim host")}</:title>
+          <form id="claim_form" phx-submit="claim" class="space-y-4">
+            <.input
+              name="host"
+              value=""
+              type="text"
+              label={gettext("Hostname")}
+              placeholder="app.example.com"
+              phx-mounted={JS.focus()}
+            />
+            <p :if={@claim_error} role="alert" class="text-sm text-danger">{@claim_error}</p>
+            <div class="flex gap-2">
+              <.button phx-disable-with={gettext("Claiming...")} variant="primary">
+                {gettext("Claim host")}
+              </.button>
+              <button type="button" phx-click="cancel" class={button_class("outline")}>
+                {gettext("Cancel")}
+              </button>
+            </div>
+          </form>
+        </.drawer>
+
+        <.drawer id="host_filters_drawer">
+          <:title>{gettext("Filters")}</:title>
+          <form id="host_filters" phx-submit="apply_filters">
+            <.choice_group
+              name="status[]"
+              label={gettext("Status")}
+              multiple
+              hint={gettext("Select one or more")}
+              options={[{gettext("Verified"), "verified"}, {gettext("Pending"), "pending"}]}
+              selected={@state.filters["status"]}
+            />
+            <.filter_actions
+              drawer="host_filters_drawer"
+              reset_path={hosts_path(@current_scope, %{})}
+            />
+          </form>
+        </.drawer>
+      </.settings_shell>
     </Layouts.app>
     """
   end

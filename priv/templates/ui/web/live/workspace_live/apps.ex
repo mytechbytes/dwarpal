@@ -12,89 +12,91 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="space-y-5">
-        <.header>
-          {gettext("Apps")}
-          <:subtitle>
-            {gettext("Switch apps on or off for %{workspace}. Switching one off keeps its data.",
-              workspace: @current_scope.workspace.name
-            )}
-          </:subtitle>
-          <:actions>
-            <.link navigate={Workspaces.path(@current_scope.workspace)} class={button_class(nil)}>
-              {gettext("Back")}
-            </.link>
-          </:actions>
-        </.header>
+      <.settings_shell scope={@current_scope} active={:apps}>
+        <div class="space-y-5">
+          <.header>
+            {gettext("Apps")}
+            <:subtitle>
+              {gettext("Switch apps on or off for %{workspace}. Switching one off keeps its data.",
+                workspace: @current_scope.workspace.name
+              )}
+            </:subtitle>
+            <:actions>
+              <.link navigate={Workspaces.path(@current_scope.workspace)} class={button_class(nil)}>
+                {gettext("Back")}
+              </.link>
+            </:actions>
+          </.header>
 
-        <.list_toolbar
-          id="app_search"
-          q={@state.q}
-          label={gettext("Search apps")}
-          placeholder={gettext("Search by name")}
-          drawer="app_filters_drawer"
-          count={ListParams.count(@state)}
-        >
-          {ngettext("%{count} app", "%{count} apps", @info.total)}
-        </.list_toolbar>
+          <.list_toolbar
+            id="app_search"
+            q={@state.q}
+            label={gettext("Search apps")}
+            placeholder={gettext("Search by name")}
+            drawer="app_filters_drawer"
+            count={ListParams.count(@state)}
+          >
+            {ngettext("%{count} app", "%{count} apps", @info.total)}
+          </.list_toolbar>
 
-        <.applied_filters
-          state={@state}
-          clear_path={apps_path(@current_scope, %{})}
-          chips={[
-            {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
-            {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
-          ]}
-        />
-
-        <.empty_state :if={@info.rows == []} title={gettext("No apps match")}>
-          {gettext("Try a different search, or clear the filters.")}
-        </.empty_state>
-
-        <.table :if={@info.rows != []} id="apps" rows={@info.rows} row_id={&"app_#{&1.id}"}>
-          <:col :let={app} label={gettext("App")}>
-            <span class="font-semibold">{app.name}</span>
-          </:col>
-          <:col :let={app} label={gettext("Status")}>
-            <.badge variant={if app.enabled?, do: "success", else: "neutral"}>
-              {if app.enabled?, do: gettext("On"), else: gettext("Off")}
-            </.badge>
-          </:col>
-          <:action :let={app}>
-            <div class="flex justify-end">
-              <.button
-                phx-click="toggle"
-                phx-value-id={app.id}
-                phx-value-to={to_string(not app.enabled?)}
-                variant={if app.enabled?, do: "danger-soft", else: "primary"}
-                size="sm"
-              >
-                {if app.enabled?, do: gettext("Switch off"), else: gettext("Switch on")}
-              </.button>
-            </div>
-          </:action>
-        </.table>
-
-        <.list_footer
-          info={@info}
-          path={&apps_path(@current_scope, ListParams.query(@state, &1))}
-        />
-      </div>
-
-      <.drawer id="app_filters_drawer">
-        <:title>{gettext("Filters")}</:title>
-        <form id="app_filters" phx-submit="apply_filters">
-          <.choice_group
-            name="status[]"
-            label={gettext("Status")}
-            multiple
-            hint={gettext("Select one or more")}
-            options={[{gettext("On"), "on"}, {gettext("Off"), "off"}]}
-            selected={@state.filters["status"]}
+          <.applied_filters
+            state={@state}
+            clear_path={apps_path(@current_scope, %{})}
+            chips={[
+              {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+              {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
+            ]}
           />
-          <.filter_actions drawer="app_filters_drawer" reset_path={apps_path(@current_scope, %{})} />
-        </form>
-      </.drawer>
+
+          <.empty_state :if={@info.rows == []} title={gettext("No apps match")}>
+            {gettext("Try a different search, or clear the filters.")}
+          </.empty_state>
+
+          <.table :if={@info.rows != []} id="apps" rows={@info.rows} row_id={&"app_#{&1.id}"}>
+            <:col :let={app} label={gettext("App")}>
+              <span class="font-semibold">{app.name}</span>
+            </:col>
+            <:col :let={app} label={gettext("Status")}>
+              <.badge variant={if app.enabled?, do: "success", else: "neutral"}>
+                {if app.enabled?, do: gettext("On"), else: gettext("Off")}
+              </.badge>
+            </:col>
+            <:action :let={app}>
+              <div class="flex justify-end">
+                <.button
+                  phx-click="toggle"
+                  phx-value-id={app.id}
+                  phx-value-to={to_string(not app.enabled?)}
+                  variant={if app.enabled?, do: "danger-soft", else: "primary"}
+                  size="sm"
+                >
+                  {if app.enabled?, do: gettext("Switch off"), else: gettext("Switch on")}
+                </.button>
+              </div>
+            </:action>
+          </.table>
+
+          <.list_footer
+            info={@info}
+            path={&apps_path(@current_scope, ListParams.query(@state, &1))}
+          />
+        </div>
+
+        <.drawer id="app_filters_drawer">
+          <:title>{gettext("Filters")}</:title>
+          <form id="app_filters" phx-submit="apply_filters">
+            <.choice_group
+              name="status[]"
+              label={gettext("Status")}
+              multiple
+              hint={gettext("Select one or more")}
+              options={[{gettext("On"), "on"}, {gettext("Off"), "off"}]}
+              selected={@state.filters["status"]}
+            />
+            <.filter_actions drawer="app_filters_drawer" reset_path={apps_path(@current_scope, %{})} />
+          </form>
+        </.drawer>
+      </.settings_shell>
     </Layouts.app>
     """
   end

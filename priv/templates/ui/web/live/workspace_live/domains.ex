@@ -14,209 +14,217 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Domains do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="space-y-5">
-        <.header>
-          {gettext("Domains")}
-          <:subtitle>
-            {gettext("Let people with a verified email at your domain join automatically.")}
-          </:subtitle>
-          <:actions>
-            <.link
-              navigate={Workspaces.path(@current_scope.workspace, "/members")}
-              class={button_class(nil)}
-            >
-              {gettext("Members")}
-            </.link>
-            <button
-              type="button"
-              phx-click="open_claim"
-              class={button_class("primary")}
-              id="claim_domain_button"
-            >
-              {gettext("Claim domain")}
-            </button>
-          </:actions>
-        </.header>
-
-        <p :if={not @enabled} id="domains_disabled" class="text-sm text-warning">
-          {gettext("Join-by-domain is switched off for this site.")}
-        </p>
-
-        <.list_toolbar
-          id="domain_search"
-          q={@state.q}
-          label={gettext("Search domains")}
-          placeholder={gettext("Search by domain")}
-          drawer="domain_filters_drawer"
-          count={ListParams.count(@state)}
-        >
-          {ngettext("%{count} domain", "%{count} domains", @info.total)}
-        </.list_toolbar>
-
-        <.applied_filters
-          state={@state}
-          clear_path={domains_path(@current_scope, %{})}
-          chips={[
-            {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
-            {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
-          ]}
-        />
-
-        <div :if={@total == 0} id="no_domains">
-          <.empty_state title={gettext("No domains claimed yet.")} icon="hero-globe-alt">
-            {gettext("Claim your domain, then verify it with a DNS record.")}
-          </.empty_state>
-        </div>
-        <.empty_state :if={@total > 0 and @info.rows == []} title={gettext("No domains match")}>
-          {gettext("Try a different search, or clear the filters.")}
-        </.empty_state>
-
-        <.table :if={@info.rows != []} id="domains" rows={@info.rows} row_id={&"domain_#{&1.id}"}>
-          <:col :let={domain} label={gettext("Domain")}>
-            <p class="font-semibold">{domain.domain}</p>
-            <div :if={not Domain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
-              {gettext("Add this DNS TXT record, then verify:")}
-              <code class="block break-all">
-                dwarpal-verify={domain.verification_token}
-              </code>
-            </div>
-          </:col>
-          <:col :let={domain} label={gettext("Status")}>
-            <.badge :if={Domain.verified?(domain)} variant="success">{gettext("Verified")}</.badge>
-            <.badge :if={not Domain.verified?(domain)} variant="neutral">{gettext("Pending")}</.badge>
-          </:col>
-          <:col :let={domain} label={gettext("Joining")}>
-            <span :if={not Domain.verified?(domain)} class="text-ink-faint">—</span>
-            <span :if={Domain.verified?(domain) and domain.auto_join}>
-              {gettext("Auto-join as %{role}", role: domain.join_role)}
-              <span :if={domain.include_subdomains} class="text-ink-muted">
-                · {gettext("subdomains")}
-              </span>
-            </span>
-            <span :if={Domain.verified?(domain) and not domain.auto_join} class="text-ink-muted">
-              {gettext("Off")}
-            </span>
-          </:col>
-          <:action :let={domain}>
-            <.row_actions
-              id={"domain_actions_#{domain.id}"}
-              label={gettext("Actions for %{domain}", domain: domain.domain)}
-            >
-              <:action
-                :if={not Domain.verified?(domain)}
-                phx-click="verify"
-                phx-value-id={domain.id}
-                variant="primary"
+      <.settings_shell scope={@current_scope} active={:domains}>
+        <div class="space-y-5">
+          <.header>
+            {gettext("Domains")}
+            <:subtitle>
+              {gettext("Let people with a verified email at your domain join automatically.")}
+            </:subtitle>
+            <:actions>
+              <.link
+                navigate={Workspaces.path(@current_scope.workspace, "/members")}
+                class={button_class(nil)}
               >
-                {gettext("Verify")}
-              </:action>
-              <:action :if={Domain.verified?(domain)} phx-click="edit_policy" phx-value-id={domain.id}>
-                {gettext("Joining")}
-              </:action>
-              <:action
-                phx-click="remove"
-                phx-value-id={domain.id}
-                danger
-                data-confirm={gettext("Remove %{domain}?", domain: domain.domain)}
+                {gettext("Members")}
+              </.link>
+              <button
+                type="button"
+                phx-click="open_claim"
+                class={button_class("primary")}
+                id="claim_domain_button"
               >
-                {gettext("Remove")}
-              </:action>
-            </.row_actions>
-          </:action>
-        </.table>
+                {gettext("Claim domain")}
+              </button>
+            </:actions>
+          </.header>
 
-        <.list_footer
-          info={@info}
-          path={&domains_path(@current_scope, ListParams.query(@state, &1))}
-        />
-      </div>
+          <p :if={not @enabled} id="domains_disabled" class="text-sm text-warning">
+            {gettext("Join-by-domain is switched off for this site.")}
+          </p>
 
-      <%!-- Claiming a domain is one field, so it opens in a drawer. --%>
-      <.drawer :if={@drawer == :claim} id="claim_drawer" show on_cancel={JS.push("cancel")}>
-        <:title>{gettext("Claim domain")}</:title>
-        <form id="claim_form" phx-submit="claim" class="space-y-4">
-          <.input
-            name="domain"
-            value=""
-            type="text"
-            label={gettext("Domain")}
-            placeholder="example.com"
-            phx-mounted={JS.focus()}
-          />
-          <p :if={@claim_error} role="alert" class="text-sm text-danger">{@claim_error}</p>
-          <div class="flex gap-2">
-            <.button phx-disable-with={gettext("Claiming...")} variant="primary">
-              {gettext("Claim domain")}
-            </.button>
-            <button type="button" phx-click="cancel" class={button_class("outline")}>
-              {gettext("Cancel")}
-            </button>
-          </div>
-        </form>
-      </.drawer>
-
-      <.drawer
-        :if={match?({:policy, _}, @drawer)}
-        id="policy_drawer"
-        show
-        on_cancel={JS.push("cancel")}
-      >
-        <:title>{gettext("Joining")}</:title>
-        <% {:policy, domain} = @drawer %>
-        <p class="mb-4 text-sm text-ink-muted">{domain.domain}</p>
-        <form id={"policy_#{domain.id}"} phx-submit="save_policy" class="space-y-4">
-          <input type="hidden" name="domain_id" value={domain.id} />
-          <label class="flex items-center gap-2.5 text-sm">
-            <input
-              type="checkbox"
-              name="auto_join"
-              checked={domain.auto_join}
-              class="size-[18px] rounded-[4px] accent-primary"
-            />
-            {gettext("Auto-join")}
-          </label>
-          <label class="flex items-center gap-2.5 text-sm">
-            <input
-              type="checkbox"
-              name="include_subdomains"
-              checked={domain.include_subdomains}
-              class="size-[18px] rounded-[4px] accent-primary"
-            />
-            {gettext("Include subdomains")}
-          </label>
-          <.input
-            name="join_role"
-            type="select"
-            label={gettext("Role")}
-            value={domain.join_role}
-            options={@roles}
-          />
-          <div class="flex gap-2">
-            <.button variant="primary">{gettext("Save")}</.button>
-            <button type="button" phx-click="cancel" class={button_class("outline")}>
-              {gettext("Cancel")}
-            </button>
-          </div>
-        </form>
-      </.drawer>
-
-      <.drawer id="domain_filters_drawer">
-        <:title>{gettext("Filters")}</:title>
-        <form id="domain_filters" phx-submit="apply_filters">
-          <.choice_group
-            name="status[]"
-            label={gettext("Status")}
-            multiple
-            hint={gettext("Select one or more")}
-            options={[{gettext("Verified"), "verified"}, {gettext("Pending"), "pending"}]}
-            selected={@state.filters["status"]}
-          />
-          <.filter_actions
+          <.list_toolbar
+            id="domain_search"
+            q={@state.q}
+            label={gettext("Search domains")}
+            placeholder={gettext("Search by domain")}
             drawer="domain_filters_drawer"
-            reset_path={domains_path(@current_scope, %{})}
+            count={ListParams.count(@state)}
+          >
+            {ngettext("%{count} domain", "%{count} domains", @info.total)}
+          </.list_toolbar>
+
+          <.applied_filters
+            state={@state}
+            clear_path={domains_path(@current_scope, %{})}
+            chips={[
+              {gettext("Search"), "q", if(@state.q == "", do: [], else: [@state.q])},
+              {gettext("Status"), "status", Enum.map(@state.filters["status"], &status_label/1)}
+            ]}
           />
-        </form>
-      </.drawer>
+
+          <div :if={@total == 0} id="no_domains">
+            <.empty_state title={gettext("No domains claimed yet.")} icon="hero-globe-alt">
+              {gettext("Claim your domain, then verify it with a DNS record.")}
+            </.empty_state>
+          </div>
+          <.empty_state :if={@total > 0 and @info.rows == []} title={gettext("No domains match")}>
+            {gettext("Try a different search, or clear the filters.")}
+          </.empty_state>
+
+          <.table :if={@info.rows != []} id="domains" rows={@info.rows} row_id={&"domain_#{&1.id}"}>
+            <:col :let={domain} label={gettext("Domain")}>
+              <p class="font-semibold">{domain.domain}</p>
+              <div :if={not Domain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
+                {gettext("Add this DNS TXT record, then verify:")}
+                <code class="block break-all">
+                  dwarpal-verify={domain.verification_token}
+                </code>
+              </div>
+            </:col>
+            <:col :let={domain} label={gettext("Status")}>
+              <.badge :if={Domain.verified?(domain)} variant="success">{gettext("Verified")}</.badge>
+              <.badge :if={not Domain.verified?(domain)} variant="neutral">
+                {gettext("Pending")}
+              </.badge>
+            </:col>
+            <:col :let={domain} label={gettext("Joining")}>
+              <span :if={not Domain.verified?(domain)} class="text-ink-faint">—</span>
+              <span :if={Domain.verified?(domain) and domain.auto_join}>
+                {gettext("Auto-join as %{role}", role: domain.join_role)}
+                <span :if={domain.include_subdomains} class="text-ink-muted">
+                  · {gettext("subdomains")}
+                </span>
+              </span>
+              <span :if={Domain.verified?(domain) and not domain.auto_join} class="text-ink-muted">
+                {gettext("Off")}
+              </span>
+            </:col>
+            <:action :let={domain}>
+              <.row_actions
+                id={"domain_actions_#{domain.id}"}
+                label={gettext("Actions for %{domain}", domain: domain.domain)}
+              >
+                <:action
+                  :if={not Domain.verified?(domain)}
+                  phx-click="verify"
+                  phx-value-id={domain.id}
+                  variant="primary"
+                >
+                  {gettext("Verify")}
+                </:action>
+                <:action
+                  :if={Domain.verified?(domain)}
+                  phx-click="edit_policy"
+                  phx-value-id={domain.id}
+                >
+                  {gettext("Joining")}
+                </:action>
+                <:action
+                  phx-click="remove"
+                  phx-value-id={domain.id}
+                  danger
+                  data-confirm={gettext("Remove %{domain}?", domain: domain.domain)}
+                >
+                  {gettext("Remove")}
+                </:action>
+              </.row_actions>
+            </:action>
+          </.table>
+
+          <.list_footer
+            info={@info}
+            path={&domains_path(@current_scope, ListParams.query(@state, &1))}
+          />
+        </div>
+
+        <%!-- Claiming a domain is one field, so it opens in a drawer. --%>
+        <.drawer :if={@drawer == :claim} id="claim_drawer" show on_cancel={JS.push("cancel")}>
+          <:title>{gettext("Claim domain")}</:title>
+          <form id="claim_form" phx-submit="claim" class="space-y-4">
+            <.input
+              name="domain"
+              value=""
+              type="text"
+              label={gettext("Domain")}
+              placeholder="example.com"
+              phx-mounted={JS.focus()}
+            />
+            <p :if={@claim_error} role="alert" class="text-sm text-danger">{@claim_error}</p>
+            <div class="flex gap-2">
+              <.button phx-disable-with={gettext("Claiming...")} variant="primary">
+                {gettext("Claim domain")}
+              </.button>
+              <button type="button" phx-click="cancel" class={button_class("outline")}>
+                {gettext("Cancel")}
+              </button>
+            </div>
+          </form>
+        </.drawer>
+
+        <.drawer
+          :if={match?({:policy, _}, @drawer)}
+          id="policy_drawer"
+          show
+          on_cancel={JS.push("cancel")}
+        >
+          <:title>{gettext("Joining")}</:title>
+          <% {:policy, domain} = @drawer %>
+          <p class="mb-4 text-sm text-ink-muted">{domain.domain}</p>
+          <form id={"policy_#{domain.id}"} phx-submit="save_policy" class="space-y-4">
+            <input type="hidden" name="domain_id" value={domain.id} />
+            <label class="flex items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                name="auto_join"
+                checked={domain.auto_join}
+                class="size-[18px] rounded-[4px] accent-primary"
+              />
+              {gettext("Auto-join")}
+            </label>
+            <label class="flex items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                name="include_subdomains"
+                checked={domain.include_subdomains}
+                class="size-[18px] rounded-[4px] accent-primary"
+              />
+              {gettext("Include subdomains")}
+            </label>
+            <.input
+              name="join_role"
+              type="select"
+              label={gettext("Role")}
+              value={domain.join_role}
+              options={@roles}
+            />
+            <div class="flex gap-2">
+              <.button variant="primary">{gettext("Save")}</.button>
+              <button type="button" phx-click="cancel" class={button_class("outline")}>
+                {gettext("Cancel")}
+              </button>
+            </div>
+          </form>
+        </.drawer>
+
+        <.drawer id="domain_filters_drawer">
+          <:title>{gettext("Filters")}</:title>
+          <form id="domain_filters" phx-submit="apply_filters">
+            <.choice_group
+              name="status[]"
+              label={gettext("Status")}
+              multiple
+              hint={gettext("Select one or more")}
+              options={[{gettext("Verified"), "verified"}, {gettext("Pending"), "pending"}]}
+              selected={@state.filters["status"]}
+            />
+            <.filter_actions
+              drawer="domain_filters_drawer"
+              reset_path={domains_path(@current_scope, %{})}
+            />
+          </form>
+        </.drawer>
+      </.settings_shell>
     </Layouts.app>
     """
   end
