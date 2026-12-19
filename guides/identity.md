@@ -195,6 +195,12 @@ The generated registration screen shows an **Email me a link instead** button
 for apps with `tenancy: :none` (a single app with no workspaces), where the link
 is the whole sign-up. Apps with workspaces keep the password form only.
 
+## Your own fields on a user
+
+Users carry a `metadata` map for small app-owned extras; for anything you query
+or validate, use a table of your own keyed by `user_id`. See
+[extending users and workspaces](extending.html).
+
 ## Exporting and deleting a user's data
 
 `Dwarpal.Accounts.export_user_data/1` returns a JSON-encodable map of the user's

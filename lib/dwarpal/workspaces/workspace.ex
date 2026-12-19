@@ -34,6 +34,8 @@ defmodule Dwarpal.Workspaces.Workspace do
     # soft-delete that a purge job later removes.
     field :status, :string, default: "active"
     field :deleted_at, :utc_datetime
+    # Free-form map for the host app (`Dwarpal.Metadata`). Never read by Dwarpal.
+    field :metadata, :map, default: %{}
     belongs_to :personal_user, User, type: :binary_id
 
     has_many :memberships, Dwarpal.Workspaces.Membership

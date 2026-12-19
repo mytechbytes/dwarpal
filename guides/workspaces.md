@@ -164,6 +164,12 @@ Purge runs the `delete_workspace_data/1` callback first, inside the same
 transaction, so you can remove your own workspace-scoped rows; returning
 `{:error, _}` or raising keeps the workspace for the next run.
 
+## Your own fields on a workspace
+
+Workspaces carry a `metadata` map (`Dwarpal.Workspaces.put_workspace_metadata/2`,
+needs `settings:edit`); for anything bigger, a table of your own keyed by
+`workspace_id`. See [extending users and workspaces](extending.html).
+
 ## Exporting a workspace (WS-16)
 
 `Dwarpal.Workspaces.export_workspace/1` returns a JSON-encodable map of a

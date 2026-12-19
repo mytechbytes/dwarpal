@@ -1,0 +1,425 @@
+# Feature reference
+
+One section per feature: what it does, how to turn it on, the functions and
+routes you use, and what it records. Each links to the guide with the long
+version. Config keys are under `config :dwarpal`; the full list, with every
+default, is in `Dwarpal.Config`. Screens are the generated ones (`mix dwarpal.gen.ui`).
+
+**Contents:**
+[Sign-in](#sign-in) ·
+[Accounts](#accounts) ·
+[Security](#security) ·
+[Tokens and APIs](#tokens-and-apis) ·
+[Workspaces](#workspaces) ·
+[Access control](#access-control) ·
+[Platform administration](#platform-administration) ·
+[Data and storage](#data-and-storage) ·
+[Operations](#operations)
+
+---
+
+## Sign-in
+
+### Email and password
+
+On by default. Passwords are hashed with Argon2, at least 12 characters by
+default (`sign_in: [password: [min_length: 12]]`, never below 8).
+
+- Screens: `/users/register`, `/users/log-in`.
+- Code: `Dwarpal.Accounts.register_user/1`, `get_user_by_email_and_password/2`.
+- Sign-up does not reveal whether an email already has an account when
+  `sign_in: [registration: [quiet: true]]` is set.
+- Moving users from another system: `sign_in: [password: [legacy_hasher: Dwarpal.LegacyHasher.Bcrypt]]`
+  accepts the old hashes and re-hashes them on the next sign-in
+  (audit `user.password_rehashed`). `Dwarpal.Import.users/1` loads them.
+- Audit: `user.signed_in`, `user.sign_in_failed`, `user.password_changed`,
+  `user.password_reset`.
+
+See [identity](identity.html).
+
+### Magic link
+
+A one-time sign-in link by email. On by default, valid 15 minutes
+(`sign_in: [magic_link: [enabled: true, ttl_minutes: 15]]`). With `tenancy: :none`
+a link also works as sign-up, with just an email.
+
+### Google and Microsoft
+
+```elixir
+config :dwarpal, sign_in: [google: [enabled: true], microsoft: [enabled: true]]
+
+# config/runtime.exs: secrets are read at runtime only
+config :dwarpal,
+  google: [client_id: System.fetch_env!("GOOGLE_ID"), client_secret: System.fetch_env!("GOOGLE_SECRET")],
+  microsoft: [client_id: System.fetch_env!("MS_ID"), client_secret: System.fetch_env!("MS_SECRET")]
+```
+
+- Routes: `GET /auth/:provider` and `GET /auth/:provider/callback`.
+- A provider email is trusted only when the provider says it is verified.
+  For Microsoft, `sign_in: [microsoft: [trusted_tenants: [...]]]` names the
+  tenants whose sign-in email is treated as verified.
+- Linking and unlinking: `Dwarpal.Identities.link_identity/…`, `unlink_identity/…`,
+  `can_unlink?/…` (a person cannot remove their last way in).
+
+### Passkeys
+
+```elixir
+config :dwarpal, passkeys: [enabled: true, rp_id: "example.com", origin: "https://example.com", rp_name: "Example"]
+```
+
+- Needs HTTPS (or `localhost`). `rp_id` is your domain; `origin` is the exact site origin.
+- Code: `Dwarpal.Passkeys.registration_options/1`, `register/…`, `authentication_options/…`,
+  `authenticate/…`, `list/1`, `delete/…`.
+- Route: `POST /users/passkey`. People add and remove passkeys on `/users/settings`.
+
+### Enterprise SSO
+
+OpenID Connect per workspace, with a verified email domain.
+
+```elixir
+config :dwarpal, sso: [enabled: true]
+```
+
+- Screen: `/w/:slug/sso` (owner or `settings:edit`). Routes: `POST /sso/start`, `GET /sso/callback`.
+- Code: `Dwarpal.Sso.configure/…`, `for_email/1`, `enforced_for?/…`, `authorize/…`, `callback/…`.
+- When SSO is enforced for a domain, those people cannot use a password.
+- Audit: `workspace.sso_configured`, `workspace.sso_removed`.
+- `authorize_fun` and `callback_fun` replace the network calls in tests.
+
+---
+
+## Accounts
+
+### Email confirmation, reset, email change
+
+All three send a one-time link. Lifetimes: `tokens: [confirm_ttl_days: 7,
+reset_password_ttl_hours: 24, change_email_ttl_days: 7]`. Confirming does not
+sign the person in; they are sent to sign-in. Unconfirmed accounts can sign in
+with a password and see a notice.
+
+### Profile
+
+`name`, `avatar_url`, `locale` and `time_zone` on the user. Locales come from
+`profile: [locales: ["en-IN", "hi-IN"], default_locale: "en-IN"]`. Update with
+`Dwarpal.Accounts.update_user_profile/2`. For your own fields, see
+[extending users and workspaces](extending.html).
+
+### Metadata
+
+A free-form map on every user and workspace for small app-owned extras.
+`Dwarpal.Accounts.put_user_metadata/2`, `Dwarpal.Workspaces.put_workspace_metadata/2`.
+See [extending](extending.html#the-metadata-map) and `Dwarpal.Metadata`.
+
+### Sessions
+
+Cookie sessions last 14 days, 60 with "remember me" (`session: [ttl_days:, remember_me_days:]`).
+Each session records the device, IP and last use. People see their sessions on
+`/users/sessions` and can end any of them (audit `user.session_revoked`).
+`Dwarpal.Auth.disconnect_sessions/1` closes open LiveViews of ended sessions.
+A "new device" email can be switched on (`email: [security_notices: [new_device: true]]`).
+
+### Export and delete my data
+
+`/users/settings` offers a JSON download and account deletion. Deleting signs
+the person out everywhere and starts a grace window (`account: [deletion: [grace_days: 30]]`);
+signing back in during it cancels. A periodic job calls
+`Dwarpal.Accounts.purge_due_account_deletions/0`. Your own data joins through
+`Dwarpal.Callbacks` ([extending](extending.html#5-join-the-dwarpal-lifecycle)).
+Audit: `user.deletion_requested`, `user.deletion_cancelled`, `user.deleted`.
+
+---
+
+## Security
+
+### Two-factor sign-in
+
+Time-based codes (TOTP) with recovery codes.
+
+```elixir
+config :dwarpal,
+  encryption_key: System.fetch_env!("DWARPAL_ENCRYPTION_KEY"),   # base64, 32 bytes
+  two_factor: [enabled: true, issuer: "My App", recovery_codes: 10, remember_device_days: 30]
+```
+
+- Stays off until `encryption_key` is set. Do not rotate the key without re-encrypting stored secrets.
+- Code: `Dwarpal.TwoFactor.begin_enrollment/1`, `confirm_enrollment/…`, `verify/…`,
+  `disable/1`, `regenerate_recovery_codes/1`, `enabled_for?/1`.
+- A code can be used once per 30-second window. Each recovery code works once.
+- Route: `GET/POST /users/two-factor`. The form field is `two_factor[code]`.
+
+### Failed-sign-in lockout
+
+Five wrong passwords lock an account for 15 minutes
+(`lockout: [max_attempts: 5, duration_minutes: 15]`). Audit `user.locked`. An
+operator clears it with *Reset sign-in* in the admin console.
+
+### Rate limits
+
+Per IP and per email, in memory by default:
+
+| Action | Default |
+|---|---|
+| `sign_in` | 5 per minute |
+| `magic_link`, `reset_password` | 3 per minute |
+| `invite` | 20 per hour |
+
+Change them with `rate_limits: [sign_in: {10, :minute}]`. For several nodes use
+a shared `rate_limit_store`. In tests, see [testing](testing.html).
+
+### Captcha
+
+`captcha: [module: MyApp.Captcha]` with a module implementing `Dwarpal.Captcha`,
+for any of `:sign_in`, `:registration`, `:login_link`, `:password_reset`.
+
+### Email wording and sending
+
+`email: [from: {"My App", "no-reply@example.com"}, templates: MyApp.Emails, async: true]`.
+`mix dwarpal.gen.ui --only emails` copies the templates for you to edit.
+`email: [hook: &MyApp.wrap/1]` changes every message (headers, footers).
+
+### Audit log
+
+Security and administrative events are recorded with who, what, when and from
+where (`audit: [enabled: true, store_ip: true]`; `store_ip` can be switched off
+at runtime).
+
+- Read: `Dwarpal.Audit.list/2` (workspace) and `list_platform/2`, with `:limit`,
+  `:offset`, filters; `count/2`, `count_platform/2`; `export_csv/…` (capped at 10,000 rows).
+- Write your own: `Dwarpal.Audit.log("invoice.sent", workspace: ws, actor: user, metadata: %{...})`.
+- Prune old events from a scheduled job with `Dwarpal.Audit.prune(days)`.
+- Screen: `/w/:slug/audit`, with filters, paging and CSV export.
+
+Events Dwarpal writes: `user.signed_in`, `user.sign_in_failed`, `user.locked`,
+`user.password_changed`, `user.password_reset`, `user.email_changed`,
+`user.session_revoked`, `user.deletion_requested`, `user.deletion_cancelled`,
+`user.deleted`, `user.impersonation_started`, `user.impersonation_stopped`,
+`api_token.created`, `api_token.revoked`, `service_token.created`,
+`service_token.revoked`, `member.joined`, `member.roles_changed`,
+`member.ownership_transferred`, `invitation.accepted`, `role.created`,
+`role.updated`, `role.deleted`, `domain.claimed|verified|removed`,
+`custom_domain.claimed|verified|removed`, `workspace.updated`,
+`workspace.deleted`, `workspace.restored`, `workspace.purged`,
+`workspace.sso_configured`, `workspace.sso_removed`.
+
+### Impersonation
+
+A platform operator can view the app as a user to support them.
+
+```elixir
+config :dwarpal, impersonation: [enabled: true, ttl_seconds: 1800]
+```
+
+- Route: `POST /impersonate/:user_id` (admin console button). Needs `platform_users:impersonate`.
+- Stop: `DELETE /impersonation`, or the banner's button. The banner is
+  `<Dwarpal.Components.impersonation_banner current_scope={@current_scope} />`
+  and `mix dwarpal.install` puts it at the top of `Layouts.app/1`.
+- An operator cannot impersonate another operator. Both start and stop are audited with the operator as actor.
+
+---
+
+## Tokens and APIs
+
+### Personal API tokens
+
+Long-lived tokens a person creates for scripts, shown once.
+
+```elixir
+config :dwarpal, api_tokens: [enabled: true], token_signing_secret: "…base64, 32 bytes…"
+```
+
+`Dwarpal.ApiTokens.create_personal_token/…`, `list_personal_tokens/1`,
+`revoke_personal_token/…`, `authenticate/1`. People manage them on
+`/users/settings/api-tokens`. Accept them on an API pipeline with
+`Dwarpal.Auth.fetch_api_token/2` and `require_authenticated_api/2`.
+
+### Access and refresh tokens
+
+`POST /api/tokens` (email and password) returns `access_token`, `refresh_token`,
+`access_expires_at`; `POST /api/tokens/refresh` exchanges a refresh token for a new
+pair. Lifetimes: `tokens: [access_ttl_minutes: 15, refresh_ttl_days: 30]`.
+`GET /api/me` returns the signed-in user.
+
+### JWT access tokens
+
+`tokens: [access_format: :jwt, jwt: [issuer:, audience:, signing_key: <RSA PEM>]]`
+makes access tokens standard RS256 JWTs. `GET /api/jwks` publishes the public key
+so other services verify tokens without your secret. `extra_public_keys` supports
+key rotation.
+
+### Service tokens
+
+Machine credentials for workers and other backends, with scopes and optional expiry.
+
+```bash
+mix dwarpal.service_token create worker --scopes reports:read --expires-in-days 90
+```
+
+`Dwarpal.ServiceTokens.create_token/…`, `authenticate/1`, `revoke_token/…`;
+enable with `service_tokens: [enabled: true]`. Check scopes with `Dwarpal.Auth.require_scope/2`.
+
+See [API access](api-access.html).
+
+---
+
+## Workspaces
+
+### Workspaces, personal workspaces, none
+
+`tenancy: :none | :personal | :workspaces`. See [choosing tenancy](tenancy.html).
+
+- Create: `/workspaces/new` or `Dwarpal.Workspaces.create_workspace/2`.
+- Switch: `/workspaces`. Rename and set locale and time zone: `/w/:slug/settings`
+  (`Dwarpal.Workspaces.update_workspace/2`, needs `settings:edit`).
+- A renamed slug keeps working and redirects to the new one.
+- Finding the workspace of a request: by slug (default), subdomain, a verified
+  custom domain, or a dedicated single-tenant instance. `workspace: [resolve_by: [...]]`.
+- Backfill personal workspaces for existing users: `mix dwarpal.tenancy.backfill`.
+
+### Lifecycle
+
+Owners soft-delete a workspace (hidden at once, restorable for
+`workspace: [deleted_retention_days: 30]`); a periodic job runs
+`Dwarpal.Workspaces.purge_due_workspaces/0`. Operators can suspend a workspace;
+every request is then refused with a 403. Audit: `workspace.deleted`,
+`workspace.restored`, `workspace.purged`.
+
+### Members
+
+`Dwarpal.Members.list/1`, `change_roles/…`, `remove/…`, `leave/…`,
+`transfer_ownership/…`. Screen: `/w/:slug/members` with search and filter by role.
+The last owner cannot leave or be removed. Open pages lose access at once when a
+role changes if `pubsub:` is set.
+
+### Invitations
+
+`Dwarpal.Invitations.invite/…`, `resend/…`, `revoke/…`, `accept/…`,
+`register_and_accept/…`, `bulk_invite/…` (CSV, up to `invitations: [max_bulk_rows: 100]`).
+Links last `invitations: [ttl_days: 7]`. A person with no account registers
+through the link; one with an account signs in and accepts. Screen: `/w/:slug/invitations`.
+
+### Join by email domain
+
+A workspace claims a company domain and proves it with a DNS TXT record. People
+who sign up with a verified address of that domain can join, by the policy the
+workspace sets. `domains: [enabled: true]`. Public mail providers are blocked by
+`domains: [blocklist: [...]]`. Screen: `/w/:slug/domains`. See [domains](domains.html).
+
+### Custom domains
+
+`custom_domains: [enabled: true]`: a workspace serves on its own host
+(`app.acme.com`) after verifying a TXT record. `/w/:slug/custom-domains`.
+Chain `Dwarpal.Workspaces.Resolver.CustomDomain` ahead of the slug resolver.
+
+### Apps
+
+Switch product areas on and off per workspace:
+`apps: [reports: [name: "Reports", permissions: ["report:read"], default: true]]`.
+`Dwarpal.Apps.enable/…`, `disable/…`, `enabled?/…`; guard routes with
+`{Dwarpal.Auth.LiveHooks, {:require_app, :reports}}`. Screen: `/w/:slug/apps`.
+See [apps](apps.html).
+
+### Plans and limits
+
+`Dwarpal.Plans.put/…` stores a workspace's plan (seats, apps, your own quotas);
+your billing system writes it, Dwarpal enforces seats and apps when inviting and
+switching apps on, and you read the rest with `quota/…`. See [plans](plans.html).
+
+---
+
+## Access control
+
+### Roles and permissions
+
+Roles map to permission strings (`roles: [owner: :all, admin: [...], ...]`); a
+person may hold several roles. Check with `Dwarpal.Scope.permitted?/2` or the
+`:require_permission` hook; list with `Dwarpal.Permissions`. Built-ins: owner,
+admin, manager, member, viewer. A person can give a role only if they hold
+every permission in it, so an admin cannot hand out more than they have. See [roles and members](roles-and-members.html).
+
+### Custom roles
+
+`custom_roles: [enabled: true]` lets a workspace create its own roles from the
+permissions it can grant. Screens: `/w/:slug/roles`, `/roles/new`, `/roles/:id/edit`.
+`Dwarpal.Roles.create/…`, `update/…`, `delete/…`. Deleting a role removes only that
+role from members. Audit: `role.created`, `role.updated`, `role.deleted`.
+
+### Platform roles
+
+People who run the platform, apart from workspace roles: `platform_admin` (all)
+and `support` (read-only plus impersonation). Grant and revoke in code:
+
+```elixir
+Dwarpal.Platform.grant(user, "platform_admin")
+Dwarpal.Platform.revoke(user, "platform_admin")
+```
+
+Holding one gives no access to a workspace's data.
+
+---
+
+## Platform administration
+
+### Admin console
+
+For operators with a platform role.
+
+- `/admin/users`: search, filter by status (suspended, locked), paging. *Suspend*
+  and *Lift* (a suspended person cannot sign in and their sessions end), *Reset
+  sign-in* (ends sessions, clears lockout), *Impersonate*.
+- `/admin/workspaces`: search, filter (suspended, deleted), *Suspend* and *Lift*.
+- Code: `Dwarpal.Admin.search_users/3`, `count_users/3`, `suspend_user/2`,
+  `reset_sign_in/2`, `search_workspaces/3`, `count_workspaces/3` with `:limit`,
+  `:offset`, `:status`.
+- Non-operators get a 403. A support operator can read but not change.
+
+---
+
+## Data and storage
+
+### Files
+
+Per-workspace uploads on disk or S3-compatible storage, with size, type and
+quota limits (`storage: [...]`). `Dwarpal.Files.put/…`, `put_binary/…`, `read/…`,
+`url/…`, `list/…`, `delete/…`, `usage/…`; a cleanup job calls `purge_cleanups/0`.
+See [files](files.html).
+
+### Workspace export
+
+An owner downloads the workspace's data as JSON (`workspace: [export_enabled: true]`,
+also a runtime setting): members, roles, settings, domains, apps, invitations and
+your data via `export_workspace_data/1`. Route: `GET /w/:slug/settings/export`.
+
+### Isolation of your own tenant tables
+
+Filters (`Dwarpal.Query`) and database row-level security (`Dwarpal.Tenant`,
+`rls: [enabled: true, db_role: "app_user"]`) keep one tenant's rows from another.
+See [workspaces](workspaces.html#keeping-tenant-data-apart).
+
+---
+
+## Operations
+
+### Runtime settings
+
+Flags and numbers an operator changes without a deploy, with config as the
+default: `Dwarpal.Settings.get/…`, `put/…`, `delete/…`. Some can be overridden
+per workspace. See [settings](settings.html).
+
+```bash
+mix dwarpal.settings set audit.store_ip false
+```
+
+### Background work
+
+`Dwarpal.Worker` runs a job inside a workspace's scope, with isolation applied.
+Your jobs: purge accounts and workspaces, prune the audit log, purge file cleanups.
+Dwarpal has no scheduler; use Oban or your own. See [workspaces](workspaces.html#background-jobs).
+
+### Telemetry
+
+Dwarpal emits `:telemetry` events for sign-ins, lockouts, rate limits and more,
+with no personal data in the metadata. See [security and audit](security-and-audit.html#telemetry).
+
+### Commands
+
+See [mix tasks](mix-tasks.html).

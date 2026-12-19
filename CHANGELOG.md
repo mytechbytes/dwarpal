@@ -6,6 +6,26 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+### Added
+
+- **`metadata` on users and workspaces.** A free-form map (`jsonb`, default `%{}`)
+  for your app's own small fields. Change it with
+  `Dwarpal.Accounts.put_user_metadata/2` and
+  `Dwarpal.Workspaces.put_workspace_metadata/2` (needs `settings:edit`): both
+  merge keys, remove a key set to `nil`, require JSON-encodable values within
+  16 KB, and lock the row so concurrent changes both survive. Sign-up and the
+  profile forms cannot set it. It is part of the user and workspace exports.
+- **New guides:** *Extending users and workspaces* (the metadata map, and the
+  pattern of a table of your own keyed by `user_id` or `workspace_id`, with a
+  worked example), a *Feature reference* with one section per feature, and a
+  *Mix tasks* reference.
+
+### Upgrade notes
+
+- Two new migrations add the `metadata` columns. Run `mix dwarpal.gen.migrations`
+  then `mix ecto.migrate`. They are additive and safe on a live table (a column
+  with a constant default).
+
 ## 1.0.2 (2026-12-19)
 
 ### Fixed

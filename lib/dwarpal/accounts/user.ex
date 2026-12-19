@@ -29,6 +29,8 @@ defmodule Dwarpal.Accounts.User do
     field :failed_attempts, :integer, default: 0
     field :locked_until, :utc_datetime
     field :suspended_at, :utc_datetime
+    # Free-form map for the host app (`Dwarpal.Metadata`). Never read by Dwarpal.
+    field :metadata, :map, default: %{}
     field :deletion_scheduled_at, :utc_datetime
 
     timestamps(type: :utc_datetime)

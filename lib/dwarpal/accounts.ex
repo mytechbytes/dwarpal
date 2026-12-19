@@ -837,6 +837,19 @@ defmodule Dwarpal.Accounts do
     user |> User.profile_changeset(attrs) |> repo().update()
   end
 
+  @doc """
+  Merges `changes` into the user's `metadata` map (see `Dwarpal.Metadata`): your
+  app's own small fields. A `nil` value removes a key. The whole map must encode
+  to JSON and stay within `Dwarpal.Metadata.max_bytes/0`.
+
+      {:ok, user} = Dwarpal.Accounts.put_user_metadata(user, %{"phone" => "+91 98xxxxxx"})
+      user.metadata["phone"]
+  """
+  @spec put_user_metadata(User.t(), map()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
+  def put_user_metadata(%User{} = user, changes) when is_map(changes) do
+    Dwarpal.Metadata.update(repo(), user, changes)
+  end
+
   ## Sessions (ID-09)
 
   @doc """
@@ -1021,6 +1034,7 @@ defmodule Dwarpal.Accounts do
         "name" => user.name,
         "locale" => user.locale,
         "time_zone" => user.time_zone,
+        "metadata" => user.metadata,
         "confirmed_at" => user.confirmed_at,
         "created_at" => user.inserted_at,
         "two_factor_enabled" => Dwarpal.TwoFactor.enabled_for?(user)

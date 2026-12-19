@@ -104,6 +104,13 @@ All behaviour is set under `config :dwarpal` and validated at boot. See
 `Dwarpal.Config` for every option and its default. Secrets (such as OAuth
 client secrets) go in `config/runtime.exs`, never in compiled config.
 
+## Guides
+
+- [Getting started](guides/getting-started.md) and [choosing tenancy](guides/tenancy.md)
+- [Feature reference](guides/features.md): every feature, how to turn it on, and its functions
+- [Extending users and workspaces](guides/extending.md): your own fields, via a metadata map or a table of your own
+- [Mix tasks](guides/mix-tasks.md), [upgrading](guides/upgrading.md) and [testing](guides/testing.md)
+
 ## Licence
 
 MIT

@@ -513,6 +513,33 @@ defmodule Dwarpal.Workspaces do
 
   def update_workspace(%Scope{}, _attrs), do: {:error, :forbidden}
 
+  @doc """
+  Merges `changes` into the workspace's `metadata` map (see `Dwarpal.Metadata`):
+  your app's own small fields. A `nil` value removes a key. Needs the
+  `settings:edit` permission.
+  """
+  @spec put_workspace_metadata(Scope.t(), map()) ::
+          {:ok, Workspace.t()} | {:error, :forbidden | Ecto.Changeset.t()}
+  def put_workspace_metadata(%Scope{workspace: %Workspace{} = workspace} = scope, changes)
+      when is_map(changes) do
+    if Scope.permitted?(scope, "settings:edit") do
+      with {:ok, updated} = ok <-
+             sys(fn -> Dwarpal.Metadata.update(repo(), workspace, changes) end) do
+        Dwarpal.Audit.log("workspace.updated",
+          workspace: updated,
+          actor: scope.user,
+          metadata: %{changed: ["metadata"]}
+        )
+
+        ok
+      end
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  def put_workspace_metadata(%Scope{}, _changes), do: {:error, :forbidden}
+
   ## Lifecycle (WS-10, CF-08)
 
   @doc """
@@ -710,6 +737,7 @@ defmodule Dwarpal.Workspaces do
         "status" => workspace.status,
         "locale" => workspace.locale,
         "time_zone" => workspace.time_zone,
+        "metadata" => workspace.metadata,
         "created_at" => workspace.inserted_at,
         "deleted_at" => workspace.deleted_at
       },
