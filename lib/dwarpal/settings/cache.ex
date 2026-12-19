@@ -10,6 +10,8 @@ defmodule Dwarpal.Settings.Cache do
   """
   use GenServer
 
+  require Logger
+
   @table Dwarpal.Settings
   @retry :timer.seconds(1)
 
@@ -28,7 +30,16 @@ defmodule Dwarpal.Settings.Cache do
   def handle_info(:retry_subscribe, state), do: {:noreply, try_subscribe(state)}
 
   def handle_info({:dwarpal, :settings_changed}, state) do
-    Dwarpal.Settings.reload()
+    # A database that cannot be read right now must not take the cache down: it
+    # keeps what it has, and the next change reloads it.
+    try do
+      Dwarpal.Settings.reload()
+    rescue
+      error -> Logger.warning("Dwarpal: could not reload settings: #{Exception.message(error)}")
+    catch
+      :exit, reason -> Logger.warning("Dwarpal: could not reload settings: #{inspect(reason)}")
+    end
+
     {:noreply, state}
   end
 

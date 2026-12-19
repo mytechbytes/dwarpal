@@ -5,6 +5,7 @@ defmodule HostAppWeb.UserApiTokenControllerTest do
   alias Dwarpal.TwoFactor
 
   setup do
+    HostAppWeb.SettingsCache.settle()
     on_exit(&Dwarpal.Settings.reset/0)
     user = Dwarpal.TestHelpers.confirmed_user_fixture()
     %{user: user, password: Dwarpal.TestHelpers.valid_user_password()}

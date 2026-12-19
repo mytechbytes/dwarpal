@@ -4,6 +4,7 @@ defmodule HostAppWeb.ImpersonationControllerTest do
 
   setup do
     Dwarpal.Settings.put("impersonation.enabled", true)
+    HostAppWeb.SettingsCache.settle()
     on_exit(&Dwarpal.Settings.reset/0)
 
     {:ok, admin} = Dwarpal.Platform.grant(confirmed_user_fixture(), "platform_admin")

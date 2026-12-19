@@ -5,7 +5,11 @@ defmodule HostAppWeb.UserSettingsControllerTest do
   alias Dwarpal.Accounts
 
   setup :register_and_log_in_user
-  setup do: on_exit(&Dwarpal.Settings.reset/0)
+
+  setup do
+    HostAppWeb.SettingsCache.settle()
+    on_exit(&Dwarpal.Settings.reset/0)
+  end
 
   describe "GET /users/settings/export" do
     test "downloads the user's data as a JSON attachment", %{conn: conn, user: user} do
