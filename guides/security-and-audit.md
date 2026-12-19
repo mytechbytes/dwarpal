@@ -179,6 +179,7 @@ when and (optionally) the IP address.
 | `member.roles_changed`, `member.removed`, `member.left` | membership |
 | `invitation.sent`, `.resent`, `.revoked`, `.accepted` | invitations |
 | `app.enabled`, `app.disabled` | apps |
+| `department.*`, `department_role.*`, `department_member.*`, `member.manager_set`, `member.manager_cleared` | departments (see [departments](departments.md)) |
 
 Workspace events carry the workspace id and sit under row-level security like
 any workspace data. Account events have no workspace and are read only by

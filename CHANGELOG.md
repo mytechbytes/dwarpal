@@ -6,6 +6,44 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+### Added
+
+- **Departments.** A workspace can organise its people into a tree of
+  departments (up to `departments.max_depth` levels, 8 by default), give each
+  department its own roles, and give each person one manager. Off until
+  `config :dwarpal, departments: [enabled: true]`. Departments are archived, not
+  deleted.
+  - `Dwarpal.Departments` (the tree), `Dwarpal.Departments.Roles` (roles, each
+    with an optional limit on how many people hold it) and
+    `Dwarpal.Departments.Members` (who is in which department, with one primary
+    department each). `Dwarpal.Members` gains `set_manager/3`, `clear_manager/2`,
+    `manager/2`, `direct_reports/2`, `all_reports/2` and `reporting_chain/2`.
+  - A new `departments:manage` permission. Everyone in the workspace can read;
+    changing needs it. The owner has it through `:all`.
+  - Screens (workspaces only): `/w/:slug/departments` with a Departments tab and
+    a Reporting tab, a department page with its people and roles, and a form to
+    create, rename and move. The members list gains Department and Manager
+    columns, a department filter and a "Change manager" action. English and
+    Hindi.
+  - Audit events: `department.*`, `department_role.*`, `department_member.*`,
+    `member.manager_set` and `member.manager_cleared`.
+  - The database refuses a parent, role or manager from another workspace
+    (composite foreign keys that include `workspace_id`).
+
+### Upgrade notes
+
+- **Postgres 15 or later is now required** for the new migrations (a leaving
+  manager is cleared with `ON DELETE SET NULL (column)`).
+- Run `mix dwarpal.gen.migrations`, then `mix ecto.migrate`. Four migrations are
+  new. One adds a unique index and a nullable column to `dwarpal_memberships`,
+  which locks that table for writes while the index builds. Apps with
+  `tenancy: :none` are unaffected.
+- Departments are off by default. To use them, set
+  `departments: [enabled: true]`, give the roles that manage them
+  `departments:manage`, and re-run `mix dwarpal.gen.ui` for the new screens, the
+  sidebar item and the members list changes. See the [departments
+  guide](guides/departments.md).
+
 ## 1.1.2 (2026-12-19)
 
 ### Fixed

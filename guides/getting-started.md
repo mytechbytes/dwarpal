@@ -7,8 +7,9 @@ are in and what they may do. Your app keeps its own business data and rules.
 ## What you need
 
 - Elixir 1.15 or later and Phoenix 1.8 with LiveView.
-- Ecto with Postgres. Dwarpal uses UUID primary keys, `citext` and row-level
-  security, so Postgres is required.
+- Ecto with Postgres 15 or later. Dwarpal uses UUID primary keys, `citext` and
+  row-level security, so Postgres is required. (Version 15 is needed for
+  [departments](departments.md).)
 - A Swoosh mailer, for sign-in links, password resets and invitations.
 
 ## Install
