@@ -101,6 +101,7 @@ if Code.ensure_loaded?(Igniter) do
       |> maybe_generate_ui(app_module, web_module, tenancy)
       |> maybe_import_components(web_module)
       |> maybe_patch_css()
+      |> maybe_add_banner(web_module)
       |> notices(app, app_module, tenancy)
     end
 
@@ -476,6 +477,37 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
+    # The impersonation banner goes at the top of the app layout, so an operator
+    # who is viewing as someone else always sees it and can stop. Skipped when
+    # the layout is not Phoenix's `app/1` or already has the banner.
+    defp maybe_add_banner(igniter, web_module) do
+      path = "lib/#{Macro.underscore(web_module)}/components/layouts.ex"
+
+      if Igniter.exists?(igniter, path) do
+        Igniter.update_file(igniter, path, fn source ->
+          Rewrite.Source.update(source, :content, &add_banner/1)
+        end)
+      else
+        igniter
+      end
+    end
+
+    @banner "<Dwarpal.Components.impersonation_banner current_scope={@current_scope} />"
+
+    @doc false
+    def add_banner(content) do
+      if String.contains?(content, "impersonation_banner") do
+        content
+      else
+        String.replace(
+          content,
+          ~r/(def app\(assigns\) do\n(?:.*\n)*?\s*~H"""\n)(\s*)/,
+          "\\1\\2#{@banner}\n\\2",
+          global: false
+        )
+      end
+    end
+
     defp read_content(igniter, path),
       do: igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)
 
@@ -511,7 +543,8 @@ if Code.ensure_loaded?(Igniter) do
         1. mix ecto.migrate
         2. #{config_step(tenancy)}
         3. Use `<Layouts.app flash={@flash} current_scope={@current_scope}>` in
-           your layout, as Phoenix 1.8 generates it.
+           your layout, as Phoenix 1.8 generates it. The impersonation banner
+           was added at the top of `Layouts.app/1`.
            (`assets/css/app.css` now imports `theme.css` and no longer loads
            daisyUI; check it, and drop `:daisyui` from your deps if you like.)
         4. mix gettext.extract --merge   (after you change any text)

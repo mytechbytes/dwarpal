@@ -6,6 +6,17 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+## 1.0.2 (2026-12-19)
+
+### Fixed
+
+- **No sign that you were impersonating someone.** The guide said `mix dwarpal.install`
+  adds the impersonation banner to your layout, but it did not, so an operator
+  viewing the app as another user saw no banner and no Stop button. The installer
+  now puts `<Dwarpal.Components.impersonation_banner current_scope={@current_scope} />`
+  at the top of `Layouts.app/1` (skipped if it is already there or the layout is
+  not Phoenix's). On an existing app, add that line yourself.
+
 ## 1.0.1 (2026-12-19)
 
 ### Fixed

@@ -334,4 +334,22 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
       assert Mix.Tasks.Dwarpal.Install.patch_css(once) == once
     end
   end
+
+  describe "the app layout" do
+    @phoenix_layouts File.read!("test/fixtures/phoenix_1_8_layouts.txt")
+    @banner "<Dwarpal.Components.impersonation_banner current_scope={@current_scope} />"
+
+    test "gets the impersonation banner as the first thing in app/1" do
+      out = Mix.Tasks.Dwarpal.Install.add_banner(@phoenix_layouts)
+
+      assert out =~ ~s|~H"""\n    #{@banner}\n    <header|
+      # flash_group's template is not touched
+      assert length(String.split(out, "impersonation_banner")) == 2
+    end
+
+    test "changes nothing once the banner is there" do
+      once = Mix.Tasks.Dwarpal.Install.add_banner(@phoenix_layouts)
+      assert Mix.Tasks.Dwarpal.Install.add_banner(once) == once
+    end
+  end
 end
