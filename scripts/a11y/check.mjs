@@ -29,6 +29,10 @@ const signedInPages = [
   "/w/a11y/members?role[]=viewer&page=2",
   "/w/a11y/invitations?status[]=pending",
   "/w/a11y/roles?permission[]=invoice:read",
+  "/w/a11y/departments",
+  "/w/a11y/departments?status=archived",
+  "/w/a11y/departments/reporting",
+  "/w/a11y/departments/new",
   "/w/a11y/apps?status[]=off",
   "/w/a11y/domains",
   "/w/a11y/custom-domains",
@@ -46,6 +50,8 @@ async function noSideways(page, label) {
     "/w/a11y/members",
     "/w/a11y/invitations",
     "/w/a11y/roles",
+    "/w/a11y/departments",
+    "/w/a11y/departments/reporting",
     "/w/a11y/audit",
     "/w/a11y/domains",
     "/w/a11y/custom-domains",
@@ -134,6 +140,17 @@ for (const locale of languages) {
 
     for (const path of signedInPages) await check(page, path, label);
 
+    // One department's pages: the link is read from the list, since the id is not fixed.
+    await page.goto(base + "/w/a11y/departments", { waitUntil: "networkidle" });
+    const department = await page
+      .locator("#departments a[href*='/departments/']")
+      .first()
+      .getAttribute("href");
+    await check(page, department, label);
+    await check(page, `${department}?sub=1`, label);
+    await check(page, `${department}/roles`, label);
+    await check(page, `${department}/edit`, label);
+
     // Parts of a page that only exist once something is opened.
     const open = (name) => async (p) => {
       await p.getByRole("button", { name }).first().click();
@@ -146,6 +163,18 @@ for (const locale of languages) {
     });
     await check(page, "/w/a11y/invitations", `${label} invite drawer`, open("Invite people"));
     await check(page, "/w/a11y/roles", `${label} role filters`, open("Filters"));
+    await check(page, "/w/a11y/departments", `${label} collapsed department`, async (p) => {
+      await p.getByRole("button", { name: /^Collapse/ }).first().click();
+      await p.waitForTimeout(250);
+    });
+    await check(page, "/w/a11y/departments/reporting", `${label} opened reporting branch`, async (p) => {
+      await p.getByRole("button", { name: /^Show the reports of|^Mostrar|^.* के अधीनस्थ दिखाएँ/ }).first().click();
+      await p.waitForTimeout(250);
+    });
+    await check(page, "/w/a11y/members", `${label} manager drawer`, async (p) => {
+      await p.locator('[id^="change_manager_"]').first().click();
+      await p.waitForTimeout(350);
+    });
     await check(page, "/w/a11y/domains", `${label} claim-domain drawer`, async (p) => {
       await p.locator("#claim_domain_button").click();
       await p.waitForTimeout(350);
@@ -172,6 +201,10 @@ for (const locale of languages) {
     await page.setViewportSize({ width: 390, height: 800 });
     await noSideways(page, label);
     await check(page, "/w/a11y/members", `${label} phone`, async () => {});
+    await check(page, "/w/a11y/departments", `${label} phone department row menu`, async (p) => {
+      await p.getByRole("button", { name: /^Actions for/ }).first().click();
+      await p.waitForTimeout(250);
+    });
     await check(page, "/w/a11y/members", `${label} phone row menu`, async (p) => {
       await p.getByRole("button", { name: /^Actions for/ }).first().click();
       await p.waitForTimeout(250);

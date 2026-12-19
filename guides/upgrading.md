@@ -74,6 +74,39 @@ Going the other way, from workspaces back to `none`, is not automated: the
 installer refuses, because it would leave tables, screens and routes that
 nothing reads. Remove them yourself and set `tenancy: :none`.
 
+## Departments
+
+Departments (see [departments](departments.md)) arrive with four new migrations
+and are off until you turn them on. An app that does not want them only needs the
+migrations, which add empty tables and one empty column.
+
+1. **Check your Postgres version.** Departments need Postgres 15 or later: a
+   manager who leaves the workspace is cleared with `ON DELETE SET NULL
+   (column)`, which older versions do not support. The migration fails on an
+   older server, so check before you run it.
+
+2. Copy and run the migrations:
+
+   ```bash
+   mix deps.update dwarpal
+   mix dwarpal.gen.migrations
+   mix ecto.migrate
+   ```
+
+   One of them adds a unique index on `(workspace_id, id)` to
+   `dwarpal_memberships` and a nullable `manager_membership_id` column. Building
+   the index locks that table for writes while it runs, which for the usual size
+   of a memberships table is a moment. If yours is very large, run it in a quiet
+   period.
+
+3. To use them, set `config :dwarpal, departments: [enabled: true]`, give the
+   roles that should manage them the `departments:manage` permission (the owner
+   already has it), and re-run `mix dwarpal.gen.ui` to take the new screens and
+   the changes to the members list.
+
+With `tenancy: :none` there is nothing to do: the migrations are workspace-only
+and are not copied.
+
 ## Screens belong to your app too
 
 `mix dwarpal.gen.ui` never changes a file behind your back. After an upgrade,

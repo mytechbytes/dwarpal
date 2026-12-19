@@ -79,3 +79,6 @@ config :swoosh, :api_client, false
 
 # Plain HTTP on localhost: allow the remember-me cookie without HTTPS.
 config :dwarpal, auth: [secure_cookies: false]
+
+# Departments are off until an app turns them on.
+config :dwarpal, departments: [enabled: true]

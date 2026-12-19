@@ -197,7 +197,9 @@ Events Dwarpal writes: `user.signed_in`, `user.sign_in_failed`, `user.locked`,
 `service_token.revoked`, `member.joined`, `member.roles_changed`,
 `member.ownership_transferred`, `invitation.accepted`, `role.created`,
 `role.updated`, `role.deleted`, `domain.claimed|verified|removed`,
-`custom_domain.claimed|verified|removed`, `workspace.updated`,
+`custom_domain.claimed|verified|removed`, `department.*`,
+`department_role.*`, `department_member.*`, `member.manager_set|manager_cleared`,
+`workspace.updated`,
 `workspace.deleted`, `workspace.restored`, `workspace.purged`,
 `workspace.sso_configured`, `workspace.sso_removed`.
 
@@ -342,6 +344,18 @@ every permission in it, so an admin cannot hand out more than they have. See [ro
 permissions it can grant. Screens: `/w/:slug/roles`, `/roles/new`, `/roles/:id/edit`.
 `Dwarpal.Roles.create/…`, `update/…`, `delete/…`. Deleting a role removes only that
 role from members. Audit: `role.created`, `role.updated`, `role.deleted`.
+
+### Departments
+
+`departments: [enabled: true, max_depth: 8]` lets a workspace organise people
+into a tree of departments, each with its own roles (optionally limited to a
+number of people) and one manager per person. Reading is open to members;
+changing needs `departments:manage`. Screens: `/w/:slug/departments`,
+`/departments/reporting`, `/departments/new`, `/departments/:id`. `Dwarpal.Departments`,
+`Dwarpal.Departments.Roles`, `Dwarpal.Departments.Members` and
+`Dwarpal.Members.set_manager/…`. Audit: `department.*`, `department_role.*`,
+`department_member.*`, `member.manager_set`, `member.manager_cleared`. See
+[departments](departments.html).
 
 ### Platform roles
 

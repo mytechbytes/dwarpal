@@ -1,7 +1,8 @@
 defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   use @@WEB_MODULE@@, :live_view
 
-  alias Dwarpal.{Members, Permissions, Workspaces}
+  alias Dwarpal.{Departments, Members, Permissions, Workspaces}
+  alias Dwarpal.Departments.Members, as: DepartmentMembers
   alias @@WEB_MODULE@@.ListParams
 
   def render(assigns) do
@@ -26,6 +27,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             class={button_class(nil)}
           >
             {gettext("Roles")}
+          </.link>
+          <.link
+            :if={@departments?}
+            navigate={Workspaces.path(@current_scope.workspace, "/departments")}
+            id="departments_link"
+            class={button_class(nil)}
+          >
+            {gettext("Departments")}
           </.link>
           <button
             id="leave_workspace"
@@ -87,6 +96,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
           field="role"
           values={@filters.roles}
         />
+        <.filter_chip
+          :if={@filters.departments != []}
+          label={gettext("Department")}
+          field="department"
+          values={department_names(@department_options, @filters.departments)}
+        />
         <.link
           patch={members_path(@current_scope, %{})}
           class="ml-1 text-xs font-semibold text-primary hover:underline"
@@ -118,6 +133,29 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             {role}
           </.badge>
         </:col>
+        <:col
+          :let={member}
+          :if={@departments?}
+          label={gettext("Department")}
+          class="max-md:hidden"
+        >
+          <% primary = @primaries[member.user_id] %>
+          <% others = max(length(Map.get(@department_ids, member.user_id, [])) - 1, 0) %>
+          <span :if={primary} id={"member_department_#{member.user_id}"}>
+            {primary.department.name}
+            <span :if={others > 0} class="text-ink-muted">
+              {gettext("+%{count}", count: others)}
+            </span>
+          </span>
+          <span :if={is_nil(primary)} class="text-ink-muted">—</span>
+        </:col>
+        <:col :let={member} :if={@departments?} label={gettext("Manager")} class="max-md:hidden">
+          <% manager = @by_id[member.manager_membership_id] %>
+          <span :if={manager} id={"member_manager_#{member.user_id}"}>
+            {manager.user.name || manager.user.email}
+          </span>
+          <span :if={is_nil(manager)} class="text-ink-muted">—</span>
+        </:col>
         <:action :let={member}>
           <.can scope={@current_scope} permission="members:manage">
             <% confirm_owner =
@@ -148,6 +186,15 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
                   {gettext("Change roles")}
                 </button>
                 <button
+                  :if={@can_manage_departments}
+                  phx-click="edit_manager"
+                  phx-value-user-id={member.user_id}
+                  id={"change_manager_#{member.user_id}"}
+                  class={button_class("outline", "sm")}
+                >
+                  {gettext("Change manager")}
+                </button>
+                <button
                   phx-click="remove"
                   phx-value-user-id={member.user_id}
                   data-confirm={confirm_remove}
@@ -171,6 +218,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
                   </:item>
                   <:item phx-click="edit" phx-value-user-id={member.user_id}>
                     {gettext("Change roles")}
+                  </:item>
+                  <:item
+                    :if={@can_manage_departments}
+                    phx-click="edit_manager"
+                    phx-value-user-id={member.user_id}
+                  >
+                    {gettext("Change manager")}
                   </:item>
                   <:item
                     phx-click="remove"
@@ -223,6 +277,39 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         </form>
       </.drawer>
 
+      <%!-- Change manager: one choice, so it opens in a drawer too. --%>
+      <.drawer
+        :if={@managing_member}
+        id="edit_manager_drawer"
+        show
+        on_cancel={JS.push("cancel_manager")}
+      >
+        <:title>{gettext("Change manager")}</:title>
+        <p class="mb-4 text-sm text-ink-muted">{@managing_member.user.email}</p>
+        <form id="manager_form" phx-submit="save_manager" class="space-y-4">
+          <input type="hidden" name="user_id" value={@managing_member.user_id} />
+          <div>
+            <label for="manager_id" class={label_class()}>{gettext("Reports to")}</label>
+            <select id="manager_id" name="manager_id" class={control_class()}>
+              <option value="">{gettext("No manager")}</option>
+              <option
+                :for={m <- @manager_choices}
+                value={m.user_id}
+                selected={m.id == @managing_member.manager_membership_id}
+              >
+                {m.user.name || m.user.email}
+              </option>
+            </select>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <.button variant="primary">{gettext("Save manager")}</.button>
+            <button type="button" phx-click="cancel_manager" class={button_class("outline")}>
+              {gettext("Cancel")}
+            </button>
+          </div>
+        </form>
+      </.drawer>
+
       <.drawer id="member_filters_drawer">
         <:title>{gettext("Filters")}</:title>
         <form id="member_filters" phx-submit="apply_filters">
@@ -233,6 +320,15 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             hint={gettext("Select one or more")}
             options={Enum.map(@roles, & &1.name)}
             selected={@filters.roles}
+          />
+          <.choice_group
+            :if={@department_options != []}
+            name="department[]"
+            label={gettext("Department")}
+            multiple
+            hint={gettext("People in any of these")}
+            options={@department_options}
+            selected={@filters.departments}
           />
           <div class="flex items-center justify-between border-t border-line pt-4">
             <.link
@@ -264,7 +360,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   @per_page 10
 
   def mount(_params, _session, socket) do
-    {:ok, socket |> assign(editing: nil, filters: %{q: "", roles: [], page: 1}) |> load()}
+    {:ok,
+     socket
+     |> assign(
+       editing: nil,
+       managing: nil,
+       filters: %{q: "", roles: [], departments: [], page: 1}
+     )
+     |> load()}
   end
 
   # Filters and the page live in the address, so a filtered list can be shared
@@ -273,6 +376,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     filters = %{
       q: String.trim(params["q"] || ""),
       roles: params["role"] |> List.wrap() |> Enum.reject(&(&1 == "")),
+      departments: params["department"] |> List.wrap() |> Enum.reject(&(&1 == "")),
       page: max(String.to_integer(to_string(params["page"] || "1")), 1)
     }
 
@@ -288,7 +392,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   end
 
   def handle_event("apply_filters", params, socket) do
-    filters = %{socket.assigns.filters | roles: List.wrap(params["role"]), page: 1}
+    filters = %{
+      socket.assigns.filters
+      | roles: List.wrap(params["role"]),
+        departments: List.wrap(params["department"]),
+        page: 1
+    }
+
     {:noreply, push_patch(socket, to: members_path(socket.assigns.current_scope, filters))}
   end
 
@@ -304,11 +414,43 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   def handle_event("clear_filter", %{"field" => "role"}, socket),
     do: remove_filter(socket, fn f -> %{f | roles: []} end)
 
+  def handle_event("remove_filter", %{"field" => "department", "value" => value}, socket) do
+    id = department_id_for(socket.assigns.department_options, value)
+    remove_filter(socket, fn f -> %{f | departments: List.delete(f.departments, id)} end)
+  end
+
+  def handle_event("clear_filter", %{"field" => "department"}, socket),
+    do: remove_filter(socket, fn f -> %{f | departments: []} end)
+
   def handle_event("edit", %{"user-id" => user_id}, socket),
     do: {:noreply, assign(socket, editing: user_id) |> assign_editing()}
 
   def handle_event("cancel", _params, socket),
     do: {:noreply, assign(socket, editing: nil) |> assign_editing()}
+
+  def handle_event("edit_manager", %{"user-id" => user_id}, socket),
+    do: {:noreply, assign(socket, managing: user_id) |> assign_managing()}
+
+  def handle_event("cancel_manager", _params, socket),
+    do: {:noreply, assign(socket, managing: nil) |> assign_managing()}
+
+  def handle_event("save_manager", %{"user_id" => user_id, "manager_id" => manager_id}, socket) do
+    scope = socket.assigns.current_scope
+
+    result =
+      if manager_id == "",
+        do: Members.clear_manager(scope, user_id),
+        else: Members.set_manager(scope, user_id, manager_id)
+
+    case result do
+      {:ok, _member} ->
+        {:noreply,
+         socket |> put_flash(:info, gettext("Manager saved.")) |> assign(managing: nil) |> load()}
+
+      {:error, reason} ->
+        {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
+    end
+  end
 
   def handle_event("save_roles", %{"user_id" => user_id} = params, socket) do
     case Members.change_roles(socket.assigns.current_scope, user_id, params["roles"] || []) do
@@ -368,11 +510,28 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
       end
 
     is_owner = scope.membership != nil and "owner" in scope.membership.roles
+    members = Members.list(scope)
+    departments? = Departments.enabled?()
 
     socket
-    |> assign(members: Members.list(scope), roles: roles, is_owner: is_owner)
+    |> assign(
+      members: members,
+      by_id: Map.new(members, &{&1.id, &1}),
+      roles: roles,
+      is_owner: is_owner,
+      departments?: departments?,
+      can_manage_departments: departments? and Dwarpal.can?(scope, "departments:manage"),
+      primaries: if(departments?, do: DepartmentMembers.primaries(scope), else: %{}),
+      department_ids: if(departments?, do: DepartmentMembers.department_ids(scope), else: %{}),
+      department_options:
+        if(departments?,
+          do: for(d <- Departments.list(scope, status: :all), do: {d.name, d.id}),
+          else: []
+        )
+    )
     |> paginate()
     |> assign_editing()
+    |> assign_managing()
   end
 
   defp remove_filter(socket, fun) do
@@ -388,9 +547,36 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     )
   end
 
+  # The person whose manager is being changed, and who they could report to:
+  # anyone but themselves and the people below them.
+  defp assign_managing(socket) do
+    %{managing: managing, members: members, current_scope: scope} = socket.assigns
+    member = managing && Enum.find(members, &(&1.user_id == managing))
+
+    choices =
+      if member do
+        below = scope |> Members.all_reports(member.user_id) |> MapSet.new(& &1.id)
+        Enum.reject(members, &(&1.id == member.id or MapSet.member?(below, &1.id)))
+      else
+        []
+      end
+
+    assign(socket, managing_member: member, manager_choices: choices)
+  end
+
+  defp department_names(options, ids),
+    do: for(id <- ids, {name, ^id} <- options, do: name)
+
+  defp department_id_for(options, name) do
+    case Enum.find(options, fn {n, _id} -> n == name end) do
+      {_name, id} -> id
+      nil -> name
+    end
+  end
+
   # The members that match the filters, and the page of them to show.
   defp paginate(socket) do
-    %{q: q, roles: roles, page: page} = socket.assigns.filters
+    %{q: q, roles: roles, departments: departments, page: page} = socket.assigns.filters
     needle = String.downcase(q)
 
     matches =
@@ -398,7 +584,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         (needle == "" or
            String.contains?(String.downcase(m.user.email), needle) or
            String.contains?(String.downcase(m.user.name || ""), needle)) and
-          (roles == [] or Enum.any?(m.roles, &(&1 in roles)))
+          (roles == [] or Enum.any?(m.roles, &(&1 in roles))) and
+          (departments == [] or
+             Enum.any?(
+               Map.get(socket.assigns.department_ids, m.user_id, []),
+               &(&1 in departments)
+             ))
       end)
 
     info = ListParams.paginate(matches, page, @per_page)
@@ -411,13 +602,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     )
   end
 
-  defp filter_count(%{q: q, roles: roles}),
-    do: Enum.count([q != "", roles != []], & &1)
+  defp filter_count(%{q: q, roles: roles, departments: departments}),
+    do: Enum.count([q != "", roles != [], departments != []], & &1)
 
   defp members_path(scope, filters) do
     ListParams.path(Workspaces.path(scope.workspace, "/members"), %{
       q: filters[:q],
       role: filters[:roles],
+      department: filters[:departments],
       page: filters[:page]
     })
   end
@@ -449,5 +641,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     do: gettext("You are already an owner.")
 
   defp message(:not_found), do: gettext("That member is no longer in the workspace.")
+  defp message(:not_a_member), do: gettext("That person is no longer in the workspace.")
+  defp message(:self_manager), do: gettext("Nobody can be their own manager.")
+  defp message(:cycle), do: gettext("That person already reports to them.")
+  defp message(:disabled), do: gettext("Departments are turned off.")
   defp message(_), do: gettext("That did not work.")
 end

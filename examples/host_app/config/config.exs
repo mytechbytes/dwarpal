@@ -34,6 +34,7 @@ config :dwarpal,
       "members:manage",
       "apps:manage",
       "settings:edit",
+      "departments:manage",
       "invoice:read",
       "invoice:create",
       "report:read"
