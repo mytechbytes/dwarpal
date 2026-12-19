@@ -416,7 +416,7 @@ msgstr ""
 
 #: lib/host_app_web/components/layouts.ex:127
 #: lib/host_app_web/controllers/invitation_html/show.html.heex:66
-#: lib/host_app_web/controllers/page_html/home.html.heex:37
+#: lib/host_app_web/controllers/page_html/home.html.heex:40
 #: lib/host_app_web/live/user_live/login.ex:18
 #: lib/host_app_web/live/user_live/login.ex:55
 #: lib/host_app_web/live/user_live/magic_link.ex:22
@@ -582,7 +582,7 @@ msgid "Profile updated."
 msgstr ""
 
 #: lib/host_app_web/components/layouts.ex:126
-#: lib/host_app_web/controllers/page_html/home.html.heex:40
+#: lib/host_app_web/controllers/page_html/home.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr ""
@@ -1040,7 +1040,7 @@ msgstr ""
 
 #: lib/host_app_web/components/layouts.ex:87
 #: lib/host_app_web/components/layouts.ex:156
-#: lib/host_app_web/controllers/page_html/home.html.heex:50
+#: lib/host_app_web/controllers/page_html/home.html.heex:53
 #: lib/host_app_web/live/admin_live/users.ex:23
 #: lib/host_app_web/live/admin_live/workspaces.ex:13
 #, elixir-autogen, elixir-format
@@ -1294,7 +1294,7 @@ msgstr ""
 #: lib/host_app_web/components/layouts.ex:150
 #: lib/host_app_web/components/layouts.ex:158
 #: lib/host_app_web/components/ui_components.ex:190
-#: lib/host_app_web/controllers/page_html/home.html.heex:53
+#: lib/host_app_web/controllers/page_html/home.html.heex:56
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Account"
 msgstr ""
@@ -3134,17 +3134,17 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:18
+#: lib/host_app_web/controllers/page_html/home.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Password, magic link, passkeys and single sign-on."
 msgstr ""
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:28
+#: lib/host_app_web/controllers/page_html/home.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Secure by default"
 msgstr ""
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:16
+#: lib/host_app_web/controllers/page_html/home.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "Sign in your way"
 msgstr ""
@@ -3154,12 +3154,12 @@ msgstr ""
 msgid "Sign-in, accounts and access control are already set up. Log in, or create an account to get started."
 msgstr ""
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:22
+#: lib/host_app_web/controllers/page_html/home.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Teams and roles"
 msgstr ""
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:30
+#: lib/host_app_web/controllers/page_html/home.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Two-factor sign-in, an audit log and rate limits."
 msgstr ""
@@ -3169,7 +3169,7 @@ msgstr ""
 msgid "Welcome to %{name}"
 msgstr ""
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:24
+#: lib/host_app_web/controllers/page_html/home.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Workspaces, members, invitations and custom roles."
 msgstr ""
@@ -3885,7 +3885,7 @@ msgstr[1] ""
 msgid "Change"
 msgstr "Change"
 
-#: lib/host_app_web/live/user_live/settings.ex:378
+#: lib/host_app_web/live/user_live/settings.ex:379
 #, elixir-autogen, elixir-format
 msgid "Change profile photo"
 msgstr "Change profile photo"
@@ -3980,3 +3980,8 @@ msgstr "Use this crop"
 #, elixir-autogen, elixir-format
 msgid "Zoom"
 msgstr "Zoom"
+
+#: lib/host_app_web/controllers/page_html/home.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Sign-in, accounts and access control are already set up. You are signed in."
+msgstr "Sign-in, accounts and access control are already set up. You are signed in."

@@ -416,7 +416,7 @@ msgstr "जोड़ें"
 
 #: lib/host_app_web/components/layouts.ex:127
 #: lib/host_app_web/controllers/invitation_html/show.html.heex:66
-#: lib/host_app_web/controllers/page_html/home.html.heex:37
+#: lib/host_app_web/controllers/page_html/home.html.heex:40
 #: lib/host_app_web/live/user_live/login.ex:18
 #: lib/host_app_web/live/user_live/login.ex:55
 #: lib/host_app_web/live/user_live/magic_link.ex:22
@@ -582,7 +582,7 @@ msgid "Profile updated."
 msgstr "प्रोफ़ाइल अपडेट हो गई।"
 
 #: lib/host_app_web/components/layouts.ex:126
-#: lib/host_app_web/controllers/page_html/home.html.heex:40
+#: lib/host_app_web/controllers/page_html/home.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr "पंजीकरण करें"
@@ -1040,7 +1040,7 @@ msgstr "वर्कस्पेस सेटिंग"
 
 #: lib/host_app_web/components/layouts.ex:87
 #: lib/host_app_web/components/layouts.ex:156
-#: lib/host_app_web/controllers/page_html/home.html.heex:50
+#: lib/host_app_web/controllers/page_html/home.html.heex:53
 #: lib/host_app_web/live/admin_live/users.ex:23
 #: lib/host_app_web/live/admin_live/workspaces.ex:13
 #, elixir-autogen, elixir-format
@@ -1294,7 +1294,7 @@ msgstr "API टोकन उपलब्ध नहीं हैं।"
 #: lib/host_app_web/components/layouts.ex:150
 #: lib/host_app_web/components/layouts.ex:158
 #: lib/host_app_web/components/ui_components.ex:190
-#: lib/host_app_web/controllers/page_html/home.html.heex:53
+#: lib/host_app_web/controllers/page_html/home.html.heex:56
 #, elixir-autogen, elixir-format
 msgid "Account"
 msgstr "खाता"
@@ -3134,17 +3134,17 @@ msgstr "%{name} के लिए कार्रवाइयाँ"
 msgid "Home"
 msgstr "होम"
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:18
+#: lib/host_app_web/controllers/page_html/home.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Password, magic link, passkeys and single sign-on."
 msgstr "पासवर्ड, मैजिक लिंक, पासकी और सिंगल साइन-ऑन।"
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:28
+#: lib/host_app_web/controllers/page_html/home.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Secure by default"
 msgstr "डिफ़ॉल्ट रूप से सुरक्षित"
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:16
+#: lib/host_app_web/controllers/page_html/home.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "Sign in your way"
 msgstr "अपने तरीके से साइन इन करें"
@@ -3154,12 +3154,12 @@ msgstr "अपने तरीके से साइन इन करें"
 msgid "Sign-in, accounts and access control are already set up. Log in, or create an account to get started."
 msgstr "साइन-इन, खाते और एक्सेस नियंत्रण पहले से तैयार हैं। शुरू करने के लिए लॉग इन करें या खाता बनाएं।"
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:22
+#: lib/host_app_web/controllers/page_html/home.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Teams and roles"
 msgstr "टीम और भूमिकाएँ"
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:30
+#: lib/host_app_web/controllers/page_html/home.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Two-factor sign-in, an audit log and rate limits."
 msgstr "दो-चरणीय साइन-इन, ऑडिट लॉग और दर सीमाएँ।"
@@ -3169,7 +3169,7 @@ msgstr "दो-चरणीय साइन-इन, ऑडिट लॉग औ�
 msgid "Welcome to %{name}"
 msgstr "%{name} में आपका स्वागत है"
 
-#: lib/host_app_web/controllers/page_html/home.html.heex:24
+#: lib/host_app_web/controllers/page_html/home.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Workspaces, members, invitations and custom roles."
 msgstr "वर्कस्पेस, सदस्य, आमंत्रण और कस्टम भूमिकाएँ।"
@@ -3885,7 +3885,7 @@ msgstr[1] "और %{count} नीचे"
 msgid "Change"
 msgstr "बदलें"
 
-#: lib/host_app_web/live/user_live/settings.ex:378
+#: lib/host_app_web/live/user_live/settings.ex:379
 #, elixir-autogen, elixir-format
 msgid "Change profile photo"
 msgstr "प्रोफ़ाइल फ़ोटो बदलें"
@@ -3980,3 +3980,8 @@ msgstr "यह क्रॉप उपयोग करें"
 #, elixir-autogen, elixir-format
 msgid "Zoom"
 msgstr "ज़ूम"
+
+#: lib/host_app_web/controllers/page_html/home.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Sign-in, accounts and access control are already set up. You are signed in."
+msgstr "साइन-इन, खाते और एक्सेस कंट्रोल पहले से तैयार हैं। आप साइन इन हैं।"

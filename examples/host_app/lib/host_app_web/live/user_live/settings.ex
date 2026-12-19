@@ -375,8 +375,8 @@ defmodule HostAppWeb.UserLive.Settings do
               phx-click="edit"
               phx-value-section="photo"
               class="group relative rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              aria-label={gettext("Change profile photo")}
             >
+              <span class="sr-only">{gettext("Change profile photo")}</span>
               <.avatar name={@user.name} email={@user.email} src={@user.avatar_url} size="xl" />
               <span
                 aria-hidden="true"
