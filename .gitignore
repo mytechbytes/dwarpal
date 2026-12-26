@@ -13,3 +13,6 @@ dwarpal-*.tar
 
 # A throwaway app installed from the published package, for manual review.
 /examples/test_host_app/
+
+# System temp files
+.DS_Store
