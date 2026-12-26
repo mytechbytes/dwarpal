@@ -22,7 +22,7 @@ mix igniter.install dwarpal
 mix ecto.migrate
 ```
 
-Without the archive, add `{:dwarpal, "~> 1.0"}` and
+Without the archive, add `{:dwarpal, "~> 2.0"}` and
 `{:igniter, "~> 0.6", only: [:dev], runtime: false}` to your deps, run
 `mix deps.get`, then `mix dwarpal.install` and `mix ecto.migrate`.
 

@@ -671,7 +671,8 @@ defmodule Dwarpal.Accounts do
 
   When the account already has a password, `current_password` must match it.
   Every session is revoked, including the current one, and the revoked tokens
-  are returned so the caller can sign the user in again.
+  are returned so the caller can sign the user in again. API refresh tokens are
+  revoked too; personal tokens keep working, so scripts keep running.
   """
   def update_user_password(user, current_password, attrs) do
     changeset = User.password_changeset(user, attrs)
@@ -700,6 +701,7 @@ defmodule Dwarpal.Accounts do
     |> Ecto.Multi.update(:user, changeset)
     |> Ecto.Multi.all(:tokens, UserToken.by_user_and_contexts_query(user, :all))
     |> Ecto.Multi.delete_all(:delete_tokens, UserToken.by_user_and_contexts_query(user, :all))
+    |> revoke_api_tokens(user, personal: false)
     |> repo().transaction()
     |> case do
       {:ok, %{user: user, tokens: tokens}} -> {:ok, {user, tokens}}
@@ -726,8 +728,9 @@ defmodule Dwarpal.Accounts do
   end
 
   @doc """
-  Resets the password. All the user's tokens are revoked, which signs them out
-  everywhere and makes the reset link single-use.
+  Resets the password. All the user's tokens are revoked, including API refresh
+  and personal tokens, which signs them out everywhere and makes the reset link
+  single-use.
   """
   def reset_user_password(user, attrs) do
     Ecto.Multi.new()
@@ -740,6 +743,7 @@ defmodule Dwarpal.Accounts do
     )
     |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, :all))
     |> maybe_drop_unverified_identities(user)
+    |> revoke_api_tokens(user, personal: true)
     |> repo().transaction()
     |> case do
       {:ok, %{user: user}} ->
@@ -750,6 +754,13 @@ defmodule Dwarpal.Accounts do
       {:error, :user, changeset, _} ->
         {:error, changeset}
     end
+  end
+
+  defp revoke_api_tokens(multi, user, opts) do
+    Ecto.Multi.run(multi, :api_tokens, fn _repo, _changes ->
+      :ok = Dwarpal.ApiTokens.revoke_all_for_user(user, opts)
+      {:ok, nil}
+    end)
   end
 
   # A reset link proves the mailbox, so identities attached to an unverified

@@ -5,6 +5,35 @@ defmodule Dwarpal.ConfigTest do
 
   @minimal [repo: MyApp.Repo]
 
+  describe "load!/1 warnings (CF-12)" do
+    import ExUnit.CaptureLog
+
+    setup do
+      original = Config.get()
+      on_exit(fn -> Config.load!(original) end)
+      %{original: original}
+    end
+
+    test "names the options that have no effect yet", %{original: original} do
+      opts =
+        Keyword.merge(original,
+          identity: [mode: :shared, shared_host: "id.example.com"],
+          auth: [transports: [:cookie, :bearer]]
+        )
+
+      log = capture_log(fn -> Config.load!(opts) end)
+
+      assert log =~ "identity: [mode: :shared] has no effect"
+      assert log =~ "auth: [transports: ...] has no effect"
+    end
+
+    test "says nothing with the defaults", %{original: original} do
+      opts = Keyword.drop(original, [:identity, :auth])
+
+      refute capture_log(fn -> Config.load!(opts) end) =~ "has no effect"
+    end
+  end
+
   describe "validate/1 defaults" do
     test "applies documented defaults to a minimal config" do
       assert {:ok, config} = Config.validate(@minimal)

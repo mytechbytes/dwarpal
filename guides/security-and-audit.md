@@ -105,6 +105,10 @@ real owner out entirely. Show the same message ("Invalid email or password") for
 a wrong password, an unknown email and a locked account, so the page does not
 reveal which.
 
+The same limit and lockout apply to `POST /api/tokens`. A suspension, a sign-in
+reset and a password change or reset also reach API tokens: see
+[API access](api-access.md#blocked-accounts-and-revocation).
+
 ## Two-factor sign-in
 
 Two-factor adds an authenticator-app code (TOTP) and one-time recovery codes on

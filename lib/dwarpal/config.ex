@@ -20,6 +20,8 @@ defmodule Dwarpal.Config do
 
   alias Dwarpal.Config.Schema
 
+  require Logger
+
   @persistent_key {__MODULE__, :config}
 
   @doc "Returns the option schema."
@@ -59,6 +61,7 @@ defmodule Dwarpal.Config do
   def load!(opts \\ Application.get_all_env(:dwarpal)) do
     validated = validate!(opts)
     :persistent_term.put(@persistent_key, validated)
+    warn_unused(validated)
     validated
   end
 
@@ -80,4 +83,20 @@ defmodule Dwarpal.Config do
   @spec get(atom() | [atom()]) :: term()
   def get(key) when is_atom(key), do: get([key])
   def get(path) when is_list(path), do: get_in(get(), path)
+
+  # Accepted, so apps can be configured ahead, but nothing reads them yet (CF-12).
+  defp warn_unused(config) do
+    if config[:identity][:mode] == :shared do
+      Logger.warning(
+        "Dwarpal: identity: [mode: :shared] has no effect yet; each app keeps its own accounts"
+      )
+    end
+
+    if config[:auth][:transports] != [:cookie] do
+      Logger.warning(
+        "Dwarpal: auth: [transports: ...] has no effect yet; to accept bearer tokens, " <>
+          "add the fetch_api_token plug to the pipeline"
+      )
+    end
+  end
 end

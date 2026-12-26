@@ -54,6 +54,96 @@ defmodule HostAppWeb.UserApiTokenControllerTest do
     end
   end
 
+  describe "POST /api/tokens sign-in protections (AT-04)" do
+    # An address of its own, so the shared rate-limit counters do not collide.
+    defp own_ip(conn),
+      do: %{conn | remote_ip: {10, 44, System.unique_integer([:positive]) |> rem(250), 1}}
+
+    test "repeated wrong passwords lock the account and then answer 429", %{
+      conn: conn,
+      user: user,
+      password: password
+    } do
+      conn = own_ip(conn)
+
+      for _ <- 1..20 do
+        attempt = sign_in(conn, user.email, "wrong-password-123")
+        assert json_response(attempt, 401) == %{"error" => "invalid_credentials"}
+      end
+
+      assert Dwarpal.Accounts.locked?(Dwarpal.Accounts.get_user_by_email(user.email))
+
+      limited = sign_in(conn, user.email, password)
+      assert json_response(limited, 429) == %{"error" => "rate_limited"}
+      assert [seconds] = get_resp_header(limited, "retry-after")
+      assert String.to_integer(seconds) > 0
+    end
+
+    test "a suspended account gets the same 401", %{conn: conn, user: user, password: password} do
+      user
+      |> Ecto.Changeset.change(suspended_at: DateTime.utc_now(:second))
+      |> HostApp.Repo.update!()
+
+      conn = sign_in(own_ip(conn), user.email, password)
+      assert json_response(conn, 401) == %{"error" => "invalid_credentials"}
+    end
+
+    test "a password is refused where the domain enforces SSO", %{conn: conn} do
+      original = Dwarpal.Config.get()
+      Dwarpal.Config.load!(Keyword.put(original, :sso, enabled: true))
+      on_exit(fn -> Dwarpal.Config.load!(original) end)
+
+      owner = Dwarpal.TestHelpers.confirmed_user_fixture()
+      workspace = Dwarpal.TestHelpers.workspace_fixture(owner, %{slug: "sso-api"})
+
+      Dwarpal.Tenant.system(fn ->
+        HostApp.Repo.insert!(%Dwarpal.Workspaces.Domain{
+          workspace_id: workspace.id,
+          domain: "sso-api.test",
+          verification_token: "tok",
+          verified_at: DateTime.utc_now(:second)
+        })
+      end)
+
+      {:ok, _} =
+        Dwarpal.Sso.configure(Dwarpal.TestHelpers.workspace_scope(owner, workspace), %{
+          discovery_url: "https://idp.example.com",
+          client_id: "client",
+          secret: "secret",
+          enabled: true,
+          enforced: true
+        })
+
+      user = Dwarpal.TestHelpers.confirmed_user_fixture(%{email: "alice@sso-api.test"})
+
+      conn = sign_in(own_ip(conn), user.email, Dwarpal.TestHelpers.valid_user_password())
+      assert json_response(conn, 401) == %{"error" => "invalid_credentials"}
+    end
+
+    test "a suspended user's tokens get 401", %{conn: conn, user: user, password: password} do
+      %{"access_token" => access, "refresh_token" => refresh} =
+        conn |> own_ip() |> sign_in(user.email, password) |> json_response(201)
+
+      {:ok, {_token, personal}} = Dwarpal.ApiTokens.create_personal_token(user, %{name: "CI"})
+
+      user
+      |> Ecto.Changeset.change(suspended_at: DateTime.utc_now(:second))
+      |> HostApp.Repo.update!()
+
+      for bearer <- [access, personal] do
+        conn =
+          build_conn()
+          |> put_req_header("authorization", "Bearer " <> bearer)
+          |> get(~p"/api/me")
+
+        assert json_response(conn, 401)
+      end
+
+      conn = post(build_conn(), ~p"/api/tokens/refresh", %{"refresh" => refresh})
+      assert json_response(conn, 401) == %{"error" => "invalid_refresh_token"}
+    end
+  end
+
   describe "POST /api/tokens/refresh" do
     test "rotates a refresh token into a new pair", %{conn: conn, user: user, password: password} do
       %{"refresh_token" => refresh} = conn |> sign_in(user.email, password) |> json_response(201)

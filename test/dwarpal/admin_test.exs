@@ -1,5 +1,5 @@
 defmodule Dwarpal.AdminTest do
-  use Dwarpal.DataCase, async: true
+  use Dwarpal.DataCase, async: false
 
   import Dwarpal.TestHelpers
 
@@ -175,6 +175,34 @@ defmodule Dwarpal.AdminTest do
 
       Dwarpal.TestRepo.insert!(token)
       assert {:error, :not_found} = Accounts.login_user_by_magic_link(encoded)
+    end
+  end
+
+  describe "API tokens of a blocked account (TK-06, TK-07)" do
+    setup do
+      Dwarpal.ConfigHelpers.put_config(
+        token_signing_secret: "2qbKhVXjxYdZCvNfJHa3A2b/u7AqomTXX8lRD/PsxIk="
+      )
+
+      user = confirmed_user_fixture()
+      {:ok, {_token, personal}} = Dwarpal.ApiTokens.create_personal_token(user)
+      %{user: user, personal: personal, pair: Dwarpal.ApiTokens.issue_pair(user)}
+    end
+
+    test "lifting a suspension restores personal tokens only", ctx do
+      scope = admin_scope()
+      {:ok, _} = Admin.suspend_user(scope, ctx.user.id)
+      {:ok, _} = Admin.unsuspend_user(scope, ctx.user.id)
+
+      assert {:ok, _, _} = Dwarpal.ApiTokens.authenticate(ctx.personal)
+      assert Dwarpal.ApiTokens.refresh(ctx.pair.refresh) == :error
+    end
+
+    test "a sign-in reset revokes personal and refresh tokens", ctx do
+      {:ok, _} = Admin.reset_sign_in(admin_scope(), ctx.user.id)
+
+      assert Dwarpal.ApiTokens.authenticate(ctx.personal) == :error
+      assert Dwarpal.ApiTokens.refresh(ctx.pair.refresh) == :error
     end
   end
 end
