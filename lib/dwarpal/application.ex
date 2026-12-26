@@ -11,6 +11,7 @@ defmodule Dwarpal.Application do
       [
         Dwarpal.RateLimit.ETS,
         Dwarpal.Settings.Cache,
+        Dwarpal.Features.Cache,
         {Task.Supervisor, name: Dwarpal.TaskSupervisor}
       ],
       strategy: :one_for_one,

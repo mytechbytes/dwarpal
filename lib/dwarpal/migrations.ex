@@ -14,6 +14,7 @@ defmodule Dwarpal.Migrations do
   # is found again by its name.
   @core ~w(
     create_accounts
+    create_feature_flags
     create_identities
     create_settings
     link_last_workspace

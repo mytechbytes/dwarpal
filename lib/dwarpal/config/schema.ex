@@ -440,6 +440,27 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      features: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Feature flags (`Dwarpal.Features`), each `[name:, description:, default:]`. " <>
+            "`default` is false unless given.",
+        keys: [
+          *: [
+            type: :keyword_list,
+            keys: [
+              name: [type: :string, required: true, doc: "Shown to operators."],
+              description: [type: :string, doc: "What the flag does."],
+              default: [
+                type: :boolean,
+                default: false,
+                doc: "On until an operator says otherwise."
+              ]
+            ]
+          ]
+        ]
+      ],
       notifications: [
         type: :keyword_list,
         default: [],

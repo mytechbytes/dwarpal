@@ -53,7 +53,7 @@ defmodule Dwarpal.Auth.LiveHooks do
     user = scope && scope.user
     locale = Dwarpal.Locale.from_session(user, session)
     Dwarpal.Locale.set(locale)
-    {:cont, socket |> assign(:locale, locale) |> watch_notifications()}
+    {:cont, socket |> assign(:locale, locale) |> watch_notifications() |> watch_features()}
   end
 
   def on_mount(:mount_current_scope, _params, session, socket) do
@@ -97,6 +97,15 @@ defmodule Dwarpal.Auth.LiveHooks do
     do: guard(socket, {:workspace, permission})
 
   def on_mount({:require_app, app}, _params, _session, socket), do: guard(socket, {:app, app})
+
+  # FF-05: 404 when the flag is off for this page's workspace.
+  def on_mount({:require_feature, flag}, _params, _session, socket) do
+    if Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) do
+      {:cont, assign(socket, :dwarpal_features, [flag | socket.assigns[:dwarpal_features] || []])}
+    else
+      raise NotFoundError
+    end
+  end
 
   def on_mount({:require_platform_permission, permission}, _params, _session, socket),
     do: guard(socket, {:platform, permission})
@@ -159,6 +168,40 @@ defmodule Dwarpal.Auth.LiveHooks do
       socket
     end
   end
+
+  # An open page follows a flag being switched: its links are drawn again, and a
+  # page whose own flag went off is left.
+  defp watch_features(socket) do
+    server = Dwarpal.Config.get(:pubsub)
+
+    if server && Dwarpal.Features.flags() != [] && Phoenix.LiveView.connected?(socket) do
+      Phoenix.PubSub.subscribe(server, Dwarpal.Features.topic())
+      attach_hook(socket, :dwarpal_features, :handle_info, &handle_features/2)
+    else
+      socket
+    end
+  end
+
+  defp handle_features({:dwarpal, :features_changed}, socket) do
+    # The cache on this node may not have heard yet.
+    Dwarpal.Features.reset()
+    scope = socket.assigns[:current_scope]
+    required = socket.assigns[:dwarpal_features] || []
+
+    cond do
+      not Enum.all?(required, &Dwarpal.Features.enabled?(&1, scope)) ->
+        {:halt, away(socket, "That feature was switched off.")}
+
+      scope ->
+        revision = scope.features_revision + 1
+        {:halt, assign(socket, :current_scope, %{scope | features_revision: revision})}
+
+      true ->
+        {:halt, socket}
+    end
+  end
+
+  defp handle_features(_message, socket), do: {:cont, socket}
 
   # The unread count in the header, kept live over PubSub (NT-07). This hook runs
   # with `:set_locale`, which every generated live session mounts last.
