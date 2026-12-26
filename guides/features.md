@@ -246,6 +246,10 @@ config :dwarpal, api_tokens: [enabled: true], token_signing_secret: "…base64, 
 `/users/settings/api-tokens`. Accept them on an API pipeline with
 `Dwarpal.Auth.fetch_api_token/2` and `require_authenticated_api/2`.
 
+Tokens stop working while the account is suspended or waiting to be deleted, and
+a password reset or sign-in reset revokes them. See
+[API access](api-access.md#blocked-accounts-and-revocation).
+
 ### Access and refresh tokens
 
 `POST /api/tokens` (email and password) returns `access_token`, `refresh_token`,

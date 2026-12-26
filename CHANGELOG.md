@@ -4,6 +4,36 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 2.0.1 (2026-12-26)
+
+A security release for apps with API tokens on. No migrations.
+
+### Security
+
+- A suspended account, or one waiting to be deleted, is refused on the API too:
+  personal, access and refresh tokens all stop working.
+- Suspending a user, resetting their sign-in, and changing or resetting a
+  password delete their refresh tokens. The two resets also revoke personal
+  tokens, with an `api_token.revoked` audit event for each.
+- `POST /api/tokens` now signs in through `Accounts.authenticate/3`, so the rate
+  limit, lockout, suspension and enforced single sign-on apply to it.
+
+### Changed
+
+- A warning is logged at boot when `identity: [mode: :shared]` or a non-default
+  `auth: [transports: ...]` is set, as neither has any effect yet.
+
+### Upgrade notes
+
+- **Updating the package does not fix `POST /api/tokens`.** The token controller
+  is code in your app. Re-run `mix dwarpal.gen.ui` and accept the new
+  `user_api_token_controller.ex`, or edit yours to call
+  `Dwarpal.Accounts.authenticate/3` with `ip: Dwarpal.Auth.client_ip(conn)`.
+- The endpoint can now answer `429` with a `retry-after` header.
+- Where the captcha check is required for sign-in, the endpoint refuses, as it
+  has no way to answer it.
+- After a password reset, scripts that use a personal token need a new one.
+
 ## 2.0.0 (2026-12-19)
 
 ### Added

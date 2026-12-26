@@ -1,6 +1,8 @@
 defmodule Dwarpal.ApiTokensTest do
   use Dwarpal.DataCase, async: false
 
+  import Ecto.Query, only: [from: 2]
+
   import Dwarpal.TestHelpers
   import Dwarpal.ConfigHelpers
 
@@ -212,5 +214,65 @@ defmodule Dwarpal.ApiTokensTest do
     header = %{"alg" => "RS256", "typ" => "JWT", "kid" => JOSE.JWK.thumbprint(jwk)}
     {_, token} = JOSE.JWS.compact(JOSE.JWT.sign(jwk, header, claims))
     token
+  end
+
+  describe "blocked accounts (TK-04, TK-05, TK-08)" do
+    setup %{user: user} do
+      {:ok, {_token, personal}} = ApiTokens.create_personal_token(user)
+      %{pair: ApiTokens.issue_pair(user), personal: personal}
+    end
+
+    defp change(user, changes),
+      do: user |> Ecto.Changeset.change(changes) |> repo().update!()
+
+    test "a suspended user's tokens are all refused", %{user: user} = ctx do
+      change(user, suspended_at: DateTime.utc_now(:second))
+
+      assert ApiTokens.authenticate(ctx.personal) == :error
+      assert ApiTokens.authenticate(ctx.pair.access) == :error
+      assert ApiTokens.refresh(ctx.pair.refresh) == :error
+      # nothing was rotated or issued
+      assert repo().aggregate(ApiToken, :count) == 2
+    end
+
+    test "tokens are refused while deletion is pending, and work again after",
+         %{user: user} = ctx do
+      {:ok, pending, _} = Dwarpal.Accounts.request_account_deletion(user)
+
+      assert ApiTokens.authenticate(ctx.personal) == :error
+      assert ApiTokens.authenticate(ctx.pair.access) == :error
+      assert ApiTokens.refresh(ctx.pair.refresh) == :error
+
+      {:ok, _} = Dwarpal.Accounts.cancel_account_deletion(pending)
+      assert {:ok, _, _} = ApiTokens.authenticate(ctx.personal)
+    end
+
+    test "a password change ends refresh tokens and keeps personal ones", %{user: user} = ctx do
+      {:ok, _} =
+        Dwarpal.Accounts.update_user_password(user, valid_user_password(), %{
+          password: "a brand new password"
+        })
+
+      assert ApiTokens.refresh(ctx.pair.refresh) == :error
+      assert {:ok, _, _} = ApiTokens.authenticate(ctx.personal)
+    end
+
+    test "a password reset ends refresh and personal tokens", %{user: user} = ctx do
+      {:ok, _} =
+        Dwarpal.Accounts.reset_user_password(user, %{password: "a brand new password"})
+
+      assert ApiTokens.refresh(ctx.pair.refresh) == :error
+      assert ApiTokens.authenticate(ctx.personal) == :error
+
+      assert [_] =
+               repo().all(from e in Dwarpal.Audit.Event, where: e.action == "api_token.revoked")
+    end
+
+    test "a failed password reset revokes nothing", %{user: user} = ctx do
+      {:error, _} = Dwarpal.Accounts.reset_user_password(user, %{password: "short"})
+
+      assert {:ok, _, _} = ApiTokens.authenticate(ctx.personal)
+      assert {:ok, _} = ApiTokens.refresh(ctx.pair.refresh)
+    end
   end
 end

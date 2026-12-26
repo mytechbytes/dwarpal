@@ -22,9 +22,14 @@ defmodule Dwarpal.ApiTokens do
   The feature stays off until `token_signing_secret` is set and
   `api_tokens.enabled` is on (`enabled?/0`). Raw token values are returned once,
   at creation, and never stored.
+
+  Every user token is refused while the account is suspended or waiting to be
+  deleted. Suspension, a sign-in reset and a password change or reset also
+  delete refresh tokens; the two resets delete personal tokens too.
   """
   import Ecto.Query, warn: false
 
+  alias Dwarpal.Accounts
   alias Dwarpal.Accounts.{ApiToken, User}
   alias Dwarpal.Audit
 
@@ -70,12 +75,13 @@ defmodule Dwarpal.ApiTokens do
   @doc """
   Exchanges a refresh token for a new pair, rotating it (the old refresh token
   is deleted). Returns `{:ok, pair}` or `:error` when the token is unknown,
-  expired or not a refresh token.
+  expired or not a refresh token, or the account is blocked.
   """
   @spec refresh(String.t()) :: {:ok, map()} | :error
   def refresh(raw) when is_binary(raw) do
     with %ApiToken{kind: "refresh", user: %User{} = user} = token <- fetch_opaque(raw, "refresh"),
-         false <- expired?(token) do
+         false <- expired?(token),
+         false <- blocked?(user) do
       repo().delete!(token)
       {:ok, issue_pair(user)}
     else
@@ -182,6 +188,30 @@ defmodule Dwarpal.ApiTokens do
     end
   end
 
+  # Deletes the user's refresh tokens, and their personal tokens when
+  # `personal: true`. Runs inside the caller's transaction, so the tokens go if
+  # and only if the change that blocks them is saved. `:actor` is who did it,
+  # when that is not the user.
+  @doc false
+  @spec revoke_all_for_user(User.t(), keyword()) :: :ok
+  def revoke_all_for_user(%User{id: id} = user, opts \\ []) do
+    repo().delete_all(from t in ApiToken, where: t.user_id == ^id and t.kind == "refresh")
+
+    if opts[:personal] do
+      {count, _} =
+        repo().delete_all(from t in ApiToken, where: t.user_id == ^id and t.kind == "personal")
+
+      for _ <- 1..count//1 do
+        Audit.log("api_token.revoked",
+          actor: opts[:actor] || user,
+          metadata: %{"target_id" => id}
+        )
+      end
+    end
+
+    :ok
+  end
+
   ## Bearer authentication (used by `Dwarpal.Auth.fetch_api_token/2`)
 
   @doc """
@@ -194,7 +224,8 @@ defmodule Dwarpal.ApiTokens do
   def authenticate(@prefix <> _ = raw) do
     with %ApiToken{kind: "personal", user: %User{} = user} = token <-
            fetch_opaque(raw, "personal"),
-         false <- expired?(token) do
+         false <- expired?(token),
+         false <- blocked?(user) do
       touch(token)
       {:ok, user, normalize_scopes(token.scopes)}
     else
@@ -204,7 +235,8 @@ defmodule Dwarpal.ApiTokens do
 
   def authenticate(raw) when is_binary(raw) do
     with {:ok, %{user_id: uid, scopes: scopes}} <- verify_access(raw),
-         %User{} = user <- repo().get(User, uid) do
+         %User{} = user <- repo().get(User, uid),
+         false <- blocked?(user) do
       {:ok, user, normalize_scopes(scopes)}
     else
       _ -> :error
@@ -212,6 +244,8 @@ defmodule Dwarpal.ApiTokens do
   end
 
   ## Helpers
+
+  defp blocked?(user), do: Accounts.suspended?(user) or Accounts.deletion_scheduled?(user)
 
   defp sign_access(uid, scopes) do
     case Dwarpal.Config.get([:tokens, :access_format]) do

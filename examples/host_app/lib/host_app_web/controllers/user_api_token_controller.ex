@@ -14,8 +14,8 @@ defmodule HostAppWeb.UserApiTokenController do
   # Sign in with email + password and receive a token pair.
   def create(conn, %{"email" => email, "password" => password})
       when is_binary(email) and is_binary(password) do
-    case Accounts.get_user_by_email_and_password(email, password) do
-      %Accounts.User{} = user ->
+    case Accounts.authenticate(email, password, ip: Auth.client_ip(conn)) do
+      {:ok, user} ->
         if Auth.two_factor_required?(user) do
           # Issuing a full-access token here would skip the second factor.
           send_error(conn, :forbidden, "two_factor_required")
@@ -25,7 +25,14 @@ defmodule HostAppWeb.UserApiTokenController do
           |> json(token_payload(ApiTokens.issue_pair(user)))
         end
 
-      _ ->
+      {:error, {:rate_limited, seconds}} ->
+        conn
+        |> put_resp_header("retry-after", Integer.to_string(seconds))
+        |> send_error(:too_many_requests, "rate_limited")
+
+      # One answer for everything else, so it does not say whether the account
+      # exists, is locked or suspended, or must use single sign-on.
+      {:error, _} ->
         send_error(conn, :unauthorized, "invalid_credentials")
     end
   end

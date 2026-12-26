@@ -42,6 +42,25 @@ Nothing reversible is stored: access tokens are stateless, and refresh,
 personal and service tokens are stored as hashes (`dwarpal_api_tokens` for user
 tokens, `dwarpal_service_tokens` for service tokens).
 
+## Blocked accounts and revocation
+
+A user who cannot use the browser cannot use the API either. All of their
+tokens are refused while the account is suspended or waiting to be deleted.
+
+| What happens | Refresh tokens | Personal tokens |
+|---|---|---|
+| Suspension | deleted | refused until it is lifted |
+| Deletion requested | refused until cancelled | refused until cancelled |
+| Password change | deleted | keep working |
+| Password reset | deleted | revoked |
+| Operator resets the sign-in | deleted | revoked |
+
+**Known limit:** an access token already issued is stateless. Dwarpal refuses it
+at once for a suspended user, because it loads the user on every request, but
+after a password reset it still works until it expires
+(`tokens.access_ttl_minutes`, 15 by default). Another service that checks JWTs
+with the public key sees neither change before expiry.
+
 ## Accepting tokens on a pipeline (AT-03)
 
 Each router pipeline decides which credentials it accepts by which plug it runs.
@@ -88,7 +107,11 @@ are plain strings your app defines; Dwarpal only stores and checks them.
 - `POST /api/tokens` — sign in with `email` and `password`, receive
   `{access_token, refresh_token, token_type, access_expires_at}`. An account
   with two-factor on is refused (`403 two_factor_required`), since a token would
-  skip the second factor.
+  skip the second factor. It applies the same rate limit, lockout, suspension
+  and enforced single sign-on as the sign-in page: too many attempts answer
+  `429 rate_limited` with a `retry-after` header, and every other failure
+  answers `401 invalid_credentials`. If the captcha check is required for
+  sign-in, this endpoint refuses too, as it has no way to answer it.
 - `POST /api/tokens/refresh` — exchange `{refresh}` for a new pair.
 - `GET /api/me` — the current principal, user or service.
 - `GET /api/jwks` — the JSON Web Key Set, when access tokens are JWTs (below).

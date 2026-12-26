@@ -22,7 +22,7 @@ defmodule Dwarpal.Admin do
 
   import Ecto.Query
 
-  alias Dwarpal.{Accounts, Audit, Scope, Tenant}
+  alias Dwarpal.{Accounts, ApiTokens, Audit, Scope, Tenant}
   alias Dwarpal.Accounts.User
   alias Dwarpal.Workspaces.Workspace
 
@@ -158,10 +158,13 @@ defmodule Dwarpal.Admin do
           {:ok, User.t()} | {:error, :forbidden | :not_found}
   def suspend_user(%Scope{} = scope, id) do
     with_user(scope, id, fn user ->
-      updated = update_user(user, suspended_at: now())
-      Accounts.delete_all_user_session_tokens(updated)
-      audit(scope, "user.suspended", user)
-      {:ok, updated}
+      transact(fn ->
+        updated = update_user(user, suspended_at: now())
+        Accounts.delete_all_user_session_tokens(updated)
+        ApiTokens.revoke_all_for_user(updated)
+        audit(scope, "user.suspended", user)
+        updated
+      end)
     end)
   end
 
@@ -177,17 +180,20 @@ defmodule Dwarpal.Admin do
   end
 
   @doc """
-  Resets a user's sign-in (AD-02): ends every session and clears any
-  failed-attempt lockout, so they can sign in fresh. Needs `platform_users:manage`.
+  Resets a user's sign-in (AD-02): ends every session, revokes their
+  API tokens and clears any failed-attempt lockout, so they can sign in fresh. Needs `platform_users:manage`.
   """
   @spec reset_sign_in(Scope.t(), Ecto.UUID.t()) ::
           {:ok, User.t()} | {:error, :forbidden | :not_found}
   def reset_sign_in(%Scope{} = scope, id) do
     with_user(scope, id, fn user ->
-      updated = update_user(user, failed_attempts: 0, locked_until: nil)
-      Accounts.delete_all_user_session_tokens(updated)
-      audit(scope, "user.sign_in_reset", user)
-      {:ok, updated}
+      transact(fn ->
+        updated = update_user(user, failed_attempts: 0, locked_until: nil)
+        Accounts.delete_all_user_session_tokens(updated)
+        ApiTokens.revoke_all_for_user(updated, personal: true, actor: scope.user)
+        audit(scope, "user.sign_in_reset", user)
+        updated
+      end)
     end)
   end
 
@@ -207,6 +213,8 @@ defmodule Dwarpal.Admin do
   defp ensure(scope, permission) do
     if Dwarpal.platform_can?(scope, permission), do: :ok, else: {:error, :forbidden}
   end
+
+  defp transact(fun), do: Tenant.system(fn -> repo().transaction(fun) end)
 
   defp update_user(user, changes) do
     Tenant.system(fn -> user |> Ecto.Changeset.change(changes) |> repo().update!() end)
