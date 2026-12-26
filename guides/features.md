@@ -405,6 +405,23 @@ config :dwarpal,
   (`platform_workspaces:manage_plans`, audit `plan.changed`).
 - Owners are told before the end by the daily maintenance.
 
+### Usage counters
+
+Counters that stop at a limit, safe under concurrent requests.
+
+```elixir
+config :dwarpal, usage: [time_zone: "Asia/Kolkata", periods: [documents: :month]]
+
+Dwarpal.Usage.consume(scope, :documents)        # {:ok, 4} | {:error, :limit_reached}
+Dwarpal.Usage.remaining(scope, :documents)      # 16
+Dwarpal.Usage.refund(scope, :documents)
+Dwarpal.Usage.consume(ip, :lookups, limit: 20, period: :day)
+```
+
+A workspace's limit is the plan quota of the same name. It also counts per user
+or any string key, so it works with `tenancy: :none` and for visitors. Old daily
+and monthly counters are removed by the daily maintenance.
+
 ### Apps
 
 Switch product areas on and off per workspace:

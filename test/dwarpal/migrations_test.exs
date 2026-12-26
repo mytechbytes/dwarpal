@@ -17,6 +17,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_create_feature_flags",
              "v1_create_identities",
              "v1_create_settings",
+             "v1_create_usage_counters",
              "v1_create_workspaces",
              "v1_enable_workspace_rls",
              "v1_link_last_workspace",
@@ -48,7 +49,8 @@ defmodule Dwarpal.MigrationsTest do
              "v1_workspace_plans_status",
              "v1_workspace_roles",
              "v1_workspace_settings",
-             "v1_workspace_sso"
+             "v1_workspace_sso",
+             "v1_workspace_usage_counters_rls"
            ]
   end
 
@@ -60,6 +62,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_create_feature_flags",
              "v1_create_identities",
              "v1_create_settings",
+             "v1_create_usage_counters",
              "v1_link_last_workspace",
              "v1_service_tokens",
              "v1_users_api_tokens",
@@ -78,7 +81,7 @@ defmodule Dwarpal.MigrationsTest do
 
     assert slugs.(:personal) == slugs.(:workspaces)
     assert slugs.(:none) -- slugs.(:workspaces) == []
-    assert (slugs.(:workspaces) -- slugs.(:none)) |> length() == 18
+    assert (slugs.(:workspaces) -- slugs.(:none)) |> length() == 19
     assert slugs.(:workspaces) == Enum.sort(slugs.(:workspaces))
   end
 
@@ -164,6 +167,7 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_create_feature_flags.exs",
                "dwarpal_v1_create_identities.exs",
                "dwarpal_v1_create_settings.exs",
+               "dwarpal_v1_create_usage_counters.exs",
                "dwarpal_v1_create_workspaces.exs",
                "dwarpal_v1_enable_workspace_rls.exs",
                "dwarpal_v1_link_last_workspace.exs",
@@ -195,7 +199,8 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_workspace_plans_status.exs",
                "dwarpal_v1_workspace_roles.exs",
                "dwarpal_v1_workspace_settings.exs",
-               "dwarpal_v1_workspace_sso.exs"
+               "dwarpal_v1_workspace_sso.exs",
+               "dwarpal_v1_workspace_usage_counters_rls.exs"
              ]
 
       # Timestamps follow the order the files must run in.
@@ -208,7 +213,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["36 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["38 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied
@@ -225,7 +230,7 @@ defmodule Dwarpal.MigrationsTest do
       assert "dwarpal_v1_create_accounts.exs" in copied
       refute "dwarpal_v1_create_workspaces.exs" in copied
       refute "dwarpal_v1_workspace_invitations.exs" in copied
-      assert_received {:mix_shell, :info, ["18 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["19 migration(s) copied" <> _]}
     end
 
     @tag :tmp_dir
@@ -238,7 +243,7 @@ defmodule Dwarpal.MigrationsTest do
 
       assert length(all) == length(Migrations.files(:workspaces))
       assert first -- all == []
-      assert_received {:mix_shell, :info, ["18 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["19 migration(s) copied" <> _]}
 
       # The new files are copied after the ones already there.
       added = all -- first

@@ -25,6 +25,8 @@ is under **Upgrade notes**.
   expired, with a trial for new workspaces, read-only or default-limit expiry,
   operator controls, a banner and reminders to owners. A workspace with no plan
   row stays unlimited.
+- **Usage counters.** `Dwarpal.Usage` counts against a limit atomically, per
+  day, month or for good, for a workspace, a user or any key.
 
 ### Upgrade notes
 

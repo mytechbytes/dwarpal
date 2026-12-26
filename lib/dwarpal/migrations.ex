@@ -17,6 +17,7 @@ defmodule Dwarpal.Migrations do
     create_feature_flags
     create_identities
     create_settings
+    create_usage_counters
     link_last_workspace
     service_tokens
     users_api_tokens

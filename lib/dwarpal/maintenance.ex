@@ -43,6 +43,7 @@ defmodule Dwarpal.Maintenance do
       api_tokens: &delete_expired_api_tokens/0,
       service_tokens: &delete_expired_service_tokens/0,
       sessions: &delete_expired_user_tokens/0,
+      usage: &Dwarpal.Usage.prune/0,
       notifications: notification_retention() && (&prune_notifications/0)
     ]
     |> Enum.filter(fn {_name, fun} -> fun end)

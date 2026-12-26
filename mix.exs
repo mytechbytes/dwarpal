@@ -130,7 +130,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Maintenance.Scheduler,
           Dwarpal.Notifications,
           Dwarpal.Notifications.Notification,
-          Dwarpal.Features
+          Dwarpal.Features,
+          Dwarpal.Usage
         ],
         Identity: [
           Dwarpal.Accounts,

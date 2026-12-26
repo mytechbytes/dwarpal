@@ -440,6 +440,23 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      usage: [
+        type: :keyword_list,
+        default: [],
+        doc: "Usage counters (`Dwarpal.Usage`).",
+        keys: [
+          time_zone: [
+            type: {:custom, __MODULE__, :validate_zone, []},
+            default: "Etc/UTC",
+            doc: "Where a day and a month begin, such as `\"Asia/Kolkata\"`."
+          ],
+          periods: [
+            type: {:custom, __MODULE__, :validate_periods, []},
+            default: [],
+            doc: "`[documents: :month]`. A name not listed counts for good (`:lifetime`)."
+          ]
+        ]
+      ],
       features: [
         type: :keyword_list,
         default: [],
@@ -1231,6 +1248,19 @@ defmodule Dwarpal.Config.Schema do
   def valid_time_zone?(_), do: false
 
   @doc false
+  def validate_zone(zone) do
+    if valid_time_zone?(zone),
+      do: {:ok, zone},
+      else: {:error, "must look like \"Area/City\", got: #{inspect(zone)}"}
+  end
+
+  def validate_periods(periods) do
+    if Keyword.keyword?(periods) and
+         Enum.all?(periods, fn {_, p} -> p in [:day, :month, :lifetime] end),
+       do: {:ok, periods},
+       else: {:error, "takes name: :day | :month | :lifetime, got: #{inspect(periods)}"}
+  end
+
   def validate_trial(nil), do: {:ok, nil}
 
   def validate_trial({count, unit})
