@@ -139,6 +139,10 @@ defmodule @@APP_MODULE@@.Emails do
      )}
   end
 
+  defp build(:notification, a) do
+    {a.title, body(Enum.reject([hi(a), a.body || a.title, a.url], &is_nil/1))}
+  end
+
   defp build(:password_changed, a) do
     {dgettext("emails", "Your password was changed"),
      body([

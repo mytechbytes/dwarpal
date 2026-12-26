@@ -18,7 +18,7 @@ defmodule Dwarpal.Maintenance do
   require Logger
 
   alias Dwarpal.Accounts.{ApiToken, UserToken}
-  alias Dwarpal.{Accounts, Audit, Files, ServiceToken, Tenancy, Tenant, Workspaces}
+  alias Dwarpal.{Accounts, Audit, Files, Notifications, ServiceToken, Tenancy, Tenant, Workspaces}
 
   @type result :: %{atom() => {:ok, term()} | {:error, String.t()}}
 
@@ -41,7 +41,8 @@ defmodule Dwarpal.Maintenance do
       audit_log: retention(:audit_retention_days) && (&prune_audit/0),
       api_tokens: &delete_expired_api_tokens/0,
       service_tokens: &delete_expired_service_tokens/0,
-      sessions: &delete_expired_user_tokens/0
+      sessions: &delete_expired_user_tokens/0,
+      notifications: notification_retention() && (&prune_notifications/0)
     ]
     |> Enum.filter(fn {_name, fun} -> fun end)
   end
@@ -60,6 +61,11 @@ defmodule Dwarpal.Maintenance do
   end
 
   defp retention(key), do: Dwarpal.Config.get([:maintenance, key])
+
+  defp notification_retention,
+    do: Notifications.enabled?() && Dwarpal.Config.get([:notifications, :retention_days])
+
+  defp prune_notifications, do: Notifications.prune(notification_retention())
 
   defp purge_accounts do
     {purged, failed} = Accounts.purge_due_account_deletions()

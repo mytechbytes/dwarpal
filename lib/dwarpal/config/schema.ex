@@ -440,6 +440,30 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      notifications: [
+        type: :keyword_list,
+        default: [],
+        doc: "In-app and email notifications (`Dwarpal.Notifications`). Off with no kinds.",
+        keys: [
+          kinds: [
+            type: :keyword_list,
+            default: [],
+            doc:
+              "The kinds your app sends, each `[name:, email:, required:]`. `email: true` also " <>
+                "emails it; `required: true` cannot be switched off by the person."
+          ],
+          retention_days: [
+            type: {:or, [nil, :pos_integer]},
+            default: 90,
+            doc: "Maintenance deletes read notifications older than this. `nil` keeps them."
+          ],
+          oban: [
+            type: :atom,
+            default: Oban,
+            doc: "The Oban instance that sends notification emails, when it is running."
+          ]
+        ]
+      ],
       email: [
         type: :keyword_list,
         default: [],
@@ -967,6 +991,7 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_shared_host(config),
          :ok <- check_owner_role(config),
          :ok <- check_email_from(config),
+         :ok <- check_notification_kinds(config),
          :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft),
@@ -1077,6 +1102,26 @@ defmodule Dwarpal.Config.Schema do
         error("permission #{inspect(permission)} is claimed by several apps: #{inspect(ids)}", [
           :apps
         ])
+    end
+  end
+
+  @kind_keys [:name, :email, :required]
+
+  defp check_notification_kinds(config) do
+    kinds = get_in(config, [:notifications, :kinds])
+
+    case Enum.find(kinds, fn {_kind, opts} ->
+           not (Keyword.keyword?(opts) and opts -- Keyword.take(opts, @kind_keys) == [] and
+                  is_binary(opts[:name]))
+         end) do
+      nil ->
+        :ok
+
+      {kind, _} ->
+        error(
+          ":notifications[:kinds][#{inspect(kind)}] takes name: (required), email: and required:",
+          [:notifications]
+        )
     end
   end
 

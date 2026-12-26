@@ -25,6 +25,7 @@ defmodule Dwarpal.Email.Templates do
   | `:lockout` | `:name`, `:minutes` |
   | `:new_device` | `:name`, `:device` (like `"Chrome on macOS"`, or `nil`), `:ip` (or `nil`) |
   | `:password_changed` | `:name` |
+  | `:notification` | `:title`, `:body`, `:url` |
 
   `:new_device` and `:password_changed` are the opt-in security notices (SE-04);
   they have no `:url`.
@@ -40,6 +41,7 @@ defmodule Dwarpal.Email.Templates do
           | :lockout
           | :new_device
           | :password_changed
+          | :notification
 
   @callback render(kind(), assigns :: map()) ::
               {subject :: String.t(), text :: String.t()}
