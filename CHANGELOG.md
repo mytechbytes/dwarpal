@@ -6,6 +6,11 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+### Added
+
+- Guides: a tutorial, the sample apps, API keys, webhooks, database tables and
+  troubleshooting.
+
 ### Changed
 
 - **New look for the generated screens:** cooler neutral colours, a light
