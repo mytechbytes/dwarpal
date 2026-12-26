@@ -44,6 +44,7 @@ defmodule Dwarpal.Maintenance do
       service_tokens: &delete_expired_service_tokens/0,
       sessions: &delete_expired_user_tokens/0,
       usage: &Dwarpal.Usage.prune/0,
+      webhooks: workspaces? && Dwarpal.Webhooks.enabled?() && (&prune_webhooks/0),
       notifications: notification_retention() && (&prune_notifications/0)
     ]
     |> Enum.filter(fn {_name, fun} -> fun end)
@@ -80,6 +81,9 @@ defmodule Dwarpal.Maintenance do
   end
 
   defp prune_audit, do: Audit.prune(retention(:audit_retention_days))
+
+  defp prune_webhooks,
+    do: Dwarpal.Webhooks.prune(Dwarpal.Config.get([:webhooks, :retention_days]))
 
   defp delete_expired_api_tokens, do: delete(expired(ApiToken))
   defp delete_expired_service_tokens, do: delete(expired(ServiceToken))

@@ -464,6 +464,41 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      webhooks: [
+        type: :keyword_list,
+        default: [],
+        doc: "Outgoing webhooks (`Dwarpal.Webhooks`). Off until `events` is set.",
+        keys: [
+          events: [
+            type: {:list, :string},
+            default: [],
+            doc: "The events your app emits, such as `\"invoice.sent\"`."
+          ],
+          oban: [
+            type: :any,
+            default: Oban,
+            doc: "The Oban instance that sends. `false` queues nothing: call `deliver/2`."
+          ],
+          header_prefix: [type: :string, default: "x-dwarpal", doc: "Header name prefix."],
+          disable_after: [
+            type: :pos_integer,
+            default: 5,
+            doc: "Deliveries that fail for good, in a row, before an endpoint is switched off."
+          ],
+          rotation_hours: [
+            type: :pos_integer,
+            default: 24,
+            doc: "How long the old secret still works after a rotation."
+          ],
+          retention_days: [type: :pos_integer, default: 30, doc: "How long deliveries are kept."],
+          allow_insecure: [
+            type: :boolean,
+            default: false,
+            doc: "Allow http and private addresses. For tests only."
+          ],
+          req_options: [type: :keyword_list, default: [], doc: "Extra `Req` options."]
+        ]
+      ],
       usage: [
         type: :keyword_list,
         default: [],
@@ -815,7 +850,13 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         default: [
           owner: :all,
-          admin: ["members:manage", "apps:manage", "settings:edit", "roles:manage"],
+          admin: [
+            "members:manage",
+            "apps:manage",
+            "settings:edit",
+            "roles:manage",
+            "webhooks:manage"
+          ],
           manager: [],
           member: [],
           viewer: []
@@ -1072,6 +1113,7 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_owner_role(config),
          :ok <- check_email_from(config),
          :ok <- check_notification_kinds(config),
+         :ok <- check_webhooks(config),
          :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft),
@@ -1182,6 +1224,25 @@ defmodule Dwarpal.Config.Schema do
         error("permission #{inspect(permission)} is claimed by several apps: #{inspect(ids)}", [
           :apps
         ])
+    end
+  end
+
+  defp check_webhooks(config) do
+    events = get_in(config, [:webhooks, :events])
+    oban = get_in(config, [:webhooks, :oban])
+
+    cond do
+      events == [] ->
+        :ok
+
+      is_nil(config[:encryption_key]) ->
+        error("webhooks need encryption_key, to store their secrets", [:webhooks])
+
+      oban != false and not Code.ensure_loaded?(Oban) ->
+        error("webhooks need the :oban dependency (or webhooks: [oban: false])", [:webhooks])
+
+      true ->
+        :ok
     end
   end
 

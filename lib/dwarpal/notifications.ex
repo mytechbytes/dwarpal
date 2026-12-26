@@ -248,7 +248,8 @@ defmodule Dwarpal.Notifications do
   # turn the screens on.
   @built_in [
     plan_expiry: [name: "Plan expiry", email: true, required: true],
-    api_token_reuse: [name: "Sign-in token reuse", email: true, required: true]
+    api_token_reuse: [name: "Sign-in token reuse", email: true, required: true],
+    webhook_disabled: [name: "Webhook switched off", email: true, required: true]
   ]
 
   defp kind!(kind) do

@@ -53,7 +53,8 @@ defmodule Dwarpal.MigrationsTest do
              "v1_workspace_settings",
              "v1_workspace_sso",
              "v1_workspace_two_factor_rule",
-             "v1_workspace_usage_counters_rls"
+             "v1_workspace_usage_counters_rls",
+             "v1_workspace_webhooks"
            ]
   end
 
@@ -86,7 +87,7 @@ defmodule Dwarpal.MigrationsTest do
 
     assert slugs.(:personal) == slugs.(:workspaces)
     assert slugs.(:none) -- slugs.(:workspaces) == []
-    assert (slugs.(:workspaces) -- slugs.(:none)) |> length() == 20
+    assert (slugs.(:workspaces) -- slugs.(:none)) |> length() == 21
     assert slugs.(:workspaces) == Enum.sort(slugs.(:workspaces))
   end
 
@@ -208,7 +209,8 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_workspace_settings.exs",
                "dwarpal_v1_workspace_sso.exs",
                "dwarpal_v1_workspace_two_factor_rule.exs",
-               "dwarpal_v1_workspace_usage_counters_rls.exs"
+               "dwarpal_v1_workspace_usage_counters_rls.exs",
+               "dwarpal_v1_workspace_webhooks.exs"
              ]
 
       # Timestamps follow the order the files must run in.
@@ -221,7 +223,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["41 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["42 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied

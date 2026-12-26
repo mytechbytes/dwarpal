@@ -268,7 +268,9 @@ defmodule @@WEB_MODULE@@.Layouts do
         {gettext("Single sign-on"), w.("/sso"), Dwarpal.Sso.enabled?() and can.("settings:edit")},
         {gettext("Domains"), w.("/domains"), can.("settings:edit")},
         {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
-        {gettext("Apps"), w.("/apps"), can.("apps:manage")}
+        {gettext("Apps"), w.("/apps"), can.("apps:manage")},
+        {gettext("Webhooks"), w.("/webhooks"),
+         Dwarpal.Webhooks.enabled?() and can.("webhooks:manage")}
       ])
     ]
     |> Enum.reject(&is_nil/1)

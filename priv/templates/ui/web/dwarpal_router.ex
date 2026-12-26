@@ -80,6 +80,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
               live("/apps", WorkspaceLive.Apps, :index)
               live("/audit", WorkspaceLive.Audit, :index)
               live("/sso", WorkspaceLive.Sso, :index)
+              live("/webhooks", WorkspaceLive.Webhooks, :index)
             end
 
             # File downloads, so plain controller routes rather than LiveViews.

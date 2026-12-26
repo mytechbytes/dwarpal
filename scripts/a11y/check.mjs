@@ -25,6 +25,7 @@ const signedInPages = [
   "/w/a11y/apps",
   "/w/a11y/settings",
   "/w/a11y/audit",
+  "/w/a11y/webhooks",
   "/w/a11y/audit?action=member.removed",
   "/w/a11y/members?role[]=viewer&page=2",
   "/w/a11y/invitations?status[]=pending",

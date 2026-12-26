@@ -227,3 +227,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "That app has been signed out. If this was not you, change your password."
 msgstr ""
+
+#: lib/dwarpal/webhooks.ex:437
+#, elixir-autogen, elixir-format
+msgid "%{url} kept failing, so nothing more is sent to it."
+msgstr ""
+
+#: lib/dwarpal/webhooks.ex:435
+#, elixir-autogen, elixir-format
+msgid "A webhook was switched off"
+msgstr ""

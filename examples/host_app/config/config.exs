@@ -19,6 +19,9 @@ config :dwarpal,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
   reauth: [enabled: true],
+  # This app has no Oban, so deliveries wait for `Dwarpal.Webhooks.deliver/2`.
+  # With Oban, leave `oban:` out and add `queues: [webhooks: 5]`.
+  webhooks: [events: ["invoice.sent"], oban: false],
   email: [from: {"HostApp", "no-reply@example.com"}],
   features: [
     csv_export: [

@@ -61,6 +61,8 @@ defmodule Dwarpal.Callbacks do
 
   @doc false
   def notify(event, args) when is_atom(event) and is_list(args) do
+    webhook(event, args)
+
     with module when not is_nil(module) <- Dwarpal.Config.get(:callbacks),
          true <- Code.ensure_loaded?(module) and function_exported?(module, event, length(args)) do
       try do
@@ -75,6 +77,15 @@ defmodule Dwarpal.Callbacks do
 
     :ok
   end
+
+  # The same moments are webhook events (WH-08).
+  defp webhook(event, [%Dwarpal.Workspaces.Workspace{} = workspace, %{id: _} = user])
+       when event in [:member_joined, :member_removed] do
+    name = if event == :member_joined, do: "member.joined", else: "member.removed"
+    Dwarpal.Webhooks.emit_own(workspace, name, %{"user_id" => user.id})
+  end
+
+  defp webhook(_event, _args), do: :ok
 
   @doc false
   # The host's export data, or an empty map when no module/callback is set.

@@ -133,7 +133,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Features,
           Dwarpal.Usage,
           Dwarpal.TwoFactorPolicy,
-          Dwarpal.Reauth
+          Dwarpal.Reauth,
+          Dwarpal.Webhooks
         ],
         Identity: [
           Dwarpal.Accounts,

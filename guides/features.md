@@ -458,6 +458,28 @@ later, revokes every token from that sign-in, writes `api_token.reuse_detected`
 and notifies the user. A quicker repeat is only refused, so a client retrying a
 lost response does not sign itself out. Nothing to configure.
 
+### Webhooks
+
+A workspace registers addresses and events at `/w/:slug/webhooks`
+(`webhooks:manage`); your app emits.
+
+```elixir
+config :dwarpal, webhooks: [events: ["invoice.sent"]]
+config :my_app, Oban, queues: [webhooks: 5]
+
+Dwarpal.Webhooks.emit(scope, "invoice.sent", %{"invoice_id" => invoice.id})
+```
+
+Needs `encryption_key` and Oban. `Dwarpal.Webhooks` documents the headers and
+signature; set `header_prefix: "x-pratham"` to keep existing receivers working.
+Only public `https` addresses are called, redirects are not followed, a failing
+delivery is retried up to 8 times, and an endpoint that keeps failing is switched
+off and its admins told.
+
+Audit: `webhook.endpoint_created`, `webhook.endpoint_updated`,
+`webhook.endpoint_deleted`, `webhook.secret_rotated`,
+`webhook.endpoint_disabled`.
+
 ### Apps
 
 Switch product areas on and off per workspace:

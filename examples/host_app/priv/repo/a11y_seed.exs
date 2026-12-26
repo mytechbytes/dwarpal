@@ -103,3 +103,15 @@ end
 
 Dwarpal.Plans.start_trial(workspace, DateTime.add(DateTime.utc_now(), 30 * 86_400))
 
+# A webhook endpoint with a delivery, so that screen has a list to check.
+{:ok, scope} = Workspaces.load_scope(user, "a11y")
+
+if Dwarpal.Webhooks.list_endpoints(scope) == [] do
+  {:ok, endpoint, _secret} =
+    Dwarpal.Webhooks.create_endpoint(scope, %{
+      url: "https://93.184.216.34/hooks",
+      events: ["invoice.sent"]
+    })
+
+  {:ok, _} = Dwarpal.Webhooks.send_test(scope, endpoint.id)
+end

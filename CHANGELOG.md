@@ -15,8 +15,14 @@ is under **Upgrade notes**.
 - **Refresh-token reuse detection.** A used refresh token presented again
   revokes every token of that sign-in, writes `api_token.reuse_detected` and
   tells the user. Tokens issued before the upgrade keep working.
+- **Webhooks.** `Dwarpal.Webhooks` sends signed events to addresses a workspace
+  registers, with retries through Oban, secret rotation and a management screen.
+  Off until `webhooks: [events: [...]]` is set.
 
 ### Upgrade notes
+
+- The default `admin` role now includes `webhooks:manage`. If you set `roles:`
+  yourself, add it to the roles that should manage webhooks.
 
 - Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`, then
   `mix dwarpal.gen.ui` for the new screens and guards. If you have edited the

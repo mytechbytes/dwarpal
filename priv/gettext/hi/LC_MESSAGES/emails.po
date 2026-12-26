@@ -227,3 +227,13 @@ msgstr "एक साइन-इन टोकन दो बार इस्ते
 #, elixir-autogen, elixir-format
 msgid "That app has been signed out. If this was not you, change your password."
 msgstr "उस ऐप को साइन आउट कर दिया गया है। यदि यह आप नहीं थे, तो अपना पासवर्ड बदलें।"
+
+#: lib/dwarpal/webhooks.ex:437
+#, elixir-autogen, elixir-format
+msgid "%{url} kept failing, so nothing more is sent to it."
+msgstr "%{url} बार-बार विफल हुआ, इसलिए अब उस पर कुछ नहीं भेजा जाता।"
+
+#: lib/dwarpal/webhooks.ex:435
+#, elixir-autogen, elixir-format
+msgid "A webhook was switched off"
+msgstr "एक वेबहुक बंद कर दिया गया"

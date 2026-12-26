@@ -74,6 +74,7 @@ defmodule Dwarpal.UI do
     live/workspace_live/roles.ex
     live/workspace_live/settings.ex
     live/workspace_live/sso.ex
+    live/workspace_live/webhooks.ex
     controllers/invitation_controller.ex
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex
