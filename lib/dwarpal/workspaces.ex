@@ -77,6 +77,12 @@ defmodule Dwarpal.Workspaces do
     |> Ecto.Multi.insert(:membership, fn %{workspace: workspace} ->
       %Membership{workspace_id: workspace.id, user_id: user.id, roles: [@owner_role]}
     end)
+    |> Ecto.Multi.run(:trial, fn repo, %{workspace: workspace} ->
+      case Dwarpal.Plans.trial_row(workspace.id) do
+        nil -> {:ok, nil}
+        row -> repo.insert(row)
+      end
+    end)
     |> repo().transaction(transaction_mode())
     |> case do
       {:ok, %{workspace: workspace}} -> {:ok, workspace}

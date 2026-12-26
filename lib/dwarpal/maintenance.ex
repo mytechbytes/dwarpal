@@ -37,6 +37,7 @@ defmodule Dwarpal.Maintenance do
     [
       accounts: &purge_accounts/0,
       workspaces: workspaces? && (&purge_workspaces/0),
+      plan_notices: workspaces? && (&Dwarpal.Plans.send_expiry_notices/0),
       files: workspaces? && (&Files.purge_cleanups/0),
       audit_log: retention(:audit_retention_days) && (&prune_audit/0),
       api_tokens: &delete_expired_api_tokens/0,

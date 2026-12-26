@@ -180,6 +180,21 @@ defmodule Dwarpal.Admin do
   end
 
   @doc """
+  Changes a workspace's plan (AP-08): `{:extend_trial, days}`, `:activate`,
+  `{:activate, paid_until}` or `:expire`. Needs
+  `platform_workspaces:manage_plans`; audited as `plan.changed`.
+  """
+  @spec change_plan(Scope.t(), Ecto.UUID.t(), term()) :: :ok | {:error, :forbidden | :not_found}
+  def change_plan(%Scope{} = scope, workspace_id, change) do
+    with {:ok, id} <- Ecto.UUID.cast(workspace_id),
+         %Workspace{} <- Tenant.system(fn -> repo().get(Workspace, id) end) do
+      Dwarpal.Plans.operator_change(scope, id, change)
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
   Resets a user's sign-in (AD-02): ends every session, revokes their
   API tokens and clears any failed-attempt lockout, so they can sign in fresh. Needs `platform_users:manage`.
   """

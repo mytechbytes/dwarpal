@@ -749,6 +749,24 @@ defmodule Dwarpal.Config.Schema do
             type: {:list, :string},
             doc:
               "App ids that may be switched on in a workspace with no plan row. All when unset."
+          ],
+          trial: [
+            type: {:custom, __MODULE__, :validate_trial, []},
+            doc:
+              "`{3, :month}` or `{14, :day}`: a new workspace starts on a trial this long " <>
+                "(AP-05). No trial when unset."
+          ],
+          on_expiry: [
+            type: {:in, [:read_only, :default_plan]},
+            default: :read_only,
+            doc:
+              "What an ended trial or paid period does: `:read_only` blocks writes, " <>
+                "`:default_plan` falls back to the default limits (AP-06)."
+          ],
+          notice_days: [
+            type: {:list, :non_neg_integer},
+            default: [14, 3, 0],
+            doc: "Owners are told this many days before the end. `[]` tells nobody."
           ]
         ]
       ],
@@ -1213,6 +1231,15 @@ defmodule Dwarpal.Config.Schema do
   def valid_time_zone?(_), do: false
 
   @doc false
+  def validate_trial(nil), do: {:ok, nil}
+
+  def validate_trial({count, unit})
+      when is_integer(count) and count > 0 and unit in [:day, :month],
+      do: {:ok, {count, unit}}
+
+  def validate_trial(other),
+    do: {:error, "expected {count, :day} or {count, :month}, got: #{inspect(other)}"}
+
   def validate_from({name, address} = value) when is_binary(name) and is_binary(address) do
     if String.contains?(address, "@"),
       do: {:ok, value},

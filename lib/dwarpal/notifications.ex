@@ -244,10 +244,14 @@ defmodule Dwarpal.Notifications do
   defp filter_unread(query, true), do: where(query, [n], is_nil(n.read_at))
   defp filter_unread(query, _), do: query
 
+  # Sent by Dwarpal itself, so it works without being declared. It does not
+  # turn the screens on.
+  @built_in [plan_expiry: [name: "Plan expiry", email: true, required: true]]
+
   defp kind!(kind) do
     name = to_string(kind)
 
-    case Enum.find(kinds(), fn {id, _} -> Atom.to_string(id) == name end) do
+    case Enum.find(kinds() ++ @built_in, fn {id, _} -> Atom.to_string(id) == name end) do
       {_, opts} -> {name, opts}
       nil -> raise ArgumentError, "undeclared notification kind: #{inspect(kind)}"
     end

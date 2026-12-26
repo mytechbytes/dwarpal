@@ -98,6 +98,26 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   def on_mount({:require_app, app}, _params, _session, socket), do: guard(socket, {:app, app})
 
+  # AP-07, for a page that writes: a read-only workspace is sent home, and a
+  # page already open stops taking events. `{:require_writable, allow: [...]}`
+  # names events that only read, such as a search.
+  def on_mount(:require_writable, params, session, socket),
+    do: on_mount({:require_writable, []}, params, session, socket)
+
+  def on_mount({:require_writable, opts}, _params, _session, socket) do
+    scope = socket.assigns.current_scope
+
+    if Dwarpal.Plans.writable?(scope) do
+      {:cont,
+       attach_hook(socket, :dwarpal_writable, :handle_event, &writable_event(&1, &2, &3, opts))}
+    else
+      {:halt,
+       socket
+       |> put_flash(:error, "This workspace is read-only.")
+       |> redirect(to: Workspaces.path(scope.workspace))}
+    end
+  end
+
   # FF-05: 404 when the flag is off for this page's workspace.
   def on_mount({:require_feature, flag}, _params, _session, socket) do
     if Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) do
@@ -167,6 +187,12 @@ defmodule Dwarpal.Auth.LiveHooks do
     else
       socket
     end
+  end
+
+  defp writable_event(event, _params, socket, opts) do
+    if event in (opts[:allow] || []) or Dwarpal.Plans.writable?(socket.assigns.current_scope),
+      do: {:cont, socket},
+      else: {:halt, put_flash(socket, :error, "This workspace is read-only.")}
   end
 
   # An open page follows a flag being switched: its links are drawn again, and a
