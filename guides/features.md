@@ -441,9 +441,25 @@ mix dwarpal.settings set audit.store_ip false
 
 ### Background work
 
-`Dwarpal.Worker` runs a job inside a workspace's scope, with isolation applied.
-Your jobs: purge accounts and workspaces, prune the audit log, purge file cleanups.
-Dwarpal has no scheduler; use Oban or your own. See [workspaces](workspaces.html#background-jobs).
+Daily cleanup purges due accounts and workspaces, retries file deletions, deletes
+expired tokens and sessions, and prunes the audit log when
+`maintenance: [audit_retention_days: n]` is set. It does not run until you
+schedule it:
+
+```elixir
+# With Oban:
+{Oban.Plugins.Cron, crontab: [{"@daily", Dwarpal.Maintenance.Worker}]}
+
+# Without Oban, in your supervision tree, after the repo:
+Dwarpal.Maintenance.Scheduler
+```
+
+`Dwarpal.Maintenance.run/0` returns each step's count or error. A failing step is
+logged and does not stop the others. The scheduler takes a database lock, so only
+one node runs it at a time. `mix dwarpal.install` adds the cron entry to an app
+with Oban and no crontab, and otherwise tells you what to add.
+
+For your own background jobs inside a workspace, see `Dwarpal.Worker`.
 
 ### Telemetry
 

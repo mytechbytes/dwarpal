@@ -124,7 +124,10 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Tenancy,
           Dwarpal.TenancyError,
           Dwarpal.Permissions,
-          Dwarpal.Callbacks
+          Dwarpal.Callbacks,
+          Dwarpal.Maintenance,
+          Dwarpal.Maintenance.Worker,
+          Dwarpal.Maintenance.Scheduler
         ],
         Identity: [
           Dwarpal.Accounts,

@@ -428,6 +428,18 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      maintenance: [
+        type: :keyword_list,
+        default: [],
+        doc: "What `Dwarpal.Maintenance.run/0` cleans up (JB-01).",
+        keys: [
+          audit_retention_days: [
+            type: {:or, [nil, :pos_integer]},
+            default: nil,
+            doc: "Delete audit events older than this. Unset keeps them all (JB-05)."
+          ]
+        ]
+      ],
       email: [
         type: :keyword_list,
         default: [],

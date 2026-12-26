@@ -4,6 +4,16 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 2.1.0 (unreleased)
+
+### Added
+
+- **Daily cleanup.** `Dwarpal.Maintenance` purges due accounts, workspaces and
+  files, deletes expired tokens and sessions, and prunes the audit log when
+  `maintenance: [audit_retention_days: n]` is set. Run it with
+  `Dwarpal.Maintenance.Worker` (Oban) or `Dwarpal.Maintenance.Scheduler`.
+  Nothing runs until you schedule it.
+
 ## 2.0.1 (2026-12-26)
 
 A security release for apps with API tokens on. No migrations.

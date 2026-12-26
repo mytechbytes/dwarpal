@@ -244,6 +244,50 @@ if Code.ensure_loaded?(Igniter) do
         )
       end)
       |> ensure_mailer()
+      |> schedule_maintenance()
+    end
+
+    # JB-06: with Oban, the daily job goes into its cron plugin.
+    defp schedule_maintenance(igniter) do
+      app = Igniter.Project.Application.app_name(igniter)
+      entry = ~s({"@daily", Dwarpal.Maintenance.Worker})
+
+      cond do
+        not Igniter.Project.Deps.has_dep?(igniter, :oban) ->
+          Igniter.add_notice(
+            igniter,
+            "Schedule the daily cleanup: add `Dwarpal.Maintenance.Scheduler` to your " <>
+              "supervision tree, after the repo."
+          )
+
+        has_cron?(igniter) ->
+          Igniter.add_notice(
+            igniter,
+            "Schedule the daily cleanup: add `#{entry}` to your Oban crontab."
+          )
+
+        true ->
+          plugin = Sourceror.parse_string!("{Oban.Plugins.Cron, crontab: [#{entry}]}")
+
+          Config.configure(
+            igniter,
+            "config.exs",
+            app,
+            [Oban, :plugins],
+            {:code, Sourceror.parse_string!("[{Oban.Plugins.Cron, crontab: [#{entry}]}]")},
+            updater: &Igniter.Code.List.append_to_list(&1, plugin)
+          )
+      end
+    end
+
+    # An existing crontab is the app's own, so it is not edited.
+    defp has_cron?(igniter) do
+      igniter = Igniter.include_existing_file(igniter, "config/config.exs")
+
+      case Rewrite.source(igniter.rewrite, "config/config.exs") do
+        {:ok, source} -> Rewrite.Source.get(source, :content) =~ "Oban.Plugins.Cron"
+        _ -> false
+      end
     end
 
     # Dwarpal sends mail through the configured mailer. An app made with
