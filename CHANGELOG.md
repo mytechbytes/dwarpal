@@ -4,7 +4,7 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
-## 2.2.0 (unreleased)
+## 2.2.0 (2026-12-26)
 
 ### Added
 
@@ -33,7 +33,7 @@ is under **Upgrade notes**.
 - `Dwarpal.TwoFactor.disable/1` and `Dwarpal.Passkeys.delete/2` can now return
   `{:error, :required}`.
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-26)
 
 ### Added
 
