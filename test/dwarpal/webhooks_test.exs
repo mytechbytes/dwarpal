@@ -9,6 +9,12 @@ defmodule Dwarpal.WebhooksTest do
 
   @url "https://93.184.216.34/hook"
 
+  defmodule ObanTables do
+    use Ecto.Migration
+
+    def up, do: Oban.Migrations.up()
+  end
+
   setup {Swoosh.TestAssertions, :set_swoosh_global}
 
   setup do
@@ -226,6 +232,23 @@ defmodule Dwarpal.WebhooksTest do
 
     assert Maintenance.run().webhooks == {:ok, 1}
     assert TestRepo.get_by(Delivery, endpoint_id: endpoint.id) == nil
+  end
+
+  test "Oban runs the delivery, and the last attempt is final", %{scope: scope} do
+    # Created inside this test's transaction, so it goes away with it.
+    Ecto.Migrator.up(TestRepo, 99_999_999_999_999, ObanTables, log: false, migration_lock: false)
+    start_supervised!({Oban, repo: TestRepo, testing: :inline})
+    configure(oban: Oban)
+    {endpoint, _} = endpoint(scope)
+
+    assert Webhooks.emit(scope, "invoice.sent", %{}) == {:ok, 1}
+    assert_receive {:request, _, _}
+    assert %{status: "delivered", id: id} = delivery(endpoint)
+
+    Process.put(:answer, 500)
+    job = %Oban.Job{args: %{"id" => id}, attempt: 8, max_attempts: 8}
+    assert {:error, _} = Webhooks.Worker.perform(job)
+    assert %{status: "failed"} = delivery(endpoint)
   end
 
   test "boot needs a key" do
