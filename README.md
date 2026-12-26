@@ -79,11 +79,11 @@ own. They are in the repository, not in the Hex package.
 
 | App | Tenancy | Shows |
 |---|---|---|
-| [`examples/guestbook`](examples/guestbook) | `:none` | Sign-in and accounts, no workspaces |
-| [`examples/notes`](examples/notes) | `:personal` | Private data in each user's own workspace |
-| [`examples/team_tasks`](examples/team_tasks) | `:workspaces` | Shared workspaces, roles and permissions |
+| [`examples/guestbook`](https://github.com/mytechbytes/dwarpal/tree/main/examples/guestbook) | `:none` | Sign-in and accounts, no workspaces |
+| [`examples/notes`](https://github.com/mytechbytes/dwarpal/tree/main/examples/notes) | `:personal` | Private data in each user's own workspace |
+| [`examples/team_tasks`](https://github.com/mytechbytes/dwarpal/tree/main/examples/team_tasks) | `:workspaces` | Shared workspaces, roles and permissions |
 
-[`examples/host_app`](examples/host_app) is the full app the screens are built in.
+[`examples/host_app`](https://github.com/mytechbytes/dwarpal/tree/main/examples/host_app) is the full app the screens are built in.
 
 ## Development
 
