@@ -167,6 +167,7 @@ defmodule Dwarpal.Auth do
     token =
       Accounts.generate_user_session_token(user,
         remember_me: remember_me?,
+        sso_workspace_id: get_session(conn, :dwarpal_sso_workspace),
         user_agent: conn |> get_req_header("user-agent") |> List.first(),
         ip: client_ip(conn)
       )

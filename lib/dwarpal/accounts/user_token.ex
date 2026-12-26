@@ -25,6 +25,8 @@ defmodule Dwarpal.Accounts.UserToken do
     field :user_agent, :string
     field :ip, :string
     field :last_used_at, :utc_datetime
+    field :authenticated_at, :utc_datetime
+    field :sso_workspace_id, :binary_id
     belongs_to :user, User, type: :binary_id
 
     timestamps(type: :utc_datetime, updated_at: false)
@@ -43,6 +45,8 @@ defmodule Dwarpal.Accounts.UserToken do
        context: "session",
        user_id: user_id,
        remember_me: Keyword.get(opts, :remember_me, false),
+       authenticated_at: DateTime.utc_now(:second),
+       sso_workspace_id: Keyword.get(opts, :sso_workspace_id),
        user_agent: opts |> Keyword.get(:user_agent) |> truncate(255),
        ip: opts |> Keyword.get(:ip) |> truncate(45)
      }}
@@ -147,10 +151,12 @@ defmodule Dwarpal.Accounts.UserToken do
   def hash(raw), do: :crypto.hash(@hash_algorithm, raw)
 
   defp ttl_amount("magic_link"), do: Dwarpal.Config.get([:sign_in, :magic_link, :ttl_minutes])
+  defp ttl_amount("reauth"), do: 15
   defp ttl_amount("confirm"), do: Dwarpal.Config.get([:tokens, :confirm_ttl_days])
   defp ttl_amount("reset_password"), do: Dwarpal.Config.get([:tokens, :reset_password_ttl_hours])
 
   defp ttl_unit("magic_link"), do: "minute"
+  defp ttl_unit("reauth"), do: "minute"
   defp ttl_unit("confirm"), do: "day"
   defp ttl_unit("reset_password"), do: "hour"
 end

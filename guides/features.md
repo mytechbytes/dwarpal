@@ -422,6 +422,35 @@ A workspace's limit is the plan quota of the same name. It also counts per user
 or any string key, so it works with `tenancy: :none` and for visitors. Old daily
 and monthly counters are removed by the daily maintenance.
 
+### Required two-factor
+
+A workspace can require a second factor of everyone or of chosen roles, with a
+grace period, from its settings (`settings:edit`). Members without one can still
+sign in, and the workspace sends them to set it up. An authenticator app, a
+passkey or the workspace's own SSO counts; Google and Microsoft sign-in do not.
+Note that someone with a passkey meets the rule even when they sign in with
+their password.
+
+```elixir
+config :dwarpal, two_factor: [require_for_platform_roles: true]
+```
+
+Audit: `workspace.two_factor_rule_changed`.
+
+### Confirming it is you
+
+```elixir
+config :dwarpal, reauth: [enabled: true, minutes: 15]
+```
+
+With `enabled: true` the generated screens ask again before creating tokens,
+changing email, two-factor or passkeys, transferring ownership, setting up SSO,
+deleting an account or workspace, and impersonating. Guard your own with
+`plug :require_recent_auth, 15` (import `Dwarpal.Reauth`) or
+`on_mount {Dwarpal.Auth.LiveHooks, {:require_recent_auth, 15}}`. Proof is a
+password, authenticator code or passkey, else an emailed one-time link; failures
+count towards the lockout.
+
 ### Apps
 
 Switch product areas on and off per workspace:

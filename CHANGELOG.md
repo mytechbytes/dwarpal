@@ -4,6 +4,23 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 2.2.0 (unreleased)
+
+### Added
+
+- **Required two-factor** for a workspace's members or chosen roles, with a
+  grace period, and optionally for every platform role.
+- **Re-authentication** before sensitive actions (`Dwarpal.Reauth`), off until
+  `reauth: [enabled: true]`.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`, then
+  `mix dwarpal.gen.ui` for the new screens and guards. If you have edited the
+  screens, copy the `on_mount` guards from the new ones.
+- `Dwarpal.TwoFactor.disable/1` and `Dwarpal.Passkeys.delete/2` can now return
+  `{:error, :required}`.
+
 ## 2.1.0 (unreleased)
 
 ### Added

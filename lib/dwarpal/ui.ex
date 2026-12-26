@@ -46,6 +46,7 @@ defmodule Dwarpal.UI do
     live/user_live/passkeys.ex
     live/user_live/api_tokens.ex
     live/user_live/notifications.ex
+    live/user_live/confirm_identity.ex
     controllers/user_oauth_controller.ex
     controllers/user_session_controller.ex
     controllers/user_session_html.ex

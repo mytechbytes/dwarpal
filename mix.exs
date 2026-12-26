@@ -131,7 +131,9 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Notifications,
           Dwarpal.Notifications.Notification,
           Dwarpal.Features,
-          Dwarpal.Usage
+          Dwarpal.Usage,
+          Dwarpal.TwoFactorPolicy,
+          Dwarpal.Reauth
         ],
         Identity: [
           Dwarpal.Accounts,

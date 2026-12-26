@@ -87,11 +87,25 @@ defmodule Dwarpal.TwoFactor do
     end
   end
 
-  @doc "Turns two-factor off for the user, discarding the secret and recovery codes."
-  @spec disable(User.t()) :: :ok
-  def disable(%User{} = user) do
-    repo().delete_all(from t in UserTotp, where: t.user_id == ^user.id)
-    :ok
+  @doc """
+  Turns two-factor off for the user, discarding the secret and recovery codes.
+  Refused with `{:error, :required}` while a rule asks for it and the person has
+  no passkey (see `Dwarpal.TwoFactorPolicy`). `force: true` is for an operator
+  resetting an account.
+  """
+  @spec disable(User.t(), keyword()) :: :ok | {:error, :required}
+  def disable(%User{} = user, opts \\ []) do
+    if opts[:force] || not kept_by_rule?(user) do
+      repo().delete_all(from t in UserTotp, where: t.user_id == ^user.id)
+      :ok
+    else
+      {:error, :required}
+    end
+  end
+
+  defp kept_by_rule?(user) do
+    enabled_for?(user) and Dwarpal.TwoFactorPolicy.required_of?(user) and
+      not (Dwarpal.Passkeys.enabled?() and Dwarpal.Passkeys.any?(user))
   end
 
   @doc "How many unused recovery codes the user has left."

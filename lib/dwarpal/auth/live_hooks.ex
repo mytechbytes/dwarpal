@@ -48,6 +48,8 @@ defmodule Dwarpal.Auth.LiveHooks do
   alias Dwarpal.{Accounts, Events, ForbiddenError, Scope, Workspaces}
   alias Dwarpal.Workspaces.{NotFoundError, Resolver}
 
+  @viewing_as "Not available while viewing as someone else."
+
   def on_mount(:set_locale, _params, session, socket) do
     scope = socket.assigns[:current_scope]
     user = scope && scope.user
@@ -118,6 +120,38 @@ defmodule Dwarpal.Auth.LiveHooks do
     end
   end
 
+  # SE-13. `{:require_recent_auth, 15}` guards the page and its events.
+  # `{:require_recent_auth, events: ["delete"]}` guards only those events.
+  # `builtin: true` applies only with `reauth: [enabled: true]`.
+  def on_mount(:require_recent_auth, params, session, socket),
+    do: on_mount({:require_recent_auth, []}, params, session, socket)
+
+  def on_mount({:require_recent_auth, minutes}, params, session, socket)
+      when is_integer(minutes),
+      do: on_mount({:require_recent_auth, minutes: minutes}, params, session, socket)
+
+  def on_mount({:require_recent_auth, opts}, _params, _session, socket) do
+    if opts[:builtin] && not Dwarpal.Config.get([:reauth, :enabled]) do
+      {:cont, socket}
+    else
+      socket =
+        attach_hook(socket, {:dwarpal_reauth_uri, opts}, :handle_params, fn _, uri, socket ->
+          {:cont, assign(socket, :dwarpal_path, path_of(uri))}
+        end)
+
+      socket =
+        attach_hook(socket, :dwarpal_reauth, :handle_event, &reauth_event(&1, &2, &3, opts))
+
+      scope = socket.assigns.current_scope
+
+      cond do
+        opts[:events] || Dwarpal.Reauth.recent?(scope.user, opts[:minutes]) -> {:cont, socket}
+        Scope.impersonating?(scope) -> {:halt, away(socket, @viewing_as)}
+        true -> {:halt, redirect(socket, to: Dwarpal.Reauth.path(opts[:return_to]))}
+      end
+    end
+  end
+
   # FF-05: 404 when the flag is off for this page's workspace.
   def on_mount({:require_feature, flag}, _params, _session, socket) do
     if Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) do
@@ -141,7 +175,7 @@ defmodule Dwarpal.Auth.LiveHooks do
         # The plug already loaded this workspace for the first, dead render.
         {:ok, slug} ->
           if scope.workspace && scope.workspace.slug == slug,
-            do: {:cont, watch_membership(socket)},
+            do: require_second_factor(socket),
             else: load_workspace(socket, scope.user, slug)
 
         :none ->
@@ -149,6 +183,27 @@ defmodule Dwarpal.Auth.LiveHooks do
       end
     else
       {:halt, redirect(socket, to: Dwarpal.Config.get([:auth, :sign_in_path]))}
+    end
+  end
+
+  defp impersonator(socket) do
+    case socket.assigns[:current_scope] do
+      %Scope{impersonator: impersonator} -> impersonator
+      _ -> nil
+    end
+  end
+
+  # SE-07: sent to set it up until they have.
+  defp require_second_factor(socket) do
+    case Dwarpal.TwoFactorPolicy.check(socket.assigns.current_scope) do
+      :enroll ->
+        {:halt,
+         socket
+         |> put_flash(:error, "Set up two-factor authentication to continue.")
+         |> redirect(to: Dwarpal.Config.get([:two_factor, :setup_path]))}
+
+      _ ->
+        {:cont, watch_membership(socket)}
     end
   end
 
@@ -160,6 +215,9 @@ defmodule Dwarpal.Auth.LiveHooks do
     cond do
       not Scope.signed_in?(scope) ->
         {:halt, redirect(socket, to: Dwarpal.Config.get([:auth, :sign_in_path]))}
+
+      kind == :platform and Dwarpal.TwoFactorPolicy.check(scope) == :enroll ->
+        {:halt, redirect(socket, to: Dwarpal.Config.get([:two_factor, :setup_path]))}
 
       allowed?(scope, guard) ->
         {:cont, assign(socket, :dwarpal_guards, [guard | socket.assigns[:dwarpal_guards] || []])}
@@ -186,6 +244,33 @@ defmodule Dwarpal.Auth.LiveHooks do
       attach_hook(socket, :dwarpal_membership, :handle_info, &handle_membership/2)
     else
       socket
+    end
+  end
+
+  defp reauth_event(event, _params, socket, opts) do
+    guarded? = is_nil(opts[:events]) or event in opts[:events]
+    scope = socket.assigns.current_scope
+
+    cond do
+      not guarded? ->
+        {:cont, socket}
+
+      Scope.impersonating?(scope) ->
+        {:halt, put_flash(socket, :error, @viewing_as)}
+
+      # Read the session again, so a proof given in another tab counts.
+      Dwarpal.Reauth.recent?(Dwarpal.Reauth.refresh(scope.user), opts[:minutes]) ->
+        {:cont, socket}
+
+      true ->
+        {:halt, redirect(socket, to: Dwarpal.Reauth.path(socket.assigns[:dwarpal_path]))}
+    end
+  end
+
+  defp path_of(uri) do
+    case URI.parse(uri) do
+      %URI{path: path, query: nil} -> path
+      %URI{path: path, query: query} -> path <> "?" <> query
     end
   end
 
@@ -334,7 +419,8 @@ defmodule Dwarpal.Auth.LiveHooks do
           do: raise(Dwarpal.Workspaces.SuspendedError)
 
         user = Workspaces.touch_last_used(user, scope.workspace)
-        {:cont, socket |> assign(:current_scope, %{scope | user: user}) |> watch_membership()}
+        scope = %{scope | user: user, impersonator: impersonator(socket)}
+        require_second_factor(assign(socket, :current_scope, scope))
 
       {:redirect, new_slug} ->
         {:halt, redirect(socket, to: Workspaces.path(new_slug))}

@@ -145,6 +145,8 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :require_authenticated},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
+          live("/users/confirm-identity", UserLive.ConfirmIdentity, :new)
+          live("/users/confirm-identity/:token", UserLive.ConfirmIdentity, :link)
           live("/users/settings", UserLive.Settings, :overview)
           live("/users/settings/security", UserLive.Settings, :security)
           live("/users/settings/data", UserLive.Settings, :data)

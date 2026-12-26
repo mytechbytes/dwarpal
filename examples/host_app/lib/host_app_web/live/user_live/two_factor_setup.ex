@@ -3,6 +3,10 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
 
   alias Dwarpal.TwoFactor
 
+  on_mount(
+    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(enable confirm disable regenerate), builtin: true}}
+  )
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
@@ -123,12 +127,21 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
   end
 
   def handle_event("disable", _params, socket) do
-    TwoFactor.disable(user(socket))
+    case TwoFactor.disable(user(socket)) do
+      :ok ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Two-factor authentication is off."))
+         |> assign(load(socket))}
 
-    {:noreply,
-     socket
-     |> put_flash(:info, gettext("Two-factor authentication is off."))
-     |> assign(load(socket))}
+      {:error, :required} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Two-factor authentication is required for you, so it cannot be turned off.")
+         )}
+    end
   end
 
   def handle_event("done", _params, socket), do: {:noreply, assign(socket, load(socket))}

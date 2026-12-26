@@ -273,6 +273,16 @@ defmodule Dwarpal.Config.Schema do
           "Two-factor sign-in with an authenticator app (TOTP) and one-time recovery codes " <>
             "(ID-12). Needs `encryption_key`.",
         keys: [
+          require_for_platform_roles: [
+            type: :boolean,
+            default: false,
+            doc: "Require two-factor of anyone holding a platform role."
+          ],
+          setup_path: [
+            type: :string,
+            default: "/users/settings/two-factor",
+            doc: "Where someone who must set two-factor up is sent."
+          ],
           enabled: [
             type: :boolean,
             default: false,
@@ -297,6 +307,20 @@ defmodule Dwarpal.Config.Schema do
               "How long a \"remember this device\" choice skips the code on that browser. " <>
                 "`0` turns the choice off, so every sign-in asks for a code."
           ]
+        ]
+      ],
+      reauth: [
+        type: :keyword_list,
+        default: [],
+        doc: "Asking again before something sensitive (`Dwarpal.Reauth`).",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc: "Guard the sensitive actions on the generated screens."
+          ],
+          minutes: [type: :pos_integer, default: 15, doc: "How long a proof lasts."],
+          path: [type: :string, default: "/users/confirm-identity", doc: "The confirm screen."]
         ]
       ],
       passkeys: [

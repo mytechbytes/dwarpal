@@ -4,6 +4,10 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Sso do
   alias Dwarpal.Sso
   alias Dwarpal.Workspaces.SsoConnection
 
+  on_mount(
+    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(save delete), builtin: true}}
+  )
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>

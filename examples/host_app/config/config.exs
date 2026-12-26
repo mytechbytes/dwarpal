@@ -18,6 +18,7 @@ config :dwarpal,
   endpoint: HostAppWeb.Endpoint,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
+  reauth: [enabled: true],
   email: [from: {"HostApp", "no-reply@example.com"}],
   features: [
     csv_export: [

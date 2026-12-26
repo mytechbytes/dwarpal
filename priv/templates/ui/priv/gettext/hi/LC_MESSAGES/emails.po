@@ -41,7 +41,7 @@ msgstr "अपने नए ईमेल पते की पुष्टि क
 msgid "Email change requested"
 msgstr "ईमेल बदलने का अनुरोध किया गया है"
 
-#: lib/dwarpal/email/default.ex:165
+#: lib/dwarpal/email/default.ex:175
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr "नमस्ते %{name},"
@@ -146,12 +146,12 @@ msgstr "वर्कस्पेस ने आपको %{workspace} से ज�
 msgid "Your sign-in link"
 msgstr "आपका साइन-इन लिंक"
 
-#: lib/dwarpal/email/default.ex:159
+#: lib/dwarpal/email/default.ex:169
 #, elixir-autogen, elixir-format
 msgid "Device: %{device}"
 msgstr "डिवाइस: %{device}"
 
-#: lib/dwarpal/email/default.ex:161
+#: lib/dwarpal/email/default.ex:171
 #, elixir-autogen, elixir-format
 msgid "IP address: %{ip}"
 msgstr "आईपी पता: %{ip}"
@@ -161,7 +161,7 @@ msgstr "आईपी पता: %{ip}"
 msgid "If this was you, no action is needed. If it was not, reset your password now."
 msgstr "यदि यह आप थे, तो कुछ करने की आवश्यकता नहीं है। यदि यह आप नहीं थे, तो अभी अपना पासवर्ड रीसेट करें।"
 
-#: lib/dwarpal/email/default.ex:150
+#: lib/dwarpal/email/default.ex:160
 #, elixir-autogen, elixir-format
 msgid "If you did not change it, reset your password now to keep your account safe."
 msgstr "यदि आपने इसे नहीं बदला, तो अपने खाते को सुरक्षित रखने के लिए अभी अपना पासवर्ड रीसेट करें।"
@@ -171,7 +171,7 @@ msgstr "यदि आपने इसे नहीं बदला, तो अ�
 msgid "New sign-in to your account"
 msgstr "आपके खाते में नया साइन इन"
 
-#: lib/dwarpal/email/default.ex:149
+#: lib/dwarpal/email/default.ex:159
 #, elixir-autogen, elixir-format
 msgid "The password on your account was just changed."
 msgstr "आपके खाते का पासवर्ड अभी बदला गया है।"
@@ -181,7 +181,7 @@ msgstr "आपके खाते का पासवर्ड अभी बद�
 msgid "We noticed a sign-in to your account from a device we had not seen before."
 msgstr "हमने आपके खाते में एक ऐसे डिवाइस से साइन इन देखा जिसे हमने पहले नहीं देखा था।"
 
-#: lib/dwarpal/email/default.ex:146
+#: lib/dwarpal/email/default.ex:156
 #, elixir-autogen, elixir-format
 msgid "Your password was changed"
 msgstr "आपका पासवर्ड बदल दिया गया"
@@ -202,3 +202,18 @@ msgstr[1] "%{workspace} का प्लान %{count} दिनों मे�
 #, elixir-autogen, elixir-format
 msgid "The plan of %{workspace} has ended"
 msgstr "%{workspace} का प्लान समाप्त हो गया है"
+
+#: lib/dwarpal/email/default.ex:142
+#, elixir-autogen, elixir-format
+msgid "Confirm it is you"
+msgstr "पुष्टि करें कि यह आप ही हैं"
+
+#: lib/dwarpal/email/default.ex:147
+#, elixir-autogen, elixir-format
+msgid "If you did not ask for it, you can ignore this email."
+msgstr "यदि आपने इसका अनुरोध नहीं किया था, तो इस ईमेल को अनदेखा करें।"
+
+#: lib/dwarpal/email/default.ex:145
+#, elixir-autogen, elixir-format
+msgid "Use this link to confirm it is you. It works once, for 15 minutes:"
+msgstr "पुष्टि करने के लिए इस लिंक का उपयोग करें। यह 15 मिनट के भीतर एक बार काम करता है:"

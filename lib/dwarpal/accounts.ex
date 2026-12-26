@@ -175,6 +175,13 @@ defmodule Dwarpal.Accounts do
   def locked?(%User{locked_until: nil}), do: false
   def locked?(%User{locked_until: until}), do: DateTime.compare(until, DateTime.utc_now()) == :gt
 
+  @doc false
+  # Re-authentication shares the sign-in lockout.
+  def register_sign_in_failure(%User{} = user, ip \\ nil), do: register_failure(user, ip)
+
+  @doc false
+  def clear_sign_in_failures(%User{} = user), do: clear_failures(user)
+
   @doc "True when a platform operator has suspended the account (AD-02)."
   @spec suspended?(User.t()) :: boolean()
   def suspended?(%User{suspended_at: nil}), do: false
@@ -993,7 +1000,13 @@ defmodule Dwarpal.Accounts do
 
       {user, token} ->
         maybe_touch_session(token)
-        user
+
+        %{
+          user
+          | session_id: token.id,
+            authenticated_at: token.authenticated_at || token.inserted_at,
+            sso_workspace_id: token.sso_workspace_id
+        }
 
       nil ->
         nil

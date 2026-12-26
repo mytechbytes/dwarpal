@@ -55,6 +55,10 @@ defmodule Dwarpal.Accounts.UserNotifier do
   def deliver_password_changed_notice(user),
     do: deliver(user.email, :password_changed, user, %{})
 
+  @doc "Emails a one-time link to confirm it is them (SE-14)."
+  def deliver_reauth_instructions(user, url),
+    do: deliver(user.email, :reauth, user, %{url: url})
+
   @doc "Emails one in-app notification (NT-05)."
   def deliver_notification(user, notification) do
     url = absolute_url(notification.path)

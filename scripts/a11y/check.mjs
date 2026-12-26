@@ -39,6 +39,7 @@ const signedInPages = [
   "/users/settings/api-tokens",
   "/users/settings/passkeys",
   "/users/sessions?device[]=other",
+  "/users/confirm-identity",
   "/users/notifications",
   "/users/settings/notifications",
   "/admin/features",

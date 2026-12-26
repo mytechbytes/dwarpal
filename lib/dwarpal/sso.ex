@@ -189,6 +189,8 @@ defmodule Dwarpal.Sso do
          {:ok, %{user: claims}} <- oidc_callback(config, params),
          {:ok, email} <- claim_email(claims),
          :ok <- ensure_domain(connection, email) do
+      # Read when the session is created (SE-08).
+      conn = Plug.Conn.put_session(conn, :dwarpal_sso_workspace, connection.workspace_id)
       finish(conn, email, claims)
     else
       nil -> {:error, conn, :invalid_session}

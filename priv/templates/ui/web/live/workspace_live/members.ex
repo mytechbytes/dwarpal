@@ -9,6 +9,10 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   # @@END departments@@
   alias @@WEB_MODULE@@.ListParams
 
+  on_mount(
+    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(make_owner), builtin: true}}
+  )
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
@@ -128,6 +132,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             <div class="min-w-0">
               <p class="truncate font-semibold">{member.user.name || member.user.email}</p>
               <p class="truncate text-xs text-ink-muted">{member.user.email}</p>
+              <.badge
+                :if={MapSet.member?(@unenrolled, member.user_id)}
+                variant="warning"
+                id={"no_two_factor_#{member.user_id}"}
+              >
+                {gettext("No two-factor")}
+              </.badge>
             </div>
           </div>
         </:col>
@@ -539,6 +550,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     socket
     |> assign(
       members: members,
+      unenrolled: unenrolled(scope, members),
       by_id: Map.new(members, &{&1.id, &1}),
       roles: roles,
       is_owner: is_owner
@@ -559,6 +571,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
 
     # @@END departments@@
   end
+
+  # SE-11, only while the workspace asks for two-factor.
+  defp unenrolled(%{workspace: %{two_factor_roles: []}}, _members), do: MapSet.new()
+
+  defp unenrolled(_scope, members),
+    do: Dwarpal.TwoFactorPolicy.unenrolled(Enum.map(members, & &1.user_id))
 
   defp remove_filter(socket, fun) do
     filters = socket.assigns.filters |> fun.() |> Map.put(:page, 1)

@@ -16,6 +16,10 @@ defmodule @@WEB_MODULE@@.ImpersonationController do
 
   alias Dwarpal.{Accounts, Auth, Impersonation}
 
+  import Dwarpal.Reauth, only: [require_recent_auth: 2]
+
+  plug :require_recent_auth, [builtin: true] when action == :create
+
   def create(conn, %{"user_id" => user_id}) do
     scope = conn.assigns.current_scope
     Dwarpal.platform_authorize!(scope, Impersonation.permission())

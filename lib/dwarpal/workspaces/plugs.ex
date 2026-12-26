@@ -65,7 +65,11 @@ defmodule Dwarpal.Workspaces.Plugs do
 
   @doc "Like `require_permission/2`, for a platform permission (RP-06)."
   def require_platform_permission(conn, permission) when is_binary(permission) do
-    guard(conn, permission, &Dwarpal.platform_authorize!/2)
+    scope = conn.assigns[:current_scope] || Scope.new()
+
+    if Dwarpal.TwoFactorPolicy.check(scope) == :enroll,
+      do: enroll(conn),
+      else: guard(conn, permission, &Dwarpal.platform_authorize!/2)
   end
 
   defp guard(conn, permission, check) do
@@ -105,7 +109,8 @@ defmodule Dwarpal.Workspaces.Plugs do
       {:ok, %Scope{} = scope} ->
         if Workspace.suspended?(scope.workspace), do: raise(SuspendedError)
         user = Workspaces.touch_last_used(user, scope.workspace)
-        assign(conn, :current_scope, %{scope | user: user})
+        impersonator = conn.assigns.current_scope.impersonator
+        require_second_factor(conn, %{scope | user: user, impersonator: impersonator})
 
       {:redirect, new_slug} ->
         redirect_to_current_slug(conn, slug, new_slug)
@@ -113,6 +118,22 @@ defmodule Dwarpal.Workspaces.Plugs do
       :error ->
         raise NotFoundError
     end
+  end
+
+  defp require_second_factor(conn, scope) do
+    conn = assign(conn, :current_scope, scope)
+
+    case Dwarpal.TwoFactorPolicy.check(scope) do
+      :enroll -> enroll(conn)
+      _ -> conn
+    end
+  end
+
+  defp enroll(conn) do
+    conn
+    |> put_resp_header("location", Dwarpal.Config.get([:two_factor, :setup_path]))
+    |> send_resp(302, "")
+    |> halt()
   end
 
   defp redirect_to_current_slug(conn, old_slug, new_slug) do
