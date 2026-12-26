@@ -52,7 +52,10 @@ defmodule HostAppWeb.UserLive.ConfirmIdentityTest do
   test "an emailed link confirms", %{conn: conn, user: user} do
     age()
     me = self()
-    Dwarpal.Reauth.deliver_link(user, fn token -> send(me, {:token, token}) && token end)
+    Dwarpal.Reauth.deliver_link(user, fn token ->
+      send(me, {:token, token})
+      token
+    end)
     assert_receive {:token, token}
 
     {:ok, lv, _} = live(conn, ~p"/users/confirm-identity/#{token}")

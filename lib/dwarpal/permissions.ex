@@ -14,6 +14,7 @@ defmodule Dwarpal.Permissions do
   # config role happens not to list them. Kept in step with the schema's
   # `@core_permissions` plus `settings:edit`.
   @dwarpal_permissions [
+    "api_keys:manage",
     "members:manage",
     "apps:manage",
     "roles:manage",

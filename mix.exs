@@ -1,7 +1,7 @@
 defmodule Dwarpal.MixProject do
   use Mix.Project
 
-  @version "2.1.0"
+  @version "2.2.0"
   @source_url "https://github.com/mytechbytes/dwarpal"
 
   def project do
@@ -134,7 +134,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Usage,
           Dwarpal.TwoFactorPolicy,
           Dwarpal.Reauth,
-          Dwarpal.Webhooks
+          Dwarpal.Webhooks,
+          Dwarpal.ApiKeys
         ],
         Identity: [
           Dwarpal.Accounts,

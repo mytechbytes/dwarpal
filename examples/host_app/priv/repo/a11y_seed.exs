@@ -115,3 +115,8 @@ if Dwarpal.Webhooks.list_endpoints(scope) == [] do
 
   {:ok, _} = Dwarpal.Webhooks.send_test(scope, endpoint.id)
 end
+
+if Dwarpal.ApiKeys.list(scope) == [] do
+  {:ok, _key, _secret} =
+    Dwarpal.ApiKeys.create(scope, %{name: "Website", scopes: ["invoice:read"]})
+end

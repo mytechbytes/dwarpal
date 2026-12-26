@@ -480,6 +480,25 @@ Audit: `webhook.endpoint_created`, `webhook.endpoint_updated`,
 `webhook.endpoint_deleted`, `webhook.secret_rotated`,
 `webhook.endpoint_disabled`.
 
+### Workspace API keys
+
+Keys a workspace's own servers call your API with, managed at
+`/w/:slug/api-keys` (`api_keys:manage`).
+
+```elixir
+config :dwarpal, api_keys: [scopes: ["inquiry:create"], modes: [:bearer, :signed]]
+
+plug :require_api_key, "inquiry:create"   # import Dwarpal.ApiKeys
+```
+
+The request's scope has the key's workspace and permissions and no user. A key
+holds only permissions its creator had when making it, and keeps them if the
+creator later loses them. `Dwarpal.ApiKeys` documents request signing, the body
+reader it needs, and `import_signed_key/2` for keys made elsewhere.
+
+Audit: `api_key.created`, `api_key.imported`, `api_key.enabled`,
+`api_key.disabled`, `api_key.deleted`.
+
 ### Apps
 
 Switch product areas on and off per workspace:

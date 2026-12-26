@@ -22,6 +22,7 @@ config :dwarpal,
   # This app has no Oban, so deliveries wait for `Dwarpal.Webhooks.deliver/2`.
   # With Oban, leave `oban:` out and add `queues: [webhooks: 5]`.
   webhooks: [events: ["invoice.sent"], oban: false],
+  api_keys: [scopes: ["invoice:read"], modes: [:bearer, :signed]],
   email: [from: {"HostApp", "no-reply@example.com"}],
   features: [
     csv_export: [

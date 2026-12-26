@@ -18,10 +18,13 @@ is under **Upgrade notes**.
 - **Webhooks.** `Dwarpal.Webhooks` sends signed events to addresses a workspace
   registers, with retries through Oban, secret rotation and a management screen.
   Off until `webhooks: [events: [...]]` is set.
+- **Workspace API keys.** `Dwarpal.ApiKeys`: bearer or signed keys scoped to a
+  workspace and to chosen permissions, rate limited, with a management screen.
+  Off until `api_keys: [scopes: [...]]` is set.
 
 ### Upgrade notes
 
-- The default `admin` role now includes `webhooks:manage`. If you set `roles:`
+- The default `admin` role now includes `webhooks:manage` and `api_keys:manage`. If you set `roles:`
   yourself, add it to the roles that should manage webhooks.
 
 - Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`, then

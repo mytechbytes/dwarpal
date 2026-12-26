@@ -270,7 +270,9 @@ defmodule HostAppWeb.Layouts do
         {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
         {gettext("Apps"), w.("/apps"), can.("apps:manage")},
         {gettext("Webhooks"), w.("/webhooks"),
-         Dwarpal.Webhooks.enabled?() and can.("webhooks:manage")}
+         Dwarpal.Webhooks.enabled?() and can.("webhooks:manage")},
+        {gettext("API keys"), w.("/api-keys"),
+         Dwarpal.ApiKeys.enabled?() and can.("api_keys:manage")}
       ])
     ]
     |> Enum.reject(&is_nil/1)

@@ -81,6 +81,7 @@ defmodule HostAppWeb.DwarpalRouter do
               live("/audit", WorkspaceLive.Audit, :index)
               live("/sso", WorkspaceLive.Sso, :index)
               live("/webhooks", WorkspaceLive.Webhooks, :index)
+              live("/api-keys", WorkspaceLive.ApiKeys, :index)
             end
 
             # File downloads, so plain controller routes rather than LiveViews.

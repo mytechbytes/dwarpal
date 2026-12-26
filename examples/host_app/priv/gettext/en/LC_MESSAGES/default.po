@@ -89,8 +89,8 @@ msgstr ""
 msgid "Apps"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:318
-#: lib/host_app_web/components/layouts.ex:333
+#: lib/host_app_web/components/layouts.ex:322
+#: lib/host_app_web/components/layouts.ex:337
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
@@ -483,6 +483,7 @@ msgstr ""
 #: lib/host_app_web/live/user_live/passkeys.ex:71
 #: lib/host_app_web/live/user_live/settings.ex:282
 #: lib/host_app_web/live/user_live/settings.ex:404
+#: lib/host_app_web/live/workspace_live/api_keys.ex:33
 #: lib/host_app_web/live/workspace_live/department_form.ex:35
 #: lib/host_app_web/live/workspace_live/department_show.ex:249
 #: lib/host_app_web/live/workspace_live/new.ex:31
@@ -632,6 +633,7 @@ msgid "Reports are on for this workspace."
 msgstr ""
 
 #: lib/host_app_web/live/workspace_live/invitations.ex:136
+#: lib/host_app_web/live/workspace_live/webhooks.ex:119
 #, elixir-autogen, elixir-format
 msgid "Resend"
 msgstr ""
@@ -776,7 +778,7 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:325
+#: lib/host_app_web/components/layouts.ex:329
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
@@ -786,12 +788,16 @@ msgstr ""
 msgid "Switch apps on or off for %{workspace}. Switching one off keeps its data."
 msgstr ""
 
+#: lib/host_app_web/live/workspace_live/api_keys.ex:98
 #: lib/host_app_web/live/workspace_live/apps.ex:73
+#: lib/host_app_web/live/workspace_live/webhooks.ex:76
 #, elixir-autogen, elixir-format
 msgid "Switch off"
 msgstr ""
 
+#: lib/host_app_web/live/workspace_live/api_keys.ex:98
 #: lib/host_app_web/live/workspace_live/apps.ex:73
+#: lib/host_app_web/live/workspace_live/webhooks.ex:76
 #, elixir-autogen, elixir-format
 msgid "Switch on"
 msgstr ""
@@ -971,22 +977,22 @@ msgstr ""
 msgid "Use Leave workspace to remove yourself."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:375
+#: lib/host_app_web/components/layouts.ex:379
 #, elixir-autogen, elixir-format
 msgid "Use the dark theme"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:365
+#: lib/host_app_web/components/layouts.ex:369
 #, elixir-autogen, elixir-format
 msgid "Use the light theme"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:355
+#: lib/host_app_web/components/layouts.ex:359
 #, elixir-autogen, elixir-format
 msgid "Use the system theme"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:310
+#: lib/host_app_web/components/layouts.ex:314
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -1555,7 +1561,9 @@ msgstr ""
 msgid "Data export is not available."
 msgstr ""
 
+#: lib/host_app_web/live/workspace_live/api_keys.ex:108
 #: lib/host_app_web/live/workspace_live/roles.ex:118
+#: lib/host_app_web/live/workspace_live/webhooks.ex:95
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr ""
@@ -1637,6 +1645,8 @@ msgstr ""
 #: lib/host_app_web/live/admin_live/users.ex:267
 #: lib/host_app_web/live/admin_live/workspaces.ex:273
 #: lib/host_app_web/live/admin_live/workspaces.ex:286
+#: lib/host_app_web/live/workspace_live/api_keys.ex:160
+#: lib/host_app_web/live/workspace_live/webhooks.ex:184
 #, elixir-autogen, elixir-format
 msgid "Done."
 msgstr ""
@@ -2037,6 +2047,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+#: lib/host_app_web/live/workspace_live/api_keys.ex:42
 #: lib/host_app_web/live/workspace_live/role_form.ex:41
 #: lib/host_app_web/live/workspace_live/roles.ex:80
 #, elixir-autogen, elixir-format
@@ -2724,7 +2735,9 @@ msgstr ""
 #: lib/host_app_web/live/admin_live/users.ex:270
 #: lib/host_app_web/live/admin_live/workspaces.ex:276
 #: lib/host_app_web/live/admin_live/workspaces.ex:289
+#: lib/host_app_web/live/workspace_live/api_keys.ex:141
 #: lib/host_app_web/live/workspace_live/sso.ex:107
+#: lib/host_app_web/live/workspace_live/webhooks.ex:187
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to do that."
 msgstr ""
@@ -3126,6 +3139,7 @@ msgid "Last active %{time}"
 msgstr ""
 
 #: lib/host_app_web/live/user_live/passkeys.ex:76
+#: lib/host_app_web/live/workspace_live/api_keys.ex:169
 #, elixir-autogen, elixir-format
 msgid "last used %{date}"
 msgstr ""
@@ -4256,7 +4270,9 @@ msgstr ""
 msgid "Set up two-factor authentication on your own account first."
 msgstr ""
 
+#: lib/host_app_web/live/workspace_live/api_keys.ex:158
 #: lib/host_app_web/live/workspace_live/settings.ex:312
+#: lib/host_app_web/live/workspace_live/webhooks.ex:182
 #, elixir-autogen, elixir-format, fuzzy
 msgid "That could not be saved."
 msgstr ""
@@ -4294,4 +4310,162 @@ msgstr ""
 #: lib/host_app_web/live/user_live/confirm_identity.ex:63
 #, elixir-autogen, elixir-format
 msgid "We will email you a link that works once, for 15 minutes."
+msgstr ""
+
+#: lib/host_app_web/components/layouts.ex:274
+#: lib/host_app_web/live/workspace_live/api_keys.ex:17
+#, elixir-autogen, elixir-format, fuzzy
+msgid "API keys"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:22
+#, elixir-autogen, elixir-format, fuzzy
+msgid "API keys are not available right now."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:29
+#, elixir-autogen, elixir-format
+msgid "Add an endpoint"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:45
+#, elixir-autogen, elixir-format
+msgid "Add endpoint"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:31
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Address (https)"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:165
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Bearer token"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:26
+#, elixir-autogen, elixir-format
+msgid "Copy the secret now. It is not shown again."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:23
+#, elixir-autogen, elixir-format
+msgid "Copy the signing secret now. It is not shown again."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:31
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Create a key"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:63
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Create key"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:93
+#, elixir-autogen, elixir-format
+msgid "Delete this endpoint?"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:106
+#, elixir-autogen, elixir-format
+msgid "Delete this key? Anything using it stops working."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:206
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Delivered"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:33
+#, elixir-autogen, elixir-format
+msgid "Events"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:61
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Expires after (days, optional)"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:207
+#, elixir-autogen, elixir-format
+msgid "Failed"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:18
+#, elixir-autogen, elixir-format
+msgid "Keys your own servers use to call this workspace."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:38
+#, elixir-autogen, elixir-format
+msgid "Kind"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:83
+#, elixir-autogen, elixir-format
+msgid "Make a new signing secret?"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:85
+#, elixir-autogen, elixir-format
+msgid "New secret"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:50
+#, elixir-autogen, elixir-format
+msgid "No endpoints yet."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:68
+#, elixir-autogen, elixir-format
+msgid "No keys yet."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:68
+#, elixir-autogen, elixir-format
+msgid "Send a test"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:14
+#, elixir-autogen, elixir-format
+msgid "Send events in this workspace to your own servers."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:166
+#, elixir-autogen, elixir-format
+msgid "Signed requests"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:84
+#: lib/host_app_web/live/workspace_live/webhooks.ex:63
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Switched off"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:208
+#, elixir-autogen, elixir-format
+msgid "Waiting"
+msgstr ""
+
+#: lib/host_app_web/components/layouts.ex:272
+#: lib/host_app_web/live/workspace_live/webhooks.ex:13
+#, elixir-autogen, elixir-format
+msgid "Webhooks"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/webhooks.ex:18
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Webhooks are not available right now."
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:92
+#, elixir-autogen, elixir-format, fuzzy
+msgid "expires %{date}"
+msgstr ""
+
+#: lib/host_app_web/live/workspace_live/api_keys.ex:168
+#, elixir-autogen, elixir-format, fuzzy
+msgid "never used"
 msgstr ""

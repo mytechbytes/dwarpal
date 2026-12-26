@@ -464,6 +464,24 @@ defmodule Dwarpal.Config.Schema do
           ]
         ]
       ],
+      api_keys: [
+        type: :keyword_list,
+        default: [],
+        doc: "Workspace API keys (`Dwarpal.ApiKeys`). Off until `scopes` is set.",
+        keys: [
+          scopes: [
+            type: {:list, :string},
+            default: [],
+            doc: "The permissions a key may hold, such as `\"inquiry:create\"`."
+          ],
+          modes: [
+            type: {:list, {:in, [:bearer, :signed]}},
+            default: [:bearer],
+            doc: "`:bearer`, `:signed` or both. Signed keys need `encryption_key`."
+          ],
+          header_prefix: [type: :string, default: "x-dwarpal", doc: "Signed request headers."]
+        ]
+      ],
       webhooks: [
         type: :keyword_list,
         default: [],
@@ -855,7 +873,8 @@ defmodule Dwarpal.Config.Schema do
             "apps:manage",
             "settings:edit",
             "roles:manage",
-            "webhooks:manage"
+            "webhooks:manage",
+            "api_keys:manage"
           ],
           manager: [],
           member: [],
@@ -1114,6 +1133,7 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_email_from(config),
          :ok <- check_notification_kinds(config),
          :ok <- check_webhooks(config),
+         :ok <- check_api_keys(config),
          :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft),
@@ -1240,6 +1260,31 @@ defmodule Dwarpal.Config.Schema do
 
       oban != false and not Code.ensure_loaded?(Oban) ->
         error("webhooks need the :oban dependency (or webhooks: [oban: false])", [:webhooks])
+
+      true ->
+        :ok
+    end
+  end
+
+  # A key acts with no user, so it may not hold Dwarpal's own management.
+  @not_for_keys ~w(api_keys:manage members:manage apps:manage roles:manage settings:edit webhooks:manage)
+
+  defp check_api_keys(config) do
+    scopes = get_in(config, [:api_keys, :scopes]) || []
+    modes = get_in(config, [:api_keys, :modes]) || []
+
+    cond do
+      scopes == [] ->
+        :ok
+
+      reserved = Enum.find(scopes, &(&1 in @not_for_keys)) ->
+        error("an API key cannot hold #{inspect(reserved)}", [:api_keys, :scopes])
+
+      modes == [] ->
+        error("name at least one of :bearer and :signed", [:api_keys, :modes])
+
+      :signed in modes and is_nil(config[:encryption_key]) ->
+        error("signed API keys need encryption_key", [:api_keys, :modes])
 
       true ->
         :ok
