@@ -88,3 +88,18 @@ if Code.ensure_loaded?(HostApp.Departments) do
 end
 
 IO.puts("a11y user ready: #{email}")
+
+# Notifications, a running trial and platform admin, so those screens have
+# something to show.
+{:ok, _} = Dwarpal.Platform.grant(user, "platform_admin")
+
+if Dwarpal.Notifications.unread_count(user) == 0 do
+  Dwarpal.Notifications.notify(user, :announcement, %{
+    title: "Welcome",
+    body: "Your workspace is ready.",
+    path: "/w/a11y"
+  })
+end
+
+Dwarpal.Plans.start_trial(workspace, DateTime.add(DateTime.utc_now(), 30 * 86_400))
+

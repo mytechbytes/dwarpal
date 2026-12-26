@@ -39,6 +39,10 @@ const signedInPages = [
   "/users/settings/api-tokens",
   "/users/settings/passkeys",
   "/users/sessions?device[]=other",
+  "/users/notifications",
+  "/users/settings/notifications",
+  "/admin/features",
+  "/admin/workspaces",
 ];
 const languages = ["en-IN", "hi-IN"];
 const themes = ["light", "dark"];

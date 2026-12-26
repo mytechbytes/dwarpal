@@ -52,6 +52,10 @@ defmodule HostAppWeb.Layouts do
         <.sidebar items={nav_items(@current_scope)} label={gettext("Main")}>
           <:brand>HostApp</:brand>
           <:footer>
+            <%!-- A phone's header has no room for it. --%>
+            <div class="flex justify-center py-1 sm:hidden">
+              <.theme_toggle />
+            </div>
             <div class="flex items-center gap-2.5 py-1 lg:sidebar-collapsed:justify-center">
               <.avatar name={@current_scope.user.name} email={@current_scope.user.email} size="sm" />
               <span class="min-w-0 truncate text-[13px] lg:sidebar-collapsed:hidden">
@@ -111,7 +115,9 @@ defmodule HostAppWeb.Layouts do
             >
               {gettext("Log out")}
             </.link>
-            <.theme_toggle />
+            <div class="hidden sm:block">
+              <.theme_toggle />
+            </div>
           </header>
 
           <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
