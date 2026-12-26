@@ -11,7 +11,7 @@ mix phx.new team_tasks --binary-id
 cd team_tasks
 ```
 
-Add `{:dwarpal, "~> 2.2"}` and `{:igniter, "~> 0.6", only: [:dev, :test]}` to
+Add `{:dwarpal, "~> 2.3"}` and `{:igniter, "~> 0.6", only: [:dev, :test]}` to
 your dependencies, then:
 
 ```bash

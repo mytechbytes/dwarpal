@@ -4,7 +4,7 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
-## Unreleased
+## 2.3.0 (2026-12-26)
 
 ### Added
 
@@ -18,6 +18,10 @@ is under **Upgrade notes**.
   sign-in panel. Screens already in your app do not change; to take the new
   design, run `mix dwarpal.gen.ui --only screens,components` and review the
   diff.
+
+### Upgrade notes
+
+- No new migrations and no configuration changes.
 
 ## 2.2.0 (2026-12-26)
 
