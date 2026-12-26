@@ -19,6 +19,13 @@ config :dwarpal,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
   email: [from: {"HostApp", "no-reply@example.com"}],
+  features: [
+    csv_export: [
+      name: "CSV export",
+      description: "Download lists as CSV files.",
+      default: true
+    ]
+  ],
   notifications: [
     kinds: [
       announcement: [name: "Announcements", email: true],

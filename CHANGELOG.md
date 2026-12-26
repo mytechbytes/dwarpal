@@ -17,6 +17,10 @@ is under **Upgrade notes**.
   emails the kinds you choose, in the recipient's language, with a header bell, a
   list and per-person email choices. Off until `notifications: [kinds: [...]]` is
   set.
+- **Feature flags.** `Dwarpal.Features`, declared with `features: [...]`,
+  switched globally or per workspace at `/admin/features` by operators holding
+  `platform_features:manage`, with a plug, a LiveView hook and a `feature.changed`
+  audit event.
 
 ### Upgrade notes
 

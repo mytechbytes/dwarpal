@@ -43,6 +43,7 @@ defmodule Dwarpal.FeaturesTest do
     :ok = Features.put(ctx.admin, :labs, true, workspace: ctx.workspace)
 
     assert Features.enabled?(:labs, ctx.workspace)
+    assert [{%{slug: "flag-co"}, true}] = Features.overrides(:labs)
     assert Features.enabled?(:labs, workspace_scope(ctx.owner, ctx.workspace))
     refute Features.enabled?(:labs, ctx.other)
     refute Features.enabled?(:labs)

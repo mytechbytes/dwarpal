@@ -180,6 +180,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
           live("/users", AdminLive.Users, :index)
+          live("/features", AdminLive.Features, :index)
           unquote(admin_workspace_list)
         end
       end

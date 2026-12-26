@@ -55,6 +55,7 @@ defmodule Dwarpal.UI do
     controllers/user_api_token_controller.ex
     controllers/impersonation_controller.ex
     live/admin_live/users.ex
+    live/admin_live/features.ex
   )
 
   @workspace_screens ~w(

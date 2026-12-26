@@ -246,6 +246,30 @@ end)
   updates live when `pubsub` is set.
 - Maintenance deletes read notifications after `retention_days`.
 
+### Feature flags
+
+Operators switch a feature on or off without a deploy, for everyone or one
+workspace. (What a workspace admin switches is `Dwarpal.Apps`.)
+
+```elixir
+config :dwarpal,
+  features: [quotes: [name: "Quotes", description: "Quotes and estimates", default: true]]
+```
+
+```elixir
+Dwarpal.Features.enabled?(:quotes, @current_scope)
+
+plug :require_feature, :quotes                                  # import Dwarpal.Features
+on_mount {Dwarpal.Auth.LiveHooks, {:require_feature, :quotes}}  # both answer 404
+```
+
+Order: off globally means off everywhere; then the workspace's own setting; then
+the global value, or the config default. Changes reach every node and open pages
+over `pubsub`.
+
+- Screen: `/admin/features`, for `platform_features:manage`.
+- Audit: `feature.changed`, with the old and new values.
+
 ### Impersonation
 
 A platform operator can view the app as a user to support them.

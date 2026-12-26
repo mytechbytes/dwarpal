@@ -74,6 +74,18 @@ defmodule Dwarpal.Features do
     }
   end
 
+  @doc "The workspaces that have their own setting for the flag, by name, with that setting."
+  @spec overrides(atom() | String.t()) :: [{Workspace.t(), boolean()}]
+  def overrides(flag) do
+    %{workspaces: overrides} = state(flag)
+    ids = Map.keys(overrides)
+
+    Tenant.system(fn ->
+      repo().all(from w in Workspace, where: w.id in ^ids, order_by: w.name)
+    end)
+    |> Enum.map(&{&1, Map.fetch!(overrides, &1.id)})
+  end
+
   @doc """
   Switches a flag, globally or for `workspace:`. `nil` removes what was set, so
   the default applies again. Needs `platform_features:manage`, and is audited as
