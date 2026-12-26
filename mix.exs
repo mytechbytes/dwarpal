@@ -1,7 +1,7 @@
 defmodule Dwarpal.MixProject do
   use Mix.Project
 
-  @version "2.3.0"
+  @version "2.3.1"
   @source_url "https://github.com/mytechbytes/dwarpal"
 
   def project do
@@ -78,7 +78,7 @@ defmodule Dwarpal.MixProject do
   defp package do
     [
       licenses: ["MIT"],
-      links: %{"GitHub" => @source_url},
+      links: %{"Website" => "https://dwarpal.mytechbytes.in", "GitHub" => @source_url},
       files: ~w(lib priv guides mix.exs README.md CHANGELOG.md LICENSE)
     ]
   end
