@@ -12,6 +12,14 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
           {gettext("Users")}
           <:subtitle>{gettext("Search accounts across the platform.")}</:subtitle>
           <:actions>
+            <.link
+              :if={@show_features}
+              navigate={~p"/admin/features"}
+              class={button_class(nil)}
+              id="admin_features_link"
+            >
+              {gettext("Features")}
+            </.link>
             <%!-- /admin/workspaces only exists where the app has workspaces,
                   so this uses a plain path rather than a verified route. --%>
             <.link
@@ -189,6 +197,9 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
        impersonate_form: to_form(%{}, as: "impersonate"),
        show_workspaces: Dwarpal.Tenancy.workspace_screens?(Dwarpal.Tenancy.current()),
        can_manage: Dwarpal.platform_can?(scope, "platform_users:manage"),
+       show_features:
+         Dwarpal.Features.flags() != [] and
+           Dwarpal.platform_can?(scope, "platform_features:manage"),
        can_impersonate:
          Impersonation.enabled?() and
            Dwarpal.platform_can?(scope, Impersonation.permission())

@@ -11,6 +11,8 @@ defmodule HostAppWeb.UserLive.ApiTokens do
   @per_page 10
 
   @impl true
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(create), builtin: true}})
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>

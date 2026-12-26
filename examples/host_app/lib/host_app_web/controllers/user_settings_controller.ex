@@ -3,6 +3,10 @@ defmodule HostAppWeb.UserSettingsController do
 
   alias Dwarpal.{Accounts, Auth}
 
+  import Dwarpal.Reauth, only: [require_recent_auth: 2]
+
+  plug :require_recent_auth, [builtin: true] when action == :request_deletion
+
   def update_password(conn, %{"current_password" => current_password, "user" => user_params}) do
     user = conn.assigns.current_scope.user
 

@@ -55,6 +55,32 @@ defmodule Dwarpal.Accounts.UserNotifier do
   def deliver_password_changed_notice(user),
     do: deliver(user.email, :password_changed, user, %{})
 
+  @doc "Emails a one-time link to confirm it is them (SE-14)."
+  def deliver_reauth_instructions(user, url),
+    do: deliver(user.email, :reauth, user, %{url: url})
+
+  @doc "Emails one in-app notification (NT-05)."
+  def deliver_notification(user, notification) do
+    url = absolute_url(notification.path)
+
+    deliver(user.email, :notification, user, %{
+      title: notification.title,
+      body: notification.body,
+      url: url
+    })
+  end
+
+  # A path is made a full address with the endpoint's `url/0`.
+  defp absolute_url("/" <> _ = path) do
+    endpoint = Dwarpal.Config.get(:endpoint)
+
+    if endpoint && Code.ensure_loaded?(endpoint) && function_exported?(endpoint, :url, 0),
+      do: String.trim_trailing(endpoint.url(), "/") <> path,
+      else: path
+  end
+
+  defp absolute_url(other), do: other
+
   defp greeting(%{name: name}) when is_binary(name) and name != "", do: name
   defp greeting(%{email: email}), do: email
 

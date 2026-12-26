@@ -14,18 +14,23 @@ defmodule Dwarpal.Migrations do
   # is found again by its name.
   @core ~w(
     create_accounts
+    create_feature_flags
     create_identities
     create_settings
+    create_usage_counters
     link_last_workspace
     service_tokens
     users_api_tokens
+    users_api_tokens_family
     users_deletion_schedule
     users_lockout
     users_metadata
+    users_notifications
     users_passkeys
     users_platform_roles
     users_session_details
     users_session_last_used
+    users_session_proof
     users_suspension
     users_two_factor
     workspace_audit_events

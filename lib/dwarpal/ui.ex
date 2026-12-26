@@ -45,6 +45,8 @@ defmodule Dwarpal.UI do
     live/user_live/two_factor_setup.ex
     live/user_live/passkeys.ex
     live/user_live/api_tokens.ex
+    live/user_live/notifications.ex
+    live/user_live/confirm_identity.ex
     controllers/user_oauth_controller.ex
     controllers/user_session_controller.ex
     controllers/user_session_html.ex
@@ -54,10 +56,12 @@ defmodule Dwarpal.UI do
     controllers/user_api_token_controller.ex
     controllers/impersonation_controller.ex
     live/admin_live/users.ex
+    live/admin_live/features.ex
   )
 
   @workspace_screens ~w(
     live/admin_live/workspaces.ex
+    live/workspace_live/api_keys.ex
     live/workspace_live/apps.ex
     live/workspace_live/audit.ex
     live/workspace_live/custom_domains.ex
@@ -71,6 +75,7 @@ defmodule Dwarpal.UI do
     live/workspace_live/roles.ex
     live/workspace_live/settings.ex
     live/workspace_live/sso.ex
+    live/workspace_live/webhooks.ex
     controllers/invitation_controller.ex
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex

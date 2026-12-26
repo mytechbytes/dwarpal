@@ -4,6 +4,65 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 2.2.0 (2026-12-26)
+
+### Added
+
+- **Required two-factor** for a workspace's members or chosen roles, with a
+  grace period, and optionally for every platform role.
+- **Re-authentication** before sensitive actions (`Dwarpal.Reauth`), off until
+  `reauth: [enabled: true]`.
+- **Refresh-token reuse detection.** A used refresh token presented again
+  revokes every token of that sign-in, writes `api_token.reuse_detected` and
+  tells the user. Tokens issued before the upgrade keep working.
+- **Webhooks.** `Dwarpal.Webhooks` sends signed events to addresses a workspace
+  registers, with retries through Oban, secret rotation and a management screen.
+  Off until `webhooks: [events: [...]]` is set.
+- **Workspace API keys.** `Dwarpal.ApiKeys`: bearer or signed keys scoped to a
+  workspace and to chosen permissions, rate limited, with a management screen.
+  Off until `api_keys: [scopes: [...]]` is set.
+
+### Upgrade notes
+
+- The default `admin` role now includes `webhooks:manage` and `api_keys:manage`. If you set `roles:`
+  yourself, add it to the roles that should manage webhooks.
+
+- Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`, then
+  `mix dwarpal.gen.ui` for the new screens and guards. If you have edited the
+  screens, copy the `on_mount` guards from the new ones.
+- `Dwarpal.TwoFactor.disable/1` and `Dwarpal.Passkeys.delete/2` can now return
+  `{:error, :required}`.
+
+## 2.1.0 (2026-12-26)
+
+### Added
+
+- **Daily cleanup.** `Dwarpal.Maintenance` purges due accounts, workspaces and
+  files, deletes expired tokens and sessions, and prunes the audit log when
+  `maintenance: [audit_retention_days: n]` is set. Run it with
+  `Dwarpal.Maintenance.Worker` (Oban) or `Dwarpal.Maintenance.Scheduler`.
+  Nothing runs until you schedule it.
+- **Notifications.** `Dwarpal.Notifications` keeps in-app notifications and
+  emails the kinds you choose, in the recipient's language, with a header bell, a
+  list and per-person email choices. Off until `notifications: [kinds: [...]]` is
+  set.
+- **Feature flags.** `Dwarpal.Features`, declared with `features: [...]`,
+  switched globally or per workspace at `/admin/features` by operators holding
+  `platform_features:manage`, with a plug, a LiveView hook and a `feature.changed`
+  audit event.
+- **Trials and plan status.** A workspace plan can be on trial, active or
+  expired, with a trial for new workspaces, read-only or default-limit expiry,
+  operator controls, a banner and reminders to owners. A workspace with no plan
+  row stays unlimited.
+- **Usage counters.** `Dwarpal.Usage` counts against a limit atomically, per
+  day, month or for good, for a workspace, a user or any key.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`.
+- For the bell and screens, re-run `mix dwarpal.gen.ui`. If you have edited the
+  layout, add the bell yourself from the new `layouts.ex`.
+
 ## 2.0.1 (2026-12-26)
 
 A security release for apps with API tokens on. No migrations.

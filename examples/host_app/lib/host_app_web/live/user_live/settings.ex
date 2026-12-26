@@ -4,6 +4,10 @@ defmodule HostAppWeb.UserLive.Settings do
   alias Dwarpal.Accounts
   alias Phoenix.LiveView.JS
 
+  on_mount(
+    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(update_email), builtin: true}}
+  )
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>

@@ -60,8 +60,19 @@ defmodule Dwarpal.Passkeys do
   @doc "Removes one of the user's passkeys. Removing one they do not own changes nothing."
   @spec delete(User.t(), Ecto.UUID.t()) :: :ok
   def delete(%User{} = user, id) do
-    repo().delete_all(from p in Passkey, where: p.user_id == ^user.id and p.id == ^id)
-    :ok
+    if last_one_a_rule_needs?(user, id) do
+      {:error, :required}
+    else
+      repo().delete_all(from p in Passkey, where: p.user_id == ^user.id and p.id == ^id)
+      :ok
+    end
+  end
+
+  # SE-09: not the only second factor of someone a rule asks for one.
+  defp last_one_a_rule_needs?(user, id) do
+    match?([%{id: ^id}], list(user)) and Dwarpal.TwoFactorPolicy.required_of?(user) and
+      not (Dwarpal.Settings.enabled?("two_factor.enabled") and
+             Dwarpal.TwoFactor.enabled_for?(user))
   end
 
   @doc """

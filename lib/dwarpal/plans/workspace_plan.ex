@@ -17,6 +17,11 @@ defmodule Dwarpal.Plans.WorkspacePlan do
     field :seats, :integer
     field :apps, {:array, :string}
     field :quotas, :map, default: %{}
+    field :status, :string, default: "active"
+    field :trial_ends_at, :utc_datetime
+    field :paid_until, :utc_datetime
+    field :notice_days, :integer
+    field :notice_for, :utc_datetime
 
     belongs_to :workspace, Dwarpal.Workspaces.Workspace, type: :binary_id
 

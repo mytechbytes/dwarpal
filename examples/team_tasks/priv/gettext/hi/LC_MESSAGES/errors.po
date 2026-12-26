@@ -1,0 +1,102 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: hi\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "can't be blank"
+msgstr "खाली नहीं हो सकता"
+
+msgid "has already been taken"
+msgstr "पहले ही लिया जा चुका है"
+
+msgid "is invalid"
+msgstr "अमान्य है"
+
+msgid "must be accepted"
+msgstr "स्वीकार करना आवश्यक है"
+
+msgid "has invalid format"
+msgstr "का प्रारूप अमान्य है"
+
+msgid "has an invalid entry"
+msgstr "में अमान्य प्रविष्टि है"
+
+msgid "is reserved"
+msgstr "आरक्षित है"
+
+msgid "does not match confirmation"
+msgstr "पुष्टि से मेल नहीं खाता"
+
+msgid "is still associated with this entry"
+msgstr "अभी भी इस प्रविष्टि से जुड़ा है"
+
+msgid "are still associated with this entry"
+msgstr "अभी भी इस प्रविष्टि से जुड़े हैं"
+
+msgid "should have %{count} item(s)"
+msgid_plural "should have %{count} item(s)"
+msgstr[0] "%{count} आइटम होने चाहिए"
+msgstr[1] "%{count} आइटम होने चाहिए"
+
+msgid "should be %{count} character(s)"
+msgid_plural "should be %{count} character(s)"
+msgstr[0] "%{count} अक्षर का होना चाहिए"
+msgstr[1] "%{count} अक्षर का होना चाहिए"
+
+msgid "should be %{count} byte(s)"
+msgid_plural "should be %{count} byte(s)"
+msgstr[0] "%{count} बाइट का होना चाहिए"
+msgstr[1] "%{count} बाइट का होना चाहिए"
+
+msgid "should have at least %{count} item(s)"
+msgid_plural "should have at least %{count} item(s)"
+msgstr[0] "कम से कम %{count} आइटम होने चाहिए"
+msgstr[1] "कम से कम %{count} आइटम होने चाहिए"
+
+msgid "should be at least %{count} character(s)"
+msgid_plural "should be at least %{count} character(s)"
+msgstr[0] "कम से कम %{count} अक्षर का होना चाहिए"
+msgstr[1] "कम से कम %{count} अक्षर का होना चाहिए"
+
+msgid "should be at least %{count} byte(s)"
+msgid_plural "should be at least %{count} byte(s)"
+msgstr[0] "कम से कम %{count} बाइट का होना चाहिए"
+msgstr[1] "कम से कम %{count} बाइट का होना चाहिए"
+
+msgid "should have at most %{count} item(s)"
+msgid_plural "should have at most %{count} item(s)"
+msgstr[0] "अधिकतम %{count} आइटम होने चाहिए"
+msgstr[1] "अधिकतम %{count} आइटम होने चाहिए"
+
+msgid "should be at most %{count} character(s)"
+msgid_plural "should be at most %{count} character(s)"
+msgstr[0] "अधिकतम %{count} अक्षर का होना चाहिए"
+msgstr[1] "अधिकतम %{count} अक्षर का होना चाहिए"
+
+msgid "should be at most %{count} byte(s)"
+msgid_plural "should be at most %{count} byte(s)"
+msgstr[0] "अधिकतम %{count} बाइट का होना चाहिए"
+msgstr[1] "अधिकतम %{count} बाइट का होना चाहिए"
+
+msgid "must be less than %{number}"
+msgstr "%{number} से कम होना चाहिए"
+
+msgid "must be greater than %{number}"
+msgstr "%{number} से अधिक होना चाहिए"
+
+msgid "must be less than or equal to %{number}"
+msgstr "%{number} से कम या बराबर होना चाहिए"
+
+msgid "must be greater than or equal to %{number}"
+msgstr "%{number} से अधिक या बराबर होना चाहिए"
+
+msgid "must be equal to %{number}"
+msgstr "%{number} के बराबर होना चाहिए"

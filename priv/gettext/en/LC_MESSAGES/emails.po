@@ -41,7 +41,7 @@ msgstr ""
 msgid "Email change requested"
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:159
+#: lib/dwarpal/email/default.ex:175
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr ""
@@ -146,12 +146,12 @@ msgstr ""
 msgid "Your sign-in link"
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:154
+#: lib/dwarpal/email/default.ex:169
 #, elixir-autogen, elixir-format
 msgid "Device: %{device}"
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:155
+#: lib/dwarpal/email/default.ex:171
 #, elixir-autogen, elixir-format
 msgid "IP address: %{ip}"
 msgstr ""
@@ -161,7 +161,7 @@ msgstr ""
 msgid "If this was you, no action is needed. If it was not, reset your password now."
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:146
+#: lib/dwarpal/email/default.ex:160
 #, elixir-autogen, elixir-format
 msgid "If you did not change it, reset your password now to keep your account safe."
 msgstr ""
@@ -171,7 +171,7 @@ msgstr ""
 msgid "New sign-in to your account"
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:145
+#: lib/dwarpal/email/default.ex:159
 #, elixir-autogen, elixir-format
 msgid "The password on your account was just changed."
 msgstr ""
@@ -181,7 +181,59 @@ msgstr ""
 msgid "We noticed a sign-in to your account from a device we had not seen before."
 msgstr ""
 
-#: lib/dwarpal/email/default.ex:142
+#: lib/dwarpal/email/default.ex:156
 #, elixir-autogen, elixir-format
 msgid "Your password was changed"
+msgstr ""
+
+#: lib/dwarpal/plans.ex:311
+#, elixir-autogen, elixir-format
+msgid "The plan ends on %{date}."
+msgstr ""
+
+#: lib/dwarpal/plans.ex:327
+#, elixir-autogen, elixir-format
+msgid "The plan of %{workspace} ends in %{count} day"
+msgid_plural "The plan of %{workspace} ends in %{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/dwarpal/plans.ex:324
+#, elixir-autogen, elixir-format
+msgid "The plan of %{workspace} has ended"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:142
+#, elixir-autogen, elixir-format
+msgid "Confirm it is you"
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:147
+#, elixir-autogen, elixir-format, fuzzy
+msgid "If you did not ask for it, you can ignore this email."
+msgstr ""
+
+#: lib/dwarpal/email/default.ex:145
+#, elixir-autogen, elixir-format
+msgid "Use this link to confirm it is you. It works once, for 15 minutes:"
+msgstr ""
+
+#: lib/dwarpal/api_tokens.ex:137
+#, elixir-autogen, elixir-format
+msgid "A sign-in token was used twice"
+msgstr ""
+
+#: lib/dwarpal/api_tokens.ex:139
+#, elixir-autogen, elixir-format
+msgid "That app has been signed out. If this was not you, change your password."
+msgstr ""
+
+#: lib/dwarpal/webhooks.ex:437
+#, elixir-autogen, elixir-format
+msgid "%{url} kept failing, so nothing more is sent to it."
+msgstr ""
+
+#: lib/dwarpal/webhooks.ex:435
+#, elixir-autogen, elixir-format
+msgid "A webhook was switched off"
 msgstr ""

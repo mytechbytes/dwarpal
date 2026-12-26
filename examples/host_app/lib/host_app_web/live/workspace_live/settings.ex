@@ -8,6 +8,8 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
   alias Dwarpal.{Settings, Workspaces}
   alias Phoenix.LiveView.JS
 
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(delete), builtin: true}})
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
@@ -69,6 +71,49 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
         <.detail label={gettext("Time zone")}>{@current_scope.workspace.time_zone || "—"}</.detail>
       </dl>
     </.section_card>
+
+    <section
+      :if={Dwarpal.TwoFactorPolicy.available?()}
+      id="two_factor_rule"
+      class="mt-5 rounded-card border border-line bg-surface p-4 shadow-card"
+    >
+      <h2 class="font-semibold text-ink">{gettext("Require two-factor authentication")}</h2>
+      <form id="two_factor_rule_form" phx-submit="save_two_factor" class="mt-3 space-y-3">
+        <.input
+          name="who"
+          type="select"
+          label={gettext("Required of")}
+          value={who(@two_factor.roles)}
+          options={[
+            {gettext("Nobody"), "off"},
+            {gettext("Every member"), "all"},
+            {gettext("The roles below"), "roles"}
+          ]}
+        />
+        <fieldset class="flex flex-wrap gap-3">
+          <legend class="sr-only">{gettext("Roles")}</legend>
+          <label :for={role <- @role_names} class="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="roles[]"
+              value={role}
+              checked={is_list(@two_factor.roles) and role in @two_factor.roles}
+              class="size-[18px] rounded-[4px] accent-primary"
+            />
+            {role}
+          </label>
+        </fieldset>
+        <.input
+          name="grace_days"
+          type="number"
+          min="0"
+          max="90"
+          label={gettext("Days people have to set it up")}
+          value={@two_factor.grace_days}
+        />
+        <.button variant="primary" size="sm">{gettext("Save")}</.button>
+      </form>
+    </section>
     """
   end
 
@@ -164,6 +209,10 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
     """
   end
 
+  defp who(:off), do: "off"
+  defp who(:all), do: "all"
+  defp who(_roles), do: "roles"
+
   defp locale_label(locales, locale),
     do: Enum.find_value(locales, locale || "—", fn {name, value} -> value == locale && name end)
 
@@ -173,7 +222,18 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
      |> assign(drawer: nil, locales: locale_options())
      |> assign(workspace_settings: Settings.describe(socket.assigns.current_scope))
      |> assign(can_export: can_export?(socket.assigns.current_scope))
+     |> assign_two_factor()
      |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
+  end
+
+  defp assign_two_factor(socket) do
+    workspace = socket.assigns.current_scope.workspace
+    custom = Dwarpal.Roles.permission_table(workspace.id)
+
+    assign(socket,
+      two_factor: Dwarpal.TwoFactorPolicy.rule(workspace),
+      role_names: Enum.map(Dwarpal.Permissions.role_names() ++ Map.keys(custom), &to_string/1)
+    )
   end
 
   # WS-16: only an owner may export, and only while the feature is on.
@@ -211,6 +271,43 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
 
       {:error, changeset} ->
         {:noreply, assign_form(socket, changeset)}
+    end
+  end
+
+  def handle_event("save_two_factor", params, socket) do
+    roles =
+      case params["who"] do
+        "all" -> :all
+        "roles" -> params["roles"] || []
+        _ -> :off
+      end
+
+    grace =
+      case Integer.parse(params["grace_days"] || "") do
+        {days, ""} -> days
+        _ -> 0
+      end
+
+    scope = socket.assigns.current_scope
+
+    case Dwarpal.TwoFactorPolicy.set_rule(scope, roles: roles, grace_days: grace) do
+      {:ok, workspace} ->
+        {:noreply,
+         socket
+         |> assign(current_scope: %{scope | workspace: workspace})
+         |> assign_two_factor()
+         |> put_flash(:info, gettext("Settings saved."))}
+
+      {:error, :enroll_first} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Set up two-factor authentication on your own account first.")
+         )}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("That could not be saved."))}
     end
   end
 

@@ -80,6 +80,8 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
               live("/apps", WorkspaceLive.Apps, :index)
               live("/audit", WorkspaceLive.Audit, :index)
               live("/sso", WorkspaceLive.Sso, :index)
+              live("/webhooks", WorkspaceLive.Webhooks, :index)
+              live("/api-keys", WorkspaceLive.ApiKeys, :index)
             end
 
             # File downloads, so plain controller routes rather than LiveViews.
@@ -145,6 +147,8 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :require_authenticated},
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
+          live("/users/confirm-identity", UserLive.ConfirmIdentity, :new)
+          live("/users/confirm-identity/:token", UserLive.ConfirmIdentity, :link)
           live("/users/settings", UserLive.Settings, :overview)
           live("/users/settings/security", UserLive.Settings, :security)
           live("/users/settings/data", UserLive.Settings, :data)
@@ -152,6 +156,8 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
           live("/users/settings/passkeys", UserLive.Passkeys, :index)
           live("/users/settings/api-tokens", UserLive.ApiTokens, :index)
           live("/users/sessions", UserLive.Sessions, :index)
+          live("/users/notifications", UserLive.Notifications, :index)
+          live("/users/settings/notifications", UserLive.Notifications, :preferences)
           unquote(workspace_list)
         end
 
@@ -178,6 +184,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             {Dwarpal.Auth.LiveHooks, :set_locale}
           ] do
           live("/users", AdminLive.Users, :index)
+          live("/features", AdminLive.Features, :index)
           unquote(admin_workspace_list)
         end
       end

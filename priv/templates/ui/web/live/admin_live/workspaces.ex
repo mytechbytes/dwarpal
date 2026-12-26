@@ -86,7 +86,50 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
                 <.badge :if={workspace.deleted_at} variant="warning">
                   {gettext("Deleted")}
                 </.badge>
+                <.badge
+                  :if={@plans[workspace.id].status != :active}
+                  variant={if @plans[workspace.id].status == :trial, do: "info", else: "warning"}
+                  id={"plan_#{workspace.id}"}
+                >
+                  {plan_label(@plans[workspace.id])}
+                </.badge>
               </div>
+            </div>
+
+            <div
+              :if={@can_manage_plans and is_nil(workspace.deleted_at)}
+              class="flex flex-wrap items-center gap-2"
+            >
+              <.button
+                phx-click="plan"
+                phx-value-id={workspace.id}
+                phx-value-change="extend"
+                size="sm"
+                id={"extend_#{workspace.id}"}
+              >
+                {gettext("Add 14 trial days")}
+              </.button>
+              <.button
+                phx-click="plan"
+                phx-value-id={workspace.id}
+                phx-value-change="activate"
+                size="sm"
+                id={"activate_#{workspace.id}"}
+              >
+                {gettext("Activate plan")}
+              </.button>
+              <.button
+                :if={@plans[workspace.id].status != :expired}
+                phx-click="plan"
+                phx-value-id={workspace.id}
+                phx-value-change="expire"
+                variant="danger-soft"
+                size="sm"
+                id={"expire_#{workspace.id}"}
+                data-confirm={gettext("End this workspace's plan now?")}
+              >
+                {gettext("End plan")}
+              </.button>
             </div>
 
             <div :if={@can_suspend and is_nil(workspace.deleted_at)} class="flex flex-wrap gap-2">
@@ -160,7 +203,8 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
      socket
      |> assign(
        status_options: [{gettext("Suspended"), "suspended"}, {gettext("Deleted"), "deleted"}],
-       can_suspend: Dwarpal.platform_can?(scope, "platform_workspaces:suspend")
+       can_suspend: Dwarpal.platform_can?(scope, "platform_workspaces:suspend"),
+       can_manage_plans: Dwarpal.platform_can?(scope, "platform_workspaces:manage_plans")
      )}
   end
 
@@ -216,6 +260,26 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
   def handle_event("unsuspend", %{"id" => id}, socket),
     do: {:noreply, act(socket, :unsuspend_workspace, id)}
 
+  def handle_event("plan", %{"id" => id, "change" => change}, socket) do
+    change =
+      case change do
+        "extend" -> {:extend_trial, 14}
+        "activate" -> :activate
+        "expire" -> :expire
+      end
+
+    case Admin.change_plan(socket.assigns.current_scope, id, change) do
+      :ok ->
+        {:noreply, socket |> put_flash(:info, gettext("Done.")) |> load()}
+
+      {:error, :forbidden} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not allowed to do that."))}
+
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :error, gettext("That workspace could not be found."))}
+    end
+  end
+
   defp act(socket, fun, id) do
     case apply(Workspaces, fun, [socket.assigns.current_scope, id]) do
       {:ok, %Workspace{}} ->
@@ -237,8 +301,17 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
     workspaces =
       Admin.search_workspaces(scope, q, status: statuses, limit: @per_page, offset: info.offset)
 
-    assign(socket, workspaces: workspaces, info: Map.put(info, :rows, workspaces))
+    assign(socket,
+      workspaces: workspaces,
+      plans: Map.new(workspaces, &{&1.id, Dwarpal.Plans.status(&1)}),
+      info: Map.put(info, :rows, workspaces)
+    )
   end
+
+  defp plan_label(%{status: :expired}), do: gettext("Plan ended")
+
+  defp plan_label(%{status: :trial, days_left: days}),
+    do: ngettext("Trial, %{count} day left", "Trial, %{count} days left", days)
 
   defp workspaces_path(query), do: ListParams.path(~p"/admin/workspaces", query)
 end

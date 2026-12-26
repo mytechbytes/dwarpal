@@ -6,6 +6,11 @@ defmodule @@WEB_MODULE@@.UserLive.Passkeys do
 
   @per_page 10
 
+  on_mount(
+    {Dwarpal.Auth.LiveHooks,
+     {:require_recent_auth, events: ~w(add registered delete), builtin: true}}
+  )
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
@@ -220,8 +225,18 @@ defmodule @@WEB_MODULE@@.UserLive.Passkeys do
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
-    Passkeys.delete(user(socket), id)
-    {:noreply, socket |> put_flash(:info, gettext("Passkey removed.")) |> load()}
+    case Passkeys.delete(user(socket), id) do
+      :ok ->
+        {:noreply, socket |> put_flash(:info, gettext("Passkey removed.")) |> load()}
+
+      {:error, :required} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Two-factor authentication is required for you, so keep a passkey.")
+         )}
+    end
   end
 
   defp move(socket, kind, params) do

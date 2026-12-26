@@ -27,6 +27,9 @@ defmodule Dwarpal.Workspaces.Workspace do
   schema "dwarpal_workspaces" do
     field :name, :string
     field :slug, :string
+    field :two_factor_roles, {:array, :string}, default: []
+    field :two_factor_grace_days, :integer, default: 0
+    field :two_factor_since, :utc_datetime
     field :logo_url, :string
     field :locale, :string
     field :time_zone, :string

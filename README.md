@@ -72,6 +72,19 @@ copied.
   own copy of the wording (`Dwarpal.Email.Templates`), with an optional HTML
   body.
 
+## Sample apps
+
+Each is a new Phoenix app with Dwarpal installed and one small feature of its
+own. They are in the repository, not in the Hex package.
+
+| App | Tenancy | Shows |
+|---|---|---|
+| [`examples/guestbook`](https://github.com/mytechbytes/dwarpal/tree/main/examples/guestbook) | `:none` | Sign-in and accounts, no workspaces |
+| [`examples/notes`](https://github.com/mytechbytes/dwarpal/tree/main/examples/notes) | `:personal` | Private data in each user's own workspace |
+| [`examples/team_tasks`](https://github.com/mytechbytes/dwarpal/tree/main/examples/team_tasks) | `:workspaces` | Shared workspaces, roles and permissions |
+
+[`examples/host_app`](https://github.com/mytechbytes/dwarpal/tree/main/examples/host_app) is the full app the screens are built in.
+
 ## Development
 
 Requirements: Elixir 1.15+, Docker.

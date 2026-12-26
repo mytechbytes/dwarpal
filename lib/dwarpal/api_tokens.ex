@@ -15,7 +15,10 @@ defmodule Dwarpal.ApiTokens do
       rejects a token minted in the last few minutes.
     * **Refresh** — a long-lived, opaque token stored as a SHA-256 hash
       (`tokens.refresh_ttl_days`). `refresh/1` exchanges it for a new pair and
-      rotates it, so a leaked refresh token is good only until first reuse.
+      marks it used. Presenting a used one again revokes every token of that
+      sign-in (its family), writes `api_token.reuse_detected` and tells the
+      user; a repeat within 10 seconds, as a retrying client might send, is
+      only refused.
     * **Personal** — a user-created opaque token (TK-01), stored hashed, used
       directly as the bearer credential, with its own name, scopes and expiry.
 
@@ -27,6 +30,8 @@ defmodule Dwarpal.ApiTokens do
   deleted. Suspension, a sign-in reset and a password change or reset also
   delete refresh tokens; the two resets delete personal tokens too.
   """
+  use Gettext, backend: Dwarpal.Gettext
+
   import Ecto.Query, warn: false
 
   alias Dwarpal.Accounts
@@ -37,6 +42,7 @@ defmodule Dwarpal.ApiTokens do
   @prefix "dwp_"
   @rand_size 32
   @hash_algorithm :sha256
+  @retry_seconds 10
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
@@ -61,9 +67,11 @@ defmodule Dwarpal.ApiTokens do
           refresh: String.t(),
           access_expires_at: DateTime.t()
         }
-  def issue_pair(%User{} = user) do
+  def issue_pair(%User{} = user), do: issue_pair(user, Ecto.UUID.generate())
+
+  defp issue_pair(user, family_id) do
     {raw_refresh, token} = build_opaque(user, "refresh", [], nil, refresh_expiry())
-    repo().insert!(token)
+    repo().insert!(Ecto.Changeset.put_change(token, :family_id, family_id))
 
     %{
       access: sign_access(user.id, ["*"]),
@@ -73,19 +81,67 @@ defmodule Dwarpal.ApiTokens do
   end
 
   @doc """
-  Exchanges a refresh token for a new pair, rotating it (the old refresh token
-  is deleted). Returns `{:ok, pair}` or `:error` when the token is unknown,
-  expired or not a refresh token, or the account is blocked.
+  Exchanges a refresh token for a new pair in the same family. The old one is
+  kept, marked used, so that using it again is noticed (see the module docs).
+  Returns `{:ok, pair}` or `:error` when the token is unknown, expired, used or
+  not a refresh token, or the account is blocked.
   """
   @spec refresh(String.t()) :: {:ok, map()} | :error
   def refresh(raw) when is_binary(raw) do
-    with %ApiToken{kind: "refresh", user: %User{} = user} = token <- fetch_opaque(raw, "refresh"),
-         false <- expired?(token),
-         false <- blocked?(user) do
-      repo().delete!(token)
-      {:ok, issue_pair(user)}
-    else
-      _ -> :error
+    case fetch_opaque(raw, "refresh") do
+      %ApiToken{used_at: nil, user: %User{} = user} = token ->
+        if expired?(token) or blocked?(user), do: :error, else: rotate(token, user)
+
+      %ApiToken{used_at: used_at, user: %User{} = user} = token ->
+        if DateTime.diff(DateTime.utc_now(), used_at) >= @retry_seconds,
+          do: revoke_family(token, user)
+
+        :error
+
+      nil ->
+        :error
+    end
+  end
+
+  # Marked and replaced together, and only once if two requests arrive at once.
+  defp rotate(token, user) do
+    repo().transaction(fn ->
+      unused = from t in ApiToken, where: t.id == ^token.id and is_nil(t.used_at)
+
+      case repo().update_all(unused, set: [used_at: now()]) do
+        {1, _} -> issue_pair(user, token.family_id || token.id)
+        {0, _} -> repo().rollback(:used)
+      end
+    end)
+    |> case do
+      {:ok, pair} -> {:ok, pair}
+      {:error, _} -> :error
+    end
+  end
+
+  defp revoke_family(token, user) do
+    family = token.family_id || token.id
+
+    {count, _} =
+      repo().delete_all(
+        from t in ApiToken,
+          where: t.kind == "refresh" and (t.family_id == ^family or t.id == ^family)
+      )
+
+    # Only whoever removed it reports it.
+    if count > 0 do
+      Audit.log("api_token.reuse_detected", actor: user, metadata: %{"tokens" => count})
+
+      Dwarpal.Notifications.notify(user, :api_token_reuse, fn _ ->
+        %{
+          title: dgettext("emails", "A sign-in token was used twice"),
+          body:
+            dgettext(
+              "emails",
+              "That app has been signed out. If this was not you, change your password."
+            )
+        }
+      end)
     end
   end
 

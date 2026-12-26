@@ -11,7 +11,12 @@ defmodule Dwarpal.Application do
       [
         Dwarpal.RateLimit.ETS,
         Dwarpal.Settings.Cache,
-        {Task.Supervisor, name: Dwarpal.TaskSupervisor}
+        Dwarpal.Features.Cache,
+        {Task.Supervisor, name: Dwarpal.TaskSupervisor},
+        # Its own, so waiting for a commit does not hold up `await_deliveries/1`.
+        Supervisor.child_spec({Task.Supervisor, name: Dwarpal.NotificationSupervisor},
+          id: Dwarpal.NotificationSupervisor
+        )
       ],
       strategy: :one_for_one,
       name: Dwarpal.Supervisor

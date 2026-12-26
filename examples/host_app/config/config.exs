@@ -18,7 +18,25 @@ config :dwarpal,
   endpoint: HostAppWeb.Endpoint,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
+  reauth: [enabled: true],
+  # This app has no Oban, so deliveries wait for `Dwarpal.Webhooks.deliver/2`.
+  # With Oban, leave `oban:` out and add `queues: [webhooks: 5]`.
+  webhooks: [events: ["invoice.sent"], oban: false],
+  api_keys: [scopes: ["invoice:read"], modes: [:bearer, :signed]],
   email: [from: {"HostApp", "no-reply@example.com"}],
+  features: [
+    csv_export: [
+      name: "CSV export",
+      description: "Download lists as CSV files.",
+      default: true
+    ]
+  ],
+  notifications: [
+    kinds: [
+      announcement: [name: "Announcements", email: true],
+      account: [name: "Account and security", email: true, required: true]
+    ]
+  ],
   # The apps that run on this platform. A workspace can switch each on or off.
   apps: [
     invoices: [

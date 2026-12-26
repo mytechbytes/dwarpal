@@ -29,7 +29,8 @@ defmodule Dwarpal.RateLimit do
     sign_in: {5, :minute},
     magic_link: {3, :minute},
     reset_password: {3, :minute},
-    invite: {20, :hour}
+    invite: {20, :hour},
+    api_key: {120, :minute}
   ]
 
   @type result :: :ok | {:error, {:rate_limited, retry_after_seconds :: pos_integer()}}

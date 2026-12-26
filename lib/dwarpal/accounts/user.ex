@@ -32,6 +32,10 @@ defmodule Dwarpal.Accounts.User do
     # Free-form map for the host app (`Dwarpal.Metadata`). Never read by Dwarpal.
     field :metadata, :map, default: %{}
     field :deletion_scheduled_at, :utc_datetime
+    # About the session this user was loaded from, never stored on the user.
+    field :session_id, :binary_id, virtual: true
+    field :authenticated_at, :utc_datetime, virtual: true
+    field :sso_workspace_id, :binary_id, virtual: true
 
     timestamps(type: :utc_datetime)
   end

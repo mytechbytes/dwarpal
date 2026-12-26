@@ -1,7 +1,7 @@
 defmodule Dwarpal.MixProject do
   use Mix.Project
 
-  @version "2.0.1"
+  @version "2.2.0"
   @source_url "https://github.com/mytechbytes/dwarpal"
 
   def project do
@@ -124,7 +124,18 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Tenancy,
           Dwarpal.TenancyError,
           Dwarpal.Permissions,
-          Dwarpal.Callbacks
+          Dwarpal.Callbacks,
+          Dwarpal.Maintenance,
+          Dwarpal.Maintenance.Worker,
+          Dwarpal.Maintenance.Scheduler,
+          Dwarpal.Notifications,
+          Dwarpal.Notifications.Notification,
+          Dwarpal.Features,
+          Dwarpal.Usage,
+          Dwarpal.TwoFactorPolicy,
+          Dwarpal.Reauth,
+          Dwarpal.Webhooks,
+          Dwarpal.ApiKeys
         ],
         Identity: [
           Dwarpal.Accounts,

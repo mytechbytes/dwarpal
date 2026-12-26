@@ -52,6 +52,10 @@ defmodule @@WEB_MODULE@@.Layouts do
         <.sidebar items={nav_items(@current_scope)} label={gettext("Main")}>
           <:brand>@@APP_MODULE@@</:brand>
           <:footer>
+            <%!-- A phone's header has no room for it. --%>
+            <div class="flex justify-center py-1 sm:hidden">
+              <.theme_toggle />
+            </div>
             <div class="flex items-center gap-2.5 py-1 lg:sidebar-collapsed:justify-center">
               <.avatar name={@current_scope.user.name} email={@current_scope.user.email} size="sm" />
               <span class="min-w-0 truncate text-[13px] lg:sidebar-collapsed:hidden">
@@ -79,6 +83,10 @@ defmodule @@WEB_MODULE@@.Layouts do
               {@current_scope.workspace.name}
             </span>
             <span class="flex-1"></span>
+            <.notification_bell
+              :if={Dwarpal.Notifications.enabled?()}
+              unread={@current_scope.unread_notifications}
+            />
             <.link
               :if={workspaces?()}
               href="/workspaces"
@@ -107,11 +115,14 @@ defmodule @@WEB_MODULE@@.Layouts do
             >
               {gettext("Log out")}
             </.link>
-            <.theme_toggle />
+            <div class="hidden sm:block">
+              <.theme_toggle />
+            </div>
           </header>
 
           <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
             <div class="mx-auto max-w-8xl space-y-5">
+              <.plan_banner :if={@current_scope.workspace} workspace={@current_scope.workspace} />
               {render_slot(@inner_block)}
             </div>
           </main>
@@ -136,6 +147,69 @@ defmodule @@WEB_MODULE@@.Layouts do
     <% end %>
 
     <.flash_group flash={@flash} />
+    """
+  end
+
+  # AP-09: the days left on a trial, or that the workspace is read-only.
+  attr(:workspace, :map, required: true)
+
+  defp plan_banner(assigns) do
+    assigns =
+      assigns
+      |> assign(:plan, Dwarpal.Plans.status(assigns.workspace))
+      |> assign(:writable?, Dwarpal.Plans.writable?(assigns.workspace))
+
+    ~H"""
+    <div
+      :if={!@writable?}
+      id="plan_banner"
+      role="status"
+      class="rounded-card border border-warning bg-warning-soft px-4 py-3 text-sm font-semibold"
+    >
+      {gettext(
+        "This workspace is read-only because its plan has ended. You can still read and export."
+      )}
+    </div>
+    <div
+      :if={@plan.status == :trial}
+      id="plan_banner"
+      role="status"
+      class="rounded-card border border-line bg-surface px-4 py-3 text-sm"
+    >
+      {ngettext(
+        "%{count} day left on your trial.",
+        "%{count} days left on your trial.",
+        @plan.days_left
+      )}
+    </div>
+    """
+  end
+
+  # The unread count is set on live pages, and updates there as things arrive.
+  attr(:unread, :integer, default: nil)
+
+  defp notification_bell(assigns) do
+    ~H"""
+    <.link
+      navigate={~p"/users/notifications"}
+      id="notification_bell"
+      class="relative inline-flex size-9 shrink-0 items-center justify-center rounded-field text-ink-muted hover:bg-surface-muted"
+      aria-label={
+        if @unread && @unread > 0,
+          do: gettext("Notifications, %{count} unread", count: @unread),
+          else: gettext("Notifications")
+      }
+    >
+      <.icon name="hero-bell" class="size-5" />
+      <span
+        :if={@unread && @unread > 0}
+        id="notification_count"
+        aria-hidden="true"
+        class="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-4 text-on-primary"
+      >
+        {if @unread > 99, do: "99+", else: @unread}
+      </span>
+    </.link>
     """
   end
 
@@ -194,7 +268,11 @@ defmodule @@WEB_MODULE@@.Layouts do
         {gettext("Single sign-on"), w.("/sso"), Dwarpal.Sso.enabled?() and can.("settings:edit")},
         {gettext("Domains"), w.("/domains"), can.("settings:edit")},
         {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
-        {gettext("Apps"), w.("/apps"), can.("apps:manage")}
+        {gettext("Apps"), w.("/apps"), can.("apps:manage")},
+        {gettext("Webhooks"), w.("/webhooks"),
+         Dwarpal.Webhooks.enabled?() and can.("webhooks:manage")},
+        {gettext("API keys"), w.("/api-keys"),
+         Dwarpal.ApiKeys.enabled?() and can.("api_keys:manage")}
       ])
     ]
     |> Enum.reject(&is_nil/1)

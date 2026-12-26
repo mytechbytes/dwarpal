@@ -88,3 +88,35 @@ if Code.ensure_loaded?(HostApp.Departments) do
 end
 
 IO.puts("a11y user ready: #{email}")
+
+# Notifications, a running trial and platform admin, so those screens have
+# something to show.
+{:ok, _} = Dwarpal.Platform.grant(user, "platform_admin")
+
+if Dwarpal.Notifications.unread_count(user) == 0 do
+  Dwarpal.Notifications.notify(user, :announcement, %{
+    title: "Welcome",
+    body: "Your workspace is ready.",
+    path: "/w/a11y"
+  })
+end
+
+Dwarpal.Plans.start_trial(workspace, DateTime.add(DateTime.utc_now(), 30 * 86_400))
+
+# A webhook endpoint with a delivery, so that screen has a list to check.
+{:ok, scope} = Workspaces.load_scope(user, "a11y")
+
+if Dwarpal.Webhooks.list_endpoints(scope) == [] do
+  {:ok, endpoint, _secret} =
+    Dwarpal.Webhooks.create_endpoint(scope, %{
+      url: "https://93.184.216.34/hooks",
+      events: ["invoice.sent"]
+    })
+
+  {:ok, _} = Dwarpal.Webhooks.send_test(scope, endpoint.id)
+end
+
+if Dwarpal.ApiKeys.list(scope) == [] do
+  {:ok, _key, _secret} =
+    Dwarpal.ApiKeys.create(scope, %{name: "Website", scopes: ["invoice:read"]})
+end

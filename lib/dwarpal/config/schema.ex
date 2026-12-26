@@ -273,6 +273,16 @@ defmodule Dwarpal.Config.Schema do
           "Two-factor sign-in with an authenticator app (TOTP) and one-time recovery codes " <>
             "(ID-12). Needs `encryption_key`.",
         keys: [
+          require_for_platform_roles: [
+            type: :boolean,
+            default: false,
+            doc: "Require two-factor of anyone holding a platform role."
+          ],
+          setup_path: [
+            type: :string,
+            default: "/users/settings/two-factor",
+            doc: "Where someone who must set two-factor up is sent."
+          ],
           enabled: [
             type: :boolean,
             default: false,
@@ -297,6 +307,20 @@ defmodule Dwarpal.Config.Schema do
               "How long a \"remember this device\" choice skips the code on that browser. " <>
                 "`0` turns the choice off, so every sign-in asks for a code."
           ]
+        ]
+      ],
+      reauth: [
+        type: :keyword_list,
+        default: [],
+        doc: "Asking again before something sensitive (`Dwarpal.Reauth`).",
+        keys: [
+          enabled: [
+            type: :boolean,
+            default: false,
+            doc: "Guard the sensitive actions on the generated screens."
+          ],
+          minutes: [type: :pos_integer, default: 15, doc: "How long a proof lasts."],
+          path: [type: :string, default: "/users/confirm-identity", doc: "The confirm screen."]
         ]
       ],
       passkeys: [
@@ -425,6 +449,133 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "Offer service tokens. Stays off while `token_signing_secret` is unset. Also a " <>
                 "runtime setting (`Dwarpal.Settings`): `service_tokens.enabled`."
+          ]
+        ]
+      ],
+      maintenance: [
+        type: :keyword_list,
+        default: [],
+        doc: "What `Dwarpal.Maintenance.run/0` cleans up (JB-01).",
+        keys: [
+          audit_retention_days: [
+            type: {:or, [nil, :pos_integer]},
+            default: nil,
+            doc: "Delete audit events older than this. Unset keeps them all (JB-05)."
+          ]
+        ]
+      ],
+      api_keys: [
+        type: :keyword_list,
+        default: [],
+        doc: "Workspace API keys (`Dwarpal.ApiKeys`). Off until `scopes` is set.",
+        keys: [
+          scopes: [
+            type: {:list, :string},
+            default: [],
+            doc: "The permissions a key may hold, such as `\"inquiry:create\"`."
+          ],
+          modes: [
+            type: {:list, {:in, [:bearer, :signed]}},
+            default: [:bearer],
+            doc: "`:bearer`, `:signed` or both. Signed keys need `encryption_key`."
+          ],
+          header_prefix: [type: :string, default: "x-dwarpal", doc: "Signed request headers."]
+        ]
+      ],
+      webhooks: [
+        type: :keyword_list,
+        default: [],
+        doc: "Outgoing webhooks (`Dwarpal.Webhooks`). Off until `events` is set.",
+        keys: [
+          events: [
+            type: {:list, :string},
+            default: [],
+            doc: "The events your app emits, such as `\"invoice.sent\"`."
+          ],
+          oban: [
+            type: :any,
+            default: Oban,
+            doc: "The Oban instance that sends. `false` queues nothing: call `deliver/2`."
+          ],
+          header_prefix: [type: :string, default: "x-dwarpal", doc: "Header name prefix."],
+          disable_after: [
+            type: :pos_integer,
+            default: 5,
+            doc: "Deliveries that fail for good, in a row, before an endpoint is switched off."
+          ],
+          rotation_hours: [
+            type: :pos_integer,
+            default: 24,
+            doc: "How long the old secret still works after a rotation."
+          ],
+          retention_days: [type: :pos_integer, default: 30, doc: "How long deliveries are kept."],
+          allow_insecure: [
+            type: :boolean,
+            default: false,
+            doc: "Allow http and private addresses. For tests only."
+          ],
+          req_options: [type: :keyword_list, default: [], doc: "Extra `Req` options."]
+        ]
+      ],
+      usage: [
+        type: :keyword_list,
+        default: [],
+        doc: "Usage counters (`Dwarpal.Usage`).",
+        keys: [
+          time_zone: [
+            type: {:custom, __MODULE__, :validate_zone, []},
+            default: "Etc/UTC",
+            doc: "Where a day and a month begin, such as `\"Asia/Kolkata\"`."
+          ],
+          periods: [
+            type: {:custom, __MODULE__, :validate_periods, []},
+            default: [],
+            doc: "`[documents: :month]`. A name not listed counts for good (`:lifetime`)."
+          ]
+        ]
+      ],
+      features: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Feature flags (`Dwarpal.Features`), each `[name:, description:, default:]`. " <>
+            "`default` is false unless given.",
+        keys: [
+          *: [
+            type: :keyword_list,
+            keys: [
+              name: [type: :string, required: true, doc: "Shown to operators."],
+              description: [type: :string, doc: "What the flag does."],
+              default: [
+                type: :boolean,
+                default: false,
+                doc: "On until an operator says otherwise."
+              ]
+            ]
+          ]
+        ]
+      ],
+      notifications: [
+        type: :keyword_list,
+        default: [],
+        doc: "In-app and email notifications (`Dwarpal.Notifications`). Off with no kinds.",
+        keys: [
+          kinds: [
+            type: :keyword_list,
+            default: [],
+            doc:
+              "The kinds your app sends, each `[name:, email:, required:]`. `email: true` also " <>
+                "emails it; `required: true` cannot be switched off by the person."
+          ],
+          retention_days: [
+            type: {:or, [nil, :pos_integer]},
+            default: 90,
+            doc: "Maintenance deletes read notifications older than this. `nil` keeps them."
+          ],
+          oban: [
+            type: :atom,
+            default: Oban,
+            doc: "The Oban instance that sends notification emails, when it is running."
           ]
         ]
       ],
@@ -692,6 +843,24 @@ defmodule Dwarpal.Config.Schema do
             type: {:list, :string},
             doc:
               "App ids that may be switched on in a workspace with no plan row. All when unset."
+          ],
+          trial: [
+            type: {:custom, __MODULE__, :validate_trial, []},
+            doc:
+              "`{3, :month}` or `{14, :day}`: a new workspace starts on a trial this long " <>
+                "(AP-05). No trial when unset."
+          ],
+          on_expiry: [
+            type: {:in, [:read_only, :default_plan]},
+            default: :read_only,
+            doc:
+              "What an ended trial or paid period does: `:read_only` blocks writes, " <>
+                "`:default_plan` falls back to the default limits (AP-06)."
+          ],
+          notice_days: [
+            type: {:list, :non_neg_integer},
+            default: [14, 3, 0],
+            doc: "Owners are told this many days before the end. `[]` tells nobody."
           ]
         ]
       ],
@@ -699,7 +868,14 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         default: [
           owner: :all,
-          admin: ["members:manage", "apps:manage", "settings:edit", "roles:manage"],
+          admin: [
+            "members:manage",
+            "apps:manage",
+            "settings:edit",
+            "roles:manage",
+            "webhooks:manage",
+            "api_keys:manage"
+          ],
           manager: [],
           member: [],
           viewer: []
@@ -955,6 +1131,9 @@ defmodule Dwarpal.Config.Schema do
          :ok <- check_shared_host(config),
          :ok <- check_owner_role(config),
          :ok <- check_email_from(config),
+         :ok <- check_notification_kinds(config),
+         :ok <- check_webhooks(config),
+         :ok <- check_api_keys(config),
          :ok <- check_profile(config),
          :ok <- check_provider_credentials(config, :google),
          :ok <- check_provider_credentials(config, :microsoft),
@@ -1068,6 +1247,70 @@ defmodule Dwarpal.Config.Schema do
     end
   end
 
+  defp check_webhooks(config) do
+    events = get_in(config, [:webhooks, :events])
+    oban = get_in(config, [:webhooks, :oban])
+
+    cond do
+      events == [] ->
+        :ok
+
+      is_nil(config[:encryption_key]) ->
+        error("webhooks need encryption_key, to store their secrets", [:webhooks])
+
+      oban != false and not Code.ensure_loaded?(Oban) ->
+        error("webhooks need the :oban dependency (or webhooks: [oban: false])", [:webhooks])
+
+      true ->
+        :ok
+    end
+  end
+
+  # A key acts with no user, so it may not hold Dwarpal's own management.
+  @not_for_keys ~w(api_keys:manage members:manage apps:manage roles:manage settings:edit webhooks:manage)
+
+  defp check_api_keys(config) do
+    scopes = get_in(config, [:api_keys, :scopes]) || []
+    modes = get_in(config, [:api_keys, :modes]) || []
+
+    cond do
+      scopes == [] ->
+        :ok
+
+      reserved = Enum.find(scopes, &(&1 in @not_for_keys)) ->
+        error("an API key cannot hold #{inspect(reserved)}", [:api_keys, :scopes])
+
+      modes == [] ->
+        error("name at least one of :bearer and :signed", [:api_keys, :modes])
+
+      :signed in modes and is_nil(config[:encryption_key]) ->
+        error("signed API keys need encryption_key", [:api_keys, :modes])
+
+      true ->
+        :ok
+    end
+  end
+
+  @kind_keys [:name, :email, :required]
+
+  defp check_notification_kinds(config) do
+    kinds = get_in(config, [:notifications, :kinds])
+
+    case Enum.find(kinds, fn {_kind, opts} ->
+           not (Keyword.keyword?(opts) and opts -- Keyword.take(opts, @kind_keys) == [] and
+                  is_binary(opts[:name]))
+         end) do
+      nil ->
+        :ok
+
+      {kind, _} ->
+        error(
+          ":notifications[:kinds][#{inspect(kind)}] takes name: (required), email: and required:",
+          [:notifications]
+        )
+    end
+  end
+
   defp check_storage(config) do
     storage = Keyword.fetch!(config, :storage)
 
@@ -1135,6 +1378,28 @@ defmodule Dwarpal.Config.Schema do
   def valid_time_zone?(_), do: false
 
   @doc false
+  def validate_zone(zone) do
+    if valid_time_zone?(zone),
+      do: {:ok, zone},
+      else: {:error, "must look like \"Area/City\", got: #{inspect(zone)}"}
+  end
+
+  def validate_periods(periods) do
+    if Keyword.keyword?(periods) and
+         Enum.all?(periods, fn {_, p} -> p in [:day, :month, :lifetime] end),
+       do: {:ok, periods},
+       else: {:error, "takes name: :day | :month | :lifetime, got: #{inspect(periods)}"}
+  end
+
+  def validate_trial(nil), do: {:ok, nil}
+
+  def validate_trial({count, unit})
+      when is_integer(count) and count > 0 and unit in [:day, :month],
+      do: {:ok, {count, unit}}
+
+  def validate_trial(other),
+    do: {:error, "expected {count, :day} or {count, :month}, got: #{inspect(other)}"}
+
   def validate_from({name, address} = value) when is_binary(name) and is_binary(address) do
     if String.contains?(address, "@"),
       do: {:ok, value},

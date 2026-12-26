@@ -92,36 +92,32 @@ defmodule HostAppWeb.SecurityFlowTest do
     test "the sign-in link request is limited per email", %{conn: conn} do
       user = confirmed_user_fixture()
 
-      for _ <- 1..20 do
+      assert_limited(fn ->
         {:ok, lv, _} = live(conn, ~p"/users/log-in")
 
         lv
         |> element("#login_form_magic")
         |> render_submit(%{"user" => %{"email" => user.email}})
-      end
-
-      {:ok, lv, _} = live(conn, ~p"/users/log-in")
-
-      html =
-        lv
-        |> element("#login_form_magic")
-        |> render_submit(%{"user" => %{"email" => user.email}})
-
-      assert html =~ "Too many requests. Try again in"
+      end)
     end
 
     test "the reset link request is limited per email", %{conn: conn} do
       user = confirmed_user_fixture()
 
-      for _ <- 1..20 do
+      assert_limited(fn ->
         {:ok, lv, _} = live(conn, ~p"/users/reset-password")
         lv |> form("#reset_password_form", user: %{email: user.email}) |> render_submit()
-      end
-
-      {:ok, lv, _} = live(conn, ~p"/users/reset-password")
-      html = lv |> form("#reset_password_form", user: %{email: user.email}) |> render_submit()
-      assert html =~ "Too many requests. Try again in"
+      end)
     end
+  end
+
+  # The limit is 20 a minute, counted per clock minute, so a run that crosses
+  # into the next minute starts again. Of 41 tries, one window gets more than 20.
+  defp assert_limited(request) do
+    assert Enum.any?(1..41, fn _ ->
+             result = request.()
+             is_binary(result) and result =~ "Too many requests. Try again in"
+           end)
   end
 
   describe "other events" do

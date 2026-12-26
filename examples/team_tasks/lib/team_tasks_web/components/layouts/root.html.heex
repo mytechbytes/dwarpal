@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang={Dwarpal.Locale.language(assigns[:locale] || "en")}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="TeamTasks" suffix=" · Phoenix Framework" phx-no-format>{assigns[:page_title]}</.live_title>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+    <script>
+      (() => {
+        const systemTheme = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+        const setTheme = (theme) => {
+          if (theme === "system") {
+            localStorage.removeItem("phx:theme");
+            document.documentElement.setAttribute("data-theme", systemTheme());
+            document.documentElement.setAttribute("data-theme-source", "system");
+          } else {
+            localStorage.setItem("phx:theme", theme);
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.setAttribute("data-theme-source", "user");
+          }
+        };
+        if (!document.documentElement.hasAttribute("data-theme")) {
+          setTheme(localStorage.getItem("phx:theme") || "system");
+        }
+        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
+        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
+
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+          if (document.documentElement.getAttribute("data-theme-source") === "system") {
+            document.documentElement.setAttribute("data-theme", systemTheme());
+          }
+        });
+      })();
+    </script>
+
+    <script>
+      // The sidebar: collapsed or expanded is kept in localStorage and applied
+      // here, before the first paint, so a refresh keeps it. The current link
+      // is worked out from the address, so no screen has to say where it is.
+      (() => {
+        const KEY = "dwarpal:sidebar";
+        const html = document.documentElement;
+        const read = () => { try { return localStorage.getItem(KEY) } catch (_) { return null } };
+        const write = (v) => { try { localStorage.setItem(KEY, v) } catch (_) {} };
+
+        const syncToggles = () => {
+          const collapsed = html.getAttribute("data-sidebar") === "collapsed";
+          document.querySelectorAll("[data-sidebar-toggle]").forEach((b) => {
+            b.setAttribute("aria-expanded", String(!collapsed));
+            b.setAttribute("aria-label", collapsed ? b.dataset.labelExpand : b.dataset.labelCollapse);
+          });
+        };
+        const apply = (v) => {
+          if (v === "collapsed") html.setAttribute("data-sidebar", "collapsed");
+          else html.removeAttribute("data-sidebar");
+          syncToggles();
+        };
+        apply(read());
+
+        window.addEventListener("phx:toggle-sidebar", () => {
+          const next = html.getAttribute("data-sidebar") === "collapsed" ? "expanded" : "collapsed";
+          write(next);
+          apply(next);
+        });
+        window.addEventListener("storage", (e) => e.key === KEY && apply(e.newValue));
+
+        const markCurrent = () => {
+          const here = location.pathname.replace(/\/$/, "") || "/";
+          let best = null, bestLen = -1;
+          const links = [...document.querySelectorAll("#sidenav a[data-nav]")];
+          links.forEach((a) => {
+            const p = new URL(a.href, location.origin).pathname.replace(/\/$/, "") || "/";
+            if ((here === p || here.startsWith(p + "/")) && p.length > bestLen) { best = p; bestLen = p.length; }
+          });
+          links.forEach((a) => {
+            const p = new URL(a.href, location.origin).pathname.replace(/\/$/, "") || "/";
+            if (p === best) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+          });
+          document.querySelectorAll("#sidenav [data-group]").forEach((g) => {
+            const on = !!g.querySelector("[aria-current=page]");
+            if (on) {
+              g.setAttribute("data-open", "true");
+              g.setAttribute("data-active", "");
+              g.querySelector(":scope > button")?.setAttribute("aria-expanded", "true");
+            } else g.removeAttribute("data-active");
+          });
+        };
+        // Escape hides a rail flyout or tooltip that hover or focus opened. It comes back when the pointer or focus leaves and returns.
+        const railItems = () => document.querySelectorAll('#sidenav [class~="group/item"]');
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || html.getAttribute("data-sidebar") !== "collapsed") return;
+          railItems().forEach((i) => {
+            if (!i.matches(":hover, :focus-within")) return;
+            // Focus in the flyout goes back to the group's button, or hiding the links
+            // would drop focus to the page.
+            const inFlyout = i.querySelector('[role="group"]')?.contains(document.activeElement);
+            if (inFlyout) i.querySelector(":scope > button")?.focus();
+            i.setAttribute("data-dismissed", "");
+          });
+        });
+        document.addEventListener("mouseout", (e) => {
+          const i = e.target.closest?.('#sidenav [class~="group/item"]');
+          if (i && !i.contains(e.relatedTarget)) i.removeAttribute("data-dismissed");
+        });
+        document.addEventListener("focusout", (e) => {
+          const i = e.target.closest?.('#sidenav [class~="group/item"]');
+          if (i && !i.contains(e.relatedTarget)) i.removeAttribute("data-dismissed");
+        });
+        const refresh = () => { syncToggles(); markCurrent(); };
+        document.addEventListener("DOMContentLoaded", refresh);
+        window.addEventListener("phx:page-loading-stop", refresh);
+        window.addEventListener("popstate", refresh);
+      })();
+    </script>
+  </head>
+  <body>
+    {@inner_content}
+  </body>
+</html>

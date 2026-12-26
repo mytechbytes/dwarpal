@@ -139,6 +139,20 @@ defmodule @@APP_MODULE@@.Emails do
      )}
   end
 
+  defp build(:reauth, a) do
+    {dgettext("emails", "Confirm it is you"),
+     body([
+       hi(a),
+       dgettext("emails", "Use this link to confirm it is you. It works once, for 15 minutes:"),
+       a.url,
+       dgettext("emails", "If you did not ask for it, you can ignore this email.")
+     ])}
+  end
+
+  defp build(:notification, a) do
+    {a.title, body(Enum.reject([hi(a), a.body || a.title, a.url], &is_nil/1))}
+  end
+
   defp build(:password_changed, a) do
     {dgettext("emails", "Your password was changed"),
      body([

@@ -80,4 +80,7 @@ config :swoosh, :api_client, false
 # Plain HTTP on localhost: allow the remember-me cookie without HTTPS.
 config :dwarpal, auth: [secure_cookies: false]
 
+# A development-only key. Make your own for production and keep it secret.
+config :dwarpal, encryption_key: "+qnK7+UOGvAXWlQl6YNqIWa4j/MbOnTuTwJXdYEOpkA="
+
 # Departments are off until an app turns them on.

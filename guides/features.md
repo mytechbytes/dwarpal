@@ -215,6 +215,61 @@ Events Dwarpal writes: `user.signed_in`, `user.sign_in_failed`, `user.locked`,
 `workspace.deleted`, `workspace.restored`, `workspace.purged`,
 `workspace.sso_configured`, `workspace.sso_removed`.
 
+### Notifications
+
+In-app notifications with an unread bell, and an optional email per kind. Off
+until you declare kinds:
+
+```elixir
+config :dwarpal,
+  notifications: [
+    kinds: [
+      sla: [name: "SLA breach", email: true],
+      security: [name: "Security", email: true, required: true]
+    ],
+    retention_days: 90
+  ]
+```
+
+```elixir
+Dwarpal.Notifications.notify(user, :sla, %{title: "Ticket 12 is overdue", path: "/tickets/12"})
+Dwarpal.Notifications.notify({:members, workspace, "tickets:manage"}, :sla, fn _user ->
+  %{title: gettext("A ticket is overdue")}
+end)
+```
+
+- Send it inside the transaction that makes the change: a rolled-back change
+  notifies nobody.
+- Emails go through Oban, with retries, when it is running, and otherwise in the
+  background with none.
+- Screens: `/users/notifications`, `/users/settings/notifications`. The count
+  updates live when `pubsub` is set.
+- Maintenance deletes read notifications after `retention_days`.
+
+### Feature flags
+
+Operators switch a feature on or off without a deploy, for everyone or one
+workspace. (What a workspace admin switches is `Dwarpal.Apps`.)
+
+```elixir
+config :dwarpal,
+  features: [quotes: [name: "Quotes", description: "Quotes and estimates", default: true]]
+```
+
+```elixir
+Dwarpal.Features.enabled?(:quotes, @current_scope)
+
+plug :require_feature, :quotes                                  # import Dwarpal.Features
+on_mount {Dwarpal.Auth.LiveHooks, {:require_feature, :quotes}}  # both answer 404
+```
+
+Order: off globally means off everywhere; then the workspace's own setting; then
+the global value, or the config default. Changes reach every node and open pages
+over `pubsub`.
+
+- Screen: `/admin/features`, for `platform_features:manage`.
+- Audit: `feature.changed`, with the old and new values.
+
 ### Impersonation
 
 A platform operator can view the app as a user to support them.
@@ -327,6 +382,122 @@ workspace sets. `domains: [enabled: true]`. Public mail providers are blocked by
 `custom_domains: [enabled: true]`: a workspace serves on its own host
 (`app.acme.com`) after verifying a TXT record. `/w/:slug/custom-domains`.
 Chain `Dwarpal.Workspaces.Resolver.CustomDomain` ahead of the slug resolver.
+
+### Trials and plan status
+
+A workspace's plan is `trial`, `active` or `expired`.
+
+```elixir
+config :dwarpal,
+  plans: [trial: {3, :month}, on_expiry: :read_only, notice_days: [14, 3, 0]]
+```
+
+- `trial:` starts a trial when a workspace is created; off by default.
+- An expired plan is read-only, or with `on_expiry: :default_plan` falls back to
+  the default limits.
+- Guard your own writes with `plug :require_writable` (import `Dwarpal.Plans`),
+  `on_mount {Dwarpal.Auth.LiveHooks, :require_writable}` or
+  `Dwarpal.Plans.writable?/1`. Dwarpal's own screens (members, settings) stay
+  usable, as do sign-in, export and deletion.
+- Billing uses `Dwarpal.Plans.activate/2`, `start_trial/2` and `expire/1`;
+  `put/2` still changes limits only.
+- Operators extend, activate or end a plan at `/admin/workspaces`
+  (`platform_workspaces:manage_plans`, audit `plan.changed`).
+- Owners are told before the end by the daily maintenance.
+
+### Usage counters
+
+Counters that stop at a limit, safe under concurrent requests.
+
+```elixir
+config :dwarpal, usage: [time_zone: "Asia/Kolkata", periods: [documents: :month]]
+
+Dwarpal.Usage.consume(scope, :documents)        # {:ok, 4} | {:error, :limit_reached}
+Dwarpal.Usage.remaining(scope, :documents)      # 16
+Dwarpal.Usage.refund(scope, :documents)
+Dwarpal.Usage.consume(ip, :lookups, limit: 20, period: :day)
+```
+
+A workspace's limit is the plan quota of the same name. It also counts per user
+or any string key, so it works with `tenancy: :none` and for visitors. Old daily
+and monthly counters are removed by the daily maintenance.
+
+### Required two-factor
+
+A workspace can require a second factor of everyone or of chosen roles, with a
+grace period, from its settings (`settings:edit`). Members without one can still
+sign in, and the workspace sends them to set it up. An authenticator app, a
+passkey or the workspace's own SSO counts; Google and Microsoft sign-in do not.
+Note that someone with a passkey meets the rule even when they sign in with
+their password.
+
+```elixir
+config :dwarpal, two_factor: [require_for_platform_roles: true]
+```
+
+Audit: `workspace.two_factor_rule_changed`.
+
+### Confirming it is you
+
+```elixir
+config :dwarpal, reauth: [enabled: true, minutes: 15]
+```
+
+With `enabled: true` the generated screens ask again before creating tokens,
+changing email, two-factor or passkeys, transferring ownership, setting up SSO,
+deleting an account or workspace, and impersonating. Guard your own with
+`plug :require_recent_auth, 15` (import `Dwarpal.Reauth`) or
+`on_mount {Dwarpal.Auth.LiveHooks, {:require_recent_auth, 15}}`. Proof is a
+password, authenticator code or passkey, else an emailed one-time link; failures
+count towards the lockout.
+
+### Refresh-token reuse
+
+A refresh token works once. Presenting a used one again, more than 10 seconds
+later, revokes every token from that sign-in, writes `api_token.reuse_detected`
+and notifies the user. A quicker repeat is only refused, so a client retrying a
+lost response does not sign itself out. Nothing to configure.
+
+### Webhooks
+
+A workspace registers addresses and events at `/w/:slug/webhooks`
+(`webhooks:manage`); your app emits.
+
+```elixir
+config :dwarpal, webhooks: [events: ["invoice.sent"]]
+config :my_app, Oban, queues: [webhooks: 5]
+
+Dwarpal.Webhooks.emit(scope, "invoice.sent", %{"invoice_id" => invoice.id})
+```
+
+Needs `encryption_key` and Oban. `Dwarpal.Webhooks` documents the headers and
+signature; set `header_prefix: "x-pratham"` to keep existing receivers working.
+Only public `https` addresses are called, redirects are not followed, a failing
+delivery is retried up to 8 times, and an endpoint that keeps failing is switched
+off and its admins told.
+
+Audit: `webhook.endpoint_created`, `webhook.endpoint_updated`,
+`webhook.endpoint_deleted`, `webhook.secret_rotated`,
+`webhook.endpoint_disabled`.
+
+### Workspace API keys
+
+Keys a workspace's own servers call your API with, managed at
+`/w/:slug/api-keys` (`api_keys:manage`).
+
+```elixir
+config :dwarpal, api_keys: [scopes: ["inquiry:create"], modes: [:bearer, :signed]]
+
+plug :require_api_key, "inquiry:create"   # import Dwarpal.ApiKeys
+```
+
+The request's scope has the key's workspace and permissions and no user. A key
+holds only permissions its creator had when making it, and keeps them if the
+creator later loses them. `Dwarpal.ApiKeys` documents request signing, the body
+reader it needs, and `import_signed_key/2` for keys made elsewhere.
+
+Audit: `api_key.created`, `api_key.imported`, `api_key.enabled`,
+`api_key.disabled`, `api_key.deleted`.
 
 ### Apps
 
@@ -441,9 +612,25 @@ mix dwarpal.settings set audit.store_ip false
 
 ### Background work
 
-`Dwarpal.Worker` runs a job inside a workspace's scope, with isolation applied.
-Your jobs: purge accounts and workspaces, prune the audit log, purge file cleanups.
-Dwarpal has no scheduler; use Oban or your own. See [workspaces](workspaces.html#background-jobs).
+Daily cleanup purges due accounts and workspaces, retries file deletions, deletes
+expired tokens and sessions, and prunes the audit log when
+`maintenance: [audit_retention_days: n]` is set. It does not run until you
+schedule it:
+
+```elixir
+# With Oban:
+{Oban.Plugins.Cron, crontab: [{"@daily", Dwarpal.Maintenance.Worker}]}
+
+# Without Oban, in your supervision tree, after the repo:
+Dwarpal.Maintenance.Scheduler
+```
+
+`Dwarpal.Maintenance.run/0` returns each step's count or error. A failing step is
+logged and does not stop the others. The scheduler takes a database lock, so only
+one node runs it at a time. `mix dwarpal.install` adds the cron entry to an app
+with Oban and no crontab, and otherwise tells you what to add.
+
+For your own background jobs inside a workspace, see `Dwarpal.Worker`.
 
 ### Telemetry
 

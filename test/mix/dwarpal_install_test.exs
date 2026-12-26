@@ -11,6 +11,24 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     %{project: phx_test_project()}
   end
 
+  describe "the daily cleanup (JB-06)" do
+    test "is added to Oban's cron when the app has Oban", %{project: project} do
+      with_oban =
+        Igniter.Project.Deps.add_dep(project, {:oban, "~> 2.19"}, yes?: true)
+
+      config = with_oban |> install() |> diff(only: "config/config.exs")
+      assert config =~ "Oban.Plugins.Cron"
+      assert config =~ "Dwarpal.Maintenance.Worker"
+    end
+
+    test "is a notice when the app has no Oban", %{project: project} do
+      igniter = install(project)
+
+      assert Enum.any?(igniter.notices, &(&1 =~ "Dwarpal.Maintenance.Scheduler"))
+      refute diff(igniter, only: "config/config.exs") =~ "Oban"
+    end
+  end
+
   test "sets the config", %{project: project} do
     igniter = install(project)
 

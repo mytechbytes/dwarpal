@@ -21,6 +21,9 @@ defmodule Dwarpal.Accounts.ApiToken do
     field :scopes, {:array, :string}, default: []
     field :expires_at, :utc_datetime
     field :last_used_at, :utc_datetime
+    # A refresh token's sign-in, and when it was exchanged.
+    field :family_id, :binary_id
+    field :used_at, :utc_datetime
 
     belongs_to :user, User
 

@@ -25,6 +25,8 @@ const signedInPages = [
   "/w/a11y/apps",
   "/w/a11y/settings",
   "/w/a11y/audit",
+  "/w/a11y/webhooks",
+  "/w/a11y/api-keys",
   "/w/a11y/audit?action=member.removed",
   "/w/a11y/members?role[]=viewer&page=2",
   "/w/a11y/invitations?status[]=pending",
@@ -39,6 +41,11 @@ const signedInPages = [
   "/users/settings/api-tokens",
   "/users/settings/passkeys",
   "/users/sessions?device[]=other",
+  "/users/confirm-identity",
+  "/users/notifications",
+  "/users/settings/notifications",
+  "/admin/features",
+  "/admin/workspaces",
 ];
 const languages = ["en-IN", "hi-IN"];
 const themes = ["light", "dark"];
