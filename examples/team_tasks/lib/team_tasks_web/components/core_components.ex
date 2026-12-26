@@ -156,7 +156,7 @@ defmodule TeamTasksWeb.CoreComponents do
 
   defp button_variant("primary"),
     do:
-      "border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover"
+      "border-primary bg-primary text-on-primary shadow-card hover:border-primary-hover hover:bg-primary-hover"
 
   defp button_variant("secondary"),
     do: "border-transparent bg-surface-muted text-ink hover:bg-line"
@@ -402,11 +402,11 @@ defmodule TeamTasksWeb.CoreComponents do
     ~H"""
     <header class={[
       @actions != [] && "flex flex-wrap items-end justify-between gap-x-6 gap-y-3",
-      "pb-4",
+      "border-b border-line pb-5",
       @class
     ]}>
       <div>
-        <h1 class="text-2xl font-bold leading-8 tracking-tight text-ink">
+        <h1 class="text-2xl font-semibold leading-8 tracking-tight text-ink">
           {render_slot(@inner_block)}
         </h1>
         <p :if={@subtitle != []} class="mt-1 text-sm text-ink-muted">
@@ -457,8 +457,8 @@ defmodule TeamTasksWeb.CoreComponents do
     <div class="relative overflow-x-auto rounded-card border border-line bg-surface shadow-card">
       <table class="w-full border-collapse text-sm">
         <thead>
-          <tr class="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
-            <th :for={col <- @col} class={["px-4 py-2.5 font-semibold", col[:class]]}>
+          <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-ink-faint">
+            <th :for={col <- @col} class={["px-4 py-3 font-semibold", col[:class]]}>
               {col[:label]}
             </th>
             <th :if={@action != []} class="px-4 py-2.5">
@@ -467,7 +467,11 @@ defmodule TeamTasksWeb.CoreComponents do
           </tr>
         </thead>
         <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="border-t border-line">
+          <tr
+            :for={row <- @rows}
+            id={@row_id && @row_id.(row)}
+            class="border-t border-line transition-colors hover:bg-surface-muted/50"
+          >
             <td
               :for={col <- @col}
               phx-click={@row_click && @row_click.(row)}

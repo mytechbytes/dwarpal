@@ -164,7 +164,7 @@ defmodule TeamTasksWeb.UIComponents do
         :for={tab <- @tab}
         navigate={tab.navigate}
         class={[
-          "-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
+          "-mb-px whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors",
           tab[:active] && "border-primary font-semibold text-primary",
           !tab[:active] && "border-transparent text-ink-muted hover:text-ink"
         ]}
@@ -696,7 +696,7 @@ defmodule TeamTasksWeb.UIComponents do
     ~H"""
     <div class="rounded-card border border-line bg-surface p-5 shadow-card">
       <div class="text-sm font-medium text-ink-muted">{@label}</div>
-      <div class="mt-1 text-3xl font-bold tracking-tight text-ink">{@value}</div>
+      <div class="mt-2 text-3xl font-semibold tracking-tight text-ink tabular-nums">{@value}</div>
       <div
         :if={@note}
         class={[
@@ -1386,7 +1386,7 @@ defmodule TeamTasksWeb.UIComponents do
     <aside
       id="sidenav"
       class={[
-        "flex shrink-0 flex-col gap-5 bg-sidebar px-3.5 py-5 text-on-sidebar transition-[width,transform] motion-reduce:transition-none",
+        "flex shrink-0 flex-col gap-5 border-r border-line bg-sidebar px-3.5 py-5 text-on-sidebar transition-[width,transform] motion-reduce:transition-none",
         "max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:w-64 max-lg:-translate-x-full",
         "lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:w-60 lg:sidebar-collapsed:w-[72px] lg:sidebar-collapsed:items-center lg:sidebar-collapsed:px-0"
       ]}
@@ -1400,7 +1400,7 @@ defmodule TeamTasksWeb.UIComponents do
         </a>
         <button
           type="button"
-          class="inline-flex size-8 cursor-pointer items-center justify-center rounded-field hover:bg-white/10 lg:hidden"
+          class="inline-flex size-8 cursor-pointer items-center justify-center rounded-field hover:bg-sidebar-hover lg:hidden"
           phx-click={hide_nav()}
           aria-label={gettext("Close menu")}
         >
@@ -1425,7 +1425,7 @@ defmodule TeamTasksWeb.UIComponents do
           aria-expanded="true"
           aria-controls="sidenav"
           phx-click={JS.dispatch("phx:toggle-sidebar")}
-          class="hidden h-10 w-full cursor-pointer items-center gap-3 rounded-field px-3 text-sm font-medium hover:bg-white/10 lg:flex lg:sidebar-collapsed:size-11 lg:sidebar-collapsed:w-11 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0"
+          class="hidden h-10 w-full cursor-pointer items-center gap-3 rounded-field px-3 text-sm font-medium hover:bg-sidebar-hover lg:flex lg:sidebar-collapsed:size-11 lg:sidebar-collapsed:w-11 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0"
         >
           <.icon
             name="hero-chevron-double-left"
@@ -1456,7 +1456,7 @@ defmodule TeamTasksWeb.UIComponents do
           |> JS.toggle_attribute({"aria-expanded", "true", "false"}, to: "##{@gid} > button")
         }
         class={[
-          "flex h-10 w-full cursor-pointer items-center gap-3 rounded-field px-3 text-sm font-medium text-on-sidebar hover:bg-white/10",
+          "flex h-10 w-full cursor-pointer items-center gap-3 rounded-field px-3 text-sm font-medium text-on-sidebar hover:bg-sidebar-hover",
           "group-data-active/item:font-semibold group-data-active/item:text-on-sidebar-strong",
           "lg:sidebar-collapsed:size-11 lg:sidebar-collapsed:w-11 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0"
         ]}
@@ -1468,7 +1468,7 @@ defmodule TeamTasksWeb.UIComponents do
           class="size-4 shrink-0 transition-transform group-data-[open=true]/item:rotate-180 lg:sidebar-collapsed:hidden"
         />
       </button>
-      <ul class="ml-[21px] mt-0.5 hidden flex-col gap-0.5 border-l border-white/20 pl-2 group-data-[open=true]/item:flex lg:sidebar-collapsed:hidden!">
+      <ul class="ml-[21px] mt-0.5 hidden flex-col gap-0.5 border-l border-line pl-2 group-data-[open=true]/item:flex lg:sidebar-collapsed:hidden!">
         <li :for={child <- @item.children}>
           <.nav_link href={child.href} class="h-8.5 px-3 text-[13px]">{child.label}</.nav_link>
         </li>
@@ -1527,8 +1527,8 @@ defmodule TeamTasksWeb.UIComponents do
       href={@href}
       data-nav
       class={[
-        "flex items-center gap-3 rounded-field font-medium text-on-sidebar hover:bg-white/10",
-        "aria-[current=page]:bg-white/12 aria-[current=page]:font-semibold aria-[current=page]:text-on-sidebar-strong",
+        "flex items-center gap-3 rounded-field font-medium text-on-sidebar hover:bg-sidebar-hover",
+        "aria-[current=page]:bg-sidebar-active aria-[current=page]:font-semibold aria-[current=page]:text-on-sidebar-strong",
         @class
       ]}
       {@rest}

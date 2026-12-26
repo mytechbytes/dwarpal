@@ -4,6 +4,16 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Changed
+
+- **New look for the generated screens:** cooler neutral colours, a light
+  sidebar, rounder corners, plainer table headings and a doorway motif on the
+  sign-in panel. Screens already in your app do not change; to take the new
+  design, run `mix dwarpal.gen.ui --only screens,components` and review the
+  diff.
+
 ## 2.2.0 (2026-12-26)
 
 ### Added
