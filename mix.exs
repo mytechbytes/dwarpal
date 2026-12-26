@@ -1,7 +1,7 @@
 defmodule Dwarpal.MixProject do
   use Mix.Project
 
-  @version "2.2.0"
+  @version "2.3.0"
   @source_url "https://github.com/mytechbytes/dwarpal"
 
   def project do
@@ -90,10 +90,14 @@ defmodule Dwarpal.MixProject do
       source_url: @source_url,
       extras: [
         "guides/getting-started.md",
+        "guides/tutorial.md",
+        "guides/sample-apps.md",
         "guides/tenancy.md",
         "guides/features.md",
         "guides/identity.md",
         "guides/api-access.md",
+        "guides/api-keys.md",
+        "guides/webhooks.md",
         "guides/workspaces.md",
         "guides/roles-and-members.md",
         "guides/departments.md",
@@ -108,10 +112,13 @@ defmodule Dwarpal.MixProject do
         "guides/mix-tasks.md",
         "guides/testing.md",
         "guides/upgrading.md",
+        "guides/database.md",
+        "guides/troubleshooting.md",
         "CHANGELOG.md",
         "README.md"
       ],
       groups_for_extras: [
+        "Start here": ~r{guides/(getting-started|tutorial|sample-apps)\.md},
         Guides: ~r{guides/},
         About: ["CHANGELOG.md", "README.md"]
       ],

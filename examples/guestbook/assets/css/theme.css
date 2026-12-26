@@ -29,24 +29,29 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --c-page: #f7f6f2;
-  --c-surface: #fffefb;
-  --c-surface-muted: #efede6;
-  --c-sidebar: #17352d;
-  --c-on-sidebar: #b9d3c9;
-  --c-on-sidebar-strong: #ffffff;
+  --c-page: #f5f7f6;
+  --c-surface: #ffffff;
+  --c-surface-muted: #edf1ef;
+  --c-sidebar: #ffffff;
+  --c-on-sidebar: #46534f;
+  --c-on-sidebar-strong: #0f4d3d;
+  --c-sidebar-hover: #f0f3f2;
+  --c-sidebar-active: #e2f0ea;
+  --c-brand: #10312a;
+  --c-on-brand: #b9d6cb;
+  --c-on-brand-strong: #ffffff;
 
-  --c-ink: #1d2420;
-  --c-ink-muted: #4a554f;
-  --c-ink-faint: #5d6862;
+  --c-ink: #14201c;
+  --c-ink-muted: #46534f;
+  --c-ink-faint: #5a6763;
 
-  --c-line: #e4e1d6;
-  --c-line-strong: #8f8a7a;
-  --c-focus: #1f6f5c;
+  --c-line: #e2e7e5;
+  --c-line-strong: #7f8c87;
+  --c-focus: #17634f;
 
-  --c-primary: #1f6f5c;
-  --c-primary-hover: #16503f;
-  --c-primary-soft: #e3f1ec;
+  --c-primary: #17634f;
+  --c-primary-hover: #0f4d3d;
+  --c-primary-soft: #e2f0ea;
   --c-on-primary: #ffffff;
   --c-accent: #d9822b;
 
@@ -66,24 +71,29 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --c-page: #0f1815;
-  --c-surface: #14201c;
-  --c-surface-muted: #1c2b26;
-  --c-sidebar: #0b1311;
-  --c-on-sidebar: #9db8ad;
-  --c-on-sidebar-strong: #ffffff;
+  --c-page: #0c1110;
+  --c-surface: #141b19;
+  --c-surface-muted: #1d2624;
+  --c-sidebar: #111716;
+  --c-on-sidebar: #a9bab4;
+  --c-on-sidebar-strong: #d9f2e9;
+  --c-sidebar-hover: #1b2422;
+  --c-sidebar-active: #1d352e;
+  --c-brand: #0a1f1a;
+  --c-on-brand: #a5c4b8;
+  --c-on-brand-strong: #ffffff;
 
-  --c-ink: #e8efec;
-  --c-ink-muted: #b4c4bd;
-  --c-ink-faint: #93a69e;
+  --c-ink: #e9efed;
+  --c-ink-muted: #b6c4bf;
+  --c-ink-faint: #93a39d;
 
-  --c-line: #26362f;
-  --c-line-strong: #6b827a;
+  --c-line: #27322f;
+  --c-line-strong: #677a74;
   --c-focus: #6fc4ad;
 
   --c-primary: #6fc4ad;
   --c-primary-hover: #8fd3bd;
-  --c-primary-soft: #1d3a31;
+  --c-primary-soft: #1d352e;
   --c-on-primary: #0b1311;
   --c-accent: #e9a35a;
 
@@ -105,21 +115,26 @@
   :root:not([data-theme]) {
     color-scheme: dark;
 
-    --c-page: #0f1815;
-    --c-surface: #14201c;
-    --c-surface-muted: #1c2b26;
-    --c-sidebar: #0b1311;
-    --c-on-sidebar: #9db8ad;
-    --c-on-sidebar-strong: #ffffff;
-    --c-ink: #e8efec;
-    --c-ink-muted: #b4c4bd;
-    --c-ink-faint: #93a69e;
-    --c-line: #26362f;
-    --c-line-strong: #6b827a;
+    --c-page: #0c1110;
+    --c-surface: #141b19;
+    --c-surface-muted: #1d2624;
+    --c-sidebar: #111716;
+    --c-on-sidebar: #a9bab4;
+    --c-on-sidebar-strong: #d9f2e9;
+    --c-sidebar-hover: #1b2422;
+    --c-sidebar-active: #1d352e;
+    --c-brand: #0a1f1a;
+    --c-on-brand: #a5c4b8;
+    --c-on-brand-strong: #ffffff;
+    --c-ink: #e9efed;
+    --c-ink-muted: #b6c4bf;
+    --c-ink-faint: #93a39d;
+    --c-line: #27322f;
+    --c-line-strong: #677a74;
     --c-focus: #6fc4ad;
     --c-primary: #6fc4ad;
     --c-primary-hover: #8fd3bd;
-    --c-primary-soft: #1d3a31;
+    --c-primary-soft: #1d352e;
     --c-on-primary: #0b1311;
     --c-accent: #e9a35a;
     --c-success: #7fd09a;
@@ -144,6 +159,11 @@
   --color-sidebar: var(--c-sidebar);
   --color-on-sidebar: var(--c-on-sidebar);
   --color-on-sidebar-strong: var(--c-on-sidebar-strong);
+  --color-sidebar-hover: var(--c-sidebar-hover);
+  --color-sidebar-active: var(--c-sidebar-active);
+  --color-brand: var(--c-brand);
+  --color-on-brand: var(--c-on-brand);
+  --color-on-brand-strong: var(--c-on-brand-strong);
 
   --color-ink: var(--c-ink);
   --color-ink-muted: var(--c-ink-muted);
@@ -178,9 +198,9 @@
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-field: 0.375rem;
-  --radius-card: 0.5rem;
-  --radius-dialog: 0.75rem;
+  --radius-field: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 1rem;
 
   --spacing: 0.25rem;
 

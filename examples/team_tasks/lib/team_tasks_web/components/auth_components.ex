@@ -41,26 +41,40 @@ defmodule TeamTasksWeb.AuthComponents do
           {render_slot(@inner_block)}
         </div>
       </main>
-      <aside class="hidden w-1/2 flex-col justify-between bg-sidebar p-14 text-on-sidebar lg:flex">
-        <a href="/" class="flex items-center gap-2.5 text-on-sidebar-strong">
+      <aside class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-brand p-14 text-on-brand lg:flex">
+        <%!-- A doorway, for the doorkeeper. --%>
+        <svg
+          class="pointer-events-none absolute -bottom-8 -right-16 w-[30rem] text-on-brand/15"
+          viewBox="0 0 200 240"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M10 240V100a90 90 0 0 1 180 0v140" />
+          <path d="M34 240V104a66 66 0 0 1 132 0v136" />
+          <path d="M58 240V108a42 42 0 0 1 84 0v132" />
+          <path d="M82 240V112a18 18 0 0 1 36 0v128" />
+        </svg>
+        <a href="/" class="relative flex items-center gap-2.5 text-on-brand-strong">
           <.brand_mark />
           <span class="text-lg font-bold tracking-tight">TeamTasks</span>
         </a>
-        <div>
+        <div class="relative">
           <p
             :if={@headline}
-            class="max-w-md text-4xl font-bold leading-tight tracking-tight text-on-sidebar-strong"
+            class="max-w-md text-4xl font-bold leading-tight tracking-tight text-on-brand-strong"
           >
             {@headline}
           </p>
           <ul :if={@bullet != []} class="mt-7 max-w-md space-y-3.5">
             <li :for={bullet <- @bullet} class="flex items-start gap-3 text-[15px] leading-snug">
-              <.icon name="hero-check" class="mt-0.5 size-5 shrink-0 text-on-sidebar-strong" />
+              <.icon name="hero-check" class="mt-0.5 size-5 shrink-0 text-on-brand-strong" />
               <span>{render_slot(bullet)}</span>
             </li>
           </ul>
         </div>
-        <p class="text-[13px]">{gettext("Secured by Dwarpal")}</p>
+        <p class="relative text-[13px]">{gettext("Secured by Dwarpal")}</p>
       </aside>
     </div>
     <TeamTasksWeb.Layouts.flash_group flash={@flash} />
