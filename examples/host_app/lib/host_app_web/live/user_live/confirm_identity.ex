@@ -167,8 +167,7 @@ defmodule HostAppWeb.UserLive.ConfirmIdentity do
         {:noreply, done(socket)}
 
       {:error, _} ->
-        {:noreply,
-         put_flash(socket, :error, gettext("The link is invalid or it has expired."))}
+        {:noreply, put_flash(socket, :error, gettext("The link is invalid or it has expired."))}
     end
   end
 

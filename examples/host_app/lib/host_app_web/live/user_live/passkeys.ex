@@ -7,7 +7,8 @@ defmodule HostAppWeb.UserLive.Passkeys do
   @per_page 10
 
   on_mount(
-    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(add registered delete), builtin: true}}
+    {Dwarpal.Auth.LiveHooks,
+     {:require_recent_auth, events: ~w(add registered delete), builtin: true}}
   )
 
   def render(assigns) do

@@ -8,9 +8,7 @@ defmodule HostAppWeb.WorkspaceLive.Settings do
   alias Dwarpal.{Settings, Workspaces}
   alias Phoenix.LiveView.JS
 
-  on_mount(
-    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(delete), builtin: true}}
-  )
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(delete), builtin: true}})
 
   def render(assigns) do
     ~H"""

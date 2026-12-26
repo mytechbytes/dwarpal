@@ -4,7 +4,8 @@ defmodule HostAppWeb.UserLive.TwoFactorSetup do
   alias Dwarpal.TwoFactor
 
   on_mount(
-    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(enable confirm disable regenerate), builtin: true}}
+    {Dwarpal.Auth.LiveHooks,
+     {:require_recent_auth, events: ~w(enable confirm disable regenerate), builtin: true}}
   )
 
   def render(assigns) do

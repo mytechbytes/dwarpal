@@ -41,7 +41,9 @@ defmodule HostAppWeb.WorkspaceLive.Webhooks do
                 {event}
               </label>
             </fieldset>
-            <p :for={{message, _} <- @form[:events].errors} class="text-sm font-semibold text-ink">{message}</p>
+            <p :for={{message, _} <- @form[:events].errors} class="text-sm font-semibold text-ink">
+              {message}
+            </p>
             <.button variant="primary" size="sm">{gettext("Add endpoint")}</.button>
           </.form>
         </section>

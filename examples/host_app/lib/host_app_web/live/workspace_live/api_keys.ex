@@ -3,9 +3,7 @@ defmodule HostAppWeb.WorkspaceLive.ApiKeys do
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "api_keys:manage"}})
 
-  on_mount(
-    {Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(create), builtin: true}}
-  )
+  on_mount({Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(create), builtin: true}})
 
   alias Dwarpal.ApiKeys
 
