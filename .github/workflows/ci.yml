@@ -104,6 +104,51 @@ jobs:
       - run: mix compile --warnings-as-errors
       - run: mix test
 
+  sample_apps:
+    name: Sample app (${{ matrix.app }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [guestbook, notes, team_tasks]
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      MIX_ENV: test
+      DWARPAL_DB_HOST: localhost
+      DWARPAL_DB_PORT: "5432"
+
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.app }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - run: mix deps.get
+      - run: mix format --check-formatted
+      - run: mix compile --warnings-as-errors
+      - run: mix test
+
   generated_ui:
     name: Generated screens
     runs-on: ubuntu-latest

@@ -1,0 +1,38 @@
+<GuestbookWeb.AuthComponents.auth_page
+  flash={@flash}
+  headline={gettext("A second step keeps your account yours.")}
+>
+  <div class="space-y-4">
+    <div>
+      <.header>
+        {gettext("Two-factor authentication")}
+        <:subtitle>
+          {gettext("Enter the code from your authenticator app, or one of your recovery codes.")}
+        </:subtitle>
+      </.header>
+    </div>
+
+    <.form :let={f} for={%{}} as={:two_factor} action={~p"/users/two-factor"} id="two_factor_form">
+      <.input
+        field={f[:code]}
+        type="text"
+        label={gettext("Code")}
+        autocomplete="one-time-code"
+        inputmode="numeric"
+        spellcheck="false"
+        required
+      />
+      <.input
+        :if={Dwarpal.Auth.remember_device_offered?()}
+        field={f[:remember_device]}
+        type="checkbox"
+        label={gettext("Remember this device")}
+      />
+      <.button variant="primary" class="w-full">{gettext("Verify")}</.button>
+    </.form>
+
+    <p class="text-sm text-center">
+      <.link href={~p"/users/log-in"} class="hover:underline">{gettext("Back to log in")}</.link>
+    </p>
+  </div>
+</GuestbookWeb.AuthComponents.auth_page>

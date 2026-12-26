@@ -1,0 +1,102 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="mx-auto max-w-sm" id="invitation">
+    <%= case @state do %>
+      <% :not_found -> %>
+        <div class="text-center">
+          <.header>
+            {gettext("Invitation not found")}
+            <:subtitle>{gettext("The link is wrong or no longer works.")}</:subtitle>
+          </.header>
+          <.button navigate={~p"/users/log-in"} variant="outline" class="mt-6">
+            {gettext("Back to log in")}
+          </.button>
+        </div>
+      <% closed when closed in [:expired, :revoked, :accepted] -> %>
+        <div class="text-center">
+          <.header>
+            {gettext("This invitation is no longer open")}
+            <:subtitle>
+              <span id="invitation_closed">{closed_text(closed)}</span>
+            </:subtitle>
+          </.header>
+          <.button navigate={~p"/users/log-in"} variant="outline" class="mt-6">
+            {gettext("Back to log in")}
+          </.button>
+        </div>
+      <% open -> %>
+        <div class="text-center">
+          <.header>
+            {gettext("Join %{workspace}", workspace: @invitation.workspace.name)}
+            <:subtitle>
+              {gettext("Invitation for")} <strong>{@invitation.email}</strong>, {gettext(
+                "as %{roles}.",
+                roles: Enum.join(@invitation.roles, ", ")
+              )}
+            </:subtitle>
+          </.header>
+        </div>
+
+        <%= case open do %>
+          <% :can_accept -> %>
+            <.form for={%{}} action={~p"/invitations/#{@token}/accept"} id="accept_form">
+              <.button variant="primary" class="w-full">{gettext("Accept invitation")}</.button>
+            </.form>
+          <% :wrong_account -> %>
+            <.alert kind="warning" id="wrong_account">
+              {gettext(
+                "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address.",
+                current: @current_scope.user.email,
+                invited: @invitation.email
+              )}
+            </.alert>
+            <.link href={~p"/users/log-out"} method="delete" class={[button_class(nil), "w-full"]}>
+              {gettext("Log out")}
+            </.link>
+          <% :unverified -> %>
+            <.alert kind="warning" id="unverified">
+              {gettext("Confirm your email address, then come back to this link.")}
+            </.alert>
+          <% :visitor_has_account -> %>
+            <p class="mb-4">{gettext("You already have an account. Log in to accept.")}</p>
+            <.link
+              id="login_to_accept"
+              href={~p"/users/log-in"}
+              class={[button_class("primary"), "w-full"]}
+            >
+              {gettext("Log in")}
+            </.link>
+            <TeamTasksWeb.AuthComponents.provider_buttons providers={@providers} />
+          <% :visitor_new -> %>
+            <.form
+              for={@form}
+              action={~p"/invitations/#{@token}/register"}
+              id="invitation_register_form"
+            >
+              <.input
+                field={@form[:name]}
+                type="text"
+                label={gettext("Your name")}
+                autocomplete="name"
+              />
+              <.input
+                field={@form[:password]}
+                type="password"
+                label={gettext("Choose a password")}
+                autocomplete="new-password"
+                hint={password_hint()}
+                required
+              />
+              <.button variant="primary" class="w-full">
+                {gettext("Create account and join")}
+              </.button>
+            </.form>
+            <p class="mt-4 text-sm text-ink-muted">
+              {gettext("Prefer a social account? Sign in with one that uses %{email}.",
+                email: @invitation.email
+              )}
+            </p>
+            <TeamTasksWeb.AuthComponents.provider_buttons providers={@providers} />
+        <% end %>
+    <% end %>
+  </div>
+</Layouts.app>
