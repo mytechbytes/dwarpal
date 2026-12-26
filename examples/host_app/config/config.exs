@@ -19,6 +19,12 @@ config :dwarpal,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
   email: [from: {"HostApp", "no-reply@example.com"}],
+  notifications: [
+    kinds: [
+      announcement: [name: "Announcements", email: true],
+      account: [name: "Account and security", email: true, required: true]
+    ]
+  ],
   # The apps that run on this platform. A workspace can switch each on or off.
   apps: [
     invoices: [

@@ -18,20 +18,26 @@ defmodule Dwarpal.Notifications.Delivery do
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
+  @doc """
+  Writes the email jobs with the rows when Oban is running, and returns the ids
+  still to be emailed here.
+  """
   if Code.ensure_loaded?(Oban) do
-    def oban? do
+    def queue(ids) do
       name = Dwarpal.Config.get([:notifications, :oban])
-      is_pid(Oban.whereis(name))
-    end
 
-    def enqueue_email(id) do
-      name = Dwarpal.Config.get([:notifications, :oban])
-      {:ok, _} = Oban.insert(name, Dwarpal.Notifications.EmailWorker.new(%{id: id}))
-      :ok
+      if Oban.whereis(name) do
+        Enum.each(ids, fn id ->
+          {:ok, _} = Oban.insert(name, Dwarpal.Notifications.EmailWorker.new(%{id: id}))
+        end)
+
+        []
+      else
+        ids
+      end
     end
   else
-    def oban?, do: false
-    def enqueue_email(_id), do: :ok
+    def queue(ids), do: ids
   end
 
   @doc "Runs `after_commit/2` now, or in the background while a transaction is open."

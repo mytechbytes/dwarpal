@@ -127,7 +127,9 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Callbacks,
           Dwarpal.Maintenance,
           Dwarpal.Maintenance.Worker,
-          Dwarpal.Maintenance.Scheduler
+          Dwarpal.Maintenance.Scheduler,
+          Dwarpal.Notifications,
+          Dwarpal.Notifications.Notification
         ],
         Identity: [
           Dwarpal.Accounts,

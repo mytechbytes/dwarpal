@@ -215,6 +215,37 @@ Events Dwarpal writes: `user.signed_in`, `user.sign_in_failed`, `user.locked`,
 `workspace.deleted`, `workspace.restored`, `workspace.purged`,
 `workspace.sso_configured`, `workspace.sso_removed`.
 
+### Notifications
+
+In-app notifications with an unread bell, and an optional email per kind. Off
+until you declare kinds:
+
+```elixir
+config :dwarpal,
+  notifications: [
+    kinds: [
+      sla: [name: "SLA breach", email: true],
+      security: [name: "Security", email: true, required: true]
+    ],
+    retention_days: 90
+  ]
+```
+
+```elixir
+Dwarpal.Notifications.notify(user, :sla, %{title: "Ticket 12 is overdue", path: "/tickets/12"})
+Dwarpal.Notifications.notify({:members, workspace, "tickets:manage"}, :sla, fn _user ->
+  %{title: gettext("A ticket is overdue")}
+end)
+```
+
+- Send it inside the transaction that makes the change: a rolled-back change
+  notifies nobody.
+- Emails go through Oban, with retries, when it is running, and otherwise in the
+  background with none.
+- Screens: `/users/notifications`, `/users/settings/notifications`. The count
+  updates live when `pubsub` is set.
+- Maintenance deletes read notifications after `retention_days`.
+
 ### Impersonation
 
 A platform operator can view the app as a user to support them.

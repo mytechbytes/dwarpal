@@ -81,7 +81,7 @@ msgstr "%{email} के लिए खाता पहले से मौजू�
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:197
+#: lib/@@WEB_PATH@@/components/layouts.ex:229
 #: lib/@@WEB_PATH@@/components/ui_components.ex:352
 #: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:18
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:58
@@ -89,8 +89,8 @@ msgstr "%{email} पर एक ईमेल भेजा गया है। अ
 msgid "Apps"
 msgstr "ऐप्स"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:244
-#: lib/@@WEB_PATH@@/components/layouts.ex:259
+#: lib/@@WEB_PATH@@/components/layouts.ex:276
+#: lib/@@WEB_PATH@@/components/layouts.ex:291
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "दोबारा जुड़ने की कोशिश हो रही है"
@@ -331,7 +331,7 @@ msgstr "%{email} को निमंत्रण दोबारा भेजा
 msgid "Invitation sent to %{email}."
 msgstr "%{email} को निमंत्रण भेजा गया।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:175
+#: lib/@@WEB_PATH@@/components/layouts.ex:207
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:17
 #, elixir-autogen, elixir-format
 msgid "Invitations"
@@ -414,7 +414,7 @@ msgstr "वर्कस्पेस छोड़ें"
 msgid "Link"
 msgstr "जोड़ें"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:127
+#: lib/@@WEB_PATH@@/components/layouts.ex:131
 #: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:66
 #: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:40
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:18
@@ -430,7 +430,7 @@ msgstr "लॉग इन"
 msgid "Log in first to link an account."
 msgstr "खाता जोड़ने के लिए पहले लॉग इन करें।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:108
+#: lib/@@WEB_PATH@@/components/layouts.ex:112
 #: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:53
 #, elixir-autogen, elixir-format
 msgid "Log out"
@@ -467,7 +467,7 @@ msgstr "अपनी प्रोफ़ाइल, ईमेल पता और 
 msgid "Member removed."
 msgstr "सदस्य हटा दिया गया।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:173
+#: lib/@@WEB_PATH@@/components/layouts.ex:205
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:23
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:40
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:29
@@ -537,6 +537,7 @@ msgstr "बंद"
 msgid "On"
 msgstr "चालू"
 
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:72
 #: lib/@@WEB_PATH@@/live/workspace_live/index.ex:41
 #, elixir-autogen, elixir-format
 msgid "Open"
@@ -581,7 +582,7 @@ msgstr "सोशल खाता पसंद है? ऐसे खाते �
 msgid "Profile updated."
 msgstr "प्रोफ़ाइल अपडेट हो गई।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:126
+#: lib/@@WEB_PATH@@/components/layouts.ex:130
 #: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Register"
@@ -661,7 +662,7 @@ msgstr "रीसेट हो रहा है..."
 msgid "Revoke"
 msgstr "रद्द करें"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:177
+#: lib/@@WEB_PATH@@/components/layouts.ex:209
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:421
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:84
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:122
@@ -725,8 +726,8 @@ msgstr "पासवर्ड रीसेट के निर्देश भ�
 msgid "Sending..."
 msgstr "भेजा जा रहा है..."
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:101
-#: lib/@@WEB_PATH@@/components/layouts.ex:192
+#: lib/@@WEB_PATH@@/components/layouts.ex:105
+#: lib/@@WEB_PATH@@/components/layouts.ex:224
 #: lib/@@WEB_PATH@@/components/ui_components.ex:290
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:29
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:85
@@ -765,7 +766,7 @@ msgstr "साइन इन के तरीके"
 msgid "Skip to content"
 msgstr "सामग्री पर जाएँ"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:251
+#: lib/@@WEB_PATH@@/components/layouts.ex:283
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "कुछ गलत हो गया!"
@@ -959,22 +960,22 @@ msgstr "अलग करें"
 msgid "Use Leave workspace to remove yourself."
 msgstr "खुद को हटाने के लिए \"वर्कस्पेस छोड़ें\" का उपयोग करें।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:301
+#: lib/@@WEB_PATH@@/components/layouts.ex:333
 #, elixir-autogen, elixir-format
 msgid "Use the dark theme"
 msgstr "डार्क थीम का उपयोग करें"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:291
+#: lib/@@WEB_PATH@@/components/layouts.ex:323
 #, elixir-autogen, elixir-format
 msgid "Use the light theme"
 msgstr "लाइट थीम का उपयोग करें"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:281
+#: lib/@@WEB_PATH@@/components/layouts.ex:313
 #, elixir-autogen, elixir-format
 msgid "Use the system theme"
 msgstr "सिस्टम थीम का उपयोग करें"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:236
+#: lib/@@WEB_PATH@@/components/layouts.ex:268
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "इंटरनेट नहीं मिल रहा"
@@ -1038,8 +1039,8 @@ msgstr "वर्कस्पेस बन गया।"
 msgid "Workspace settings"
 msgstr "वर्कस्पेस सेटिंग"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:87
-#: lib/@@WEB_PATH@@/components/layouts.ex:156
+#: lib/@@WEB_PATH@@/components/layouts.ex:91
+#: lib/@@WEB_PATH@@/components/layouts.ex:188
 #: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:53
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:23
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:13
@@ -1291,8 +1292,8 @@ msgstr "API टोकन"
 msgid "API tokens are not available."
 msgstr "API टोकन उपलब्ध नहीं हैं।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:150
-#: lib/@@WEB_PATH@@/components/layouts.ex:158
+#: lib/@@WEB_PATH@@/components/layouts.ex:182
+#: lib/@@WEB_PATH@@/components/layouts.ex:190
 #: lib/@@WEB_PATH@@/components/ui_components.ex:190
 #: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:56
 #, elixir-autogen, elixir-format
@@ -1346,12 +1347,12 @@ msgstr "होस्ट पर यह DNS TXT रिकॉर्ड जोड़
 msgid "Add this DNS TXT record, then verify:"
 msgstr "यह DNS TXT रिकॉर्ड जोड़ें, फिर सत्यापित करें:"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:95
+#: lib/@@WEB_PATH@@/components/layouts.ex:99
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr "एडमिन"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:174
+#: lib/@@WEB_PATH@@/components/layouts.ex:206
 #, elixir-autogen, elixir-format
 msgid "All members"
 msgstr "सभी सदस्य"
@@ -1386,7 +1387,7 @@ msgstr "फ़िल्टर लागू करें"
 msgid "Apps on"
 msgstr "चालू ऐप्स"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:187
+#: lib/@@WEB_PATH@@/components/layouts.ex:219
 #: lib/@@WEB_PATH@@/live/workspace_live/audit.ex:17
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:67
 #, elixir-autogen, elixir-format
@@ -1508,7 +1509,7 @@ msgstr "टोकन बनाएँ"
 msgid "Create your account."
 msgstr "अपना खाता बनाएँ।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:196
+#: lib/@@WEB_PATH@@/components/layouts.ex:228
 #: lib/@@WEB_PATH@@/components/ui_components.ex:345
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:20
 #, elixir-autogen, elixir-format
@@ -1532,7 +1533,7 @@ msgstr "इस वर्कस्पेस के लिए कस्टम।"
 msgid "Custom roles are turned off."
 msgstr "कस्टम भूमिकाएँ बंद हैं।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:172
+#: lib/@@WEB_PATH@@/components/layouts.ex:204
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr "डैशबोर्ड"
@@ -1613,7 +1614,7 @@ msgstr "डोमेन हटाया गया।"
 msgid "Domain verified."
 msgstr "डोमेन सत्यापित हुआ।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:195
+#: lib/@@WEB_PATH@@/components/layouts.ex:227
 #: lib/@@WEB_PATH@@/components/ui_components.ex:340
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:20
 #, elixir-autogen, elixir-format
@@ -1719,7 +1720,7 @@ msgstr "फ़िल्टर"
 msgid "From"
 msgstr "से"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:193
+#: lib/@@WEB_PATH@@/components/layouts.ex:225
 #: lib/@@WEB_PATH@@/components/ui_components.ex:328
 #, elixir-autogen, elixir-format
 msgid "General"
@@ -2399,7 +2400,7 @@ msgstr "इस उपयोगकर्ता को हर जगह साइ�
 msgid "Signed out of your other devices."
 msgstr "आपके बाकी डिवाइस से साइन आउट हो गया।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:194
+#: lib/@@WEB_PATH@@/components/layouts.ex:226
 #: lib/@@WEB_PATH@@/components/ui_components.ex:337
 #: lib/@@WEB_PATH@@/live/workspace_live/sso.ex:13
 #, elixir-autogen, elixir-format
@@ -3129,7 +3130,7 @@ msgstr "%{host} के लिए कार्रवाइयाँ"
 msgid "Actions for %{name}"
 msgstr "%{name} के लिए कार्रवाइयाँ"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:149
+#: lib/@@WEB_PATH@@/components/layouts.ex:181
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "होम"
@@ -3316,7 +3317,7 @@ msgstr "विभाग बहाल किया गया।"
 msgid "Department saved."
 msgstr "विभाग सहेजा गया।"
 
-#: lib/@@WEB_PATH@@/components/layouts.ex:180
+#: lib/@@WEB_PATH@@/components/layouts.ex:212
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:449
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:23
 #: lib/@@WEB_PATH@@/live/workspace_live/departments.ex:16
@@ -3985,3 +3986,81 @@ msgstr "ज़ूम"
 #, elixir-autogen, elixir-format
 msgid "Sign-in, accounts and access control are already set up. You are signed in."
 msgstr "साइन-इन, खाते और एक्सेस कंट्रोल पहले से तैयार हैं। आप साइन इन हैं।"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:111
+#, elixir-autogen, elixir-format
+msgid "Always sent"
+msgstr "हमेशा भेजा जाता है"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:39
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:96
+#, elixir-autogen, elixir-format
+msgid "Email preferences"
+msgstr "ईमेल प्राथमिकताएँ"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:36
+#, elixir-autogen, elixir-format
+msgid "Inbox"
+msgstr "इनबॉक्स"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:29
+#, elixir-autogen, elixir-format
+msgid "Mark all as read"
+msgstr "सभी को पढ़ा हुआ चिह्नित करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:82
+#, elixir-autogen, elixir-format
+msgid "Mark as read"
+msgstr "पढ़ा हुआ चिह्नित करें"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:90
+#, elixir-autogen, elixir-format
+msgid "No emails to choose"
+msgstr "चुनने के लिए कोई ईमेल नहीं"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:44
+#, elixir-autogen, elixir-format
+msgid "No notifications"
+msgstr "कोई सूचना नहीं"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:54
+#, elixir-autogen, elixir-format
+msgid "Notification"
+msgstr "सूचना"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:158
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:19
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:34
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:91
+#, elixir-autogen, elixir-format
+msgid "Notifications here are not sent by email."
+msgstr "यहाँ की सूचनाएँ ईमेल से नहीं भेजी जातीं।"
+
+#: lib/@@WEB_PATH@@/components/layouts.ex:157
+#, elixir-autogen, elixir-format
+msgid "Notifications, %{count} unread"
+msgstr "सूचनाएँ, %{count} अपठित"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:165
+#, elixir-autogen, elixir-format
+msgid "Preferences saved."
+msgstr "प्राथमिकताएँ सहेजी गईं।"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:59
+#, elixir-autogen, elixir-format
+msgid "Unread"
+msgstr "अपठित"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:20
+#, elixir-autogen, elixir-format
+msgid "What happened, and what you hear about by email."
+msgstr "क्या हुआ, और किसकी ख़बर आपको ईमेल से मिलती है।"
+
+#: lib/@@WEB_PATH@@/live/user_live/notifications.ex:45
+#, elixir-autogen, elixir-format
+msgid "You are all caught up."
+msgstr "आपने सब देख लिया है।"

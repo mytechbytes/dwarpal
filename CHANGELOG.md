@@ -13,6 +13,16 @@ is under **Upgrade notes**.
   `maintenance: [audit_retention_days: n]` is set. Run it with
   `Dwarpal.Maintenance.Worker` (Oban) or `Dwarpal.Maintenance.Scheduler`.
   Nothing runs until you schedule it.
+- **Notifications.** `Dwarpal.Notifications` keeps in-app notifications and
+  emails the kinds you choose, in the recipient's language, with a header bell, a
+  list and per-person email choices. Off until `notifications: [kinds: [...]]` is
+  set.
+
+### Upgrade notes
+
+- Run `mix dwarpal.gen.migrations` and `mix ecto.migrate`.
+- For the bell and screens, re-run `mix dwarpal.gen.ui`. If you have edited the
+  layout, add the bell yourself from the new `layouts.ex`.
 
 ## 2.0.1 (2026-12-26)
 

@@ -53,7 +53,7 @@ defmodule Dwarpal.Auth.LiveHooks do
     user = scope && scope.user
     locale = Dwarpal.Locale.from_session(user, session)
     Dwarpal.Locale.set(locale)
-    {:cont, assign(socket, :locale, locale)}
+    {:cont, socket |> assign(:locale, locale) |> watch_notifications()}
   end
 
   def on_mount(:mount_current_scope, _params, session, socket) do
@@ -160,6 +160,48 @@ defmodule Dwarpal.Auth.LiveHooks do
     end
   end
 
+  # The unread count in the header, kept live over PubSub (NT-07). This hook runs
+  # with `:set_locale`, which every generated live session mounts last.
+  defp watch_notifications(socket) do
+    scope = socket.assigns[:current_scope]
+
+    if Dwarpal.Notifications.enabled?() && scope && scope.user do
+      socket = count_unread(socket)
+
+      if Phoenix.LiveView.connected?(socket) do
+        Dwarpal.Notifications.subscribe(scope.user.id)
+        attach_hook(socket, :dwarpal_notifications, :handle_info, &handle_notifications/2)
+      else
+        socket
+      end
+    else
+      socket
+    end
+  end
+
+  defp count_unread(socket) do
+    scope = socket.assigns.current_scope
+
+    if Dwarpal.Notifications.enabled?() do
+      count = Dwarpal.Notifications.unread_count(scope.user)
+      assign(socket, :current_scope, %{scope | unread_notifications: count})
+    else
+      socket
+    end
+  end
+
+  # Passed on, so a page listing notifications can reload. A page that does not
+  # handle it must not see it, or it would crash.
+  defp handle_notifications({:dwarpal, :notifications_changed, _}, socket) do
+    socket = count_unread(socket)
+
+    if function_exported?(socket.view, :handle_info, 2),
+      do: {:cont, socket},
+      else: {:halt, socket}
+  end
+
+  defp handle_notifications(_message, socket), do: {:cont, socket}
+
   defp handle_membership({:dwarpal, :membership_changed, event}, socket) do
     %{user: user, workspace: workspace} = scope = socket.assigns.current_scope
 
@@ -194,7 +236,7 @@ defmodule Dwarpal.Auth.LiveHooks do
   defp reload_scope(socket, user, workspace, denied_message) do
     case Workspaces.load_scope(user, workspace.slug) do
       {:ok, %Scope{} = scope} ->
-        socket = assign(socket, :current_scope, %{scope | user: user})
+        socket = socket |> assign(:current_scope, %{scope | user: user}) |> count_unread()
         guards = socket.assigns[:dwarpal_guards] || []
 
         if Enum.all?(guards, &allowed?(scope, &1)) do

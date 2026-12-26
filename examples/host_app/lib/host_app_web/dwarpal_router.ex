@@ -152,6 +152,8 @@ defmodule HostAppWeb.DwarpalRouter do
           live("/users/settings/passkeys", UserLive.Passkeys, :index)
           live("/users/settings/api-tokens", UserLive.ApiTokens, :index)
           live("/users/sessions", UserLive.Sessions, :index)
+          live("/users/notifications", UserLive.Notifications, :index)
+          live("/users/settings/notifications", UserLive.Notifications, :preferences)
           unquote(workspace_list)
         end
 

@@ -79,6 +79,10 @@ defmodule @@WEB_MODULE@@.Layouts do
               {@current_scope.workspace.name}
             </span>
             <span class="flex-1"></span>
+            <.notification_bell
+              :if={Dwarpal.Notifications.enabled?()}
+              unread={@current_scope.unread_notifications}
+            />
             <.link
               :if={workspaces?()}
               href="/workspaces"
@@ -136,6 +140,34 @@ defmodule @@WEB_MODULE@@.Layouts do
     <% end %>
 
     <.flash_group flash={@flash} />
+    """
+  end
+
+  # The unread count is set on live pages, and updates there as things arrive.
+  attr(:unread, :integer, default: nil)
+
+  defp notification_bell(assigns) do
+    ~H"""
+    <.link
+      navigate={~p"/users/notifications"}
+      id="notification_bell"
+      class="relative inline-flex size-9 shrink-0 items-center justify-center rounded-field text-ink-muted hover:bg-surface-muted"
+      aria-label={
+        if @unread && @unread > 0,
+          do: gettext("Notifications, %{count} unread", count: @unread),
+          else: gettext("Notifications")
+      }
+    >
+      <.icon name="hero-bell" class="size-5" />
+      <span
+        :if={@unread && @unread > 0}
+        id="notification_count"
+        aria-hidden="true"
+        class="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-4 text-on-primary"
+      >
+        {if @unread > 99, do: "99+", else: @unread}
+      </span>
+    </.link>
     """
   end
 

@@ -36,7 +36,8 @@ defmodule Dwarpal.Scope do
             impersonator: nil,
             permissions: MapSet.new(),
             platform_permissions: MapSet.new(),
-            apps: MapSet.new()
+            apps: MapSet.new(),
+            unread_notifications: nil
 
   @doc """
   Builds a scope from a keyword list or map.

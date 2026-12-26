@@ -81,15 +81,15 @@ defmodule Dwarpal.Notifications do
         }
       end
 
-    {email_ids, oban?} = {email_ids(rows, kind, opts), Delivery.oban?()}
+    email_ids = email_ids(rows, kind, opts)
 
-    Tenant.system(fn ->
-      repo().insert_all(Notification, rows)
-      if oban?, do: Enum.each(email_ids, &Delivery.enqueue_email/1)
-    end)
+    unsent =
+      Tenant.system(fn ->
+        repo().insert_all(Notification, rows)
+        Delivery.queue(email_ids)
+      end)
 
-    if rows != [],
-      do: Delivery.deliver(rows, if(oban?, do: [], else: email_ids), in_transaction?)
+    if rows != [], do: Delivery.deliver(rows, unsent, in_transaction?)
 
     {:ok, Enum.map(rows, &struct(Notification, &1))}
   end

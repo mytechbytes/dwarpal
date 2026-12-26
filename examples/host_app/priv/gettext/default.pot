@@ -81,7 +81,7 @@ msgstr ""
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:197
+#: lib/host_app_web/components/layouts.ex:229
 #: lib/host_app_web/components/ui_components.ex:352
 #: lib/host_app_web/live/workspace_live/apps.ex:18
 #: lib/host_app_web/live/workspace_live/dashboard.ex:58
@@ -89,8 +89,8 @@ msgstr ""
 msgid "Apps"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:244
-#: lib/host_app_web/components/layouts.ex:259
+#: lib/host_app_web/components/layouts.ex:276
+#: lib/host_app_web/components/layouts.ex:291
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
@@ -331,7 +331,7 @@ msgstr ""
 msgid "Invitation sent to %{email}."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:175
+#: lib/host_app_web/components/layouts.ex:207
 #: lib/host_app_web/live/workspace_live/invitations.ex:17
 #, elixir-autogen, elixir-format
 msgid "Invitations"
@@ -414,7 +414,7 @@ msgstr ""
 msgid "Link"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:127
+#: lib/host_app_web/components/layouts.ex:131
 #: lib/host_app_web/controllers/invitation_html/show.html.heex:66
 #: lib/host_app_web/controllers/page_html/home.html.heex:40
 #: lib/host_app_web/live/user_live/login.ex:18
@@ -430,7 +430,7 @@ msgstr ""
 msgid "Log in first to link an account."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:108
+#: lib/host_app_web/components/layouts.ex:112
 #: lib/host_app_web/controllers/invitation_html/show.html.heex:53
 #, elixir-autogen, elixir-format
 msgid "Log out"
@@ -467,7 +467,7 @@ msgstr ""
 msgid "Member removed."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:173
+#: lib/host_app_web/components/layouts.ex:205
 #: lib/host_app_web/live/workspace_live/dashboard.ex:23
 #: lib/host_app_web/live/workspace_live/dashboard.ex:40
 #: lib/host_app_web/live/workspace_live/domains.ex:29
@@ -537,6 +537,7 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: lib/host_app_web/live/user_live/notifications.ex:72
 #: lib/host_app_web/live/workspace_live/index.ex:41
 #, elixir-autogen, elixir-format
 msgid "Open"
@@ -581,7 +582,7 @@ msgstr ""
 msgid "Profile updated."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:126
+#: lib/host_app_web/components/layouts.ex:130
 #: lib/host_app_web/controllers/page_html/home.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Register"
@@ -661,7 +662,7 @@ msgstr ""
 msgid "Revoke"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:177
+#: lib/host_app_web/components/layouts.ex:209
 #: lib/host_app_web/live/user_live/settings.ex:421
 #: lib/host_app_web/live/workspace_live/department_show.ex:84
 #: lib/host_app_web/live/workspace_live/invitations.ex:122
@@ -725,8 +726,8 @@ msgstr ""
 msgid "Sending..."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:101
-#: lib/host_app_web/components/layouts.ex:192
+#: lib/host_app_web/components/layouts.ex:105
+#: lib/host_app_web/components/layouts.ex:224
 #: lib/host_app_web/components/ui_components.ex:290
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:29
 #: lib/host_app_web/live/workspace_live/dashboard.ex:85
@@ -765,7 +766,7 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:251
+#: lib/host_app_web/components/layouts.ex:283
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
@@ -959,22 +960,22 @@ msgstr ""
 msgid "Use Leave workspace to remove yourself."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:301
+#: lib/host_app_web/components/layouts.ex:333
 #, elixir-autogen, elixir-format
 msgid "Use the dark theme"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:291
+#: lib/host_app_web/components/layouts.ex:323
 #, elixir-autogen, elixir-format
 msgid "Use the light theme"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:281
+#: lib/host_app_web/components/layouts.ex:313
 #, elixir-autogen, elixir-format
 msgid "Use the system theme"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:236
+#: lib/host_app_web/components/layouts.ex:268
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -1038,8 +1039,8 @@ msgstr ""
 msgid "Workspace settings"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:87
-#: lib/host_app_web/components/layouts.ex:156
+#: lib/host_app_web/components/layouts.ex:91
+#: lib/host_app_web/components/layouts.ex:188
 #: lib/host_app_web/controllers/page_html/home.html.heex:53
 #: lib/host_app_web/live/admin_live/users.ex:23
 #: lib/host_app_web/live/admin_live/workspaces.ex:13
@@ -1291,8 +1292,8 @@ msgstr ""
 msgid "API tokens are not available."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:150
-#: lib/host_app_web/components/layouts.ex:158
+#: lib/host_app_web/components/layouts.ex:182
+#: lib/host_app_web/components/layouts.ex:190
 #: lib/host_app_web/components/ui_components.ex:190
 #: lib/host_app_web/controllers/page_html/home.html.heex:56
 #, elixir-autogen, elixir-format
@@ -1346,12 +1347,12 @@ msgstr ""
 msgid "Add this DNS TXT record, then verify:"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:95
+#: lib/host_app_web/components/layouts.ex:99
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:174
+#: lib/host_app_web/components/layouts.ex:206
 #, elixir-autogen, elixir-format
 msgid "All members"
 msgstr ""
@@ -1386,7 +1387,7 @@ msgstr ""
 msgid "Apps on"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:187
+#: lib/host_app_web/components/layouts.ex:219
 #: lib/host_app_web/live/workspace_live/audit.ex:17
 #: lib/host_app_web/live/workspace_live/dashboard.ex:67
 #, elixir-autogen, elixir-format
@@ -1508,7 +1509,7 @@ msgstr ""
 msgid "Create your account."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:196
+#: lib/host_app_web/components/layouts.ex:228
 #: lib/host_app_web/components/ui_components.ex:345
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:20
 #, elixir-autogen, elixir-format
@@ -1532,7 +1533,7 @@ msgstr ""
 msgid "Custom roles are turned off."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:172
+#: lib/host_app_web/components/layouts.ex:204
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr ""
@@ -1613,7 +1614,7 @@ msgstr ""
 msgid "Domain verified."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:195
+#: lib/host_app_web/components/layouts.ex:227
 #: lib/host_app_web/components/ui_components.ex:340
 #: lib/host_app_web/live/workspace_live/domains.ex:20
 #, elixir-autogen, elixir-format
@@ -1719,7 +1720,7 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:193
+#: lib/host_app_web/components/layouts.ex:225
 #: lib/host_app_web/components/ui_components.ex:328
 #, elixir-autogen, elixir-format
 msgid "General"
@@ -2399,7 +2400,7 @@ msgstr ""
 msgid "Signed out of your other devices."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:194
+#: lib/host_app_web/components/layouts.ex:226
 #: lib/host_app_web/components/ui_components.ex:337
 #: lib/host_app_web/live/workspace_live/sso.ex:13
 #, elixir-autogen, elixir-format
@@ -3129,7 +3130,7 @@ msgstr ""
 msgid "Actions for %{name}"
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:149
+#: lib/host_app_web/components/layouts.ex:181
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr ""
@@ -3316,7 +3317,7 @@ msgstr ""
 msgid "Department saved."
 msgstr ""
 
-#: lib/host_app_web/components/layouts.ex:180
+#: lib/host_app_web/components/layouts.ex:212
 #: lib/host_app_web/live/user_live/settings.ex:449
 #: lib/host_app_web/live/workspace_live/department_show.ex:23
 #: lib/host_app_web/live/workspace_live/departments.ex:16
@@ -3984,4 +3985,82 @@ msgstr ""
 #: lib/host_app_web/controllers/page_html/home.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "Sign-in, accounts and access control are already set up. You are signed in."
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:111
+#, elixir-autogen, elixir-format
+msgid "Always sent"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:39
+#: lib/host_app_web/live/user_live/notifications.ex:96
+#, elixir-autogen, elixir-format
+msgid "Email preferences"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:36
+#, elixir-autogen, elixir-format
+msgid "Inbox"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:29
+#, elixir-autogen, elixir-format
+msgid "Mark all as read"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:82
+#, elixir-autogen, elixir-format
+msgid "Mark as read"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:90
+#, elixir-autogen, elixir-format
+msgid "No emails to choose"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:44
+#, elixir-autogen, elixir-format
+msgid "No notifications"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:54
+#, elixir-autogen, elixir-format
+msgid "Notification"
+msgstr ""
+
+#: lib/host_app_web/components/layouts.ex:158
+#: lib/host_app_web/live/user_live/notifications.ex:19
+#: lib/host_app_web/live/user_live/notifications.ex:34
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:91
+#, elixir-autogen, elixir-format
+msgid "Notifications here are not sent by email."
+msgstr ""
+
+#: lib/host_app_web/components/layouts.ex:157
+#, elixir-autogen, elixir-format
+msgid "Notifications, %{count} unread"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:165
+#, elixir-autogen, elixir-format
+msgid "Preferences saved."
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:59
+#, elixir-autogen, elixir-format
+msgid "Unread"
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:20
+#, elixir-autogen, elixir-format
+msgid "What happened, and what you hear about by email."
+msgstr ""
+
+#: lib/host_app_web/live/user_live/notifications.ex:45
+#, elixir-autogen, elixir-format
+msgid "You are all caught up."
 msgstr ""
