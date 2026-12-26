@@ -21,6 +21,10 @@ is under **Upgrade notes**.
   switched globally or per workspace at `/admin/features` by operators holding
   `platform_features:manage`, with a plug, a LiveView hook and a `feature.changed`
   audit event.
+- **Trials and plan status.** A workspace plan can be on trial, active or
+  expired, with a trial for new workspaces, read-only or default-limit expiry,
+  operator controls, a banner and reminders to owners. A workspace with no plan
+  row stays unlimited.
 
 ### Upgrade notes
 

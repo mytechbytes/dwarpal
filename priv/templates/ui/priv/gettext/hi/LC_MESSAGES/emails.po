@@ -185,3 +185,20 @@ msgstr "हमने आपके खाते में एक ऐसे डि
 #, elixir-autogen, elixir-format
 msgid "Your password was changed"
 msgstr "आपका पासवर्ड बदल दिया गया"
+
+#: lib/dwarpal/plans.ex:311
+#, elixir-autogen, elixir-format
+msgid "The plan ends on %{date}."
+msgstr "प्लान %{date} को समाप्त होता है।"
+
+#: lib/dwarpal/plans.ex:327
+#, elixir-autogen, elixir-format
+msgid "The plan of %{workspace} ends in %{count} day"
+msgid_plural "The plan of %{workspace} ends in %{count} days"
+msgstr[0] "%{workspace} का प्लान %{count} दिन में समाप्त होगा"
+msgstr[1] "%{workspace} का प्लान %{count} दिनों में समाप्त होगा"
+
+#: lib/dwarpal/plans.ex:324
+#, elixir-autogen, elixir-format
+msgid "The plan of %{workspace} has ended"
+msgstr "%{workspace} का प्लान समाप्त हो गया है"

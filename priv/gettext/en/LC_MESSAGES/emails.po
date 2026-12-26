@@ -185,3 +185,20 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Your password was changed"
 msgstr ""
+
+#: lib/dwarpal/plans.ex:311
+#, elixir-autogen, elixir-format
+msgid "The plan ends on %{date}."
+msgstr ""
+
+#: lib/dwarpal/plans.ex:327
+#, elixir-autogen, elixir-format
+msgid "The plan of %{workspace} ends in %{count} day"
+msgid_plural "The plan of %{workspace} ends in %{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/dwarpal/plans.ex:324
+#, elixir-autogen, elixir-format
+msgid "The plan of %{workspace} has ended"
+msgstr ""

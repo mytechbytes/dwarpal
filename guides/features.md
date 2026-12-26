@@ -383,6 +383,28 @@ workspace sets. `domains: [enabled: true]`. Public mail providers are blocked by
 (`app.acme.com`) after verifying a TXT record. `/w/:slug/custom-domains`.
 Chain `Dwarpal.Workspaces.Resolver.CustomDomain` ahead of the slug resolver.
 
+### Trials and plan status
+
+A workspace's plan is `trial`, `active` or `expired`.
+
+```elixir
+config :dwarpal,
+  plans: [trial: {3, :month}, on_expiry: :read_only, notice_days: [14, 3, 0]]
+```
+
+- `trial:` starts a trial when a workspace is created; off by default.
+- An expired plan is read-only, or with `on_expiry: :default_plan` falls back to
+  the default limits.
+- Guard your own writes with `plug :require_writable` (import `Dwarpal.Plans`),
+  `on_mount {Dwarpal.Auth.LiveHooks, :require_writable}` or
+  `Dwarpal.Plans.writable?/1`. Dwarpal's own screens (members, settings) stay
+  usable, as do sign-in, export and deletion.
+- Billing uses `Dwarpal.Plans.activate/2`, `start_trial/2` and `expire/1`;
+  `put/2` still changes limits only.
+- Operators extend, activate or end a plan at `/admin/workspaces`
+  (`platform_workspaces:manage_plans`, audit `plan.changed`).
+- Owners are told before the end by the daily maintenance.
+
 ### Apps
 
 Switch product areas on and off per workspace:

@@ -43,7 +43,9 @@ defmodule Dwarpal.Notifications.Delivery do
   @doc "Runs `after_commit/2` now, or in the background while a transaction is open."
   def deliver(rows, email_ids, in_transaction?) do
     if in_transaction? do
-      Task.Supervisor.start_child(Dwarpal.TaskSupervisor, fn -> wait(rows, email_ids, @waits) end)
+      Task.Supervisor.start_child(Dwarpal.NotificationSupervisor, fn ->
+        wait(rows, email_ids, @waits)
+      end)
     else
       after_commit(rows, email_ids)
       |> case do
@@ -51,7 +53,9 @@ defmodule Dwarpal.Notifications.Delivery do
           :ok
 
         ids ->
-          Task.Supervisor.start_child(Dwarpal.TaskSupervisor, fn -> Enum.each(ids, &email/1) end)
+          Task.Supervisor.start_child(Dwarpal.NotificationSupervisor, fn ->
+            Enum.each(ids, &email/1)
+          end)
       end
     end
 

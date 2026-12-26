@@ -116,6 +116,7 @@ defmodule @@WEB_MODULE@@.Layouts do
 
           <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
             <div class="mx-auto max-w-8xl space-y-5">
+              <.plan_banner :if={@current_scope.workspace} workspace={@current_scope.workspace} />
               {render_slot(@inner_block)}
             </div>
           </main>
@@ -140,6 +141,41 @@ defmodule @@WEB_MODULE@@.Layouts do
     <% end %>
 
     <.flash_group flash={@flash} />
+    """
+  end
+
+  # AP-09: the days left on a trial, or that the workspace is read-only.
+  attr(:workspace, :map, required: true)
+
+  defp plan_banner(assigns) do
+    assigns =
+      assigns
+      |> assign(:plan, Dwarpal.Plans.status(assigns.workspace))
+      |> assign(:writable?, Dwarpal.Plans.writable?(assigns.workspace))
+
+    ~H"""
+    <div
+      :if={!@writable?}
+      id="plan_banner"
+      role="status"
+      class="rounded-card border border-warning bg-warning-soft px-4 py-3 text-sm font-semibold"
+    >
+      {gettext(
+        "This workspace is read-only because its plan has ended. You can still read and export."
+      )}
+    </div>
+    <div
+      :if={@plan.status == :trial}
+      id="plan_banner"
+      role="status"
+      class="rounded-card border border-line bg-surface px-4 py-3 text-sm"
+    >
+      {ngettext(
+        "%{count} day left on your trial.",
+        "%{count} days left on your trial.",
+        @plan.days_left
+      )}
+    </div>
     """
   end
 
