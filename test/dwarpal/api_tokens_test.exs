@@ -275,4 +275,51 @@ defmodule Dwarpal.ApiTokensTest do
       assert {:ok, _} = ApiTokens.refresh(ctx.pair.refresh)
     end
   end
+
+  describe "refresh token reuse" do
+    setup do
+      user = Dwarpal.TestHelpers.confirmed_user_fixture()
+      %{user: user, first: ApiTokens.issue_pair(user)}
+    end
+
+    defp later do
+      Dwarpal.TestRepo.query!(
+        "UPDATE dwarpal_api_tokens SET used_at = used_at - interval '11 seconds'"
+      )
+    end
+
+    test "a used token revokes its whole family, and only its own", ctx do
+      {:ok, second} = ApiTokens.refresh(ctx.first.refresh)
+      other = ApiTokens.issue_pair(ctx.user)
+      later()
+
+      assert ApiTokens.refresh(ctx.first.refresh) == :error
+      assert ApiTokens.refresh(second.refresh) == :error
+      assert {:ok, _} = ApiTokens.refresh(other.refresh)
+
+      assert Dwarpal.TestRepo.aggregate(
+               from(e in Dwarpal.Audit.Event, where: e.action == "api_token.reuse_detected"),
+               :count
+             ) == 1
+
+      assert [%{kind: "api_token_reuse"}] = Dwarpal.Notifications.list(ctx.user)
+    end
+
+    test "a quick repeat is refused and keeps the family", ctx do
+      {:ok, second} = ApiTokens.refresh(ctx.first.refresh)
+
+      assert ApiTokens.refresh(ctx.first.refresh) == :error
+      assert {:ok, _} = ApiTokens.refresh(second.refresh)
+    end
+
+    test "a token from before the upgrade is its own family", ctx do
+      Dwarpal.TestRepo.query!("UPDATE dwarpal_api_tokens SET family_id = NULL")
+
+      {:ok, second} = ApiTokens.refresh(ctx.first.refresh)
+      later()
+
+      assert ApiTokens.refresh(ctx.first.refresh) == :error
+      assert ApiTokens.refresh(second.refresh) == :error
+    end
+  end
 end

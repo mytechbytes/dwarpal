@@ -104,6 +104,7 @@ defmodule Dwarpal.Maintenance do
         where:
           (t.context == "session" and not t.remember_me and t.inserted_at <= ago(^session, "day")) or
             (t.context == "session" and t.remember_me and t.inserted_at <= ago(^remember, "day")) or
+            (t.context == "reauth" and t.inserted_at <= ago(15, "minute")) or
             (t.context == "magic_link" and t.inserted_at <= ago(^magic, "minute")) or
             (t.context == "confirm" and t.inserted_at <= ago(^confirm, "day")) or
             (t.context == "reset_password" and t.inserted_at <= ago(^reset, "hour")) or

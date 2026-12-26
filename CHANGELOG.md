@@ -12,6 +12,9 @@ is under **Upgrade notes**.
   grace period, and optionally for every platform role.
 - **Re-authentication** before sensitive actions (`Dwarpal.Reauth`), off until
   `reauth: [enabled: true]`.
+- **Refresh-token reuse detection.** A used refresh token presented again
+  revokes every token of that sign-in, writes `api_token.reuse_detected` and
+  tells the user. Tokens issued before the upgrade keep working.
 
 ### Upgrade notes
 

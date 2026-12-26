@@ -246,7 +246,10 @@ defmodule Dwarpal.Notifications do
 
   # Sent by Dwarpal itself, so it works without being declared. It does not
   # turn the screens on.
-  @built_in [plan_expiry: [name: "Plan expiry", email: true, required: true]]
+  @built_in [
+    plan_expiry: [name: "Plan expiry", email: true, required: true],
+    api_token_reuse: [name: "Sign-in token reuse", email: true, required: true]
+  ]
 
   defp kind!(kind) do
     name = to_string(kind)

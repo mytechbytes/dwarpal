@@ -451,6 +451,13 @@ deleting an account or workspace, and impersonating. Guard your own with
 password, authenticator code or passkey, else an emailed one-time link; failures
 count towards the lockout.
 
+### Refresh-token reuse
+
+A refresh token works once. Presenting a used one again, more than 10 seconds
+later, revokes every token from that sign-in, writes `api_token.reuse_detected`
+and notifies the user. A quicker repeat is only refused, so a client retrying a
+lost response does not sign itself out. Nothing to configure.
+
 ### Apps
 
 Switch product areas on and off per workspace:

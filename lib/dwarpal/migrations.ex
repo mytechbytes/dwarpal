@@ -21,6 +21,7 @@ defmodule Dwarpal.Migrations do
     link_last_workspace
     service_tokens
     users_api_tokens
+    users_api_tokens_family
     users_deletion_schedule
     users_lockout
     users_metadata

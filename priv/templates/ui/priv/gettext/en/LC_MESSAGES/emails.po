@@ -217,3 +217,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Use this link to confirm it is you. It works once, for 15 minutes:"
 msgstr ""
+
+#: lib/dwarpal/api_tokens.ex:137
+#, elixir-autogen, elixir-format
+msgid "A sign-in token was used twice"
+msgstr ""
+
+#: lib/dwarpal/api_tokens.ex:139
+#, elixir-autogen, elixir-format
+msgid "That app has been signed out. If this was not you, change your password."
+msgstr ""

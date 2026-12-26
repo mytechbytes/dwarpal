@@ -217,3 +217,13 @@ msgstr "यदि आपने इसका अनुरोध नहीं क�
 #, elixir-autogen, elixir-format
 msgid "Use this link to confirm it is you. It works once, for 15 minutes:"
 msgstr "पुष्टि करने के लिए इस लिंक का उपयोग करें। यह 15 मिनट के भीतर एक बार काम करता है:"
+
+#: lib/dwarpal/api_tokens.ex:137
+#, elixir-autogen, elixir-format
+msgid "A sign-in token was used twice"
+msgstr "एक साइन-इन टोकन दो बार इस्तेमाल हुआ"
+
+#: lib/dwarpal/api_tokens.ex:139
+#, elixir-autogen, elixir-format
+msgid "That app has been signed out. If this was not you, change your password."
+msgstr "उस ऐप को साइन आउट कर दिया गया है। यदि यह आप नहीं थे, तो अपना पासवर्ड बदलें।"
