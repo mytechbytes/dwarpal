@@ -4,6 +4,13 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 2.3.1 (2026-12-26)
+
+### Changed
+
+- The README and the package page link to the website,
+  <https://dwarpal.mytechbytes.in>. No code changes.
+
 ## 2.3.0 (2026-12-26)
 
 ### Added
