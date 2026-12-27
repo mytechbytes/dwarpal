@@ -19,6 +19,10 @@ defmodule Dwarpal.TwoFactorTest do
   defp raw(secret_base32), do: Base.decode32!(secret_base32, padding: false)
   defp code_for(secret_base32), do: NimbleTOTP.verification_code(raw(secret_base32))
 
+  # A code works once, so forget the one enrollment used.
+  defp forget_used_code,
+    do: Dwarpal.TestRepo.update_all(Dwarpal.Accounts.UserTotp, set: [last_step: nil])
+
   defp wrong_code(secret_base32) do
     valid = code_for(secret_base32)
     if valid == "000000", do: "000001", else: "000000"
@@ -45,6 +49,7 @@ defmodule Dwarpal.TwoFactorTest do
   test "verify accepts a current code and rejects a wrong one", %{user: user} do
     %{secret: secret} = TwoFactor.begin_enrollment(user)
     {:ok, _} = TwoFactor.confirm_enrollment(user, code_for(secret))
+    forget_used_code()
 
     assert TwoFactor.verify(user, code_for(secret)) == :ok
     assert TwoFactor.verify(user, wrong_code(secret)) == :error
@@ -53,6 +58,7 @@ defmodule Dwarpal.TwoFactorTest do
   test "verify accepts a code from the previous window (clock drift)", %{user: user} do
     %{secret: secret} = TwoFactor.begin_enrollment(user)
     {:ok, _} = TwoFactor.confirm_enrollment(user, code_for(secret))
+    forget_used_code()
 
     prev = NimbleTOTP.verification_code(raw(secret), time: System.os_time(:second) - 30)
     assert TwoFactor.verify(user, prev) == :ok

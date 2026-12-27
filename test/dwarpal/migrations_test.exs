@@ -36,6 +36,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_users_session_proof",
              "v1_users_suspension",
              "v1_users_two_factor",
+             "v1_users_two_factor_guard",
              "v1_workspace_api_keys",
              "v1_workspace_apps",
              "v1_workspace_audit_events",
@@ -83,6 +84,7 @@ defmodule Dwarpal.MigrationsTest do
              "v1_users_session_proof",
              "v1_users_suspension",
              "v1_users_two_factor",
+             "v1_users_two_factor_guard",
              "v1_workspace_audit_events"
            ]
 
@@ -193,6 +195,7 @@ defmodule Dwarpal.MigrationsTest do
                "dwarpal_v1_users_session_proof.exs",
                "dwarpal_v1_users_suspension.exs",
                "dwarpal_v1_users_two_factor.exs",
+               "dwarpal_v1_users_two_factor_guard.exs",
                "dwarpal_v1_workspace_api_keys.exs",
                "dwarpal_v1_workspace_apps.exs",
                "dwarpal_v1_workspace_audit_events.exs",
@@ -225,7 +228,7 @@ defmodule Dwarpal.MigrationsTest do
                "Dwarpal.TestRepo.Migrations.DwarpalV1CreateAccounts"
 
       assert_received {:mix_shell, :info, ["* creating" <> _]}
-      assert_received {:mix_shell, :info, ["43 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["44 migration(s) copied" <> _]}
 
       GenTask.run(["--migrations-path", dir])
       assert Enum.sort(File.ls!(dir)) == copied
@@ -242,7 +245,7 @@ defmodule Dwarpal.MigrationsTest do
       assert "dwarpal_v1_create_accounts.exs" in copied
       refute "dwarpal_v1_create_workspaces.exs" in copied
       refute "dwarpal_v1_workspace_invitations.exs" in copied
-      assert_received {:mix_shell, :info, ["21 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["22 migration(s) copied" <> _]}
     end
 
     @tag :tmp_dir
@@ -255,7 +258,7 @@ defmodule Dwarpal.MigrationsTest do
 
       assert length(all) == length(Migrations.files(:workspaces))
       assert first -- all == []
-      assert_received {:mix_shell, :info, ["21 migration(s) copied" <> _]}
+      assert_received {:mix_shell, :info, ["22 migration(s) copied" <> _]}
 
       # The new files are copied after the ones already there.
       added = all -- first

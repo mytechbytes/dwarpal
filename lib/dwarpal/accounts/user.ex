@@ -36,6 +36,8 @@ defmodule Dwarpal.Accounts.User do
     field :session_id, :binary_id, virtual: true
     field :authenticated_at, :utc_datetime, virtual: true
     field :sso_workspace_id, :binary_id, virtual: true
+    # True while an operator is viewing the app as this person (AD-03).
+    field :impersonated, :boolean, virtual: true, default: false
 
     timestamps(type: :utc_datetime)
   end

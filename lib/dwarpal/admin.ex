@@ -160,11 +160,12 @@ defmodule Dwarpal.Admin do
     with_user(scope, id, fn user ->
       transact(fn ->
         updated = update_user(user, suspended_at: now())
-        Accounts.delete_all_user_session_tokens(updated)
+        tokens = Accounts.delete_all_user_session_tokens(updated)
         ApiTokens.revoke_all_for_user(updated)
         audit(scope, "user.suspended", user)
-        updated
+        {updated, tokens}
       end)
+      |> disconnect()
     end)
   end
 
@@ -204,11 +205,12 @@ defmodule Dwarpal.Admin do
     with_user(scope, id, fn user ->
       transact(fn ->
         updated = update_user(user, failed_attempts: 0, locked_until: nil)
-        Accounts.delete_all_user_session_tokens(updated)
+        tokens = Accounts.delete_all_user_session_tokens(updated)
         ApiTokens.revoke_all_for_user(updated, personal: true, actor: scope.user)
         audit(scope, "user.sign_in_reset", user)
-        updated
+        {updated, tokens}
       end)
+      |> disconnect()
     end)
   end
 
@@ -230,6 +232,14 @@ defmodule Dwarpal.Admin do
   end
 
   defp transact(fun), do: Tenant.system(fn -> repo().transaction(fun) end)
+
+  # Open pages close once the sessions are gone for good, not before.
+  defp disconnect({:ok, {user, tokens}}) do
+    Dwarpal.Auth.disconnect_sessions(tokens)
+    {:ok, user}
+  end
+
+  defp disconnect(error), do: error
 
   defp update_user(user, changes) do
     Tenant.system(fn -> user |> Ecto.Changeset.change(changes) |> repo().update!() end)

@@ -181,7 +181,7 @@ defmodule Dwarpal.Workspaces.Domains do
     with :ok <- Members.check_permission(scope, "members:manage") do
       {:ok, domains} =
         Tenant.transaction(scope, fn ->
-          repo().all(from d in Domain, order_by: [desc: d.inserted_at])
+          repo().all(from d in Query.scoped(Domain, scope), order_by: [desc: d.inserted_at])
         end)
 
       {:ok, domains}
@@ -320,7 +320,10 @@ defmodule Dwarpal.Workspaces.Domains do
   end
 
   defp fetch_domain(scope, id) do
-    {:ok, domain} = Tenant.transaction(scope, fn -> repo().get(Domain, id) end)
+    # Filtered here too: row security does not apply to every database role.
+    {:ok, domain} =
+      Tenant.transaction(scope, fn -> repo().get(Query.scoped(Domain, scope), id) end)
+
     if domain, do: {:ok, domain}, else: {:error, :not_found}
   end
 

@@ -132,6 +132,11 @@ unset. `Dwarpal.TwoFactor` is the API: `begin_enrollment/1` and
 turns it off. Recovery codes are stored only as Argon2 hashes and each works
 once; `regenerate_recovery_codes/1` issues a fresh set.
 
+An authenticator code works once. After `lockout.max_attempts` wrong codes in a
+row no code is accepted for `lockout.duration_minutes`, the waiting sign-in is
+dropped and `user.two_factor_locked` is written to the audit log
+(`Dwarpal.TwoFactor.locked?/1`).
+
 A sign-in flow checks `Dwarpal.Auth.two_factor_required?/1` after the password.
 When true it calls `start_two_factor/3` (which records the half-finished sign-in
 in the session without creating a session token) and sends the user to the
@@ -232,6 +237,10 @@ step across nodes. While it is active `current_scope.user` is the person being
 viewed and `current_scope.impersonator` is the operator
 (`Dwarpal.Scope.impersonating?/1`), so every permission check runs as that
 person — the operator sees exactly what they see.
+
+While viewing as someone, anything that changes how they sign in is refused:
+password, email, two-factor, passkeys, API tokens, linked providers and account
+deletion.
 
 It is off until the `impersonation.enabled` setting turns it on (config or
 `Dwarpal.Settings`), and starting one needs the platform permission

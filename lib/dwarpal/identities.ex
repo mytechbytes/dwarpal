@@ -136,7 +136,11 @@ defmodule Dwarpal.Identities do
   provider.
   """
   @spec link_identity(User.t(), provider(), claims()) ::
-          {:ok, Identity.t()} | {:error, :taken | :already_linked | Ecto.Changeset.t()}
+          {:ok, Identity.t()}
+          | {:error, :taken | :already_linked | :impersonating | Ecto.Changeset.t()}
+  def link_identity(%User{impersonated: true}, _provider, %{uid: _}),
+    do: {:error, :impersonating}
+
   def link_identity(%User{} = user, provider, %{uid: _} = claims) do
     provider = to_string(provider)
 
@@ -190,6 +194,8 @@ defmodule Dwarpal.Identities do
   @spec unlink_identity(User.t(), provider()) ::
           :ok | {:error, :not_found | :last_sign_in_method}
   def unlink_identity(%User{} = user, provider) do
+    Dwarpal.Impersonation.forbid!(user)
+
     case get_identity(user, provider) do
       nil ->
         {:error, :not_found}

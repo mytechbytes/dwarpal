@@ -127,7 +127,9 @@ defmodule Dwarpal.Auth do
   def pending_two_factor_user(conn) do
     with %{"user_id" => id, "at" => at} <- get_session(conn, @pending_two_factor_key),
          true <- System.system_time(:second) - at <= @pending_two_factor_ttl_seconds,
-         %Accounts.User{} = user <- Accounts.get_user(id) do
+         %Accounts.User{} = user <- Accounts.get_user(id),
+         # Too many wrong codes: sign in again from the start.
+         false <- Dwarpal.TwoFactor.locked?(user) do
       user
     else
       _ -> nil

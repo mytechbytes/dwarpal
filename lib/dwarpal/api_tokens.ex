@@ -204,7 +204,7 @@ defmodule Dwarpal.ApiTokens do
 
     {raw, token} = build_opaque(user, "personal", scopes, name, personal_expiry(days))
 
-    case repo().insert(token) do
+    case insert_personal(user, token) do
       {:ok, token} ->
         Audit.log("api_token.created", actor: user)
         {:ok, {token, raw}}
@@ -213,6 +213,17 @@ defmodule Dwarpal.ApiTokens do
         {:error, changeset}
     end
   end
+
+  defp insert_personal(%User{impersonated: true}, token) do
+    changeset =
+      token
+      |> Ecto.Changeset.change()
+      |> Ecto.Changeset.add_error(:name, Dwarpal.Impersonation.refusal())
+
+    {:error, %{changeset | action: :insert}}
+  end
+
+  defp insert_personal(_user, token), do: repo().insert(token)
 
   @doc "Lists the user's personal tokens, newest first."
   @spec list_personal_tokens(User.t()) :: [ApiToken.t()]

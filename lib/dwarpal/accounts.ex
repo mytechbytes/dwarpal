@@ -681,6 +681,9 @@ defmodule Dwarpal.Accounts do
   are returned so the caller can sign the user in again. API refresh tokens are
   revoked too; personal tokens keep working, so scripts keep running.
   """
+  def update_user_password(%User{impersonated: true} = user, _current_password, attrs),
+    do: refused(User.password_changeset(user, attrs), :password)
+
   def update_user_password(user, current_password, attrs) do
     changeset = User.password_changeset(user, attrs)
 
@@ -697,6 +700,13 @@ defmodule Dwarpal.Accounts do
   end
 
   defp to_error(changeset), do: %{changeset | action: :update}
+
+  defp refused(changeset, field),
+    do:
+      {:error,
+       changeset
+       |> Ecto.Changeset.add_error(field, Dwarpal.Impersonation.refusal())
+       |> to_error()}
 
   defp notify_password_changed(%User{} = user) do
     if Dwarpal.Settings.enabled?("email.security_notices.password_change"),
@@ -795,6 +805,9 @@ defmodule Dwarpal.Accounts do
     changeset = User.email_changeset(user, attrs)
 
     cond do
+      user.impersonated ->
+        refused(changeset, :current_password)
+
       user.hashed_password && !User.valid_password?(user, current_password) ->
         {:error,
          changeset |> Ecto.Changeset.add_error(:current_password, "is not valid") |> to_error()}
@@ -823,7 +836,8 @@ defmodule Dwarpal.Accounts do
   def update_user_email(%User{} = user, token) do
     context = "change:#{user.email}"
 
-    with {:ok, query} <- UserToken.verify_change_email_token_query(token, context),
+    with false <- user.impersonated,
+         {:ok, query} <- UserToken.verify_change_email_token_query(token, context),
          %UserToken{sent_to: new_email} <- repo().one(query),
          {:ok, %{user: user}} <- repo().transaction(update_email_multi(user, new_email)) do
       Dwarpal.Workspaces.after_user_verified(user)
@@ -1110,6 +1124,7 @@ defmodule Dwarpal.Accounts do
   """
   @spec request_account_deletion(User.t()) :: {:ok, User.t(), [UserToken.t()]}
   def request_account_deletion(%User{} = user) do
+    Dwarpal.Impersonation.forbid!(user)
     days = Dwarpal.Settings.get("account.deletion_grace_days")
 
     at =
@@ -1130,6 +1145,8 @@ defmodule Dwarpal.Accounts do
   """
   @spec cancel_account_deletion(User.t()) :: {:ok, User.t()}
   def cancel_account_deletion(%User{} = user) do
+    Dwarpal.Impersonation.forbid!(user)
+
     {:ok, user} =
       user |> Ecto.Changeset.change(deletion_scheduled_at: nil) |> repo().update()
 

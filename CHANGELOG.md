@@ -4,6 +4,34 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 3.0.0 (unreleased)
+
+### Security
+
+- While an operator views the app as someone else, nothing that changes how
+  that person signs in works: password, email, two-factor, passkeys, API
+  tokens, linked providers and account deletion are refused, with
+  re-authentication on or off.
+- Five wrong two-factor codes (`lockout.max_attempts`) lock the second factor
+  for `lockout.duration_minutes`, drop the waiting sign-in and write
+  `user.two_factor_locked` to the audit log.
+- An authenticator code works once.
+- Email domains and custom domains are filtered by workspace in the query as
+  well as by row-level security, and a database role that skips row security
+  is warned about in the log.
+- Suspending a user or resetting their sign-in closes their open pages.
+
+### Upgrade notes
+
+- **New migration.** Run `mix dwarpal.gen.migrations`, then `mix ecto.migrate`,
+  before the new code serves requests.
+- Tests that enrol in two-factor and then sign in with the same code now fail.
+  Clear `last_step` on `Dwarpal.Accounts.UserTotp` after enrolling, or use the
+  next code.
+- `current_scope.user` has `impersonated: true` while viewing as someone. Code
+  of your own that changes a credential should refuse it, and code that calls
+  the functions above must not reload the user first.
+
 ## 2.3.1 (2026-12-26)
 
 ### Changed

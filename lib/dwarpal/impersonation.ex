@@ -22,6 +22,12 @@ defmodule Dwarpal.Impersonation do
   `user.impersonation_stopped`), and `Dwarpal.Components.impersonation_banner/1`
   shows a banner on every page so the operator always knows.
 
+  While viewing as someone, nothing that changes how they sign in works:
+  password, email, two-factor, passkeys, API tokens, linked providers and
+  account deletion are refused by the functions themselves, whether or not
+  re-authentication is on. `current_scope.user` carries `impersonated: true`
+  for that, so pass it on as it is rather than reloading the user.
+
   You do not call this module directly to start or leave an impersonation; the
   plug helpers `Dwarpal.Auth.impersonate/2` and
   `Dwarpal.Auth.stop_impersonating/1` do that on the connection. This module
@@ -118,13 +124,22 @@ defmodule Dwarpal.Impersonation do
     with %{"user_id" => target_id} <- active(session),
          true <- Dwarpal.platform_can?(base, @permission),
          %User{} = target <- Accounts.get_user(target_id) do
-      %{Scope.for_user(target) | impersonator: operator}
+      %{Scope.for_user(%{target | impersonated: true}) | impersonator: operator}
     else
       _ -> base
     end
   end
 
   def apply(%Scope{} = base, _session), do: base
+
+  @doc false
+  # For the functions that change how a person signs in.
+  @spec forbid!(User.t()) :: :ok
+  def forbid!(%User{impersonated: true}), do: raise(Dwarpal.ForbiddenError)
+  def forbid!(%User{}), do: :ok
+
+  @doc false
+  def refusal, do: "is not available while viewing as someone else"
 
   defp now, do: System.system_time(:second)
 end
