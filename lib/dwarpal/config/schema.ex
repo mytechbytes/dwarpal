@@ -633,6 +633,23 @@ defmodule Dwarpal.Config.Schema do
           privacy_url: [type: :string]
         ]
       ],
+      brand: [
+        type: :keyword_list,
+        default: [],
+        doc: "The brand colour and logo (`Dwarpal.Brand`).",
+        keys: [
+          color: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc:
+              "A hex colour, such as `\"#17634f\"`, for screens, emails and error pages. " <>
+                "Keep it dark enough to read as text on white."
+          ],
+          logo: [
+            type: :string,
+            doc: "The logo in emails: a path on your site, or a full address. Use a PNG."
+          ]
+        ]
+      ],
       departments: [
         type: :keyword_list,
         default: [],
@@ -714,7 +731,14 @@ defmodule Dwarpal.Config.Schema do
             default: Dwarpal.Email.Default,
             doc:
               "A module implementing `Dwarpal.Email.Templates`, to change the wording or add HTML. " <>
-                "The default is plain text in English and Hindi."
+                "The default wording is in English and Hindi."
+          ],
+          html: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Send an HTML part made from the text, with the brand colour and logo, when " <>
+                "the templates give none."
           ],
           hook: [
             type: {:or, [nil, :atom]},
@@ -1609,6 +1633,14 @@ defmodule Dwarpal.Config.Schema do
       {:error, "expected an integer of at least #{@min_password_length}, got: #{inspect(value)}"}
 
   @doc false
+  def validate_color(value) when is_binary(value) do
+    if value =~ ~r/\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\z/,
+      do: {:ok, value},
+      else: {:error, "expected a hex colour such as \"#17634f\", got: #{inspect(value)}"}
+  end
+
+  def validate_color(value), do: {:error, "expected a hex colour, got: #{inspect(value)}"}
+
   def validate_encryption_key(nil), do: {:ok, nil}
 
   def validate_encryption_key(value) when is_binary(value) do

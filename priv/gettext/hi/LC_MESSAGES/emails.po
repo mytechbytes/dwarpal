@@ -186,19 +186,19 @@ msgstr "हमने आपके खाते में एक ऐसे डि
 msgid "Your password was changed"
 msgstr "आपका पासवर्ड बदल दिया गया"
 
-#: lib/dwarpal/plans.ex:311
+#: lib/dwarpal/plans.ex:333
 #, elixir-autogen, elixir-format
 msgid "The plan ends on %{date}."
 msgstr "प्लान %{date} को समाप्त होता है।"
 
-#: lib/dwarpal/plans.ex:327
+#: lib/dwarpal/plans.ex:349
 #, elixir-autogen, elixir-format
 msgid "The plan of %{workspace} ends in %{count} day"
 msgid_plural "The plan of %{workspace} ends in %{count} days"
 msgstr[0] "%{workspace} का प्लान %{count} दिन में समाप्त होगा"
 msgstr[1] "%{workspace} का प्लान %{count} दिनों में समाप्त होगा"
 
-#: lib/dwarpal/plans.ex:324
+#: lib/dwarpal/plans.ex:346
 #, elixir-autogen, elixir-format
 msgid "The plan of %{workspace} has ended"
 msgstr "%{workspace} का प्लान समाप्त हो गया है"
@@ -237,3 +237,8 @@ msgstr "%{url} बार-बार विफल हुआ, इसलिए अ�
 #, elixir-autogen, elixir-format
 msgid "A webhook was switched off"
 msgstr "एक वेबहुक बंद कर दिया गया"
+
+#: lib/dwarpal/email/html.ex:85
+#, elixir-autogen, elixir-format
+msgid "Open the link"
+msgstr "लिंक खोलें"

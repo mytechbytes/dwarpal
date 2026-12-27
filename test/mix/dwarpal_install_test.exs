@@ -553,6 +553,23 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     end
   end
 
+  describe "error pages" do
+    defp config(igniter),
+      do: igniter.rewrite |> Rewrite.source!("config/config.exs") |> Rewrite.Source.get(:content)
+
+    test "a new app gets Dwarpal's", %{project: project} do
+      assert config(install(project)) =~ "html: Dwarpal.Web.ErrorHTML"
+    end
+
+    test "an app that is set up keeps its own, and so does --no-ui", %{project: project} do
+      existing =
+        Igniter.Project.Config.configure(project, "config.exs", :dwarpal, [:repo], Test.Repo)
+
+      refute config(install(existing)) =~ "Dwarpal.Web.ErrorHTML"
+      refute config(install(project, ["--no-ui"])) =~ "Dwarpal.Web.ErrorHTML"
+    end
+  end
+
   describe "the package's screens" do
     defp content(igniter, path),
       do: igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)

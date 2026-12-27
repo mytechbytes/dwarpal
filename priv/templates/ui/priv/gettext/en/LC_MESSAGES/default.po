@@ -3669,3 +3669,51 @@ msgstr ""
 msgid "subdomains"
 msgstr ""
 
+#, elixir-autogen, elixir-format
+msgid "Go to the home page"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Not allowed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Page not found"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign in needed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign in to see this page."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Something went wrong"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The address may be wrong, or the page has moved."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The fault is on our side. Try again in a moment."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The page could not be shown."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Too many requests"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wait a little, then try again."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You do not have access to this page."
+msgstr ""
+

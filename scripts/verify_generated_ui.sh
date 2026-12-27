@@ -60,8 +60,9 @@ mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens,components,gettext --
 mix dwarpal.gen.layout --app Shop --web ShopWeb </dev/null
 mix dwarpal.gen.ui --app Shop --web ShopWeb --only home </dev/null
 
-# A copy must not lean on the package's screens.
-if grep -rnE "Dwarpal\.Web\.[A-SU-Z{]" lib; then
+# A copy must not lean on the package's screens. The brand colour is the
+# package's to draw, for copies too.
+if grep -rnE "Dwarpal\.Web\.[A-SU-Z{]" lib | grep -v "<Dwarpal\.Web\.Brand\.style />"; then
   echo "A generated file still names a module of the package's screens." >&2
   exit 1
 fi

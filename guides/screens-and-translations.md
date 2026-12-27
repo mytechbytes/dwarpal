@@ -5,6 +5,7 @@ upgrade brings their fixes. You change what you need to.
 
 | To change | Do this |
 |---|---|
+| The brand colour | `config :dwarpal, brand: [color:]` |
 | Colours, font, logo | `assets/css/theme.css`, `priv/static/images` |
 | One screen | `mix dwarpal.eject workspace_members` (see below) |
 | The frame around every page | `config :dwarpal, web: [layouts: MyAppWeb.Layouts]` |
@@ -144,6 +145,44 @@ accessibility check fails below that.
 The signed-in layout has a sidebar that collapses to an icon rail. The choice is
 kept in the browser (`localStorage`) and applied before the first paint, so a
 refresh keeps it. The script that does this lives in `root.html.heex`.
+
+## Brand colour and logo
+
+```elixir
+config :dwarpal, brand: [color: "#6d28d9", logo: "/images/logo.png"]
+```
+
+The colour is used by the screens (over the primary colour of `theme.css`, in
+light and dark), the emails and the error pages. Pick one that reads as text on
+white, at 4.5:1 or better. Without it nothing changes. The logo appears in
+emails; use a PNG, since many mail programs do not show WebP.
+
+## Emails
+
+Each message goes out as text and as HTML: the logo (or `site: [name:]`), the
+wording, the link as a button and your support address. A templates module that
+returns its own HTML keeps it. For text only:
+
+```elixir
+config :dwarpal, email: [html: false]
+```
+
+## Error pages
+
+`Dwarpal.Web.ErrorHTML` has pages for 401, 403, 404, 429, 500 and the rest, in
+the person's language. A new install uses it. In an app you already have, name
+it in the endpoint's config:
+
+```elixir
+config :my_app, MyAppWeb.Endpoint,
+  render_errors: [
+    formats: [html: Dwarpal.Web.ErrorHTML, json: MyAppWeb.ErrorJSON],
+    layout: false
+  ]
+```
+
+In development Phoenix shows its debug page instead; set `debug_errors: false`
+on the endpoint to see these.
 
 ## Languages
 

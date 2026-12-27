@@ -186,19 +186,19 @@ msgstr ""
 msgid "Your password was changed"
 msgstr ""
 
-#: lib/dwarpal/plans.ex:311
+#: lib/dwarpal/plans.ex:333
 #, elixir-autogen, elixir-format
 msgid "The plan ends on %{date}."
 msgstr ""
 
-#: lib/dwarpal/plans.ex:327
+#: lib/dwarpal/plans.ex:349
 #, elixir-autogen, elixir-format
 msgid "The plan of %{workspace} ends in %{count} day"
 msgid_plural "The plan of %{workspace} ends in %{count} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/dwarpal/plans.ex:324
+#: lib/dwarpal/plans.ex:346
 #, elixir-autogen, elixir-format
 msgid "The plan of %{workspace} has ended"
 msgstr ""
@@ -236,4 +236,9 @@ msgstr ""
 #: lib/dwarpal/webhooks.ex:435
 #, elixir-autogen, elixir-format
 msgid "A webhook was switched off"
+msgstr ""
+
+#: lib/dwarpal/email/html.ex:85
+#, elixir-autogen, elixir-format
+msgid "Open the link"
 msgstr ""

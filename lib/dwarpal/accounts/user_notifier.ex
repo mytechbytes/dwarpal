@@ -102,7 +102,7 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
   @doc false
   def compose(templates \\ Dwarpal.Config.get([:email, :templates]), kind, assigns),
-    do: normalize(render(templates, kind, assigns))
+    do: templates |> render(kind, assigns) |> normalize() |> with_html(assigns)
 
   @doc false
   def deliver_test(email, kind, person, assigns), do: deliver(email, kind, person, assigns)
@@ -128,6 +128,14 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
   defp normalize({subject, text}), do: {subject, text, nil}
   defp normalize({_subject, _text, _html} = rendered), do: rendered
+
+  defp with_html({subject, text, nil}, assigns) do
+    if Dwarpal.Config.get([:email, :html]),
+      do: {subject, text, Dwarpal.Email.HTML.render(subject, text, assigns)},
+      else: {subject, text, nil}
+  end
+
+  defp with_html(rendered, _assigns), do: rendered
 
   defp send_email(recipient, subject, text, html, kind, assigns) do
     mailer = Dwarpal.Config.get(:mailer) || raise_no_mailer()

@@ -332,7 +332,7 @@ defmodule Dwarpal.UI do
     {"import Dwarpal.Web.Paths", "use @@WEB_MODULE@@, :verified_routes"},
     {~r/import Dwarpal\.Web\.Translate, only: \[gettext: 1[^\]]*\]/,
      "use Gettext, backend: @@WEB_MODULE@@.Gettext"},
-    {~r/Dwarpal\.Web\.(?!Translate|Paths|Frame)(?=[A-Z{])/, "@@WEB_MODULE@@."},
+    {~r/Dwarpal\.Web\.(?!Translate|Paths|Frame|Brand)(?=[A-Z{])/, "@@WEB_MODULE@@."},
     # The package's files name the reader's app `MyApp` in their examples.
     {"MyAppWeb", "@@WEB_MODULE@@"},
     {"MyApp", "@@APP_MODULE@@"}

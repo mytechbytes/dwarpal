@@ -180,7 +180,7 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:154
+#: lib/dwarpal/web/app_shell.ex:155
 #: lib/dwarpal/web/layouts.ex:231
 #: lib/dwarpal/web/live/admin_live/general.ex:18
 #: lib/dwarpal/web/live/admin_live/general.ex:80
@@ -214,7 +214,7 @@ msgstr ""
 msgid "Overrides"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:135
+#: lib/dwarpal/web/app_shell.ex:136
 #: lib/dwarpal/web/live/admin_live/overview.ex:18
 #: lib/dwarpal/web/live/admin_live/overview.ex:60
 #: lib/dwarpal/web/ui_components.ex:190
@@ -272,7 +272,7 @@ msgstr ""
 msgid "Search…"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:162
+#: lib/dwarpal/web/app_shell.ex:163
 #: lib/dwarpal/web/live/admin_live/security.ex:18
 #: lib/dwarpal/web/live/admin_live/security.ex:75
 #: lib/dwarpal/web/ui_components.ex:193
@@ -285,7 +285,7 @@ msgstr ""
 msgid "Sessions & devices"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:152
+#: lib/dwarpal/web/app_shell.ex:153
 #: lib/dwarpal/web/layouts.ex:98
 #: lib/dwarpal/web/layouts.ex:230
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:29
@@ -726,13 +726,13 @@ msgstr ""
 msgid "Address (https)"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:101
+#: lib/dwarpal/web/app_shell.ex:102
 #: lib/dwarpal/web/layouts.ex:92
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:108
+#: lib/dwarpal/web/app_shell.ex:109
 #, elixir-autogen, elixir-format
 msgid "Admin area"
 msgstr ""
@@ -846,7 +846,7 @@ msgstr ""
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:169
+#: lib/dwarpal/web/app_shell.ex:170
 #: lib/dwarpal/web/layouts.ex:225
 #: lib/dwarpal/web/live/admin_live/audit.ex:17
 #: lib/dwarpal/web/live/admin_live/audit.ex:48
@@ -872,7 +872,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:113
+#: lib/dwarpal/web/app_shell.ex:114
 #, elixir-autogen, elixir-format
 msgid "Back to app"
 msgstr ""
@@ -1100,7 +1100,7 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:254
+#: lib/dwarpal/web/app_shell.ex:255
 #, elixir-autogen, elixir-format
 msgid "Contact support"
 msgstr ""
@@ -1502,7 +1502,7 @@ msgstr ""
 msgid "Edit workspace details"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:163
+#: lib/dwarpal/web/app_shell.ex:164
 #: lib/dwarpal/web/live/admin_live/email.ex:19
 #: lib/dwarpal/web/live/admin_live/email.ex:69
 #: lib/dwarpal/web/live/user_live/confirmation_instructions.ex:24
@@ -1700,7 +1700,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:157
+#: lib/dwarpal/web/app_shell.ex:158
 #: lib/dwarpal/web/live/admin_live/features.ex:20
 #, elixir-autogen, elixir-format
 msgid "Features"
@@ -2038,7 +2038,7 @@ msgstr ""
 msgid "Lockout"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:282
+#: lib/dwarpal/web/app_shell.ex:284
 #: lib/dwarpal/web/controllers/invitation_html/show.html.heex:66
 #: lib/dwarpal/web/live/user_live/login.ex:18
 #: lib/dwarpal/web/live/user_live/login.ex:55
@@ -2053,7 +2053,7 @@ msgstr ""
 msgid "Log in first to link an account."
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:120
+#: lib/dwarpal/web/app_shell.ex:121
 #: lib/dwarpal/web/controllers/invitation_html/show.html.heex:53
 #: lib/dwarpal/web/layouts.ex:105
 #, elixir-autogen, elixir-format
@@ -2590,7 +2590,7 @@ msgstr ""
 msgid "Open invitations"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:57
+#: lib/dwarpal/web/app_shell.ex:58
 #, elixir-autogen, elixir-format
 msgid "Open menu"
 msgstr ""
@@ -2708,7 +2708,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:136
+#: lib/dwarpal/web/app_shell.ex:137
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:80
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:304
 #, elixir-autogen, elixir-format
@@ -2787,7 +2787,7 @@ msgstr ""
 msgid "Plan ended"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:104
+#: lib/dwarpal/web/app_shell.ex:105
 #, elixir-autogen, elixir-format
 msgid "Platform admin"
 msgstr ""
@@ -2842,7 +2842,7 @@ msgstr ""
 msgid "Primary department changed."
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:258
+#: lib/dwarpal/web/app_shell.ex:259
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr ""
@@ -2893,7 +2893,7 @@ msgstr ""
 msgid "Recently deleted"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:165
+#: lib/dwarpal/web/app_shell.ex:166
 #, elixir-autogen, elixir-format
 msgid "Records"
 msgstr ""
@@ -2908,7 +2908,7 @@ msgstr ""
 msgid "Redirect address:"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:281
+#: lib/dwarpal/web/app_shell.ex:283
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr ""
@@ -3154,7 +3154,7 @@ msgstr ""
 msgid "Roles and an audit trail from day one"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:147
+#: lib/dwarpal/web/app_shell.ex:148
 #: lib/dwarpal/web/live/admin_live/roles.ex:23
 #: lib/dwarpal/web/live/admin_live/roles.ex:146
 #, elixir-autogen, elixir-format
@@ -3411,7 +3411,7 @@ msgstr ""
 msgid "Search workspaces across the platform."
 msgstr ""
 
-#: lib/dwarpal/web/auth_components.ex:80
+#: lib/dwarpal/web/auth_components.ex:81
 #, elixir-autogen, elixir-format
 msgid "Secured by Dwarpal"
 msgstr ""
@@ -3655,14 +3655,14 @@ msgstr ""
 msgid "Site"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:26
-#: lib/dwarpal/web/app_shell.ex:274
-#: lib/dwarpal/web/auth_components.ex:33
+#: lib/dwarpal/web/app_shell.ex:27
+#: lib/dwarpal/web/app_shell.ex:276
+#: lib/dwarpal/web/auth_components.ex:34
 #, elixir-autogen, elixir-format
 msgid "Skip to content"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:161
+#: lib/dwarpal/web/app_shell.ex:162
 #: lib/dwarpal/web/live/admin_live/social.ex:20
 #: lib/dwarpal/web/live/admin_live/social.ex:55
 #, elixir-autogen, elixir-format
@@ -3811,7 +3811,7 @@ msgstr ""
 msgid "Take this role away?"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:256
+#: lib/dwarpal/web/app_shell.ex:257
 #, elixir-autogen, elixir-format
 msgid "Terms"
 msgstr ""
@@ -4452,7 +4452,7 @@ msgstr "Use this crop"
 msgid "Used"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:138
+#: lib/dwarpal/web/app_shell.ex:139
 #: lib/dwarpal/web/live/admin_live/overview.ex:72
 #: lib/dwarpal/web/live/admin_live/users.ex:14
 #, elixir-autogen, elixir-format
@@ -4639,7 +4639,7 @@ msgstr ""
 msgid "Workspace settings"
 msgstr ""
 
-#: lib/dwarpal/web/app_shell.ex:141
+#: lib/dwarpal/web/app_shell.ex:142
 #: lib/dwarpal/web/layouts.ex:60
 #: lib/dwarpal/web/layouts.ex:81
 #: lib/dwarpal/web/layouts.ex:194
@@ -4952,4 +4952,70 @@ msgstr ""
 #: lib/dwarpal/web/live/workspace_live/domains.ex:96
 #, elixir-autogen, elixir-format
 msgid "subdomains"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:38
+#, elixir-autogen, elixir-format
+msgid "%{name} is not enabled for this workspace. Ask an owner or admin to switch it on."
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:85
+#, elixir-autogen, elixir-format
+msgid "Go to the home page"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:37
+#: lib/dwarpal/web/error_html.ex:45
+#, elixir-autogen, elixir-format
+msgid "Not allowed"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:48
+#, elixir-autogen, elixir-format
+msgid "Page not found"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:33
+#, elixir-autogen, elixir-format
+msgid "Sign in needed"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:33
+#, elixir-autogen, elixir-format
+msgid "Sign in to see this page."
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:55
+#, elixir-autogen, elixir-format
+msgid "Something went wrong"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:48
+#, elixir-autogen, elixir-format
+msgid "The address may be wrong, or the page has moved."
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:56
+#, elixir-autogen, elixir-format
+msgid "The fault is on our side. Try again in a moment."
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:60
+#, elixir-autogen, elixir-format
+msgid "The page could not be shown."
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:51
+#, elixir-autogen, elixir-format
+msgid "Too many requests"
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:51
+#, elixir-autogen, elixir-format
+msgid "Wait a little, then try again."
+msgstr ""
+
+#: lib/dwarpal/web/error_html.ex:45
+#, elixir-autogen, elixir-format
+msgid "You do not have access to this page."
 msgstr ""

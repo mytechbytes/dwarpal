@@ -219,6 +219,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Web.UIComponents,
           Dwarpal.Web.Translate,
           Dwarpal.Web.Router,
+          Dwarpal.Web.ErrorHTML,
+          Dwarpal.Brand,
           Dwarpal.Events
         ],
         Files: [~r/^Dwarpal\.(Files|Storage|Avatars)/],

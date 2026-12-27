@@ -19,6 +19,7 @@ defmodule @@WEB_MODULE@@.AppShell do
 
   def shell(assigns) do
     ~H"""
+    <Dwarpal.Web.Brand.style />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 rounded-field bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
@@ -267,6 +268,7 @@ defmodule @@WEB_MODULE@@.AppShell do
 
   def public(assigns) do
     ~H"""
+    <Dwarpal.Web.Brand.style />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 rounded-field bg-primary px-4 py-2 text-sm font-semibold text-on-primary"

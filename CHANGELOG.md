@@ -59,6 +59,12 @@ is under **Upgrade notes**.
   and `dwarpal_routes()`. Name your own screen in place of one with
   `dwarpal_routes(screens: [workspace_members: MyAppWeb.MembersLive])`, and your
   page frame with `config :dwarpal, web: [layouts: MyAppWeb.Layouts]`.
+- `config :dwarpal, brand: [color:, logo:]`: one colour for screens, emails and
+  error pages.
+- Emails have an HTML part, made from the text (`email: [html: false]` for text
+  only).
+- `Dwarpal.Web.ErrorHTML`: error pages in the brand colour and the person's
+  language. New installs use it.
 - `mix dwarpal.eject` copies one screen into an app and routes to the copy.
 - `config :dwarpal, web: [on_mount: [...]]` runs your own checks on each of the
   package's LiveView screens.
@@ -133,6 +139,9 @@ is under **Upgrade notes**.
 - Translated feature names need the new `admin_live/features.ex`, which reads
   them with `Dwarpal.Features.name/1`.
 
+- **Emails.** Messages now carry HTML as well as text, including those from a
+  templates module of yours that returns only text. Set `email: [html: false]`
+  to keep text only.
 - **Screens.** Your copied screens and router keep working. To move to the
   package's, delete them, import `Dwarpal.Web.Router`, use `Dwarpal.Web` for
   the components and set `web: [gettext:, layouts:]`.

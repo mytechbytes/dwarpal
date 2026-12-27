@@ -44,7 +44,9 @@ if Code.ensure_loaded?(Igniter) do
         package to `assets/css/app.css` and its hooks to `assets/js/app.js`,
         puts the sidebar's script in your root layout, and copies the theme,
         fonts and logos (`mix dwarpal.gen.ui --only assets`). Copy a screen to
-        change it with `mix dwarpal.eject`.
+        change it with `mix dwarpal.eject`;
+      * in a new app, points the endpoint's error pages at
+        `Dwarpal.Web.ErrorHTML`.
 
     An app that already has copied screens (`MyAppWeb.DwarpalRouter`) keeps
     them, and `--copy-ui` asks for that: `mix dwarpal.gen.ui` copies the
@@ -137,6 +139,8 @@ if Code.ensure_loaded?(Igniter) do
       tenancy = tenancy(igniter)
       departments? = departments?(igniter, tenancy, app)
       copy? = copy_ui?(igniter, web_module)
+      # Read before the config is written.
+      new_install? = new_install?(igniter)
 
       igniter
       |> add_igniter_dep()
@@ -152,6 +156,7 @@ if Code.ensure_loaded?(Igniter) do
       |> maybe_import_components(web_module, copy?)
       |> maybe_patch_css(copy?)
       |> maybe_wire_assets(web_module, copy?)
+      |> maybe_error_pages(app, web_module, new_install?)
       |> maybe_add_banner(web_module)
       |> maybe_add_client_ip(web_module)
       |> notices(app, app_module, tenancy, copy?)
@@ -274,10 +279,27 @@ if Code.ensure_loaded?(Igniter) do
 
     ## Config
 
+    defp new_install?(igniter),
+      do: not Config.configures_key?(igniter, "config.exs", :dwarpal, [:repo])
+
+    # A new app gets Dwarpal's error pages. An app that is already set up keeps
+    # its own until it names these in its endpoint config.
+    defp maybe_error_pages(igniter, app, web_module, new_install?) do
+      endpoint = Module.parse("#{inspect(web_module)}.Endpoint")
+      path = [endpoint, :render_errors, :formats, :html]
+
+      if new_install? and igniter.args.options[:ui] and
+           Config.configures_key?(igniter, "config.exs", app, path) do
+        Config.configure(igniter, "config.exs", app, path, {:code, Dwarpal.Web.ErrorHTML})
+      else
+        igniter
+      end
+    end
+
     defp configure(igniter, app_module, web_module, repo) do
       # Read before anything is added: an app that already set Dwarpal up keeps
       # its choice about asking people to sign in again.
-      new_install? = not Config.configures_key?(igniter, "config.exs", :dwarpal, [:repo])
+      new_install? = new_install?(igniter)
 
       settings = [
         {[:repo], inspect(repo)},
