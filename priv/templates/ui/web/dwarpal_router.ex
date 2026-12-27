@@ -58,6 +58,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
                 {Dwarpal.Auth.LiveHooks, :set_locale}
               ] do
               live("/", WorkspaceLive.Dashboard, :show)
+              live("/notifications", UserLive.Notifications, :workspace)
               live("/settings", WorkspaceLive.Settings, :general)
               live("/settings/overrides", WorkspaceLive.Settings, :overrides)
               live("/settings/data", WorkspaceLive.Settings, :data)

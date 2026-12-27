@@ -1,7 +1,7 @@
 defmodule @@WEB_MODULE@@.UserLive.Notifications do
   @moduledoc """
   The person's notifications (NT-08): the list, and which kinds are also
-  emailed.
+  emailed. Under a workspace's address the list holds that workspace's only.
   """
   use @@WEB_MODULE@@, :live_view
 
@@ -20,7 +20,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
           <:subtitle>{gettext("What happened, and what you hear about by email.")}</:subtitle>
           <:actions>
             <button
-              :if={@live_action == :index && @unread > 0}
+              :if={@live_action != :preferences && @unread > 0}
               type="button"
               id="mark_all_read"
               phx-click="mark_all_read"
@@ -31,7 +31,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
           </:actions>
         </.header>
 
-        <.tabs label={gettext("Notifications")}>
+        <.tabs :if={@live_action != :workspace} label={gettext("Notifications")}>
           <:tab navigate={~p"/users/notifications"} active={@live_action == :index}>
             {gettext("Inbox")}
           </:tab>
@@ -40,7 +40,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
           </:tab>
         </.tabs>
 
-        <%= if @live_action == :index do %>
+        <%= if @live_action != :preferences do %>
           <.empty_state :if={@info.rows == []} title={gettext("No notifications")}>
             {gettext("You are all caught up.")}
           </.empty_state>
@@ -85,7 +85,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
             </:action>
           </.table>
 
-          <.list_footer info={@info} path={&inbox_path(%{"page" => &1.page})} />
+          <.list_footer info={@info} path={&inbox_path(@live_action, @current_scope, &1.page)} />
         <% else %>
           <.empty_state :if={@kinds == []} title={gettext("No emails to choose")}>
             {gettext("Notifications here are not sent by email.")}
@@ -153,7 +153,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
   end
 
   def handle_event("mark_all_read", _params, socket) do
-    Notifications.mark_all_read(user(socket))
+    Notifications.mark_all_read(user(socket), filter(socket))
     {:noreply, load(socket)}
   end
 
@@ -171,13 +171,15 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
   def handle_info({:dwarpal, :notifications_changed, _}, socket), do: {:noreply, load(socket)}
   def handle_info(_message, socket), do: {:noreply, socket}
 
-  defp load(%{assigns: %{live_action: :index, page: page}} = socket) do
+  defp load(%{assigns: %{live_action: action, page: page}} = socket)
+       when action != :preferences do
     user = user(socket)
-    window = ListParams.window(Notifications.count(user), page, @per_page)
-    rows = Notifications.list(user, limit: @per_page, offset: window.offset)
+    filter = filter(socket)
+    window = ListParams.window(Notifications.count(user, filter), page, @per_page)
+    rows = Notifications.list(user, filter ++ [limit: @per_page, offset: window.offset])
 
     assign(socket,
-      unread: Notifications.unread_count(user),
+      unread: Notifications.unread_count(user, filter),
       info: Map.put(window, :rows, rows)
     )
   end
@@ -200,7 +202,18 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
 
   defp user(socket), do: socket.assigns.current_scope.user
 
+  defp filter(%{assigns: %{live_action: :workspace, current_scope: scope}}),
+    do: [workspace: scope.workspace]
+
+  defp filter(_socket), do: []
+
   defp format_time(datetime), do: Calendar.strftime(datetime, "%d %b %Y, %H:%M UTC")
 
-  defp inbox_path(query), do: ListParams.path(~p"/users/notifications", query)
+  defp inbox_path(:workspace, scope, page) do
+    path = Dwarpal.Workspaces.path(scope.workspace, "/notifications")
+    ListParams.path(path, %{"page" => page})
+  end
+
+  defp inbox_path(_action, _scope, page),
+    do: ListParams.path(~p"/users/notifications", %{"page" => page})
 end

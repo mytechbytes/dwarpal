@@ -41,6 +41,26 @@ is under **Upgrade notes**.
 - `Dwarpal.Webhooks.Address.safe_url?/1` checks that an address is public.
 - `mix dwarpal.install` turns re-authentication on for new installs and leaves
   the client address plug in the endpoint, commented out.
+- Feature switches: translated names (`{Module, :function, args}`),
+  `require_feature` with `redirect:` and `message:`, and
+  `feature_workspace_permission`.
+- `Dwarpal.Components.plan_status_banner/1`, `plans: [enabled: false]` and
+  `plans: [max_extension_days:]`.
+- A workspace inbox at `/w/:slug/notifications`, and a `path:` builder per
+  notification kind.
+- `Dwarpal.ApiKeys.authenticate/1`, `scope/2` and `update/3`.
+- Your own runtime settings (`config :dwarpal, settings:`), with `:string` and
+  `:url` types, and `custom_roles.enabled` as a runtime setting.
+- A guide to importing trials, notifications and feature switches.
+
+### Changed
+
+- A custom email templates module with no clause for a kind sends the built-in
+  wording and logs a warning.
+- `Dwarpal.Admin.change_plan/3` can return `{:error, :disabled}` or
+  `{:error, :too_many_days}`.
+- The generated layout takes a `:banner` slot, shown in place of the plan
+  banner.
 
 ### Upgrade notes
 
@@ -70,6 +90,11 @@ is under **Upgrade notes**.
 - Client address: for LiveView screens already in your app, pass
   `Dwarpal.Auth.client_ip(socket)` and add `:x_headers` to `connect_info`.
 - Turn re-authentication on with `reauth: [enabled: true]`.
+- For the workspace inbox in an app you already have, add
+  `live("/notifications", UserLive.Notifications, :workspace)` to the workspace
+  routes and take the new `user_live/notifications.ex`.
+- Translated feature names need the new `admin_live/features.ex`, which reads
+  them with `Dwarpal.Features.name/1`.
 
 ## 2.3.1 (2026-12-26)
 

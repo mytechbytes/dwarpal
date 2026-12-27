@@ -4469,3 +4469,11 @@ msgstr ""
 #, elixir-autogen, elixir-format, fuzzy
 msgid "never used"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The plan could not be changed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Trust the provider's two-factor (do not ask for a code here)"
+msgstr ""

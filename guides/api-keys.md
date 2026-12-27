@@ -88,6 +88,31 @@ config :dwarpal, api_keys: [accept_legacy_signatures: false]
 
 Keys of a suspended or deleted workspace stop working.
 
+## Answering refusals yourself
+
+`require_api_key` sends Dwarpal's JSON errors. To keep your own, call
+`Dwarpal.ApiKeys.authenticate/1` in a plug of your own:
+
+```elixir
+case Dwarpal.ApiKeys.authenticate(conn) do
+  {:ok, conn, key, workspace} ->
+    assign(conn, :current_scope, Dwarpal.ApiKeys.scope(key, workspace))
+
+  {:error, :stale} ->
+    refuse(conn, 401, "stale_timestamp")
+
+  {:error, {:rate_limited, _seconds}} ->
+    refuse(conn, 429, "rate_limited")
+
+  {:error, :unauthorized} ->
+    refuse(conn, 401, "unauthorized")
+end
+```
+
+It checks no permission; use `Dwarpal.can?/2` on the scope.
+
+`Dwarpal.ApiKeys.update/3` renames a key or changes its scopes.
+
 ## Rules for scopes
 
 A key holds only permissions its creator had when making it, and keeps them if

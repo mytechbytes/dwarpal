@@ -9,7 +9,8 @@ defmodule Dwarpal.Roles do
   person creating it already holds, never `:all`. So a custom role can never
   hand out more access than its author has.
 
-  The feature is off until `config :dwarpal, custom_roles: [enabled: true]`.
+  The feature is off until `config :dwarpal, custom_roles: [enabled: true]`, or
+  the runtime setting `custom_roles.enabled` is set.
   Managing roles needs the `roles:manage` permission (the owner holds it through
   `:all`). Deleting a role in use strips it from the members who hold it — they
   keep their other roles — matching how a removed config role grants nothing.
@@ -24,9 +25,9 @@ defmodule Dwarpal.Roles do
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
-  @doc "True when per-workspace custom roles are turned on in config."
+  @doc "True when per-workspace custom roles are turned on."
   @spec allow_custom?() :: boolean()
-  def allow_custom?, do: Dwarpal.Config.get([:custom_roles, :enabled]) == true
+  def allow_custom?, do: Dwarpal.Settings.enabled?("custom_roles.enabled")
 
   @doc """
   A workspace's custom roles as `%{name => [permission]}`, for the permission

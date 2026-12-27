@@ -112,6 +112,7 @@ defmodule Dwarpal.MixProject do
         "guides/mix-tasks.md",
         "guides/testing.md",
         "guides/upgrading.md",
+        "guides/importing.md",
         "guides/database.md",
         "guides/troubleshooting.md",
         "CHANGELOG.md",

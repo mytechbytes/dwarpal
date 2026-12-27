@@ -560,13 +560,46 @@ defmodule Dwarpal.Config.Schema do
           *: [
             type: :keyword_list,
             keys: [
-              name: [type: :string, required: true, doc: "Shown to operators."],
-              description: [type: :string, doc: "What the flag does."],
+              name: [
+                type: {:or, [:string, :mfa]},
+                required: true,
+                doc:
+                  "Shown to operators. A string, or `{Module, :function, args}` to translate " <>
+                    "it when it is shown."
+              ],
+              description: [
+                type: {:or, [:string, :mfa]},
+                doc: "What the flag does. A string or an MFA, like `name`."
+              ],
               default: [
                 type: :boolean,
                 default: false,
                 doc: "On until an operator says otherwise."
               ]
+            ]
+          ]
+        ]
+      ],
+      feature_workspace_permission: [
+        type: :string,
+        default: "platform_features:manage",
+        doc:
+          "The platform permission that switches a flag for one workspace. Switching it " <>
+            "for everyone always needs `platform_features:manage`."
+      ],
+      settings: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Runtime settings your app adds to `Dwarpal.Settings`, such as " <>
+            "`\"site.support_email\": [type: :string]`.",
+        keys: [
+          *: [
+            type: :keyword_list,
+            keys: [
+              type: [type: {:in, [:boolean, :pos_integer, :string, :url]}, required: true],
+              default: [type: :any, doc: "The value until one is set."],
+              max: [type: :pos_integer, default: 500, doc: "Longest `:string` or `:url`."]
             ]
           ]
         ]
@@ -580,8 +613,10 @@ defmodule Dwarpal.Config.Schema do
             type: :keyword_list,
             default: [],
             doc:
-              "The kinds your app sends, each `[name:, email:, required:]`. `email: true` also " <>
-                "emails it; `required: true` cannot be switched off by the person."
+              "The kinds your app sends, each `[name:, email:, required:, path:]`. " <>
+                "`email: true` also emails it; `required: true` cannot be switched off by the " <>
+                "person; `path: {Module, :function, args}` builds its link when it is shown " <>
+                "(`Dwarpal.Notifications`)."
           ],
           retention_days: [
             type: {:or, [nil, :pos_integer]},
@@ -844,6 +879,18 @@ defmodule Dwarpal.Config.Schema do
           "Defaults for a workspace that has no plan row (AP-03). Billing writes real " <>
             "limits with `Dwarpal.Plans.put/2`; these apply until it does.",
         keys: [
+          enabled: [
+            type: :boolean,
+            default: true,
+            doc:
+              "`false` turns trials and expiry off: no banner, no operator controls, nothing " <>
+                "read-only. Limits written with `Dwarpal.Plans.put/2` still apply."
+          ],
+          max_extension_days: [
+            type: :pos_integer,
+            default: 3650,
+            doc: "Most days an operator may add to a trial at once."
+          ],
           default_name: [
             type: :string,
             default: "free",
@@ -1314,21 +1361,26 @@ defmodule Dwarpal.Config.Schema do
     end
   end
 
-  @kind_keys [:name, :email, :required]
+  @kind_keys [:name, :email, :required, :path]
 
   defp check_notification_kinds(config) do
     kinds = get_in(config, [:notifications, :kinds])
 
     case Enum.find(kinds, fn {_kind, opts} ->
            not (Keyword.keyword?(opts) and opts -- Keyword.take(opts, @kind_keys) == [] and
-                  is_binary(opts[:name]))
+                  is_binary(opts[:name]) and
+                  match?(
+                    {m, f, a} when is_atom(m) and is_atom(f) and is_list(a),
+                    opts[:path] || {M, :f, []}
+                  ))
          end) do
       nil ->
         :ok
 
       {kind, _} ->
         error(
-          ":notifications[:kinds][#{inspect(kind)}] takes name: (required), email: and required:",
+          ":notifications[:kinds][#{inspect(kind)}] takes name: (required), email:, required: " <>
+            "and path: {Module, :function, args}",
           [:notifications]
         )
     end

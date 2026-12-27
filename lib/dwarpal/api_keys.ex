@@ -35,6 +35,9 @@ defmodule Dwarpal.ApiKeys do
 
   Keys of a suspended or deleted workspace stop working. Each key is rate
   limited (`rate_limits: [api_key: {120, :minute}]`).
+
+  To answer refusals your own way, call `authenticate/1` in a plug of yours in
+  place of `require_api_key`.
   """
 
   import Ecto.Query
@@ -107,6 +110,36 @@ defmodule Dwarpal.ApiKeys do
           error
       end
     end
+  end
+
+  @doc """
+  Changes a key's `name` or `scopes`. New scopes must be ones this person may
+  grant, and so must the ones the key holds now when they are changed.
+  """
+  @spec update(Scope.t(), Ecto.UUID.t(), map()) ::
+          {:ok, ApiKey.t()} | {:error, :forbidden | :not_found | Ecto.Changeset.t()}
+  def update(%Scope{} = scope, id, attrs) do
+    with :ok <- permitted(scope),
+         {:ok, key} <- fetch(scope, id),
+         changeset = update_changeset(scope, key, attrs),
+         :ok <- within_reach(scope, key, changeset),
+         {:ok, key} <- read(scope, fn -> repo().update(changeset) end) do
+      audit("api_key.updated", scope, key)
+      {:ok, key}
+    end
+  end
+
+  defp update_changeset(scope, key, attrs) do
+    key
+    |> Ecto.Changeset.cast(Map.new(attrs, fn {k, v} -> {to_string(k), v} end), [:name, :scopes])
+    |> validate(grantable_scopes(scope))
+  end
+
+  defp within_reach(scope, key, changeset) do
+    if Ecto.Changeset.get_change(changeset, :scopes) == nil or
+         Enum.all?(key.scopes, &Scope.permitted?(scope, &1)),
+       do: :ok,
+       else: {:error, :forbidden}
   end
 
   @doc "Switches a key off or on. Off takes effect at once."
@@ -192,9 +225,56 @@ defmodule Dwarpal.ApiKeys do
   @spec require_api_key(Plug.Conn.t(), String.t() | term()) :: Plug.Conn.t()
   def require_api_key(conn, needed) do
     case authenticate(conn) do
-      {:ok, conn, key, workspace} -> admit(conn, key, workspace, needed)
-      {:error, conn, reason} -> refuse(conn, 401, reason)
+      {:ok, conn, key, workspace} ->
+        admit(conn, scope(key, workspace), needed)
+
+      {:error, {:rate_limited, seconds}} ->
+        conn
+        |> put_resp_header("retry-after", Integer.to_string(seconds))
+        |> refuse(429, "rate_limited")
+
+      {:error, reason} ->
+        refuse(conn, 401, Atom.to_string(reason))
     end
+  end
+
+  @doc """
+  Who is calling, without answering the request: checks the bearer key or the
+  signature and counts against the key's rate limit. It checks no permission;
+  use `scope/2` with `Dwarpal.can?/2` for that.
+
+      case Dwarpal.ApiKeys.authenticate(conn) do
+        {:ok, conn, key, workspace} ->
+          assign(conn, :current_scope, Dwarpal.ApiKeys.scope(key, workspace))
+
+        {:error, :stale} ->
+          refuse(conn, "stale_timestamp")
+
+        {:error, _reason} ->
+          refuse(conn, "unauthorized")
+      end
+
+  The `conn` returned has had its body read, if it had not been.
+  """
+  @spec authenticate(Plug.Conn.t()) ::
+          {:ok, Plug.Conn.t(), ApiKey.t(), Workspace.t()}
+          | {:error, :stale | :unauthorized | {:rate_limited, pos_integer()}}
+  def authenticate(conn) do
+    with {:ok, conn, key, workspace} <- identify(conn),
+         :ok <- RateLimit.check(:api_key, key: key.id) do
+      touch(key)
+      {:ok, conn, key, workspace}
+    end
+  end
+
+  @doc "The scope of a key: its workspace, its permissions and no user."
+  @spec scope(ApiKey.t(), Workspace.t()) :: Scope.t()
+  def scope(%ApiKey{} = key, %Workspace{} = workspace) do
+    Scope.new(
+      workspace: workspace,
+      permissions: key.scopes,
+      apps: Tenant.system(fn -> Dwarpal.Apps.load_enabled(workspace.id) end)
+    )
   end
 
   @doc false
@@ -209,12 +289,12 @@ defmodule Dwarpal.ApiKeys do
     end
   end
 
-  defp authenticate(conn) do
+  defp identify(conn) do
     prefix = setting(:header_prefix)
 
     cond do
       not enabled?() ->
-        {:error, conn, "unauthorized"}
+        {:error, :unauthorized}
 
       match?(["Bearer dwk_" <> _], get_req_header(conn, "authorization")) ->
         ["Bearer " <> secret] = get_req_header(conn, "authorization")
@@ -228,7 +308,7 @@ defmodule Dwarpal.ApiKeys do
              [signature] <- get_req_header(conn, "#{prefix}-signature") do
           signed(conn, key_id, timestamp, signature)
         else
-          _ -> {:error, conn, "unauthorized"}
+          _ -> {:error, :unauthorized}
         end
     end
   end
@@ -244,8 +324,8 @@ defmodule Dwarpal.ApiKeys do
          true <- Plug.Crypto.secure_compare(expected, signature) do
       found(conn, {key, workspace})
     else
-      {:fresh, false} -> {:error, conn, "stale"}
-      _ -> {:error, conn, "unauthorized"}
+      {:fresh, false} -> {:error, :stale}
+      _ -> {:error, :unauthorized}
     end
   end
 
@@ -263,7 +343,7 @@ defmodule Dwarpal.ApiKeys do
   end
 
   defp found(conn, {%ApiKey{} = key, workspace}), do: {:ok, conn, key, workspace}
-  defp found(conn, nil), do: {:error, conn, "unauthorized"}
+  defp found(_conn, nil), do: {:error, :unauthorized}
 
   # Only a key that may be used now, of a workspace that is in use.
   defp find(by) do
@@ -282,27 +362,10 @@ defmodule Dwarpal.ApiKeys do
     end)
   end
 
-  defp admit(conn, key, workspace, needed) do
-    case RateLimit.check(:api_key, key: key.id) do
-      :ok ->
-        touch(key)
-
-        scope =
-          Scope.new(
-            workspace: workspace,
-            permissions: key.scopes,
-            apps: Tenant.system(fn -> Dwarpal.Apps.load_enabled(workspace.id) end)
-          )
-
-        if is_binary(needed) and not Dwarpal.can?(scope, needed),
-          do: refuse(conn, 403, "forbidden"),
-          else: assign(conn, :current_scope, scope)
-
-      {:error, {:rate_limited, seconds}} ->
-        conn
-        |> put_resp_header("retry-after", Integer.to_string(seconds))
-        |> refuse(429, "rate_limited")
-    end
+  defp admit(conn, scope, needed) do
+    if is_binary(needed) and not Dwarpal.can?(scope, needed),
+      do: refuse(conn, 403, "forbidden"),
+      else: assign(conn, :current_scope, scope)
   end
 
   defp refuse(conn, status, reason) do

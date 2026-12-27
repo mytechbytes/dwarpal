@@ -8,6 +8,18 @@ defmodule Dwarpal.Features do
 
       Dwarpal.Features.enabled?(:quotes, socket.assigns.current_scope)
 
+  A flag's `name` and `description` may be `{Module, :function, args}`, called
+  when they are shown, so they can be translated. Read them with `name/1` and
+  `description/1`.
+
+  `require_feature` answers 404, or with `redirect:` sends the person elsewhere
+  with a message:
+
+      plug :require_feature, {:quotes, redirect: "/", message: "Quotes are off."}
+
+      live_session :quotes,
+        on_mount: [{Dwarpal.Auth.LiveHooks, {:require_feature, {:quotes, redirect: "/"}}}]
+
   A flag is resolved in this order (FF-03): switched off globally means off
   everywhere; then the workspace's override; then the global value, or else the
   config default. Guard a route with `require_feature/2` and a live page with
@@ -34,6 +46,17 @@ defmodule Dwarpal.Features do
   @doc "The declared flags as `{id, [name:, description:, default:]}`."
   @spec flags() :: keyword()
   def flags, do: Dwarpal.Config.get(:features)
+
+  @doc "The flag's name, in the language of the current process."
+  @spec name(atom() | String.t()) :: String.t()
+  def name(flag), do: flag |> flag!() |> elem(1) |> Keyword.fetch!(:name) |> text()
+
+  @doc "The flag's description, or `nil`."
+  @spec description(atom() | String.t()) :: String.t() | nil
+  def description(flag), do: flag |> flag!() |> elem(1) |> Keyword.get(:description) |> text()
+
+  defp text({module, function, args}), do: apply(module, function, args)
+  defp text(value), do: value
 
   @doc """
   True when the flag is on, for a workspace (or a scope's workspace) if one is
@@ -88,7 +111,8 @@ defmodule Dwarpal.Features do
 
   @doc """
   Switches a flag, globally or for `workspace:`. `nil` removes what was set, so
-  the default applies again. Needs `platform_features:manage`, and is audited as
+  the default applies again. Needs `platform_features:manage` (for one
+  workspace, `feature_workspace_permission`), and is audited as
   `feature.changed` (FF-07).
   """
   @spec put(Scope.t(), atom() | String.t(), boolean() | nil, keyword()) ::
@@ -97,23 +121,65 @@ defmodule Dwarpal.Features do
     {name, _} = flag!(flag)
     workspace_id = workspace_id(opts[:workspace])
 
-    if Dwarpal.platform_can?(scope, @permission) do
-      {:ok, _} =
-        Tenant.system(fn ->
-          repo().transaction(fn -> write(scope, name, workspace_id, value) end)
-        end)
+    permission =
+      if workspace_id,
+        do: Dwarpal.Config.get(:feature_workspace_permission),
+        else: @permission
 
-      changed()
+    if Dwarpal.platform_can?(scope, permission) do
+      save(scope.user, name, workspace_id, value)
     else
       {:error, :forbidden}
     end
   end
 
-  @doc "A plug: `plug :require_feature, :quotes`. Answers 404 when the flag is off."
-  @spec require_feature(Plug.Conn.t(), atom() | String.t()) :: Plug.Conn.t()
-  def require_feature(conn, flag) do
-    if enabled?(flag, conn.assigns[:current_scope]), do: conn, else: raise(NotFoundError)
+  @doc """
+  Writes a switch that was set elsewhere, for a migration script; it checks no
+  one's permission. Pass `workspace:` for one workspace's.
+  """
+  @spec import_switch(atom() | String.t(), boolean(), keyword()) :: :ok
+  def import_switch(flag, value, opts \\ []) when is_boolean(value) do
+    {name, _} = flag!(flag)
+    save(nil, name, workspace_id(opts[:workspace]), value)
   end
+
+  defp save(actor, name, workspace_id, value) do
+    {:ok, _} =
+      Tenant.system(fn ->
+        repo().transaction(fn -> write(actor, name, workspace_id, value) end)
+      end)
+
+    changed()
+  end
+
+  @doc """
+  A plug: `plug :require_feature, :quotes`. When the flag is off it answers 404,
+  or, given `{:quotes, redirect: path, message: text}`, redirects with the
+  message as an error flash. `message` may be an MFA.
+  """
+  @spec require_feature(Plug.Conn.t(), atom() | String.t() | {atom(), keyword()}) ::
+          Plug.Conn.t()
+  def require_feature(conn, {flag, opts}) do
+    cond do
+      enabled?(flag, conn.assigns[:current_scope]) ->
+        conn
+
+      path = opts[:redirect] ->
+        conn
+        |> Phoenix.Controller.fetch_flash()
+        |> Phoenix.Controller.put_flash(:error, off_message(opts))
+        |> Phoenix.Controller.redirect(to: path)
+        |> Plug.Conn.halt()
+
+      true ->
+        raise NotFoundError
+    end
+  end
+
+  def require_feature(conn, flag), do: require_feature(conn, {flag, []})
+
+  @doc false
+  def off_message(opts), do: text(opts[:message]) || "That feature is switched off."
 
   @doc false
   # For tests and `changed/0`: the next read asks the database again.
@@ -129,7 +195,7 @@ defmodule Dwarpal.Features do
     :ok
   end
 
-  defp write(scope, name, workspace_id, value) do
+  defp write(actor, name, workspace_id, value) do
     query = where(Flag, name: ^name)
 
     query =
@@ -149,7 +215,7 @@ defmodule Dwarpal.Features do
 
     if old != value do
       Audit.log("feature.changed",
-        actor: scope.user,
+        actor: actor,
         workspace: workspace_id,
         metadata: %{"feature" => name, "old" => old, "new" => value}
       )

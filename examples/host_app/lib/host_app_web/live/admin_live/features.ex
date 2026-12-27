@@ -145,8 +145,8 @@ defmodule HostAppWeb.AdminLive.Features do
       for {id, opts} <- Features.flags() do
         %{
           id: Atom.to_string(id),
-          name: opts[:name],
-          description: opts[:description],
+          name: Features.name(id),
+          description: Features.description(id),
           default: opts[:default],
           global: Features.state(id).global,
           overrides: if(socket.assigns.workspaces?, do: Features.overrides(id), else: [])

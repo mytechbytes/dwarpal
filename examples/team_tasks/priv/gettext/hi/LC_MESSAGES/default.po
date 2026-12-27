@@ -4469,3 +4469,11 @@ msgstr "%{date} को समाप्त"
 #, elixir-autogen, elixir-format
 msgid "never used"
 msgstr "कभी उपयोग नहीं हुई"
+
+#, elixir-autogen, elixir-format
+msgid "The plan could not be changed."
+msgstr "प्लान बदला नहीं जा सका।"
+
+#, elixir-autogen, elixir-format
+msgid "Trust the provider's two-factor (do not ask for a code here)"
+msgstr "प्रदाता के दो-चरणीय सत्यापन पर भरोसा करें (यहाँ कोड न माँगें)"

@@ -32,6 +32,10 @@ defmodule Dwarpal.Plans do
   `require_writable/2` and `{Dwarpal.Auth.LiveHooks, :require_writable}`, or ask
   `writable?/1`. `put/2` changes limits only, never the status or dates.
 
+  `plans: [enabled: false]` turns all of this off for an app without plans:
+  every workspace reads as active, no trial starts, and the generated screens
+  show no plan banner or controls.
+
   ## Downgrades are soft
 
   A downgrade can leave a workspace over a new, lower limit. Dwarpal never
@@ -58,6 +62,10 @@ defmodule Dwarpal.Plans do
         }
 
   @manage "platform_workspaces:manage_plans"
+
+  @doc "True unless `plans: [enabled: false]`."
+  @spec enabled?() :: boolean()
+  def enabled?, do: Dwarpal.Config.get([:plans, :enabled])
   @day 86_400
 
   @type limits :: %{
@@ -121,7 +129,10 @@ defmodule Dwarpal.Plans do
 
   def status(workspace_or_id) do
     workspace_id = workspace_id(workspace_or_id)
-    Tenant.system(fn -> workspace_id |> row() |> status_of() end)
+
+    if enabled?(),
+      do: Tenant.system(fn -> workspace_id |> row() |> status_of() end),
+      else: status_of(nil)
   end
 
   @doc "False when the plan has expired and `on_expiry` is `:read_only` (AP-07)."
@@ -187,6 +198,12 @@ defmodule Dwarpal.Plans do
       not Dwarpal.platform_can?(scope, @manage) ->
         {:error, :forbidden}
 
+      not enabled?() ->
+        {:error, :disabled}
+
+      too_many_days?(change) ->
+        {:error, :too_many_days}
+
       true ->
         apply_change(workspace_id, change)
 
@@ -199,6 +216,11 @@ defmodule Dwarpal.Plans do
         :ok
     end
   end
+
+  defp too_many_days?({:extend_trial, days}) when is_integer(days),
+    do: days > Dwarpal.Config.get([:plans, :max_extension_days])
+
+  defp too_many_days?(_change), do: false
 
   defp apply_change(id, {:extend_trial, days}) when is_integer(days) and days > 0 do
     now = DateTime.utc_now()
@@ -245,8 +267,8 @@ defmodule Dwarpal.Plans do
   @doc false
   # The row a new workspace starts with, when a trial is configured (AP-05).
   def trial_row(workspace_id) do
-    case Dwarpal.Config.get([:plans, :trial]) do
-      nil ->
+    case enabled?() && Dwarpal.Config.get([:plans, :trial]) do
+      trial when trial in [nil, false] ->
         nil
 
       trial ->
@@ -262,7 +284,7 @@ defmodule Dwarpal.Plans do
   # Tells owners their plan is about to end, once per reminder day (AP-10).
   # Returns how many workspaces were told.
   def send_expiry_notices do
-    case Dwarpal.Config.get([:plans, :notice_days]) do
+    case (enabled?() && Dwarpal.Config.get([:plans, :notice_days])) || [] do
       [] ->
         0
 

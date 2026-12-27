@@ -185,7 +185,8 @@ defmodule Dwarpal.Admin do
   `{:activate, paid_until}` or `:expire`. Needs
   `platform_workspaces:manage_plans`; audited as `plan.changed`.
   """
-  @spec change_plan(Scope.t(), Ecto.UUID.t(), term()) :: :ok | {:error, :forbidden | :not_found}
+  @spec change_plan(Scope.t(), Ecto.UUID.t(), term()) ::
+          :ok | {:error, :forbidden | :not_found | :disabled | :too_many_days}
   def change_plan(%Scope{} = scope, workspace_id, change) do
     with {:ok, id} <- Ecto.UUID.cast(workspace_id),
          %Workspace{} <- Tenant.system(fn -> repo().get(Workspace, id) end) do

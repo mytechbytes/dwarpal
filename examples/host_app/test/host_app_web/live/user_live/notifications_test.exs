@@ -38,6 +38,19 @@ defmodule HostAppWeb.UserLive.NotificationsTest do
     assert Notifications.unread_count(user) == 0
   end
 
+  test "a workspace's inbox holds only its own", %{conn: conn, user: user} do
+    workspace = Dwarpal.TestHelpers.workspace_fixture(user, %{slug: "inbox-co"})
+    notify(user, "From the workspace", %{workspace: workspace})
+    notify(user, "From elsewhere")
+
+    {:ok, lv, _} = live(conn, ~p"/w/inbox-co/notifications")
+    assert has_element?(lv, "#notifications", "From the workspace")
+    refute has_element?(lv, "#notifications", "From elsewhere")
+
+    lv |> element("#mark_all_read") |> render_click()
+    assert Notifications.unread_count(user) == 1
+  end
+
   test "an open page shows a new one as it arrives", %{conn: conn, user: user} do
     {:ok, inbox, _} = live(conn, ~p"/users/notifications")
     {:ok, other, _} = live(conn, ~p"/users/sessions")

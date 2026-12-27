@@ -60,6 +60,54 @@ defmodule Dwarpal.Components do
     """
   end
 
+  attr(:workspace, :map, required: true, doc: "The workspace, or nil.")
+  attr(:class, :string, default: "rounded-lg border px-4 py-3 text-sm")
+  slot(:trial, doc: "Text shown during a trial. Gets the plan status.")
+  slot(:read_only, doc: "Text shown when the workspace is read-only. Gets the plan status.")
+  slot(:action, doc: "After either text, such as a \"Contact us\" link.")
+
+  @doc """
+  Says how many days a trial has left, or that the plan ended and the workspace
+  is read-only. Renders nothing otherwise, or with `plans: [enabled: false]`.
+
+      <Dwarpal.Components.plan_status_banner workspace={@current_scope.workspace}>
+        <:action><.link href="mailto:sales@example.com">Contact us</.link></:action>
+      </Dwarpal.Components.plan_status_banner>
+  """
+  def plan_status_banner(%{workspace: nil} = assigns), do: ~H""
+
+  def plan_status_banner(assigns) do
+    plan = Dwarpal.Plans.status(assigns.workspace)
+
+    state =
+      cond do
+        not Dwarpal.Plans.writable?(assigns.workspace) -> :read_only
+        plan.status == :trial -> :trial
+        true -> nil
+      end
+
+    assigns = assign(assigns, plan: plan, state: state)
+
+    ~H"""
+    <div :if={@state} id="plan_banner" role="status" class={@class} data-state={@state}>
+      <%= if @state == :read_only do %>
+        <%= if @read_only == [] do %>
+          This workspace is read-only because its plan has ended. You can still read and export.
+        <% else %>
+          {render_slot(@read_only, @plan)}
+        <% end %>
+      <% else %>
+        <%= if @trial == [] do %>
+          Days left on your trial: {@plan.days_left}
+        <% else %>
+          {render_slot(@trial, @plan)}
+        <% end %>
+      <% end %>
+      {render_slot(@action, @plan)}
+    </div>
+    """
+  end
+
   attr(:current_scope, :any, required: true, doc: "The `current_scope` assign.")
 
   attr(:stop_path, :string,

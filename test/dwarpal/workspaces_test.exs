@@ -246,6 +246,8 @@ defmodule Dwarpal.WorkspacesTest do
     test "loads the scope in one query" do
       owner = confirmed_user_fixture()
       workspace = workspace_fixture(owner)
+      # The runtime settings are cached, and not read from here again.
+      Dwarpal.Settings.get("custom_roles.enabled")
       parent = self()
       handler = "count-#{System.unique_integer()}"
 

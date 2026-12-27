@@ -204,7 +204,9 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
      |> assign(
        status_options: [{gettext("Suspended"), "suspended"}, {gettext("Deleted"), "deleted"}],
        can_suspend: Dwarpal.platform_can?(scope, "platform_workspaces:suspend"),
-       can_manage_plans: Dwarpal.platform_can?(scope, "platform_workspaces:manage_plans")
+       can_manage_plans:
+         Dwarpal.Plans.enabled?() and
+           Dwarpal.platform_can?(scope, "platform_workspaces:manage_plans")
      )}
   end
 
@@ -277,6 +279,9 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
 
       {:error, :not_found} ->
         {:noreply, put_flash(socket, :error, gettext("That workspace could not be found."))}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, gettext("The plan could not be changed."))}
     end
   end
 

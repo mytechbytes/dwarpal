@@ -154,13 +154,23 @@ defmodule Dwarpal.Auth.LiveHooks do
   end
 
   # FF-05: 404 when the flag is off for this page's workspace.
-  def on_mount({:require_feature, flag}, _params, _session, socket) do
-    if Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) do
-      {:cont, assign(socket, :dwarpal_features, [flag | socket.assigns[:dwarpal_features] || []])}
-    else
-      raise NotFoundError
+  def on_mount({:require_feature, {flag, opts}}, _params, _session, socket) do
+    cond do
+      Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) ->
+        {:cont,
+         assign(socket, :dwarpal_features, [flag | socket.assigns[:dwarpal_features] || []])}
+
+      path = opts[:redirect] ->
+        socket = put_flash(socket, :error, Dwarpal.Features.off_message(opts))
+        {:halt, redirect(socket, to: path)}
+
+      true ->
+        raise NotFoundError
     end
   end
+
+  def on_mount({:require_feature, flag}, params, session, socket),
+    do: on_mount({:require_feature, {flag, []}}, params, session, socket)
 
   def on_mount({:require_platform_permission, permission}, _params, _session, socket),
     do: guard(socket, {:platform, permission})

@@ -247,6 +247,10 @@ end)
 - Screens: `/users/notifications`, `/users/settings/notifications`. The count
   updates live when `pubsub` is set.
 - Maintenance deletes read notifications after `retention_days`.
+- One workspace's inbox: `/w/:slug/notifications`.
+- A link kept in `path:` breaks when a workspace changes its address. Give the
+  kind a builder, `path: {MyApp.Links, :ticket, []}`, called with the
+  notification and its workspace when the link is shown or emailed.
 
 ### Feature flags
 
@@ -264,6 +268,19 @@ Dwarpal.Features.enabled?(:quotes, @current_scope)
 plug :require_feature, :quotes                                  # import Dwarpal.Features
 on_mount {Dwarpal.Auth.LiveHooks, {:require_feature, :quotes}}  # both answer 404
 ```
+
+A name or description may be `{Module, :function, args}`, to translate it when
+it is shown. To send someone elsewhere with a message in place of a 404:
+
+```elixir
+live_session :quotes,
+  on_mount: [{Dwarpal.Auth.LiveHooks, {:require_feature, {:quotes, redirect: "/"}}}]
+
+plug :require_feature, {:quotes, redirect: "/", message: "Quotes are switched off."}
+```
+
+Switching for one workspace can ask for another platform permission:
+`config :dwarpal, feature_workspace_permission: "platform_workspaces:manage"`.
 
 Order: off globally means off everywhere; then the workspace's own setting; then
 the global value, or the config default. Changes reach every node and open pages

@@ -32,6 +32,10 @@ defmodule GuestbookWeb.Layouts do
     doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
   )
 
+  slot(:banner,
+    doc: "Shown above the page in place of the plan banner, for messages of your own."
+  )
+
   slot(:inner_block, required: true)
 
   def app(assigns) do
@@ -122,7 +126,11 @@ defmodule GuestbookWeb.Layouts do
 
           <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
             <div class="mx-auto max-w-8xl space-y-5">
-              <.plan_banner :if={@current_scope.workspace} workspace={@current_scope.workspace} />
+              <%= if @banner == [] do %>
+                <.plan_banner workspace={@current_scope.workspace} />
+              <% else %>
+                {render_slot(@banner)}
+              <% end %>
               {render_slot(@inner_block)}
             </div>
           </main>
@@ -151,37 +159,27 @@ defmodule GuestbookWeb.Layouts do
   end
 
   # AP-09: the days left on a trial, or that the workspace is read-only.
-  attr(:workspace, :map, required: true)
+  attr(:workspace, :map, default: nil)
 
   defp plan_banner(assigns) do
-    assigns =
-      assigns
-      |> assign(:plan, Dwarpal.Plans.status(assigns.workspace))
-      |> assign(:writable?, Dwarpal.Plans.writable?(assigns.workspace))
-
     ~H"""
-    <div
-      :if={!@writable?}
-      id="plan_banner"
-      role="status"
-      class="rounded-card border border-warning bg-warning-soft px-4 py-3 text-sm font-semibold"
+    <Dwarpal.Components.plan_status_banner
+      workspace={@workspace}
+      class="rounded-card border border-line bg-surface px-4 py-3 text-sm data-[state=read_only]:border-warning data-[state=read_only]:bg-warning-soft data-[state=read_only]:font-semibold"
     >
-      {gettext(
-        "This workspace is read-only because its plan has ended. You can still read and export."
-      )}
-    </div>
-    <div
-      :if={@plan.status == :trial}
-      id="plan_banner"
-      role="status"
-      class="rounded-card border border-line bg-surface px-4 py-3 text-sm"
-    >
-      {ngettext(
-        "%{count} day left on your trial.",
-        "%{count} days left on your trial.",
-        @plan.days_left
-      )}
-    </div>
+      <:trial :let={plan}>
+        {ngettext(
+          "%{count} day left on your trial.",
+          "%{count} days left on your trial.",
+          plan.days_left
+        )}
+      </:trial>
+      <:read_only>
+        {gettext(
+          "This workspace is read-only because its plan has ended. You can still read and export."
+        )}
+      </:read_only>
+    </Dwarpal.Components.plan_status_banner>
     """
   end
 

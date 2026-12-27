@@ -61,7 +61,7 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
   @doc "Emails one in-app notification (NT-05)."
   def deliver_notification(user, notification) do
-    url = absolute_url(notification.path)
+    url = absolute_url(Dwarpal.Notifications.path(notification))
 
     deliver(user.email, :notification, user, %{
       title: notification.title,
@@ -96,8 +96,27 @@ defmodule Dwarpal.Accounts.UserNotifier do
         name: person && greeting(person)
       })
 
-    {subject, text, html} = normalize(templates.render(kind, assigns))
+    {subject, text, html} = normalize(render(templates, kind, assigns))
     send_email(recipient, subject, text, html, kind, assigns)
+  end
+
+  # A templates module written before a kind was added has no clause for it;
+  # the built-in wording is sent instead of nothing.
+  defp render(templates, kind, assigns) do
+    templates.render(kind, assigns)
+  rescue
+    error in FunctionClauseError ->
+      if error.module != templates or templates == Dwarpal.Email.Default,
+        do: reraise(error, __STACKTRACE__)
+
+      require Logger
+
+      Logger.warning(
+        "Dwarpal: #{inspect(templates)} has no wording for #{inspect(kind)}; " <>
+          "sending the built-in message."
+      )
+
+      Dwarpal.Email.Default.render(kind, assigns)
   end
 
   defp normalize({subject, text}), do: {subject, text, nil}

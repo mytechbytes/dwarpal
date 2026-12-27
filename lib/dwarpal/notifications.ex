@@ -25,6 +25,17 @@ defmodule Dwarpal.Notifications do
   `:path`, `:data` and `:workspace`; pass a function of the user instead of a
   map to write the text in their language (it runs with the Gettext locale set).
 
+  A link kept in `:path` goes stale when a workspace changes its slug. Give the
+  kind a builder instead, called with the notification and its workspace (or
+  `nil`) when the link is shown or emailed:
+
+      kinds: [ticket: [name: "Tickets", path: {MyApp.Links, :ticket, []}]]
+
+      def ticket(note, workspace),
+        do: Dwarpal.Workspaces.path(workspace, "/tickets/\#{note.data["ticket_id"]}")
+
+  `list/2` and `get/2` return notifications with `path` already built.
+
   Emails go through Oban, with retries, when it is running; otherwise through a
   background task, with none. Open pages update the unread count over the
   `pubsub` server (NT-07).
@@ -67,18 +78,7 @@ defmodule Dwarpal.Notifications do
     rows =
       for user <- resolve(recipients) do
         values = values(attrs, user)
-
-        %{
-          id: Ecto.UUID.generate(),
-          user_id: user.id,
-          workspace_id: id(values[:workspace] || workspace_of(recipients)),
-          kind: kind,
-          title: Map.fetch!(values, :title),
-          body: values[:body],
-          path: values[:path],
-          data: values[:data] |> Kernel.||(%{}) |> Jason.encode!() |> Jason.decode!(),
-          inserted_at: now
-        }
+        row(user, kind, values, values[:workspace] || workspace_of(recipients), now)
       end
 
     email_ids = email_ids(rows, kind, opts)
@@ -92,6 +92,76 @@ defmodule Dwarpal.Notifications do
     if rows != [], do: Delivery.deliver(rows, unsent, in_transaction?)
 
     {:ok, Enum.map(rows, &struct(Notification, &1))}
+  end
+
+  @doc "Where a notification leads: its kind's builder, else the path kept with it."
+  @spec path(Notification.t()) :: String.t() | nil
+  def path(%Notification{} = note), do: hd(with_paths([note])).path
+
+  @doc """
+  Writes a notification that was made elsewhere, for a migration script: nobody
+  is emailed and no page is told. `attrs` are those of `notify/3`, with
+  `:inserted_at` and `:read_at` to keep.
+  """
+  @spec import_notification(User.t(), atom() | String.t(), map()) :: {:ok, Notification.t()}
+  def import_notification(%User{} = user, kind, attrs) do
+    {kind, _opts} = kind!(kind)
+
+    row = %{
+      row(user, kind, attrs, attrs[:workspace], usec(attrs[:inserted_at] || DateTime.utc_now()))
+      | read_at: attrs[:read_at] && DateTime.truncate(attrs[:read_at], :second)
+    }
+
+    Tenant.system(fn -> repo().insert_all(Notification, [row]) end)
+    {:ok, struct(Notification, row)}
+  end
+
+  defp row(user, kind, values, workspace, now) do
+    %{
+      id: Ecto.UUID.generate(),
+      user_id: user.id,
+      workspace_id: id(workspace),
+      kind: kind,
+      title: Map.fetch!(values, :title),
+      body: values[:body],
+      path: values[:path],
+      data: values[:data] |> Kernel.||(%{}) |> Jason.encode!() |> Jason.decode!(),
+      read_at: nil,
+      inserted_at: now
+    }
+  end
+
+  defp usec(%DateTime{microsecond: {value, _}} = at), do: %{at | microsecond: {value, 6}}
+
+  defp with_paths(notes) do
+    builders =
+      for {id, opts} <- kinds(),
+          builder = opts[:path],
+          into: %{},
+          do: {Atom.to_string(id), builder}
+
+    case Enum.filter(notes, &builders[&1.kind]) do
+      [] ->
+        notes
+
+      built ->
+        ids = built |> Enum.map(& &1.workspace_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+
+        workspaces =
+          Tenant.system(fn -> repo().all(from w in Workspace, where: w.id in ^ids) end)
+          |> Map.new(&{&1.id, &1})
+
+        Enum.map(notes, fn note ->
+          case builders[note.kind] do
+            {module, function, args} ->
+              workspace = workspaces[note.workspace_id]
+              %{note | path: apply(module, function, [note, workspace | args])}
+
+            nil ->
+              note
+          end
+        end)
+    end
   end
 
   @doc """
@@ -108,6 +178,7 @@ defmodule Dwarpal.Notifications do
       |> offset(^Keyword.get(opts, :offset, 0))
       |> repo().all()
     end)
+    |> with_paths()
   end
 
   @doc "How many match, for paging. Same filters as `list/2`."
@@ -124,7 +195,8 @@ defmodule Dwarpal.Notifications do
   @spec get(User.t(), String.t()) :: Notification.t() | nil
   def get(%User{} = user, id) do
     with {:ok, id} <- Ecto.UUID.cast(id) do
-      Tenant.system(fn -> user |> query([]) |> where(id: ^id) |> repo().one() end)
+      note = Tenant.system(fn -> user |> query([]) |> where(id: ^id) |> repo().one() end)
+      note && hd(with_paths([note]))
     else
       :error -> nil
     end

@@ -21,6 +21,18 @@ defmodule Dwarpal.Settings do
   stays config-only. No secret is ever stored here, so the store needs no
   encryption.
 
+  ## Your app's own settings
+
+      config :dwarpal,
+        settings: [
+          "site.support_email": [type: :string],
+          "site.announcement": [type: :string, max: 280],
+          "site.help_url": [type: :url, default: "https://example.com/help"]
+        ]
+
+  They are read and written like Dwarpal's own, with the key as a string. A
+  `:url` is `http` or `https`. Store no secrets here.
+
   ## Reading
 
       Dwarpal.Settings.get("audit.store_ip")        # override or config default
@@ -120,6 +132,7 @@ defmodule Dwarpal.Settings do
       type: :pos_integer,
       config: [:workspace, :deleted_retention_days]
     },
+    "custom_roles.enabled" => %{type: :boolean, config: [:custom_roles, :enabled]},
     "domains.enabled" => %{type: :boolean, config: [:domains, :enabled]},
     "custom_domains.enabled" => %{type: :boolean, config: [:custom_domains, :enabled]},
     "impersonation.enabled" => %{type: :boolean, config: [:impersonation, :enabled]},
@@ -148,16 +161,34 @@ defmodule Dwarpal.Settings do
 
   @doc "The overridable keys, sorted."
   @spec keys() :: [String.t()]
-  def keys, do: @registry |> Map.keys() |> Enum.sort()
+  def keys, do: registry() |> Map.keys() |> Enum.sort()
+
+  # Dwarpal's keys and the app's. A key of ours cannot be redefined.
+  defp registry do
+    case Dwarpal.Config.get(:settings) do
+      [] ->
+        @registry
+
+      own ->
+        own
+        |> Map.new(fn {key, opts} ->
+          {Atom.to_string(key), %{type: opts[:type], default: opts[:default], max: opts[:max]}}
+        end)
+        |> Map.merge(@registry)
+    end
+  end
+
+  defp default(%{config: path}), do: Dwarpal.Config.get(path)
+  defp default(%{default: value}), do: value
 
   @doc "Whether `key` can be overridden."
   @spec known?(String.t()) :: boolean()
-  def known?(key) when is_binary(key), do: Map.has_key?(@registry, key)
+  def known?(key) when is_binary(key), do: Map.has_key?(registry(), key)
 
-  @doc "The declared type of `key` (`:boolean` or `:pos_integer`), or `nil` if unknown."
+  @doc "The declared type of `key` (`:boolean`, `:pos_integer`, `:string` or `:url`), or `nil`."
   @spec type(String.t()) :: atom() | nil
   def type(key) when is_binary(key) do
-    case Map.fetch(@registry, key) do
+    case Map.fetch(registry(), key) do
       {:ok, entry} -> entry.type
       :error -> nil
     end
@@ -166,7 +197,7 @@ defmodule Dwarpal.Settings do
   @doc "The keys a workspace may override (`workspace?: true`), sorted."
   @spec workspace_keys() :: [String.t()]
   def workspace_keys do
-    @registry
+    registry()
     |> Enum.filter(fn {_key, entry} -> entry[:workspace?] end)
     |> Enum.map(&elem(&1, 0))
     |> Enum.sort()
@@ -175,7 +206,7 @@ defmodule Dwarpal.Settings do
   @doc "Whether `key` may be overridden per workspace."
   @spec workspace_overridable?(String.t()) :: boolean()
   def workspace_overridable?(key) when is_binary(key),
-    do: match?(%{workspace?: true}, Map.get(@registry, key, %{}))
+    do: match?(%{workspace?: true}, Map.get(registry(), key, %{}))
 
   @doc """
   The effective value of `key`: the database override if one is set, otherwise
@@ -187,7 +218,7 @@ defmodule Dwarpal.Settings do
 
     case fetch_override(key) do
       {:ok, value} -> value
-      :error -> Dwarpal.Config.get(entry.config)
+      :error -> default(entry)
     end
   end
 
@@ -235,7 +266,7 @@ defmodule Dwarpal.Settings do
   @spec describe() :: [%{key: String.t(), value: term(), default: term(), overridden?: boolean()}]
   def describe do
     Enum.map(keys(), fn key ->
-      default = Dwarpal.Config.get(@registry[key].config)
+      default = default(registry()[key])
 
       case fetch_override(key) do
         {:ok, value} -> %{key: key, value: value, default: default, overridden?: true}
@@ -276,7 +307,7 @@ defmodule Dwarpal.Settings do
 
     cache_delete(key)
     broadcast()
-    {:ok, Dwarpal.Config.get(entry.config)}
+    {:ok, default(entry)}
   end
 
   @doc "Reloads the cache from the database. Called when another node announces a change."
@@ -392,22 +423,34 @@ defmodule Dwarpal.Settings do
   # --- validation ---
 
   defp validate(key, value) do
-    case Map.fetch(@registry, key) do
+    case Map.fetch(registry(), key) do
       :error ->
         {:error, {:unknown_key, key}}
 
       {:ok, entry} ->
-        if valid_type?(entry.type, value),
+        if valid_type?(entry, value),
           do: {:ok, entry},
           else: {:error, {:invalid_value, key, value}}
     end
   end
 
-  defp valid_type?(:boolean, value), do: is_boolean(value)
-  defp valid_type?(:pos_integer, value), do: is_integer(value) and value > 0
+  defp valid_type?(%{type: :boolean}, value), do: is_boolean(value)
+  defp valid_type?(%{type: :pos_integer}, value), do: is_integer(value) and value > 0
+
+  defp valid_type?(%{type: :string, max: max}, value),
+    do: is_binary(value) and String.valid?(value) and String.length(value) <= max
+
+  defp valid_type?(%{type: :url} = entry, value) do
+    valid_type?(%{entry | type: :string}, value) and
+      match?(
+        {:ok, %URI{scheme: scheme, host: host}}
+        when scheme in ["http", "https"] and is_binary(host) and host != "",
+        URI.new(value)
+      )
+  end
 
   defp fetch_entry!(key) do
-    case Map.fetch(@registry, key) do
+    case Map.fetch(registry(), key) do
       {:ok, entry} ->
         entry
 
