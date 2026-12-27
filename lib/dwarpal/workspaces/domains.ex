@@ -181,7 +181,7 @@ defmodule Dwarpal.Workspaces.Domains do
     with :ok <- Members.check_permission(scope, "members:manage") do
       {:ok, domains} =
         Tenant.transaction(scope, fn ->
-          repo().all(from d in Domain, order_by: [desc: d.inserted_at])
+          repo().all(from d in Query.scoped(Domain, scope), order_by: [desc: d.inserted_at])
         end)
 
       {:ok, domains}
@@ -319,8 +319,56 @@ defmodule Dwarpal.Workspaces.Domains do
     end
   end
 
+  @grace_days 7
+
+  @doc """
+  Looks up every verified domain's DNS record again. A domain whose record has
+  been missing for #{@grace_days} days stops being verified, so it admits no
+  one until it is verified again. The daily maintenance runs this. Returns how
+  many were unverified.
+  """
+  @spec recheck_verified() :: non_neg_integer()
+  def recheck_verified do
+    Tenant.system(fn -> repo().all(from d in Domain, where: not is_nil(d.verified_at)) end)
+    |> Enum.count(&(recheck(&1) == :unverified))
+  end
+
+  defp recheck(domain) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    cond do
+      txt_verified?(domain) ->
+        if domain.failing_since, do: change_domain(domain, failing_since: nil)
+        :ok
+
+      is_nil(domain.failing_since) ->
+        change_domain(domain, failing_since: now)
+        :failing
+
+      DateTime.diff(now, domain.failing_since, :day) < @grace_days ->
+        :failing
+
+      true ->
+        change_domain(domain, verified_at: nil, failing_since: nil)
+
+        Audit.log("domain.unverified",
+          workspace: domain.workspace_id,
+          metadata: %{domain: domain.domain}
+        )
+
+        :unverified
+    end
+  end
+
+  defp change_domain(domain, changes) do
+    Tenant.system(fn -> repo().update!(Ecto.Changeset.change(domain, changes)) end)
+  end
+
   defp fetch_domain(scope, id) do
-    {:ok, domain} = Tenant.transaction(scope, fn -> repo().get(Domain, id) end)
+    # Filtered here too: row security does not apply to every database role.
+    {:ok, domain} =
+      Tenant.transaction(scope, fn -> repo().get(Query.scoped(Domain, scope), id) end)
+
     if domain, do: {:ok, domain}, else: {:error, :not_found}
   end
 

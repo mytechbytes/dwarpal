@@ -4,7 +4,8 @@ defmodule Dwarpal.RateLimit do
 
   Limits are set under `config :dwarpal, rate_limits: [sign_in: {5, :minute}]`.
   The defaults are `sign_in: {5, :minute}`, `magic_link: {3, :minute}`,
-  `reset_password: {3, :minute}` and `invite: {20, :hour}`.
+  `reset_password: {3, :minute}`, `invite: {20, :hour}` and
+  `bulk_invite: {200, :hour}` (people invited by CSV, per workspace).
 
   Dwarpal checks them in `Dwarpal.Accounts.authenticate/3`,
   `request_login_link/3`, `request_password_reset/3` and
@@ -20,7 +21,7 @@ defmodule Dwarpal.RateLimit do
   in config is never limited.
 
   The IP address is the connection's `remote_ip`. Behind a proxy, set it first
-  with a plug such as `RemoteIp`, or every visitor shares the proxy's address.
+  with `Dwarpal.Plug.ClientIP`, or every visitor shares the proxy's address.
   """
 
   alias Dwarpal.Telemetry
@@ -30,6 +31,8 @@ defmodule Dwarpal.RateLimit do
     magic_link: {3, :minute},
     reset_password: {3, :minute},
     invite: {20, :hour},
+    test_email: {5, :hour},
+    bulk_invite: {200, :hour},
     api_key: {120, :minute}
   ]
 

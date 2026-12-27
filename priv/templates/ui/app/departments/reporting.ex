@@ -3,7 +3,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
   Who reports to whom: one manager per person, another member of the same
   workspace. Separate from the department tree.
 
-  Part of your application: edit it freely. Needs `departments:manage` to
+  Needs `departments:manage` to
   change a line; any member may read them.
   """
   import Ecto.Query, warn: false
@@ -47,7 +47,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
               {:ok, updated} =
                 member
                 |> Ecto.Changeset.change(manager_membership_id: manager.id)
-                |> @@APP_MODULE@@.Repo.update()
+                |> repo().update()
 
               {:ok, {updated, manager, true}}
             end
@@ -88,7 +88,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
               {:ok, updated} =
                 member
                 |> Ecto.Changeset.change(manager_membership_id: nil)
-                |> @@APP_MODULE@@.Repo.update()
+                |> repo().update()
 
               {:ok, {updated, member.manager_membership_id}}
             else
@@ -183,7 +183,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
         |> Query.scoped(scope)
         |> where([m], not is_nil(m.manager_membership_id))
         |> select([m], {m.id, m.manager_membership_id})
-        |> @@APP_MODULE@@.Repo.all()
+        |> repo().all()
       end)
 
     Map.new(pairs)
@@ -198,7 +198,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
         |> Query.scoped(scope)
         |> order_by([m], asc: m.inserted_at, asc: m.id)
         |> preload(:user)
-        |> @@APP_MODULE@@.Repo.all()
+        |> repo().all()
       end)
 
     people
@@ -208,7 +208,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
   defp read_reporting(scope) do
     {:ok, members} =
       Tenant.transaction(scope, fn ->
-        Person |> Query.scoped(scope) |> preload(:user) |> @@APP_MODULE@@.Repo.all()
+        Person |> Query.scoped(scope) |> preload(:user) |> repo().all()
       end)
 
     {Map.new(members, &{&1.id, &1}), Map.new(members, &{&1.user_id, &1})}
@@ -247,7 +247,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
 
   defp member_of(scope, user_id) do
     with id when is_binary(id) <- cast_uuid(user_id) do
-      Person |> Query.scoped(scope) |> where([m], m.user_id == ^id) |> @@APP_MODULE@@.Repo.one()
+      Person |> Query.scoped(scope) |> where([m], m.user_id == ^id) |> repo().one()
     end
   end
 
@@ -260,7 +260,7 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
       Person
       |> Query.scoped(scope)
       |> select([m], {m.id, m.manager_membership_id})
-      |> @@APP_MODULE@@.Repo.all()
+      |> repo().all()
       |> Map.new()
 
     if reaches?(managers, manager.id, member.id), do: {:error, :cycle}, else: :ok
@@ -269,4 +269,6 @@ defmodule @@APP_MODULE@@.Departments.Reporting do
   defp reaches?(_managers, nil, _target), do: false
   defp reaches?(_managers, target, target), do: true
   defp reaches?(managers, id, target), do: reaches?(managers, Map.get(managers, id), target)
+
+  defp repo, do: @@APP_MODULE@@.Repo
 end

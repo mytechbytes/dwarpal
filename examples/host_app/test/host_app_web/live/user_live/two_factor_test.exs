@@ -11,6 +11,8 @@ defmodule HostAppWeb.UserLive.TwoFactorTest do
   defp enroll(user) do
     %{secret: secret} = TwoFactor.begin_enrollment(user)
     {:ok, codes} = TwoFactor.confirm_enrollment(user, code(secret))
+    # A code works once, so forget the one enrollment used.
+    HostApp.Repo.update_all(Dwarpal.Accounts.UserTotp, set: [last_step: nil])
     {secret, codes}
   end
 

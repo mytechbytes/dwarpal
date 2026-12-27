@@ -7,7 +7,7 @@ defmodule HostAppWeb.DwarpalRouterTest do
     use HostAppWeb, :router
 
     import Dwarpal.Auth
-    import HostAppWeb.DwarpalRouter
+    import Dwarpal.Web.Router
 
     pipeline :browser do
       plug(:accepts, ["html"])
@@ -34,7 +34,7 @@ defmodule HostAppWeb.DwarpalRouterTest do
     use HostAppWeb, :router
 
     import Dwarpal.Auth
-    import HostAppWeb.DwarpalRouter
+    import Dwarpal.Web.Router
 
     pipeline :browser do
       plug(:accepts, ["html"])
@@ -90,5 +90,49 @@ defmodule HostAppWeb.DwarpalRouterTest do
 
   test "dwarpal_routes() with no argument is the same as workspaces" do
     assert paths(HostAppWeb.Router) |> MapSet.member?("/w/:slug/apps")
+  end
+
+  describe "screens of your own" do
+    test "a named screen is served in place of the package's" do
+      defmodule OwnScreenRouter do
+        use HostAppWeb, :router
+
+        import Dwarpal.Auth
+        import Dwarpal.Workspaces.Plugs
+        import Dwarpal.Web.Router
+
+        pipeline :browser do
+          plug(:accepts, ["html"])
+        end
+
+        pipeline :api do
+          plug(:accepts, ["json"])
+        end
+
+        pipeline :api_authenticated do
+          plug(:fetch_api_token)
+        end
+
+        dwarpal_routes(screens: [workspace_members: HostAppWeb.ReportLive.Index])
+      end
+
+      info = Phoenix.Router.route_info(OwnScreenRouter, "GET", "/w/acme/members", "localhost")
+      assert {HostAppWeb.ReportLive.Index, :index, _, _} = info.phoenix_live_view
+    end
+
+    test "a name that is no screen is an error" do
+      assert_raise ArgumentError, ~r/no screens \[:members\]/, fn ->
+        Code.eval_quoted(
+          quote do
+            defmodule HostAppWeb.DwarpalRouterTest.UnknownScreenRouter do
+              use HostAppWeb, :router
+              import Dwarpal.Web.Router
+
+              dwarpal_routes(screens: [members: HostAppWeb.ReportLive.Index])
+            end
+          end
+        )
+      end
+    end
   end
 end

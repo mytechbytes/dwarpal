@@ -45,6 +45,41 @@ defmodule Dwarpal.Email.Templates do
           | :notification
           | :reauth
 
+  @kinds ~w(confirmation magic_link reset_password change_email_instructions
+            change_email_notice invitation lockout new_device password_changed
+            notification reauth)a
+
+  @doc "Every kind of email."
+  @spec kinds() :: [kind()]
+  def kinds, do: @kinds
+
+  @doc """
+  `{subject, text, html}` of one kind with made-up details, in `locale`, from
+  the configured templates. `html` is `nil` for a text-only message.
+  """
+  @spec preview(kind(), String.t() | nil) :: {String.t(), String.t(), String.t() | nil}
+  def preview(kind, locale \\ nil) when kind in @kinds do
+    Dwarpal.Accounts.UserNotifier.compose(kind, Map.put(sample(), :locale, locale))
+  end
+
+  @doc false
+  def sample do
+    %{
+      name: "Asha",
+      email: "asha@example.com",
+      new_email: "asha.rao@example.com",
+      url: "https://example.com/example-link",
+      workspace: "Example Traders",
+      inviter: "Ravi Kumar",
+      expires_at: DateTime.add(DateTime.utc_now(:second), 7, :day),
+      minutes: 15,
+      device: "Chrome on macOS",
+      ip: "203.0.113.7",
+      title: "Ticket 12 is overdue",
+      body: "It was due yesterday."
+    }
+  end
+
   @callback render(kind(), assigns :: map()) ::
               {subject :: String.t(), text :: String.t()}
               | {subject :: String.t(), text :: String.t(), html :: String.t()}

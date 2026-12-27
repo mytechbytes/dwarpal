@@ -1,22 +1,61 @@
 defmodule Dwarpal.Webhooks.Address do
-  @moduledoc false
-  # WH-04: which addresses a webhook may be sent to. Only public ones.
+  @moduledoc """
+  Is an address one a server may safely call? Only public ones: not this
+  machine, not a private or link-local network, not a cloud metadata service.
+
+  Dwarpal checks webhook endpoints and single sign-on providers with it. Use
+  `safe_url?/1` before your own code fetches an address a person typed in.
+
+  A name is looked up again when you connect to it, and the answer may have
+  changed. To close that gap, connect to the address `resolve/1` returns and
+  keep the name for TLS and the `Host` header.
+  """
 
   import Bitwise
 
-  @doc false
-  # The address to connect to: every address the name has must be public.
+  @doc """
+  True for an `https` URL whose host resolves to public addresses only.
+
+      Dwarpal.Webhooks.Address.safe_url?("https://example.com/hook")
+  """
+  @spec safe_url?(String.t()) :: boolean()
+  def safe_url?(url) when is_binary(url) do
+    case URI.new(url) do
+      {:ok, %URI{scheme: "https", host: host}} when is_binary(host) and host != "" ->
+        match?({:ok, _}, resolve(host))
+
+      _ ->
+        false
+    end
+  end
+
+  def safe_url?(_), do: false
+
+  @doc """
+  The address to connect to for a host name or IP literal. Every address the
+  name has must be public, else `:error`.
+  """
+  @spec resolve(String.t()) :: {:ok, :inet.ip_address()} | :error
   def resolve(host) do
+    case check(host) do
+      {:ok, ip} -> {:ok, ip}
+      _ -> :error
+    end
+  end
+
+  @doc false
+  # Like `resolve/1`, but tells a name that does not resolve from a private one.
+  def check(host) do
     name = host |> String.downcase() |> String.trim_trailing(".")
 
     cond do
       name == "localhost" or String.ends_with?(name, [".localhost", ".local", ".internal"]) ->
-        :error
+        :private
 
       true ->
         case lookup(name) do
-          [ip | _] = ips -> if Enum.all?(ips, &public?/1), do: {:ok, ip}, else: :error
-          [] -> :error
+          [ip | _] = ips -> if Enum.all?(ips, &public?/1), do: {:ok, ip}, else: :private
+          [] -> :unresolved
         end
     end
   end
@@ -36,7 +75,8 @@ defmodule Dwarpal.Webhooks.Address do
     end
   end
 
-  @doc false
+  @doc "True when an IP address tuple is a public one."
+  @spec public?(:inet.ip_address()) :: boolean()
   def public?({a, b, c, _d}) do
     not (a in [0, 10, 127] or a >= 224 or (a == 100 and b in 64..127) or
            (a == 169 and b == 254) or (a == 172 and b in 16..31) or (a == 192 and b == 168) or

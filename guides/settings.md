@@ -29,7 +29,8 @@ even if the flag is on.
 
 ## The keys
 
-Only these keys can be overridden. Everything else is config-only.
+Only these keys, and [your own](#your-own-settings), can be overridden.
+Everything else is config-only. `mix dwarpal.settings` lists them all.
 
 | Key | Type | Default (config) | Effect |
 | --- | --- | --- | --- |
@@ -41,6 +42,26 @@ Only these keys can be overridden. Everything else is config-only.
 | `sign_in.microsoft` | boolean | `sign_in.microsoft.enabled` | Microsoft sign-in, if its credentials are set. |
 | `email.security_notices.new_device` | boolean | `email.security_notices.new_device` | Email the user on a sign-in from a device not seen before (needs a mailer). |
 | `email.security_notices.password_change` | boolean | `email.security_notices.password_change` | Email the user when their password is changed or reset (needs a mailer). |
+| `custom_roles.enabled` | boolean | `custom_roles.enabled` | Workspaces may define their own roles. |
+
+The site's details, `site.name`, `site.support_email`, `site.terms_url` and
+`site.privacy_url`, are built in too. The admin area has screens for all of
+these.
+
+## Your own settings
+
+```elixir
+config :dwarpal,
+  settings: [
+    "billing.contact": [type: :string],
+    "billing.note": [type: :string, max: 280],
+    "help.url": [type: :url, default: "https://example.com/help"]
+  ]
+```
+
+Types are `:boolean`, `:pos_integer`, `:string` and `:url` (`http` or `https`);
+a string or URL is at most `max` characters, 500 by default. Read and write them
+like the keys above. Store no secrets here.
 
 ## Reading a setting
 
@@ -120,7 +141,7 @@ identity-only (`:none`) app.
 
 ```elixir
 Dwarpal.Settings.get("invitations.max_bulk_rows", scope)   # workspace-aware read
-Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 500)
+Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 50)    # may lower the cap, not raise it
 Dwarpal.Settings.delete(scope, "invitations.max_bulk_rows")  # back to the global value
 Dwarpal.Settings.describe(scope)   # each overridable key: effective value, inherited default, overridden?
 ```

@@ -2,7 +2,9 @@ defmodule Mix.Tasks.Dwarpal.Gen.Departments do
   @shortdoc "Copies departments into your app as source you own"
 
   @moduledoc """
-  Adds departments to your app as source code you own and can change freely: a
+  Departments come with the package (`config :dwarpal, departments: [enabled:
+  true]`). This task copies them into your app as source you own and can change
+  freely: a
   tree of departments, roles in each with an optional limit on how many people
   hold them, who is in which department, and one manager per person.
 
@@ -15,9 +17,10 @@ defmodule Mix.Tasks.Dwarpal.Gen.Departments do
       and `MyApp.Departments.Reporting`), in `lib/my_app/departments*`;
     * the migrations, into `priv/repo/migrations` (four, named
       `..._departments_*`; they need Postgres 15 or later);
-    * the screens (the departments list, a department's people and roles, the
-      form), and the department parts of the members list, the routes and the
-      sidebar;
+    * the screens. An app with copied screens gets the departments list, the
+      department pages and the department parts of the members list, routes and
+      sidebar. An app on the package's screens gets those that show departments
+      copied with `mix dwarpal.eject`, so they use your code;
     * the tests of the context, in `test/my_app/departments`.
 
   Nothing Dwarpal ships updates this code afterwards, and nothing that already
@@ -69,9 +72,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Departments do
 
     shared = Keyword.take(opts, [:tenancy, :app, :web, :force])
 
-    Mix.Tasks.Dwarpal.Gen.Ui.run(
-      ["--only", "screens,departments", "--departments"] ++ to_args(shared)
-    )
+    copy_departments(shared)
 
     Mix.Tasks.Dwarpal.Gen.Migrations.run(
       ["--departments"] ++ to_args(Keyword.take(opts, [:tenancy, :migrations_path]))
@@ -90,6 +91,25 @@ defmodule Mix.Tasks.Dwarpal.Gen.Departments do
     """)
 
     :ok
+  end
+
+  # An app with copied screens gets the department screens with them. One on the
+  # package's screens gets the code, and ejects the screens that name it, so
+  # they use its copy.
+  @screens ~w(workspace_departments workspace_department_form workspace_department_show
+              workspace_members user_settings)
+
+  defp copy_departments(shared) do
+    names = Mix.Tasks.Dwarpal.Gen.Ui.names(shared)
+
+    if File.exists?("lib/#{Macro.underscore(names.web_module)}/dwarpal_router.ex") do
+      Mix.Tasks.Dwarpal.Gen.Ui.run(
+        ["--only", "screens,departments", "--departments"] ++ to_args(shared)
+      )
+    else
+      Mix.Tasks.Dwarpal.Gen.Ui.run(["--only", "departments", "--departments"] ++ to_args(shared))
+      Mix.Tasks.Dwarpal.Eject.run(@screens ++ to_args(Keyword.take(shared, [:app, :web, :force])))
+    end
   end
 
   defp tenancy(opts) do

@@ -26,6 +26,7 @@ defmodule @@WEB_MODULE@@.AuthComponents do
 
   def auth_page(assigns) do
     ~H"""
+    <Dwarpal.Web.Brand.style />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 rounded-field bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
@@ -33,12 +34,20 @@ defmodule @@WEB_MODULE@@.AuthComponents do
       {gettext("Skip to content")}
     </a>
     <div class="flex min-h-screen bg-surface">
-      <main id="main" tabindex="-1" class="flex flex-1 items-center justify-center px-6 py-10">
+      <main
+        id="main"
+        tabindex="-1"
+        class="relative flex flex-1 items-center justify-center px-6 py-16"
+      >
+        <div class="absolute right-4 top-4">
+          <@@WEB_MODULE@@.Layouts.theme_toggle />
+        </div>
         <div class="w-full max-w-sm space-y-5">
           <a href="/" class="mb-2 inline-flex lg:hidden">
-            <.brand_logo name="@@APP_MODULE@@" />
+            <.brand_logo name={@@WEB_MODULE@@.AppShell.app_name()} />
           </a>
           {render_slot(@inner_block)}
+          <@@WEB_MODULE@@.AppShell.site_links />
         </div>
       </main>
       <aside class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-brand p-14 text-on-brand lg:flex">
@@ -58,7 +67,9 @@ defmodule @@WEB_MODULE@@.AuthComponents do
         </svg>
         <a href="/" class="relative flex items-center gap-2.5 text-on-brand-strong">
           <.brand_mark />
-          <span class="text-lg font-bold tracking-tight">@@APP_MODULE@@</span>
+          <span class="text-lg font-bold tracking-tight">
+            {@@WEB_MODULE@@.AppShell.app_name()}
+          </span>
         </a>
         <div class="relative">
           <p

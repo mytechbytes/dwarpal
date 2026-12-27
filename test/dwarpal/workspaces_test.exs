@@ -252,7 +252,11 @@ defmodule Dwarpal.WorkspacesTest do
       :telemetry.attach(
         handler,
         [:dwarpal, :test_repo, :query],
-        fn _, _, _, _ -> if self() == parent, do: send(parent, :query) end,
+        # Not the runtime settings: they are cached, and another test may clear
+        # the cache meanwhile.
+        fn _, _, meta, _ ->
+          if self() == parent and meta[:source] != "dwarpal_settings", do: send(parent, :query)
+        end,
         nil
       )
 

@@ -93,6 +93,8 @@ defmodule Mix.Tasks.Dwarpal.Settings do
     end
   end
 
+  defp parse(type, raw) when type in [:string, :url], do: {:ok, raw}
+
   defp error({:unknown_key, key}), do: "unknown key #{inspect(key)}"
   defp error({:invalid_value, _key, value}), do: "invalid value #{inspect(value)}"
 

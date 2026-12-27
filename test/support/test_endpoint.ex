@@ -5,4 +5,8 @@ defmodule Dwarpal.TestEndpoint do
     send(self(), {:broadcast, topic, event, payload})
     :ok
   end
+
+  # What the package's screens ask an endpoint for when they build an address.
+  def url, do: "https://app.example.com"
+  def path(path), do: path
 end

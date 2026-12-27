@@ -4,9 +4,9 @@ defmodule HostAppWeb.UserLive.SettingsDepartmentsTest do
   import Phoenix.LiveViewTest
   import Dwarpal.TestHelpers
 
-  alias HostApp.Departments
-  alias HostApp.Departments.Members, as: DepartmentMembers
-  alias HostApp.Departments.{Reporting, Roles}
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.Members, as: DepartmentMembers
+  alias Dwarpal.Departments.{Reporting, Roles}
 
   setup do
     owner = confirmed_user_fixture()

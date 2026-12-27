@@ -4,8 +4,8 @@ defmodule TeamTasksWeb.SsoController do
   alias Dwarpal.{Auth, Sso}
 
   # Enterprise SSO sign-in (ID-14). `start` is posted from the sign-in page with
-  # an email; `callback` is where the identity provider returns. SSO is a strong
-  # external factor, so it signs in directly (no second-factor prompt).
+  # an email; `callback` is where the identity provider returns. The workspace's
+  # connection says whether the provider's two-factor is enough.
   def start(conn, %{"email" => email}) when is_binary(email) do
     case Sso.authorize(conn, email, url(~p"/sso/callback")) do
       {:ok, conn, url} ->
@@ -28,9 +28,15 @@ defmodule TeamTasksWeb.SsoController do
   def callback(conn, params) do
     case Sso.callback(conn, params, url(~p"/sso/callback")) do
       {:ok, conn, user, _status} ->
-        conn
-        |> put_flash(:info, gettext("Welcome!"))
-        |> Auth.log_in_user(user)
+        if Sso.second_factor_required?(conn, user) do
+          conn
+          |> Auth.start_two_factor(user)
+          |> redirect(to: ~p"/users/two-factor")
+        else
+          conn
+          |> put_flash(:info, gettext("Welcome!"))
+          |> Auth.log_in_user(user)
+        end
 
       {:error, conn, _reason} ->
         conn

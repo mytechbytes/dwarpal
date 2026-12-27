@@ -72,7 +72,9 @@ defmodule Dwarpal.ConfigTest do
                  change_email_ttl_days: 7,
                  access_ttl_minutes: 15,
                  refresh_ttl_days: 30,
-                 access_format: :internal
+                 access_format: :internal,
+                 passkey_login_ttl_seconds: 60,
+                 two_factor_ttl_seconds: 600
                )
 
       assert Enum.sort(config[:tokens][:jwt]) ==

@@ -59,6 +59,11 @@ defmodule TeamTasksWeb.WorkspaceLive.Sso do
                 type="checkbox"
                 label={gettext("Require SSO (block password, magic link and social sign-in)")}
               />
+              <.input
+                field={@form[:trust_two_factor]}
+                type="checkbox"
+                label={gettext("Trust the provider's two-factor (do not ask for a code here)")}
+              />
             </div>
 
             <div class="mt-4 flex gap-2">
@@ -129,14 +134,16 @@ defmodule TeamTasksWeb.WorkspaceLive.Sso do
     )
   end
 
-  defp connection_params(nil), do: %{"enabled" => false, "enforced" => false}
+  defp connection_params(nil),
+    do: %{"enabled" => false, "enforced" => false, "trust_two_factor" => true}
 
   defp connection_params(%SsoConnection{} = c),
     do: %{
       "discovery_url" => c.discovery_url,
       "client_id" => c.client_id,
       "enabled" => c.enabled,
-      "enforced" => c.enforced
+      "enforced" => c.enforced,
+      "trust_two_factor" => c.trust_two_factor
     }
 
   defp atomize(params) do

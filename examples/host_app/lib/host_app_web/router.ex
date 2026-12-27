@@ -3,7 +3,7 @@ defmodule HostAppWeb.Router do
 
   import Dwarpal.Auth
   import Dwarpal.Workspaces.Plugs
-  import HostAppWeb.DwarpalRouter
+  import Dwarpal.Web.Router
 
   pipeline :browser do
     plug(:accepts, ["html"])

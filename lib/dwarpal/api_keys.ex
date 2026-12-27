@@ -18,11 +18,16 @@ defmodule Dwarpal.ApiKeys do
 
     * `:bearer` - `authorization: Bearer dwk_...`. Stored hashed.
     * `:signed` - three headers, `x-dwarpal-key` (the key id),
-      `x-dwarpal-timestamp` (unix seconds) and `x-dwarpal-signature`: `sha256=`
-      and the hex HMAC-SHA256 of `"<timestamp>.<body>"`. The secret never
-      travels. A timestamp more than five minutes off is refused. Stored
-      encrypted, so it needs `encryption_key`. `header_prefix` changes
+      `x-dwarpal-timestamp` (unix seconds) and `x-dwarpal-signature`, made by
+      `sign/5`: it covers the method, path, query, timestamp and body. The
+      secret never travels. A timestamp more than five minutes off is refused.
+      Stored encrypted, so it needs `encryption_key`. `header_prefix` changes
       `x-dwarpal`.
+
+  The older `sha256=` signature covers the timestamp and body only, so it can be
+  replayed against another method or path. It is still accepted until you set
+  `api_keys: [accept_legacy_signatures: false]`; do that once every caller sends
+  `v2=`.
 
   A signature covers the exact bytes of the body, so keep them when parsing:
 
@@ -30,6 +35,9 @@ defmodule Dwarpal.ApiKeys do
 
   Keys of a suspended or deleted workspace stop working. Each key is rate
   limited (`rate_limits: [api_key: {120, :minute}]`).
+
+  To answer refusals your own way, call `authenticate/1` in a plug of yours in
+  place of `require_api_key`.
   """
 
   import Ecto.Query
@@ -104,6 +112,36 @@ defmodule Dwarpal.ApiKeys do
     end
   end
 
+  @doc """
+  Changes a key's `name` or `scopes`. New scopes must be ones this person may
+  grant, and so must the ones the key holds now when they are changed.
+  """
+  @spec update(Scope.t(), Ecto.UUID.t(), map()) ::
+          {:ok, ApiKey.t()} | {:error, :forbidden | :not_found | Ecto.Changeset.t()}
+  def update(%Scope{} = scope, id, attrs) do
+    with :ok <- permitted(scope),
+         {:ok, key} <- fetch(scope, id),
+         changeset = update_changeset(scope, key, attrs),
+         :ok <- within_reach(scope, key, changeset),
+         {:ok, key} <- read(scope, fn -> repo().update(changeset) end) do
+      audit("api_key.updated", scope, key)
+      {:ok, key}
+    end
+  end
+
+  defp update_changeset(scope, key, attrs) do
+    key
+    |> Ecto.Changeset.cast(Map.new(attrs, fn {k, v} -> {to_string(k), v} end), [:name, :scopes])
+    |> validate(grantable_scopes(scope))
+  end
+
+  defp within_reach(scope, key, changeset) do
+    if Ecto.Changeset.get_change(changeset, :scopes) == nil or
+         Enum.all?(key.scopes, &Scope.permitted?(scope, &1)),
+       do: :ok,
+       else: {:error, :forbidden}
+  end
+
   @doc "Switches a key off or on. Off takes effect at once."
   @spec set_enabled(Scope.t(), Ecto.UUID.t(), boolean()) ::
           {:ok, ApiKey.t()} | {:error, :forbidden | :not_found}
@@ -146,6 +184,38 @@ defmodule Dwarpal.ApiKeys do
     end
   end
 
+  ## Signing
+
+  @doc """
+  The signature header for a request: `v2=` and the hex HMAC-SHA256, keyed by
+  the key's secret, of these lines joined with newlines: `v2`, the timestamp,
+  the method in capitals, the path, the query string (empty if none, without
+  the `?`) and the body.
+
+  `url` is a path or a full URL, written as it is sent.
+
+      sign(secret, System.os_time(:second), "POST", "/api/invoices?draft=1", body)
+  """
+  @spec sign(String.t(), integer(), String.t(), String.t(), iodata()) :: String.t()
+  def sign(secret, timestamp, method, url, body) do
+    %URI{path: path, query: query} = URI.parse(url)
+    mac(secret, timestamp, method, path || "/", query || "", body)
+  end
+
+  defp mac(secret, timestamp, method, path, query, body) do
+    head = ["v2", to_string(timestamp), String.upcase(method), path, query]
+    signed = [Enum.intersperse(head, "\n"), "\n", body]
+    "v2=" <> Base.encode16(:crypto.mac(:hmac, :sha256, secret, signed), case: :lower)
+  end
+
+  # What the signature that was sent should have been.
+  defp expected("v2=" <> _, secret, ts, conn, body),
+    do: mac(secret, ts, conn.method, conn.request_path, conn.query_string, body)
+
+  defp expected(_legacy, secret, ts, _conn, body) do
+    if setting(:accept_legacy_signatures), do: Dwarpal.Webhooks.sign(secret, ts, body)
+  end
+
   ## Authenticating
 
   @doc """
@@ -155,9 +225,56 @@ defmodule Dwarpal.ApiKeys do
   @spec require_api_key(Plug.Conn.t(), String.t() | term()) :: Plug.Conn.t()
   def require_api_key(conn, needed) do
     case authenticate(conn) do
-      {:ok, conn, key, workspace} -> admit(conn, key, workspace, needed)
-      {:error, conn, reason} -> refuse(conn, 401, reason)
+      {:ok, conn, key, workspace} ->
+        admit(conn, scope(key, workspace), needed)
+
+      {:error, {:rate_limited, seconds}} ->
+        conn
+        |> put_resp_header("retry-after", Integer.to_string(seconds))
+        |> refuse(429, "rate_limited")
+
+      {:error, reason} ->
+        refuse(conn, 401, Atom.to_string(reason))
     end
+  end
+
+  @doc """
+  Who is calling, without answering the request: checks the bearer key or the
+  signature and counts against the key's rate limit. It checks no permission;
+  use `scope/2` with `Dwarpal.can?/2` for that.
+
+      case Dwarpal.ApiKeys.authenticate(conn) do
+        {:ok, conn, key, workspace} ->
+          assign(conn, :current_scope, Dwarpal.ApiKeys.scope(key, workspace))
+
+        {:error, :stale} ->
+          refuse(conn, "stale_timestamp")
+
+        {:error, _reason} ->
+          refuse(conn, "unauthorized")
+      end
+
+  The `conn` returned has had its body read, if it had not been.
+  """
+  @spec authenticate(Plug.Conn.t()) ::
+          {:ok, Plug.Conn.t(), ApiKey.t(), Workspace.t()}
+          | {:error, :stale | :unauthorized | {:rate_limited, pos_integer()}}
+  def authenticate(conn) do
+    with {:ok, conn, key, workspace} <- identify(conn),
+         :ok <- RateLimit.check(:api_key, key: key.id) do
+      touch(key)
+      {:ok, conn, key, workspace}
+    end
+  end
+
+  @doc "The scope of a key: its workspace, its permissions and no user."
+  @spec scope(ApiKey.t(), Workspace.t()) :: Scope.t()
+  def scope(%ApiKey{} = key, %Workspace{} = workspace) do
+    Scope.new(
+      workspace: workspace,
+      permissions: key.scopes,
+      apps: Tenant.system(fn -> Dwarpal.Apps.load_enabled(workspace.id) end)
+    )
   end
 
   @doc false
@@ -172,12 +289,12 @@ defmodule Dwarpal.ApiKeys do
     end
   end
 
-  defp authenticate(conn) do
+  defp identify(conn) do
     prefix = setting(:header_prefix)
 
     cond do
       not enabled?() ->
-        {:error, conn, "unauthorized"}
+        {:error, :unauthorized}
 
       match?(["Bearer dwk_" <> _], get_req_header(conn, "authorization")) ->
         ["Bearer " <> secret] = get_req_header(conn, "authorization")
@@ -191,7 +308,7 @@ defmodule Dwarpal.ApiKeys do
              [signature] <- get_req_header(conn, "#{prefix}-signature") do
           signed(conn, key_id, timestamp, signature)
         else
-          _ -> {:error, conn, "unauthorized"}
+          _ -> {:error, :unauthorized}
         end
     end
   end
@@ -202,12 +319,13 @@ defmodule Dwarpal.ApiKeys do
          {key, workspace} <- find(key_id: key_id, mode: "signed"),
          {:ok, secret} <- Crypto.decrypt(key.secret_encrypted),
          {:ok, body, conn} <- raw_body(conn),
-         expected = Dwarpal.Webhooks.sign(secret, ts, body),
-         true <- Plug.Crypto.secure_compare(expected, String.downcase(signature)) do
+         signature = String.downcase(signature),
+         expected when is_binary(expected) <- expected(signature, secret, ts, conn, body),
+         true <- Plug.Crypto.secure_compare(expected, signature) do
       found(conn, {key, workspace})
     else
-      {:fresh, false} -> {:error, conn, "stale"}
-      _ -> {:error, conn, "unauthorized"}
+      {:fresh, false} -> {:error, :stale}
+      _ -> {:error, :unauthorized}
     end
   end
 
@@ -225,7 +343,7 @@ defmodule Dwarpal.ApiKeys do
   end
 
   defp found(conn, {%ApiKey{} = key, workspace}), do: {:ok, conn, key, workspace}
-  defp found(conn, nil), do: {:error, conn, "unauthorized"}
+  defp found(_conn, nil), do: {:error, :unauthorized}
 
   # Only a key that may be used now, of a workspace that is in use.
   defp find(by) do
@@ -244,27 +362,10 @@ defmodule Dwarpal.ApiKeys do
     end)
   end
 
-  defp admit(conn, key, workspace, needed) do
-    case RateLimit.check(:api_key, key: key.id) do
-      :ok ->
-        touch(key)
-
-        scope =
-          Scope.new(
-            workspace: workspace,
-            permissions: key.scopes,
-            apps: Tenant.system(fn -> Dwarpal.Apps.load_enabled(workspace.id) end)
-          )
-
-        if is_binary(needed) and not Dwarpal.can?(scope, needed),
-          do: refuse(conn, 403, "forbidden"),
-          else: assign(conn, :current_scope, scope)
-
-      {:error, {:rate_limited, seconds}} ->
-        conn
-        |> put_resp_header("retry-after", Integer.to_string(seconds))
-        |> refuse(429, "rate_limited")
-    end
+  defp admit(conn, scope, needed) do
+    if is_binary(needed) and not Dwarpal.can?(scope, needed),
+      do: refuse(conn, 403, "forbidden"),
+      else: assign(conn, :current_scope, scope)
   end
 
   defp refuse(conn, status, reason) do

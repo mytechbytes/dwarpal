@@ -18,6 +18,9 @@ config :dwarpal,
   endpoint: HostAppWeb.Endpoint,
   mailer: HostApp.Mailer,
   pubsub: HostApp.PubSub,
+  # Form errors in the package's components come from this app's translations.
+  web: [gettext: HostAppWeb.Gettext],
+  departments: [enabled: true],
   reauth: [enabled: true],
   # This app has no Oban, so deliveries wait for `Dwarpal.Webhooks.deliver/2`.
   # With Oban, leave `oban:` out and add `queues: [webhooks: 5]`.

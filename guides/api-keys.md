@@ -44,19 +44,38 @@ curl -H "Authorization: Bearer $API_KEY" https://example.com/api/invoices
 
 ## Signed requests
 
-The secret never travels. The timestamp must be within five minutes.
+The secret never travels. The timestamp must be within five minutes. The
+signature is `v2=` and the HMAC-SHA256 of these lines, joined with newlines:
+`v2`, the timestamp, the method, the path, the query string (empty if none,
+without the `?`) and the body.
 
 ```bash
 TS=$(date +%s)
 BODY='{"number":"INV-1"}'
-SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
+SIG=$(printf 'v2\n%s\n%s\n%s\n%s\n%s' "$TS" POST /api/invoices "" "$BODY" \
+  | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
 
 curl https://example.com/api/invoices \
   -H "content-type: application/json" \
   -H "x-dwarpal-key: $KEY_ID" \
   -H "x-dwarpal-timestamp: $TS" \
-  -H "x-dwarpal-signature: sha256=$SIG" \
+  -H "x-dwarpal-signature: v2=$SIG" \
   -d "$BODY"
+```
+
+An Elixir caller can use `Dwarpal.ApiKeys.sign/5`.
+
+The path and query are compared as the app receives them, so a proxy that
+rewrites them breaks the signature.
+
+### Older signatures
+
+`sha256=` and the HMAC of `"<timestamp>.<body>"` is still accepted. It does not
+cover the method or path, so a captured request can be replayed against another
+endpoint within five minutes. Once every caller sends `v2=`, turn it off:
+
+```elixir
+config :dwarpal, api_keys: [accept_legacy_signatures: false]
 ```
 
 ## Responses
@@ -68,6 +87,31 @@ curl https://example.com/api/invoices \
 | 429 | over `rate_limits: [api_key: {120, :minute}]`; see `retry-after` |
 
 Keys of a suspended or deleted workspace stop working.
+
+## Answering refusals yourself
+
+`require_api_key` sends Dwarpal's JSON errors. To keep your own, call
+`Dwarpal.ApiKeys.authenticate/1` in a plug of your own:
+
+```elixir
+case Dwarpal.ApiKeys.authenticate(conn) do
+  {:ok, conn, key, workspace} ->
+    assign(conn, :current_scope, Dwarpal.ApiKeys.scope(key, workspace))
+
+  {:error, :stale} ->
+    refuse(conn, 401, "stale_timestamp")
+
+  {:error, {:rate_limited, _seconds}} ->
+    refuse(conn, 429, "rate_limited")
+
+  {:error, :unauthorized} ->
+    refuse(conn, 401, "unauthorized")
+end
+```
+
+It checks no permission; use `Dwarpal.can?/2` on the scope.
+
+`Dwarpal.ApiKeys.update/3` renames a key or changes its scopes.
 
 ## Rules for scopes
 

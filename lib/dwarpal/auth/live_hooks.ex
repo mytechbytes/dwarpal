@@ -122,7 +122,8 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   # SE-13. `{:require_recent_auth, 15}` guards the page and its events.
   # `{:require_recent_auth, events: ["delete"]}` guards only those events.
-  # `builtin: true` applies only with `reauth: [enabled: true]`.
+  # `builtin: true` asks for proof only with `reauth: [enabled: true]`, but
+  # refuses an operator viewing as someone else either way.
   def on_mount(:require_recent_auth, params, session, socket),
     do: on_mount({:require_recent_auth, []}, params, session, socket)
 
@@ -132,7 +133,7 @@ defmodule Dwarpal.Auth.LiveHooks do
 
   def on_mount({:require_recent_auth, opts}, _params, _session, socket) do
     if opts[:builtin] && not Dwarpal.Config.get([:reauth, :enabled]) do
-      {:cont, socket}
+      refuse_impersonator(socket, opts)
     else
       socket =
         attach_hook(socket, {:dwarpal_reauth_uri, opts}, :handle_params, fn _, uri, socket ->
@@ -153,13 +154,23 @@ defmodule Dwarpal.Auth.LiveHooks do
   end
 
   # FF-05: 404 when the flag is off for this page's workspace.
-  def on_mount({:require_feature, flag}, _params, _session, socket) do
-    if Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) do
-      {:cont, assign(socket, :dwarpal_features, [flag | socket.assigns[:dwarpal_features] || []])}
-    else
-      raise NotFoundError
+  def on_mount({:require_feature, {flag, opts}}, _params, _session, socket) do
+    cond do
+      Dwarpal.Features.enabled?(flag, socket.assigns[:current_scope]) ->
+        {:cont,
+         assign(socket, :dwarpal_features, [flag | socket.assigns[:dwarpal_features] || []])}
+
+      path = opts[:redirect] ->
+        socket = put_flash(socket, :error, Dwarpal.Features.off_message(opts))
+        {:halt, redirect(socket, to: path)}
+
+      true ->
+        raise NotFoundError
     end
   end
+
+  def on_mount({:require_feature, flag}, params, session, socket),
+    do: on_mount({:require_feature, {flag, []}}, params, session, socket)
 
   def on_mount({:require_platform_permission, permission}, _params, _session, socket),
     do: guard(socket, {:platform, permission})
@@ -406,6 +417,27 @@ defmodule Dwarpal.Auth.LiveHooks do
     end
   end
 
+  defp refuse_impersonator(socket, opts) do
+    scope = socket.assigns[:current_scope]
+
+    cond do
+      is_nil(scope) or not Scope.impersonating?(scope) ->
+        {:cont, socket}
+
+      is_nil(opts[:events]) ->
+        {:halt, away(socket, @viewing_as)}
+
+      true ->
+        guard = fn event, _params, socket ->
+          if event in opts[:events],
+            do: {:halt, put_flash(socket, :error, @viewing_as)},
+            else: {:cont, socket}
+        end
+
+        {:cont, attach_hook(socket, :dwarpal_reauth, :handle_event, guard)}
+    end
+  end
+
   defp away(socket, message) do
     socket
     |> put_flash(:error, message)
@@ -426,7 +458,9 @@ defmodule Dwarpal.Auth.LiveHooks do
         {:halt, redirect(socket, to: Workspaces.path(new_slug))}
 
       :error ->
-        raise NotFoundError
+        if Workspaces.sso_restricted?(user, slug),
+          do: raise(Dwarpal.Workspaces.SsoSessionError),
+          else: raise(NotFoundError)
     end
   end
 

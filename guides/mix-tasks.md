@@ -133,3 +133,15 @@ Gives each user with a verified email and no workspace a personal workspace; saf
 to run again. Run it once after turning workspaces on for an app that already
 has users. Then move your own tables with `Dwarpal.Migration.adopt_table/2`; see
 [upgrading](upgrading.html#adding-workspaces-to-an-app-that-has-none).
+
+## mix dwarpal.doctor
+
+Checks a running app: migrations copied and run, the database role, row-level
+security on every table with a `workspace_id`, the encryption key and the
+secrets stored under it, the client address plug and the mailer. It changes
+nothing and ends with an error when a check fails.
+
+## mix dwarpal.encryption.rotate
+
+Moves stored secrets to the current `encryption_key`; see
+[Security and audit](security-and-audit.md#changing-the-encryption-key).

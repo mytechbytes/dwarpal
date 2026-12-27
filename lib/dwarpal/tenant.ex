@@ -17,7 +17,9 @@ defmodule Dwarpal.Tenant do
   database.
 
   The app must connect as a role that does not own the tables and is not a
-  superuser, or Postgres skips the policies. See `Dwarpal.Migration`.
+  superuser, or Postgres skips the policies. See `Dwarpal.Migration`. With
+  `rls.enabled`, a warning is logged once if the role is a superuser or has
+  `BYPASSRLS`.
 
   When `rls.enabled` is `false`, no setting is sent and only the transaction
   is opened; the `Dwarpal.Query` filters still apply.
@@ -38,6 +40,8 @@ defmodule Dwarpal.Tenant do
 
   alias Dwarpal.Scope
 
+  require Logger
+
   @workspace_setting "app.workspace_id"
   @system_setting "app.system"
 
@@ -57,6 +61,7 @@ defmodule Dwarpal.Tenant do
 
   def transaction(id, fun, opts) when is_binary(id) and is_function(fun, 0) do
     repo = repo()
+    check_role_once(repo)
 
     repo.transaction(
       fn -> with_setting(repo, @workspace_setting, id, fun) end,
@@ -77,6 +82,7 @@ defmodule Dwarpal.Tenant do
   def system(fun) when is_function(fun, 0) do
     if enabled?() do
       repo = repo()
+      check_role_once(repo)
 
       {:ok, result} =
         repo.transaction(fn -> with_setting(repo, @system_setting, "on", fun) end)
@@ -96,6 +102,22 @@ defmodule Dwarpal.Tenant do
     do:
       Dwarpal.Config.get([:rls, :enabled]) and
         Dwarpal.Tenancy.workspaces?(Dwarpal.Tenancy.current())
+
+  # Not at boot: the app's repo starts after Dwarpal does.
+  defp check_role_once(repo) do
+    if enabled?() and not :persistent_term.get({__MODULE__, :role_checked}, false) do
+      :persistent_term.put({__MODULE__, :role_checked}, true)
+
+      query = "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user"
+
+      if match?(%{rows: [[true]]}, repo.query!(query)) do
+        Logger.warning(
+          "Dwarpal: the database role is a superuser or has BYPASSRLS, so row-level " <>
+            "security does nothing. Connect as a plain role (see Dwarpal.Migration)."
+        )
+      end
+    end
+  end
 
   # Sets `name` for the rest of the transaction, runs `fun`, then puts the
   # previous value back, so nested calls do not undo each other.

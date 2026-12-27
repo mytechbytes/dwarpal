@@ -57,15 +57,27 @@ defmodule Dwarpal.UI do
     controllers/impersonation_controller.ex
     live/admin_live/users.ex
     live/admin_live/features.ex
+    live/admin_live/overview.ex
+    live/admin_live/roles.ex
+    live/admin_live/general.ex
+    live/admin_live/social.ex
+    live/admin_live/security.ex
+    live/admin_live/email.ex
+    live/admin_live/audit.ex
   )
 
   @workspace_screens ~w(
     live/admin_live/workspaces.ex
+    live/admin_live/workspace_new.ex
+    live/admin_live/workspace_show.ex
     live/workspace_live/api_keys.ex
     live/workspace_live/apps.ex
     live/workspace_live/audit.ex
     live/workspace_live/custom_domains.ex
     live/workspace_live/dashboard.ex
+    live/workspace_live/department_form.ex
+    live/workspace_live/department_show.ex
+    live/workspace_live/departments.ex
     live/workspace_live/domains.ex
     live/workspace_live/index.ex
     live/workspace_live/invitations.ex
@@ -88,6 +100,7 @@ defmodule Dwarpal.UI do
     components/core_components.ex
     components/ui_components.ex
     components/auth_components.ex
+    components/app_shell.ex
     components/list_params.ex
   )
 
@@ -124,12 +137,6 @@ defmodule Dwarpal.UI do
     departments/roles.ex
   )
 
-  @department_screens ~w(
-    live/workspace_live/department_form.ex
-    live/workspace_live/department_show.ex
-    live/workspace_live/departments.ex
-  )
-
   @department_tests ~w(
     departments/departments_test.exs
     departments/members_test.exs
@@ -144,10 +151,12 @@ defmodule Dwarpal.UI do
   # root document that loads the theme. `mix dwarpal.gen.layout` copies them.
   @layout_files ~w(
     components/layouts.ex
+    components/app_shell.ex
     components/layouts/root.html.heex
   )
 
-  @type group :: :screens | :components | :gettext | :emails | :layout | :home | :departments
+  @type group ::
+          :screens | :components | :assets | :gettext | :emails | :layout | :home | :departments
   @type entry :: %{
           group: group(),
           tenancy: :core | :workspaces,
@@ -158,7 +167,7 @@ defmodule Dwarpal.UI do
 
   @doc "The groups `mix dwarpal.gen.ui` copies when it is given no `--only`."
   @spec groups() :: [group()]
-  def groups, do: [:screens, :components, :gettext, :emails]
+  def groups, do: [:screens, :components, :assets, :gettext, :emails]
 
   @doc """
   The groups that are copied only when named: `:layout` (the application layout,
@@ -192,36 +201,47 @@ defmodule Dwarpal.UI do
         images() ++
         for(f <- @layout_files, do: web(:layout, f)) ++
         [web(:home, "controllers/page_html/home.html.heex")] ++
-        for(f <- @department_screens, do: web(:departments, f, :workspaces)) ++
-        for(f <- @department_lib, do: app_file(:departments, "lib", f)) ++
-        for(f <- @department_tests, do: app_file(:departments, "test", f)) ++
-        for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
+        for(f <- @department_lib, do: department_file("lib", f)) ++
+        for(f <- @department_tests, do: department_file("test", f)) ++
+        for(f <- @screen_gettext, do: screen_gettext(f)) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
 
+    # The theme, fonts and logos go with the components, and on their own too.
+    groups = if :components in groups, do: [:assets | groups], else: groups
+
     all
-    |> Enum.filter(&(&1.group in groups))
+    |> Enum.filter(&(&1.group in groups or Map.get(&1, :also) in groups))
     |> Enum.filter(&(&1.tenancy == :core or Dwarpal.Tenancy.workspace_screens?(tenancy)))
   end
 
-  # A file of the app's own code (not the web layer): `lib/host_app/...` or
-  # `test/host_app/...`, kept as `app/...` or `test/...` in the templates.
-  defp app_file(group, root, file) do
+  # A copy of the package's departments, in the app's own code (not the web
+  # layer): kept as `app/...` or `test/...` in the templates.
+  defp department_file(root, file) do
     %{
-      group: group,
+      group: :departments,
       tenancy: :workspaces,
       template: if(root == "lib", do: "app/#{file}", else: "test/#{file}"),
-      source: "#{@sample}/#{root}/host_app/#{file}",
+      source: if(root == "lib", do: "lib/dwarpal/#{file}", else: "test/dwarpal/#{file}"),
       target: "#{root}/@@APP@@/#{file}"
     }
   end
+
+  # The screens, components and router are served by the package; a copy is made
+  # from there. The home page and the HTML document stay the sample app's.
+  @sample_files ~w(controllers/page_html/home.html.heex components/layouts/root.html.heex)
+
+  defp web_source(file) when file in @sample_files, do: "#{@sample}/lib/host_app_web/#{file}"
+  defp web_source("dwarpal_router.ex"), do: "lib/dwarpal/web/router.ex"
+  defp web_source("components/" <> file), do: "lib/dwarpal/web/#{file}"
+  defp web_source(file), do: "lib/dwarpal/web/#{file}"
 
   defp web(group, file, tenancy \\ :core) do
     %{
       group: group,
       tenancy: tenancy,
       template: "web/#{file}",
-      source: "#{@sample}/lib/host_app_web/#{file}",
+      source: web_source(file),
       target: "lib/@@WEB_PATH@@/#{file}"
     }
   end
@@ -229,7 +249,7 @@ defmodule Dwarpal.UI do
   # The design tokens: one file with every colour, radius, shadow and the font.
   defp theme do
     %{
-      group: :components,
+      group: :assets,
       tenancy: :core,
       template: "assets/css/theme.css",
       source: "#{@sample}/assets/css/theme.css",
@@ -242,7 +262,7 @@ defmodule Dwarpal.UI do
   defp font do
     for file <- ~w(InterVariable.woff2 Inter-LICENSE.txt) do
       %{
-        group: :components,
+        group: :assets,
         tenancy: :core,
         template: "static/fonts/#{file}",
         source: "#{@sample}/priv/static/fonts/#{file}",
@@ -256,7 +276,7 @@ defmodule Dwarpal.UI do
   defp images do
     for file <- ~w(logo.webp logo-mark.webp) do
       %{
-        group: :components,
+        group: :assets,
         tenancy: :core,
         keep: true,
         template: "static/images/#{file}",
@@ -264,6 +284,16 @@ defmodule Dwarpal.UI do
         target: "priv/static/images/#{file}"
       }
     end
+  end
+
+  # Phoenix's form errors in Hindi are wanted with the package's screens too,
+  # where nothing else of the app's is copied.
+  defp screen_gettext(file) do
+    entry = gettext(:gettext, file, "#{@sample}/priv/gettext/#{file}")
+
+    if String.ends_with?(file, "errors.po"),
+      do: Map.put(entry, :also, :assets),
+      else: entry
   end
 
   defp gettext(group, file, source) do
@@ -290,6 +320,44 @@ defmodule Dwarpal.UI do
   @spec template_root() :: Path.t()
   def template_root, do: Application.app_dir(:dwarpal, "priv/templates/ui")
 
+  # A copy of a package file is the app's own: under its names, and on its own
+  # Gettext backend and verified routes.
+  @copied_names [
+    {"Dwarpal.Web.Translate.backend()", "@@WEB_MODULE@@.Gettext"},
+    {"Dwarpal.Web.default_name()", "\"@@APP_MODULE@@\""},
+    {"Dwarpal.Config.get(:endpoint).url()", "@@WEB_MODULE@@.Endpoint.url()"},
+    {"Dwarpal.Web.Router", "@@WEB_MODULE@@.DwarpalRouter"},
+    {"Module.concat(Dwarpal.Web, module)", "Module.concat(@@WEB_MODULE@@, module)"},
+    {"use Dwarpal.Web, :", "use @@WEB_MODULE@@, :"},
+    {"import Dwarpal.Web.Paths", "use @@WEB_MODULE@@, :verified_routes"},
+    {~r/import Dwarpal\.Web\.Translate, only: \[gettext: 1[^\]]*\]/,
+     "use Gettext, backend: @@WEB_MODULE@@.Gettext"},
+    {~r/Dwarpal\.Web\.(?!Translate|Paths|Frame|Brand)(?=[A-Z{])/, "@@WEB_MODULE@@."},
+    # The package's files name the reader's app `MyApp` in their examples.
+    {"MyAppWeb", "@@WEB_MODULE@@"},
+    {"MyApp", "@@APP_MODULE@@"}
+  ]
+
+  # The sample app's files refer to the package's components by name.
+  @component_names [
+    {"Dwarpal.Web.CoreComponents", "@@WEB_MODULE@@.CoreComponents"},
+    {"Dwarpal.Web.UIComponents", "@@WEB_MODULE@@.UIComponents"}
+  ]
+
+  # An app's copy of departments is its own: under its names, reading its repo
+  # and always on.
+  @department_names [
+    {"defp repo, do: Dwarpal.Config.get(:repo)", "defp repo, do: @@APP_MODULE@@.Repo"},
+    {"def enabled?, do: Dwarpal.Config.get([:departments, :enabled]) == true",
+     "def enabled?,\n    do: :@@APP@@ |> Application.get_env(__MODULE__, []) |> Keyword.get(:enabled, true)"},
+    {"config :dwarpal, departments: [enabled: true]", "nothing to switch on"},
+    {":dwarpal, Dwarpal.Departments", ":@@APP@@, @@APP_MODULE@@.Departments"},
+    {":dwarpal |> Application.get_env(__MODULE__", ":@@APP@@ |> Application.get_env(__MODULE__"},
+    {"Dwarpal.DataCase", "@@APP_MODULE@@.DataCase"},
+    {"Dwarpal.TestRepo", "@@APP_MODULE@@.Repo"},
+    {"Dwarpal.Departments", "@@APP_MODULE@@.Departments"}
+  ]
+
   @doc """
   Turns a source file's text into a template: the sample app's names become
   placeholders. The library's own default email module is also made into
@@ -309,15 +377,91 @@ defmodule Dwarpal.UI do
     )
   end
 
+  def to_template(%{group: :departments}, text), do: replace(text, @department_names)
+
   def to_template(entry, text) do
-    if binary?(entry), do: text, else: replace_names(text)
+    cond do
+      binary?(entry) -> text
+      entry[:group] == :gettext -> with_package_words(entry, text)
+      String.starts_with?(entry[:source] || "", "lib/dwarpal/web/") -> from_package(entry, text)
+      true -> replace(text, @component_names)
+    end
   end
+
+  # An app with its own layouts also renders its own HTML document.
+  defp from_package(%{template: "web/components/layouts.ex"}, text) do
+    text
+    |> replace(@copied_names)
+    |> String.replace(
+      "use @@WEB_MODULE@@, :html\n",
+      "use @@WEB_MODULE@@, :html\n\n  embed_templates(\"layouts/*\")\n",
+      global: false
+    )
+  end
+
+  defp from_package(_entry, text), do: replace(text, @copied_names)
+
+  # A copied screen translates through the app's Gettext backend, so the app's
+  # catalogue also gets the words the package ships for its own screens.
+  defp with_package_words(%{source: source}, text) do
+    package = source |> Path.basename() |> String.replace("default", "ui")
+
+    directory =
+      case String.split(source, "/gettext/") do
+        [_, rest] -> Path.join("priv/gettext", Path.dirname(rest))
+        _ -> "priv/gettext"
+      end
+
+    path = Path.join(directory, package)
+
+    if Path.basename(source) =~ "default" and File.exists?(path),
+      do: merge_catalogues(replace(text, []), File.read!(path)),
+      else: replace(text, [])
+  end
+
+  defp merge_catalogues(own, package) do
+    known = own |> blocks() |> MapSet.new(&message_id/1)
+
+    added =
+      package
+      |> blocks()
+      |> Enum.reject(&(message_id(&1) == nil or MapSet.member?(known, message_id(&1))))
+      |> Enum.map(&String.replace(&1, ~r/^#:.*\n/m, ""))
+
+    Enum.join([String.trim_trailing(own) | added], "\n\n") <> "\n"
+  end
+
+  defp blocks(catalogue), do: String.split(catalogue, "\n\n", trim: true)
+
+  # The message and its plural, joined back from their lines. The header, whose
+  # id is empty, has none.
+  defp message_id(entry) do
+    case Regex.scan(~r/^msgid(?:_plural)? ((?:".*"\n?)+)/m, entry, capture: :all_but_first) do
+      [] ->
+        nil
+
+      found ->
+        id =
+          Enum.map(found, fn [lines] ->
+            Regex.scan(~r/"(.*)"/, lines) |> Enum.map(&List.last/1) |> Enum.join()
+          end)
+
+        if id == [""], do: nil, else: id
+    end
+  end
+
+  defp own_departments(text, false), do: text
+
+  defp own_departments(text, true),
+    do: String.replace(text, "Dwarpal.Departments", "@@APP_MODULE@@.Departments")
 
   @doc "Whether the entry is a binary file (a font or an image), copied as it is, with no placeholders."
   def binary?(%{template: template}), do: Path.extname(template) in ~w(.woff2 .webp)
 
-  defp replace_names(text) do
-    Enum.reduce(@placeholders, text, fn {name, token}, acc -> String.replace(acc, name, token) end)
+  defp replace(text, more) do
+    Enum.reduce(more ++ @placeholders, text, fn {name, token}, acc ->
+      String.replace(acc, name, token)
+    end)
   end
 
   @doc "The features that are copied as source and marked in shared files."
@@ -402,6 +546,7 @@ defmodule Dwarpal.UI do
 
     text
     |> strip(features)
+    |> own_departments(:departments in features)
     |> String.replace("@@WEB_MODULE@@", names.web_module)
     |> String.replace("@@APP_MODULE@@", names.app_module)
     |> String.replace("@@WEB_PATH@@", web_path)

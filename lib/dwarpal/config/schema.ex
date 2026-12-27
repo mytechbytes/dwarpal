@@ -317,7 +317,9 @@ defmodule Dwarpal.Config.Schema do
           enabled: [
             type: :boolean,
             default: false,
-            doc: "Guard the sensitive actions on the generated screens."
+            doc:
+              "Guard the sensitive actions on the generated screens. " <>
+                "`mix dwarpal.install` turns it on for a new install."
           ],
           minutes: [type: :pos_integer, default: 15, doc: "How long a proof lasts."],
           path: [type: :string, default: "/users/confirm-identity", doc: "The confirm screen."]
@@ -435,6 +437,13 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "Offer API tokens. Stays off while `token_signing_secret` is unset. Also a " <>
                 "runtime setting (`Dwarpal.Settings`): `api_tokens.enabled`."
+          ],
+          strict_scopes: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Refuse a token limited to scopes on a route that names none " <>
+                "(`Dwarpal.Auth.require_authenticated_api/2`). Applies to service tokens too."
           ]
         ]
       ],
@@ -479,7 +488,14 @@ defmodule Dwarpal.Config.Schema do
             default: [:bearer],
             doc: "`:bearer`, `:signed` or both. Signed keys need `encryption_key`."
           ],
-          header_prefix: [type: :string, default: "x-dwarpal", doc: "Signed request headers."]
+          header_prefix: [type: :string, default: "x-dwarpal", doc: "Signed request headers."],
+          accept_legacy_signatures: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Also accept the older `sha256=` signature, which covers the timestamp and " <>
+                "body only. Turn it off once every caller sends `v2=`."
+          ]
         ]
       ],
       webhooks: [
@@ -544,13 +560,166 @@ defmodule Dwarpal.Config.Schema do
           *: [
             type: :keyword_list,
             keys: [
-              name: [type: :string, required: true, doc: "Shown to operators."],
-              description: [type: :string, doc: "What the flag does."],
+              name: [
+                type: {:or, [:string, :mfa]},
+                required: true,
+                doc:
+                  "Shown to operators. A string, or `{Module, :function, args}` to translate " <>
+                    "it when it is shown."
+              ],
+              description: [
+                type: {:or, [:string, :mfa]},
+                doc: "What the flag does. A string or an MFA, like `name`."
+              ],
               default: [
                 type: :boolean,
                 default: false,
                 doc: "On until an operator says otherwise."
               ]
+            ]
+          ]
+        ]
+      ],
+      feature_workspace_permission: [
+        type: :string,
+        default: "platform_features:manage",
+        doc:
+          "The platform permission that switches a flag for one workspace. Switching it " <>
+            "for everyone always needs `platform_features:manage`."
+      ],
+      admin: [
+        type: :keyword_list,
+        default: [],
+        doc: "The platform admin screens.",
+        keys: [
+          path: [
+            type: {:or, [:string, {:in, [false]}]},
+            default: "/admin",
+            doc:
+              "Where the admin screens are mounted, or `false` to leave them out. Set it in " <>
+                "`config/config.exs`: the router reads it when it is compiled."
+          ],
+          layout: [
+            type: {:in, [:admin, :app]},
+            default: :admin,
+            doc: "`:app` keeps the admin screens inside the app's own frame."
+          ]
+        ]
+      ],
+      menu: [
+        type: :keyword_list,
+        default: [],
+        doc: "The side menus of the generated screens.",
+        keys: [
+          admin: [type: :mfa, doc: "Entries of your own, called with the scope."],
+          workspace: [type: :mfa, doc: "Entries of your own, called with the scope."],
+          style: [
+            type: {:in, [:grouped, :flat]},
+            default: :grouped,
+            doc: "`:flat` lists the pages of each group instead of folding them away."
+          ]
+        ]
+      ],
+      site: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "What the app says about itself (`Dwarpal.Site`). Each is also a runtime " <>
+            "setting, `site.name` and so on.",
+        keys: [
+          name: [type: :string],
+          support_email: [type: :string],
+          terms_url: [type: :string],
+          privacy_url: [type: :string]
+        ]
+      ],
+      previous_encryption_keys: [
+        type: {:list, {:custom, __MODULE__, :validate_encryption_key, []}},
+        default: [],
+        doc:
+          "Keys used before `encryption_key`, still read while secrets are moved to the " <>
+            "new one with `mix dwarpal.encryption.rotate`."
+      ],
+      brand: [
+        type: :keyword_list,
+        default: [],
+        doc: "The brand colours and logo (`Dwarpal.Brand`).",
+        keys: [
+          primary: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc:
+              "A hex colour, such as `\"#17634f\"`, for buttons, links, emails and error pages. " <>
+                "Keep it dark enough to read as text on white."
+          ],
+          secondary: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc: "The sidebar's background, in the light theme."
+          ],
+          accent: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc: "Highlights, such as the line under the admin area's header."
+          ],
+          tertiary: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc: "The panel beside the sign-in form."
+          ],
+          dark: [
+            type: :keyword_list,
+            default: [],
+            doc:
+              "The same four for the dark theme. Where one is not given, `primary`, " <>
+                "`accent` and `tertiary` are adjusted from the light ones, and the " <>
+                "sidebar keeps the theme's.",
+            keys: [
+              primary: [type: {:custom, __MODULE__, :validate_color, []}],
+              secondary: [type: {:custom, __MODULE__, :validate_color, []}],
+              accent: [type: {:custom, __MODULE__, :validate_color, []}],
+              tertiary: [type: {:custom, __MODULE__, :validate_color, []}]
+            ]
+          ],
+          logo: [
+            type: :string,
+            doc: "The logo in emails: a path on your site, or a full address. Use a PNG."
+          ]
+        ]
+      ],
+      departments: [
+        type: :keyword_list,
+        default: [],
+        doc: "Departments inside a workspace (`Dwarpal.Departments`).",
+        keys: [enabled: [type: :boolean, default: false]]
+      ],
+      web: [
+        type: :keyword_list,
+        default: [],
+        doc: "The components Dwarpal ships (`Dwarpal.Web`).",
+        keys: [
+          gettext: [type: :atom, doc: "Your Gettext backend, for other languages or wording."],
+          on_mount: [
+            type: {:list, :any},
+            doc:
+              "Your own `on_mount` hooks, a module or `{module, argument}`, run on each " <>
+                "of the package's LiveView screens (not on controller pages)."
+          ],
+          layouts: [
+            type: :atom,
+            doc: "Your layouts module; its `app/1` frames the package's screens."
+          ]
+        ]
+      ],
+      settings: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "Runtime settings your app adds to `Dwarpal.Settings`, such as " <>
+            "`\"site.support_email\": [type: :string]`.",
+        keys: [
+          *: [
+            type: :keyword_list,
+            keys: [
+              type: [type: {:in, [:boolean, :pos_integer, :string, :url]}, required: true],
+              default: [type: :any, doc: "The value until one is set."],
+              max: [type: :pos_integer, default: 500, doc: "Longest `:string` or `:url`."]
             ]
           ]
         ]
@@ -564,8 +733,10 @@ defmodule Dwarpal.Config.Schema do
             type: :keyword_list,
             default: [],
             doc:
-              "The kinds your app sends, each `[name:, email:, required:]`. `email: true` also " <>
-                "emails it; `required: true` cannot be switched off by the person."
+              "The kinds your app sends, each `[name:, email:, required:, path:]`. " <>
+                "`email: true` also emails it; `required: true` cannot be switched off by the " <>
+                "person; `path: {Module, :function, args}` builds its link when it is shown " <>
+                "(`Dwarpal.Notifications`)."
           ],
           retention_days: [
             type: {:or, [nil, :pos_integer]},
@@ -593,7 +764,14 @@ defmodule Dwarpal.Config.Schema do
             default: Dwarpal.Email.Default,
             doc:
               "A module implementing `Dwarpal.Email.Templates`, to change the wording or add HTML. " <>
-                "The default is plain text in English and Hindi."
+                "The default wording is in English and Hindi."
+          ],
+          html: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Send an HTML part made from the text, with the brand colour and logo, when " <>
+                "the templates give none."
           ],
           hook: [
             type: {:or, [nil, :atom]},
@@ -682,8 +860,20 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         default: [],
         doc:
-          "Lifetimes of single-use emailed links. The magic link lifetime is `sign_in.magic_link.ttl_minutes`.",
+          "Lifetimes of emailed links and sign-in tokens. The magic link lifetime is `sign_in.magic_link.ttl_minutes`.",
         keys: [
+          passkey_login_ttl_seconds: [
+            type: :pos_integer,
+            default: 60,
+            doc:
+              "How long the token handed from the passkey check to the sign-in request is " <>
+                "valid. It works once."
+          ],
+          two_factor_ttl_seconds: [
+            type: :pos_integer,
+            default: 600,
+            doc: "How long a person has to enter their two-factor code after their password."
+          ],
           confirm_ttl_days: [
             type: :pos_integer,
             default: 7,
@@ -828,6 +1018,18 @@ defmodule Dwarpal.Config.Schema do
           "Defaults for a workspace that has no plan row (AP-03). Billing writes real " <>
             "limits with `Dwarpal.Plans.put/2`; these apply until it does.",
         keys: [
+          enabled: [
+            type: :boolean,
+            default: true,
+            doc:
+              "`false` turns trials and expiry off: no banner, no operator controls, nothing " <>
+                "read-only. Limits written with `Dwarpal.Plans.put/2` still apply."
+          ],
+          max_extension_days: [
+            type: :pos_integer,
+            default: 3650,
+            doc: "Most days an operator may add to a trial at once."
+          ],
           default_name: [
             type: :string,
             default: "free",
@@ -968,7 +1170,7 @@ defmodule Dwarpal.Config.Schema do
         doc:
           "Action name to `{count, unit}` (SE-01). Applied per IP address and per email (or user). " <>
             "Actions left out use the defaults: `sign_in: {5, :minute}`, `magic_link: {3, :minute}`, " <>
-            "`reset_password: {3, :minute}`, `invite: {20, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
+            "`reset_password: {3, :minute}`, `invite: {20, :hour}`, `bulk_invite: {200, :hour}`, `test_email: {5, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
         keys: [*: [type: {:custom, __MODULE__, :validate_rate_limit, []}]]
       ],
       rate_limit_store: [
@@ -1117,6 +1319,13 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "Master switch for workspace SSO. Also a runtime setting (`sso.enabled`), which " <>
                 "needs `encryption_key` set to store provider secrets."
+          ],
+          allow_private_addresses: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Allows a provider on a private network, or over plain http. A workspace " <>
+                "admin types the address, so leave it off unless you trust every one of them."
           ],
           authorize_fun: [type: {:or, [{:fun, 1}, :mfa]}],
           callback_fun: [type: {:or, [{:fun, 2}, :mfa]}]
@@ -1291,21 +1500,26 @@ defmodule Dwarpal.Config.Schema do
     end
   end
 
-  @kind_keys [:name, :email, :required]
+  @kind_keys [:name, :email, :required, :path]
 
   defp check_notification_kinds(config) do
     kinds = get_in(config, [:notifications, :kinds])
 
     case Enum.find(kinds, fn {_kind, opts} ->
            not (Keyword.keyword?(opts) and opts -- Keyword.take(opts, @kind_keys) == [] and
-                  is_binary(opts[:name]))
+                  is_binary(opts[:name]) and
+                  match?(
+                    {m, f, a} when is_atom(m) and is_atom(f) and is_list(a),
+                    opts[:path] || {M, :f, []}
+                  ))
          end) do
       nil ->
         :ok
 
       {kind, _} ->
         error(
-          ":notifications[:kinds][#{inspect(kind)}] takes name: (required), email: and required:",
+          ":notifications[:kinds][#{inspect(kind)}] takes name: (required), email:, required: " <>
+            "and path: {Module, :function, args}",
           [:notifications]
         )
     end
@@ -1464,6 +1678,14 @@ defmodule Dwarpal.Config.Schema do
       {:error, "expected an integer of at least #{@min_password_length}, got: #{inspect(value)}"}
 
   @doc false
+  def validate_color(value) when is_binary(value) do
+    if value =~ ~r/\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\z/,
+      do: {:ok, value},
+      else: {:error, "expected a hex colour such as \"#17634f\", got: #{inspect(value)}"}
+  end
+
+  def validate_color(value), do: {:error, "expected a hex colour, got: #{inspect(value)}"}
+
   def validate_encryption_key(nil), do: {:ok, nil}
 
   def validate_encryption_key(value) when is_binary(value) do

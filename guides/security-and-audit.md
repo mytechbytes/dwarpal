@@ -32,11 +32,24 @@ shared count, implement `Dwarpal.RateLimit.Store` with Redis or the database and
 set `rate_limit_store: MyApp.SharedStore`.
 
 **The client address.** Dwarpal reads the connection's `remote_ip`. Behind a
-proxy or load balancer, set it first with a plug such as
-[`RemoteIp`](https://hexdocs.pm/remote_ip), or every visitor shares the proxy's
-address. Pass the address on to the functions that take `ip:` with
-`Dwarpal.Auth.client_ip/1`. For LiveView, add `:peer_data` to the socket's
-`connect_info` and read it at mount.
+proxy or load balancer that is the proxy, so every visitor shares one rate limit
+and one address in the audit log. `Dwarpal.Plug.ClientIP` sets it to the
+visitor's, from headers that only your proxies are believed about:
+
+```elixir
+# In the endpoint, after `use Phoenix.Endpoint`.
+def call(conn, opts) do
+  client_ip = Dwarpal.Plug.ClientIP.init(trusted: [:private])
+  conn |> Dwarpal.Plug.ClientIP.call(client_ip) |> super(opts)
+end
+```
+
+Behind Cloudflare, use `trusted: [:private, :cloudflare], header:
+"cf-connecting-ip"`. Pass the address to the functions that take `ip:` with
+`Dwarpal.Auth.client_ip/1`, which takes a `conn` or, while mounting, a LiveView
+socket. For sockets, add `:peer_data` and `:x_headers` to their `connect_info`.
+`mix dwarpal.install` leaves the lines in your endpoint, commented out. Without
+them, Dwarpal logs one warning when a private address sends `x-forwarded-for`.
 
 ## Captcha
 
@@ -132,6 +145,11 @@ unset. `Dwarpal.TwoFactor` is the API: `begin_enrollment/1` and
 turns it off. Recovery codes are stored only as Argon2 hashes and each works
 once; `regenerate_recovery_codes/1` issues a fresh set.
 
+An authenticator code works once. After `lockout.max_attempts` wrong codes in a
+row no code is accepted for `lockout.duration_minutes`, the waiting sign-in is
+dropped and `user.two_factor_locked` is written to the audit log
+(`Dwarpal.TwoFactor.locked?/1`).
+
 A sign-in flow checks `Dwarpal.Auth.two_factor_required?/1` after the password.
 When true it calls `start_two_factor/3` (which records the half-finished sign-in
 in the session without creating a session token) and sends the user to the
@@ -143,7 +161,8 @@ The challenge page offers "remember this device": `Dwarpal.Auth.trust_device/2`
 sets a signed cookie so later sign-ins on that browser skip the code for
 `two_factor.remember_device_days` (default 30; `0` turns the choice off). The
 sign-in flow checks `two_factor_required?/2` (the two-argument form, which also
-reads the cookie) instead of `/1`. The cookie only skips the *second* factor —
+reads the cookie) instead of `/1`. A new password or a new two-factor setup
+forgets every remembered device. The cookie only skips the *second* factor —
 the first is still required — so a stolen cookie alone cannot sign in.
 
 ## Security emails
@@ -233,6 +252,10 @@ viewed and `current_scope.impersonator` is the operator
 (`Dwarpal.Scope.impersonating?/1`), so every permission check runs as that
 person — the operator sees exactly what they see.
 
+While viewing as someone, anything that changes how they sign in is refused:
+password, email, two-factor, passkeys, API tokens, linked providers and account
+deletion.
+
 It is off until the `impersonation.enabled` setting turns it on (config or
 `Dwarpal.Settings`), and starting one needs the platform permission
 `platform_users:impersonate`, which `platform_admin` holds and which the default
@@ -287,3 +310,27 @@ Metadata never holds an email address or a password. A burst of
 - Emailed links work once and expire.
 - Postgres row-level security backs every query filter.
 - An unknown workspace and a workspace you do not belong to look the same (404).
+
+## Changing the encryption key
+
+Two-factor secrets, single sign-on client secrets, webhook secrets and signed
+API key secrets are encrypted with `encryption_key`. To change it without
+locking anyone out:
+
+1. Set the new key and keep the old one for reading, then deploy:
+
+   ```elixir
+   config :dwarpal,
+     encryption_key: System.fetch_env!("DWARPAL_ENCRYPTION_KEY"),
+     previous_encryption_keys: [System.fetch_env!("DWARPAL_OLD_ENCRYPTION_KEY")]
+   ```
+
+2. `mix dwarpal.encryption.rotate --dry-run`, then without `--dry-run`. In a
+   release, call `Dwarpal.Crypto.Rotation.run()`.
+3. When nothing is left under it, remove the old key.
+
+## Sign-in token lifetimes
+
+`tokens: [two_factor_ttl_seconds: 600]` is how long a person has to enter their
+code; `passkey_login_ttl_seconds: 60` is how long the token between the passkey
+check and the sign-in request is valid.

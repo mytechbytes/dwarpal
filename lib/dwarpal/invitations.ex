@@ -119,7 +119,13 @@ defmodule Dwarpal.Invitations do
   def bulk_invite(%Scope{} = scope, csv, url_fun)
       when is_binary(csv) and is_function(url_fun, 1) do
     workspace_id = Query.workspace_id!(scope)
-    max = Dwarpal.Settings.get("invitations.max_bulk_rows", scope)
+    # A workspace may lower the app's limit, not raise it.
+    max =
+      min(
+        Dwarpal.Settings.get("invitations.max_bulk_rows", scope),
+        Dwarpal.Settings.get("invitations.max_bulk_rows")
+      )
+
     rows = parse_csv(csv)
 
     cond do
@@ -157,7 +163,8 @@ defmodule Dwarpal.Invitations do
           result =
             with {:ok, roles} <- Members.validate_roles(scope, roles),
                  :ok <- Members.check_grant(scope, roles),
-                 :ok <- ensure_not_member(scope, email) do
+                 :ok <- ensure_not_member(scope, email),
+                 :ok <- RateLimit.check(:bulk_invite, workspace: workspace_id) do
               insert_and_deliver(scope, workspace_id, email, roles, url_fun)
             end
 

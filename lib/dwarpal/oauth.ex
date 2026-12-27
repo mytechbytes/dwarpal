@@ -158,6 +158,7 @@ defmodule Dwarpal.OAuth do
           {:ok, _identity} -> {conn, {:linked, provider}}
           {:error, :taken} -> {conn, {:error, :identity_taken}}
           {:error, :already_linked} -> {conn, {:error, :already_linked}}
+          {:error, :impersonating} -> {conn, {:error, :invalid_user}}
           {:error, _changeset} -> {conn, {:error, :invalid_user}}
         end
 

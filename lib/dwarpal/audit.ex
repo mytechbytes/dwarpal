@@ -222,10 +222,16 @@ defmodule Dwarpal.Audit do
   defp encode_metadata(map) when map == %{} or is_nil(map), do: ""
   defp encode_metadata(map), do: Jason.encode!(map)
 
+  # A spreadsheet runs a cell that starts like a formula; the quote makes it text.
+  defp defuse(<<first, _::binary>> = text) when first in [?=, ?+, ?-, ?@, ?\t, ?\r],
+    do: "'" <> text
+
+  defp defuse(text), do: text
+
   defp csv_row(fields), do: Enum.map_join(fields, ",", &csv_field/1)
 
   defp csv_field(value) do
-    string = to_string(value)
+    string = value |> to_string() |> defuse()
 
     if String.contains?(string, [",", "\"", "\n", "\r"]) do
       ~s("#{String.replace(string, "\"", "\"\"")}")

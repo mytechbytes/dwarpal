@@ -15,6 +15,29 @@ the limits; Dwarpal reads them. See `Dwarpal.Plans`.
 
 A limit of `nil` means unlimited (and, for `apps`, all apps allowed).
 
+## Trials, the banner and switching plans off
+
+`Dwarpal.Components.plan_status_banner/1` shows the days left on a trial, or
+that the workspace is read-only. Its `:trial`, `:read_only` and `:action` slots
+take your wording and a "contact us" link:
+
+```heex
+<Dwarpal.Components.plan_status_banner workspace={@current_scope.workspace}>
+  <:action><.link href="mailto:sales@example.com">Contact us</.link></:action>
+</Dwarpal.Components.plan_status_banner>
+```
+
+The generated layout already shows it, and its `:banner` slot replaces it on a
+page with a message of your own.
+
+```elixir
+config :dwarpal,
+  plans: [
+    max_extension_days: 90, # the most an operator adds at once; default 3650
+    enabled: false          # no trials, banner or operator controls
+  ]
+```
+
 ## Billing writes, Dwarpal reads
 
 Call `Dwarpal.Plans.put/2` from your billing webhook. It is a system write, not

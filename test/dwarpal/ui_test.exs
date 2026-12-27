@@ -223,7 +223,10 @@ defmodule Dwarpal.UITest do
       layouts = File.read!(Path.join(dir, "lib/shop_web/components/layouts.ex"))
       assert layouts =~ "defmodule ShopWeb.Layouts"
       assert layouts =~ "def app(assigns)"
-      assert layouts =~ "impersonation_banner"
+
+      assert File.read!(Path.join(dir, "lib/shop_web/components/app_shell.ex")) =~
+               "impersonation_banner"
+
       assert File.exists?(Path.join(dir, "lib/shop_web/components/layouts/root.html.heex"))
 
       home = File.read!(Path.join(dir, "lib/shop_web/controllers/page_html/home.html.heex"))
@@ -255,19 +258,15 @@ defmodule Dwarpal.UITest do
       refute output =~ "differs from the current template"
     end
 
-    test "a plain run has no departments, in the members list, routes or anywhere", %{dir: dir} do
+    test "a plain run copies no departments code: the screens use the package's", %{dir: dir} do
       run_in(dir, ["--app", "Shop", "--web", "ShopWeb"])
 
       refute File.exists?(Path.join(dir, "lib/shop/departments.ex"))
-      refute File.exists?(Path.join(dir, "lib/shop_web/live/workspace_live/departments.ex"))
+      assert File.exists?(Path.join(dir, "lib/shop_web/live/workspace_live/departments.ex"))
 
-      for file <- ~w(live/workspace_live/members.ex live/user_live/settings.ex dwarpal_router.ex) do
-        text = File.read!(Path.join(dir, "lib/shop_web/#{file}"))
-        refute text =~ ~r/department/i, "#{file} still mentions departments"
-        refute text =~ "@@IF", "#{file} still has a marker"
-        refute text =~ "# ~", "#{file} still has a commented alternative"
-        Code.string_to_quoted!(text, file: file)
-      end
+      members = File.read!(Path.join(dir, "lib/shop_web/live/workspace_live/members.ex"))
+      assert members =~ "alias Dwarpal.Departments"
+      refute members =~ "Shop.Departments"
     end
 
     test "--departments copies the source, the screens and the tests", %{dir: dir} do
@@ -300,7 +299,10 @@ defmodule Dwarpal.UITest do
       refute settings =~ "@@"
 
       router = File.read!(Path.join(dir, "lib/shop_web/dwarpal_router.ex"))
-      assert router =~ ~s|live("/departments", WorkspaceLive.Departments, :index)|
+
+      assert router =~
+               ~s|live("/departments", unquote(screen.(WorkspaceLive.Departments)), :index)|
+
       assert output =~ "file(s) written"
 
       for file <- Path.wildcard(Path.join(dir, "{lib,test}/**/*.{ex,exs}")) do

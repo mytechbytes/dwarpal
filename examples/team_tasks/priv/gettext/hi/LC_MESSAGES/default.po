@@ -4469,3 +4469,411 @@ msgstr "%{date} को समाप्त"
 #, elixir-autogen, elixir-format
 msgid "never used"
 msgstr "कभी उपयोग नहीं हुई"
+
+#, elixir-autogen, elixir-format
+msgid "The plan could not be changed."
+msgstr "प्लान बदला नहीं जा सका।"
+
+#, elixir-autogen, elixir-format
+msgid "Trust the provider's two-factor (do not ask for a code here)"
+msgstr "प्रदाता के दो-चरणीय सत्यापन पर भरोसा करें (यहाँ कोड न माँगें)"
+
+#, elixir-autogen, elixir-format
+msgid "A preview of every message, with made-up details."
+msgstr "हर संदेश का नमूना, काल्पनिक विवरण के साथ।"
+
+#, elixir-autogen, elixir-format
+msgid "Add an owner by email"
+msgstr "ईमेल से स्वामी जोड़ें"
+
+#, elixir-autogen, elixir-format
+msgid "Add owner"
+msgstr "स्वामी जोड़ें"
+
+#, elixir-autogen, elixir-format
+msgid "Admin area"
+msgstr "एडमिन क्षेत्र"
+
+#, elixir-autogen, elixir-format
+msgid "All workspaces"
+msgstr "सभी वर्कस्पेस"
+
+#, elixir-autogen, elixir-format
+msgid "Announcement"
+msgstr "घोषणा"
+
+#, elixir-autogen, elixir-format
+msgid "App settings"
+msgstr "ऐप की सेटिंग"
+
+#, elixir-autogen, elixir-format
+msgid "Back to app"
+msgstr "ऐप पर लौटें"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm email"
+msgstr "ईमेल की पुष्टि"
+
+#, elixir-autogen, elixir-format
+msgid "Contact support"
+msgstr "सहायता से संपर्क करें"
+
+#, elixir-autogen, elixir-format
+msgid "Create"
+msgstr "बनाएँ"
+
+#, elixir-autogen, elixir-format
+msgid "Custom workspace roles"
+msgstr "वर्कस्पेस की अपनी भूमिकाएँ"
+
+#, elixir-autogen, elixir-format
+msgid "Days a deleted workspace is kept"
+msgstr "हटाया गया वर्कस्पेस कितने दिन रखा जाए"
+
+#, elixir-autogen, elixir-format
+msgid "Days a refresh token lasts"
+msgstr "रिफ़्रेश टोकन कितने दिन चले"
+
+#, elixir-autogen, elixir-format
+msgid "Days before a deleted account is purged"
+msgstr "हटाया गया खाता कितने दिन बाद मिटाया जाए"
+
+#, elixir-autogen, elixir-format
+msgid "Email address"
+msgstr "ईमेल पता"
+
+#, elixir-autogen, elixir-format
+msgid "Email change notice"
+msgstr "ईमेल बदलने की सूचना"
+
+#, elixir-autogen, elixir-format
+msgid "Email on a new device"
+msgstr "नए डिवाइस पर ईमेल भेजें"
+
+#, elixir-autogen, elixir-format
+msgid "Email on a password change"
+msgstr "पासवर्ड बदलने पर ईमेल भेजें"
+
+#, elixir-autogen, elixir-format
+msgid "Email templates"
+msgstr "ईमेल के नमूने"
+
+#, elixir-autogen, elixir-format
+msgid "Enter whole numbers in range."
+msgstr "सीमा के भीतर पूर्ण संख्याएँ लिखें।"
+
+#, elixir-autogen, elixir-format
+msgid "Event"
+msgstr "घटना"
+
+#, elixir-autogen, elixir-format
+msgid "Everything"
+msgstr "सब कुछ"
+
+#, elixir-autogen, elixir-format
+msgid "Everything recorded across the platform."
+msgstr "पूरे प्लेटफ़ॉर्म पर दर्ज हर घटना।"
+
+#, elixir-autogen, elixir-format
+msgid "Give role"
+msgstr "भूमिका दें"
+
+#, elixir-autogen, elixir-format
+msgid "IP address"
+msgstr "IP पता"
+
+#, elixir-autogen, elixir-format
+msgid "Invitation"
+msgstr "निमंत्रण"
+
+#, elixir-autogen, elixir-format
+msgid "Keep IP addresses"
+msgstr "IP पते रखें"
+
+#, elixir-autogen, elixir-format
+msgid "Lets people who manage roles in a workspace make their own, from permissions they hold."
+msgstr "वर्कस्पेस में भूमिकाएँ संभालने वाले लोग अपनी अनुमतियों से नई भूमिकाएँ बना सकते हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "Limits"
+msgstr "सीमाएँ"
+
+#, elixir-autogen, elixir-format
+msgid "Lockout"
+msgstr "खाता लॉक"
+
+#, elixir-autogen, elixir-format
+msgid "Minutes it stays locked"
+msgstr "कितने मिनट लॉक रहे"
+
+#, elixir-autogen, elixir-format
+msgid "Most people in one bulk invite"
+msgstr "एक साथ अधिकतम कितने निमंत्रण"
+
+#, elixir-autogen, elixir-format
+msgid "Needs configuration on the server before it works."
+msgstr "चालू होने से पहले सर्वर पर कॉन्फ़िगरेशन ज़रूरी है।"
+
+#, elixir-autogen, elixir-format
+msgid "New device"
+msgstr "नया डिवाइस"
+
+#, elixir-autogen, elixir-format
+msgid "New email"
+msgstr "नया ईमेल"
+
+#, elixir-autogen, elixir-format
+msgid "New this week"
+msgstr "इस सप्ताह नए"
+
+#, elixir-autogen, elixir-format
+msgid "New workspaces this week"
+msgstr "इस सप्ताह नए वर्कस्पेस"
+
+#, elixir-autogen, elixir-format
+msgid "No account has that email address."
+msgstr "इस ईमेल पते का कोई खाता नहीं है।"
+
+#, elixir-autogen, elixir-format
+msgid "No events"
+msgstr "कोई घटना नहीं"
+
+#, elixir-autogen, elixir-format
+msgid "Nothing has been recorded yet."
+msgstr "अभी तक कुछ दर्ज नहीं हुआ है।"
+
+#, elixir-autogen, elixir-format
+msgid "Nothing of its own"
+msgstr "अपनी कोई अनुमति नहीं"
+
+#, elixir-autogen, elixir-format
+msgid "On and off"
+msgstr "चालू और बंद"
+
+#, elixir-autogen, elixir-format
+msgid "Owner added."
+msgstr "स्वामी जोड़ा गया।"
+
+#, elixir-autogen, elixir-format
+msgid "Owner's email"
+msgstr "स्वामी का ईमेल"
+
+#, elixir-autogen, elixir-format
+msgid "Password changed"
+msgstr "पासवर्ड बदला गया"
+
+#, elixir-autogen, elixir-format
+msgid "People may delete their account"
+msgstr "लोग अपना खाता हटा सकते हैं"
+
+#, elixir-autogen, elixir-format
+msgid "People may export their data"
+msgstr "लोग अपना डेटा निर्यात कर सकते हैं"
+
+#, elixir-autogen, elixir-format
+msgid "Platform admin"
+msgstr "प्लेटफ़ॉर्म एडमिन"
+
+#, elixir-autogen, elixir-format
+msgid "Platform roles"
+msgstr "प्लेटफ़ॉर्म भूमिकाएँ"
+
+#, elixir-autogen, elixir-format
+msgid "Platform staff"
+msgstr "प्लेटफ़ॉर्म कर्मचारी"
+
+#, elixir-autogen, elixir-format
+msgid "Platform staff, and what each role may do."
+msgstr "प्लेटफ़ॉर्म के कर्मचारी, और हर भूमिका क्या कर सकती है।"
+
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr "नमूना"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy"
+msgstr "गोपनीयता"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy policy address"
+msgstr "गोपनीयता नीति का पता"
+
+#, elixir-autogen, elixir-format
+msgid "Recent events"
+msgstr "हाल की घटनाएँ"
+
+#, elixir-autogen, elixir-format
+msgid "Records"
+msgstr "अभिलेख"
+
+#, elixir-autogen, elixir-format
+msgid "Redirect address:"
+msgstr "रीडायरेक्ट पता:"
+
+#, elixir-autogen, elixir-format
+msgid "Role given."
+msgstr "भूमिका दी गई।"
+
+#, elixir-autogen, elixir-format
+msgid "Role removed."
+msgstr "भूमिका हटाई गई।"
+
+#, elixir-autogen, elixir-format
+msgid "Roles and permissions"
+msgstr "भूमिकाएँ और अनुमतियाँ"
+
+#, elixir-autogen, elixir-format
+msgid "Save it empty to take it down."
+msgstr "हटाने के लिए खाली सहेजें।"
+
+#, elixir-autogen, elixir-format
+msgid "Send this to %{email}"
+msgstr "इसे %{email} पर भेजें"
+
+#, elixir-autogen, elixir-format
+msgid "Service tokens"
+msgstr "सर्विस टोकन"
+
+#, elixir-autogen, elixir-format
+msgid "Set its client id and secret on the server, then restart."
+msgstr "सर्वर पर इसका क्लाइंट आईडी और सीक्रेट सेट करें, फिर दोबारा शुरू करें।"
+
+#, elixir-autogen, elixir-format
+msgid "Shown to everyone who is signed in"
+msgstr "साइन इन किए हर व्यक्ति को दिखेगी"
+
+#, elixir-autogen, elixir-format
+msgid "Shown to the people of this workspace"
+msgstr "इस वर्कस्पेस के लोगों को दिखेगी"
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in link"
+msgstr "साइन-इन लिंक"
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in with another account."
+msgstr "किसी दूसरे खाते से साइन इन।"
+
+#, elixir-autogen, elixir-format
+msgid "Site"
+msgstr "साइट"
+
+#, elixir-autogen, elixir-format
+msgid "Social"
+msgstr "सोशल"
+
+#, elixir-autogen, elixir-format
+msgid "Social sign-in"
+msgstr "सोशल साइन-इन"
+
+#, elixir-autogen, elixir-format
+msgid "Some of that could not be saved. Check the values."
+msgstr "कुछ सहेजा नहीं जा सका। मान जाँचें।"
+
+#, elixir-autogen, elixir-format
+msgid "Stop recording security events? What happens while off is lost."
+msgstr "सुरक्षा घटनाएँ दर्ज करना बंद करें? बंद रहने के दौरान की घटनाएँ खो जाएँगी।"
+
+#, elixir-autogen, elixir-format
+msgid "Subject:"
+msgstr "विषय:"
+
+#, elixir-autogen, elixir-format
+msgid "Support email"
+msgstr "सहायता ईमेल"
+
+#, elixir-autogen, elixir-format
+msgid "Suspended users"
+msgstr "निलंबित उपयोगकर्ता"
+
+#, elixir-autogen, elixir-format
+msgid "Suspended workspaces"
+msgstr "निलंबित वर्कस्पेस"
+
+#, elixir-autogen, elixir-format
+msgid "Take this role away?"
+msgstr "यह भूमिका हटाएँ?"
+
+#, elixir-autogen, elixir-format
+msgid "Terms"
+msgstr "शर्तें"
+
+#, elixir-autogen, elixir-format
+msgid "Terms of service address"
+msgstr "सेवा की शर्तों का पता"
+
+#, elixir-autogen, elixir-format
+msgid "Test email sent."
+msgstr "परीक्षण ईमेल भेजा गया।"
+
+#, elixir-autogen, elixir-format
+msgid "That could not be changed."
+msgstr "यह बदला नहीं जा सका।"
+
+#, elixir-autogen, elixir-format
+msgid "That name or address cannot be used. Try another."
+msgstr "यह नाम या पता इस्तेमाल नहीं हो सकता। कोई दूसरा आज़माएँ।"
+
+#, elixir-autogen, elixir-format
+msgid "That person has not confirmed their email address."
+msgstr "उस व्यक्ति ने अपने ईमेल पते की पुष्टि नहीं की है।"
+
+#, elixir-autogen, elixir-format
+msgid "The email could not be sent."
+msgstr "ईमेल नहीं भेजा जा सका।"
+
+#, elixir-autogen, elixir-format
+msgid "The owner needs a confirmed account already."
+msgstr "स्वामी का पुष्टि किया हुआ खाता पहले से होना चाहिए।"
+
+#, elixir-autogen, elixir-format
+msgid "The platform at a glance."
+msgstr "प्लेटफ़ॉर्म एक नज़र में।"
+
+#, elixir-autogen, elixir-format
+msgid "These apply to everyone, at once."
+msgstr "ये सब पर तुरंत लागू होते हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "Too many messages. Please try again later."
+msgstr "बहुत अधिक संदेश। कृपया बाद में फिर कोशिश करें।"
+
+#, elixir-autogen, elixir-format
+msgid "Two-factor sign-in"
+msgstr "दो-चरणीय साइन-इन"
+
+#, elixir-autogen, elixir-format
+msgid "Verified email domains"
+msgstr "सत्यापित ईमेल डोमेन"
+
+#, elixir-autogen, elixir-format
+msgid "Viewing the app as a user"
+msgstr "उपयोगकर्ता के रूप में ऐप देखना"
+
+#, elixir-autogen, elixir-format
+msgid "What the platform says about itself. All optional."
+msgstr "प्लेटफ़ॉर्म अपने बारे में क्या बताता है। सब वैकल्पिक।"
+
+#, elixir-autogen, elixir-format
+msgid "When"
+msgstr "कब"
+
+#, elixir-autogen, elixir-format
+msgid "Who"
+msgstr "किसने"
+
+#, elixir-autogen, elixir-format
+msgid "Workspace roles"
+msgstr "वर्कस्पेस भूमिकाएँ"
+
+#, elixir-autogen, elixir-format
+msgid "Workspaces may export their data"
+msgstr "वर्कस्पेस अपना डेटा निर्यात कर सकते हैं"
+
+#, elixir-autogen, elixir-format
+msgid "Wrong passwords before an account is locked"
+msgstr "कितने गलत पासवर्ड के बाद खाता लॉक हो"
+
+#, elixir-autogen, elixir-format
+msgid "You cannot remove your own role."
+msgstr "आप अपनी भूमिका नहीं हटा सकते।"

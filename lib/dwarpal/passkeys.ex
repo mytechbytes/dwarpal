@@ -37,7 +37,7 @@ defmodule Dwarpal.Passkeys do
 
   import Ecto.Query
 
-  alias Dwarpal.Accounts.{Passkey, User}
+  alias Dwarpal.Accounts.{Passkey, User, UserToken}
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
@@ -60,6 +60,8 @@ defmodule Dwarpal.Passkeys do
   @doc "Removes one of the user's passkeys. Removing one they do not own changes nothing."
   @spec delete(User.t(), Ecto.UUID.t()) :: :ok
   def delete(%User{} = user, id) do
+    Dwarpal.Impersonation.forbid!(user)
+
     if last_one_a_rule_needs?(user, id) do
       {:error, :required}
     else
@@ -83,6 +85,8 @@ defmodule Dwarpal.Passkeys do
   """
   @spec registration_options(User.t(), keyword()) :: {Wax.Challenge.t(), map()}
   def registration_options(%User{} = user, opts \\ []) do
+    Dwarpal.Impersonation.forbid!(user)
+
     challenge = Wax.new_registration_challenge(wax_opts(opts))
 
     options = %{
@@ -121,6 +125,8 @@ defmodule Dwarpal.Passkeys do
   @spec register(User.t(), map(), Wax.Challenge.t(), String.t()) ::
           {:ok, Passkey.t()} | {:error, :invalid | Ecto.Changeset.t()}
   def register(%User{} = user, response, %Wax.Challenge{} = challenge, label) do
+    Dwarpal.Impersonation.forbid!(user)
+
     with %{"attestationObject" => att_b64, "clientDataJSON" => client_b64} <- response,
          {:ok, att_obj} <- unb64(att_b64),
          {:ok, client_data} <- unb64(client_b64),
@@ -206,6 +212,37 @@ defmodule Dwarpal.Passkeys do
     else
       _ -> {:error, :invalid}
     end
+  end
+
+  @doc """
+  Checks the short-lived token the sign-in screen signed with
+  `Phoenix.Token.sign(endpoint, "passkey login", user.id)` and uses it up.
+  Returns `{:ok, user_id}` once, then `:error`.
+  """
+  @spec redeem_login_token(atom() | Plug.Conn.t(), String.t()) :: {:ok, Ecto.UUID.t()} | :error
+  def redeem_login_token(endpoint, token) when is_binary(token) do
+    max_age = Dwarpal.Config.get([:tokens, :passkey_login_ttl_seconds])
+
+    with {:ok, user_id} <-
+           Phoenix.Token.verify(endpoint, "passkey login", token, max_age: max_age),
+         row = %UserToken{
+           user_id: user_id,
+           context: "passkey_used",
+           token: :crypto.hash(:sha256, token)
+         },
+         {:ok, _} <- use_once(row) do
+      {:ok, user_id}
+    else
+      _ -> :error
+    end
+  end
+
+  # The unique index on context and token lets the first caller through.
+  defp use_once(row) do
+    row
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.unique_constraint(:token, name: :dwarpal_user_tokens_context_token_index)
+    |> repo().insert(mode: :savepoint)
   end
 
   ## Internals

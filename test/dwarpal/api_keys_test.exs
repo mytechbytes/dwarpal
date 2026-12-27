@@ -126,6 +126,49 @@ defmodule Dwarpal.ApiKeysTest do
     refute signed(key, "sk_existing", "{}", prefix: "x-pratham").halted
   end
 
+  describe "version 2 signatures" do
+    setup %{scope: scope} do
+      {key, secret} = key(scope, "signed")
+      %{key: key, secret: secret}
+    end
+
+    defp send_signed(key, signature, ts, method, url, body) do
+      Plug.Test.conn(method, url, body)
+      |> Plug.Conn.put_req_header("x-dwarpal-key", key.key_id)
+      |> Plug.Conn.put_req_header("x-dwarpal-timestamp", to_string(ts))
+      |> Plug.Conn.put_req_header("x-dwarpal-signature", signature)
+      |> ApiKeys.require_api_key(nil)
+    end
+
+    test "cover the method, path, query and body", %{key: key, secret: secret} do
+      ts = System.os_time(:second)
+      signature = ApiKeys.sign(secret, ts, "post", "https://app.test/a?x=1", "{}")
+
+      refute send_signed(key, signature, ts, :post, "/a?x=1", "{}").halted
+
+      for {method, url, body} <- [
+            {:delete, "/a?x=1", "{}"},
+            {:post, "/b?x=1", "{}"},
+            {:post, "/a?x=2", "{}"},
+            {:post, "/a?x=1", "[]"}
+          ] do
+        assert send_signed(key, signature, ts, method, url, body).status == 401
+      end
+    end
+
+    test "are the only ones accepted once the old kind is off", %{key: key, secret: secret} do
+      put_config(
+        api_keys: [scopes: ["inquiry:create"], modes: [:signed], accept_legacy_signatures: false]
+      )
+
+      ts = System.os_time(:second)
+
+      assert signed(key, secret, "{}").status == 401
+
+      refute send_signed(key, ApiKeys.sign(secret, ts, "POST", "/", "{}"), ts, :post, "/", "{}").halted
+    end
+  end
+
   test "stops when disabled, expired, or the workspace is not in use", ctx do
     {key, secret} = key(ctx.scope)
 

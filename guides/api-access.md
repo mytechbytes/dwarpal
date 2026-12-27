@@ -86,19 +86,30 @@ request scope: a user token sets `current_scope.user`, a service token sets
 `Dwarpal.Scope.signed_in?/1` is true only for a user, so code that needs a human
 user (not a service) should check that.
 
-`require_scope/2` gates a route on a scope carried by the token (a full-access
-access token passes every check):
+### Scopes
+
+A token may be limited to scopes. Scopes are plain strings your app defines;
+Dwarpal only stores and checks them. A token limited this way is refused (`403`
+and `{"error": "insufficient_scope"}`) unless the route says which scope it
+takes, or that any token will do:
 
 ```elixir
 scope "/api", MyAppWeb do
   pipe_through [:api, :api_authenticated]
-  get "/reports", ReportController, :index
+
+  get "/reports", ReportController, :index, private: %{dwarpal_scope: "reports:read"}
+  get "/me", MeController, :show, private: %{dwarpal_scope: :any}
 end
 ```
 
-Inside the controller, `plug :require_scope, "reports:read"` rejects a token
-that lacks the scope with `403` and `{"error": "insufficient_scope"}`. Scopes
-are plain strings your app defines; Dwarpal only stores and checks them.
+The same can be said on the plug: `plug :require_authenticated_api, scope:
+"reports:read"` or `any_token: true`. A full-access token passes everywhere, and
+a token with no scopes passes where no scope is named.
+
+`plug :require_scope, "reports:read"` still checks a scope, but it runs after
+`require_authenticated_api`, which cannot see it: name the scope on the route as
+well. `api_tokens: [strict_scopes: false]` lets limited tokens through unnamed
+routes, as before 3.0.
 
 ## The generated endpoints
 

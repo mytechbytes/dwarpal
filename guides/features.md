@@ -83,6 +83,8 @@ config :dwarpal, sso: [enabled: true]
 - Screen: `/w/:slug/sso` (owner or `settings:edit`). Routes: `POST /sso/start`, `GET /sso/callback`.
 - Code: `Dwarpal.Sso.configure/…`, `for_email/1`, `enforced_for?/…`, `authorize/…`, `callback/…`.
 - When SSO is enforced for a domain, those people cannot use a password.
+- An SSO session opens its own workspace only, unless SSO is enforced for the person.
+- Each connection says whether the provider's two-factor is trusted.
 - Audit: `workspace.sso_configured`, `workspace.sso_removed`.
 - `authorize_fun` and `callback_fun` replace the network calls in tests.
 
@@ -245,6 +247,10 @@ end)
 - Screens: `/users/notifications`, `/users/settings/notifications`. The count
   updates live when `pubsub` is set.
 - Maintenance deletes read notifications after `retention_days`.
+- One workspace's inbox: `/w/:slug/notifications`.
+- A link kept in `path:` breaks when a workspace changes its address. Give the
+  kind a builder, `path: {MyApp.Links, :ticket, []}`, called with the
+  notification and its workspace when the link is shown or emailed.
 
 ### Feature flags
 
@@ -263,12 +269,41 @@ plug :require_feature, :quotes                                  # import Dwarpal
 on_mount {Dwarpal.Auth.LiveHooks, {:require_feature, :quotes}}  # both answer 404
 ```
 
+A name or description may be `{Module, :function, args}`, to translate it when
+it is shown. To send someone elsewhere with a message in place of a 404:
+
+```elixir
+live_session :quotes,
+  on_mount: [{Dwarpal.Auth.LiveHooks, {:require_feature, {:quotes, redirect: "/"}}}]
+
+plug :require_feature, {:quotes, redirect: "/", message: "Quotes are switched off."}
+```
+
+Switching for one workspace can ask for another platform permission:
+`config :dwarpal, feature_workspace_permission: "platform_workspaces:manage"`.
+
 Order: off globally means off everywhere; then the workspace's own setting; then
 the global value, or the config default. Changes reach every node and open pages
 over `pubsub`.
 
 - Screen: `/admin/features`, for `platform_features:manage`.
 - Audit: `feature.changed`, with the old and new values.
+
+### Admin area
+
+`/admin` has screens for users, workspaces, roles, runtime settings, email and
+the audit log. Each needs a platform permission, and the menu shows only what
+the person may open. Grant the first administrator from a console:
+`Dwarpal.Platform.grant(user, "platform_admin")`.
+
+### Announcements and site details
+
+```elixir
+config :dwarpal, site: [name: "Acme Desk", support_email: "help@example.com"]
+```
+
+A platform administrator changes these, and posts an announcement to everyone or
+one workspace, from the admin area (`Dwarpal.Site`, `Dwarpal.Announcements`).
 
 ### Impersonation
 
@@ -534,14 +569,15 @@ role from members. Audit: `role.created`, `role.updated`, `role.deleted`.
 
 ### Departments
 
-Optional, and copied into your app as source you own: `mix dwarpal.gen.departments`
-(or answer yes to the installer's question for shared workspaces). It gives a
+Optional: switch them on with `config :dwarpal, departments: [enabled: true]` and
+add their tables with `mix dwarpal.gen.migrations --departments`. It gives a
 workspace a tree of departments, each with its own roles (optionally limited to a
 number of people) and one manager per person. Reading is open to members;
 changing needs `departments:manage`. Screens: `/w/:slug/departments`,
 `/departments/reporting`, `/departments/new`, `/departments/:id`. The code is
-`MyApp.Departments`, `.Roles`, `.Members` and `.Reporting`. Audit: `department.*`,
-`department_role.*`, `department_member.*`, `member.manager_set`,
+`Dwarpal.Departments`, `.Roles`, `.Members` and `.Reporting`;
+`mix dwarpal.gen.departments` copies it into an app that changes it. Audit:
+`department.*`, `department_role.*`, `department_member.*`, `member.manager_set`,
 `member.manager_cleared`. See [departments](departments.html).
 
 ### Platform roles

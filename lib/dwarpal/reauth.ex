@@ -146,9 +146,19 @@ defmodule Dwarpal.Reauth do
         _ -> {nil, false}
       end
 
-    if builtin? and not Config.get([:reauth, :enabled]),
-      do: conn,
-      else: check_recent(conn, minutes)
+    cond do
+      # Never while viewing as someone else, whatever `reauth` says.
+      match?(%{impersonator: %User{}}, conn.assigns[:current_scope]) ->
+        conn
+        |> Plug.Conn.send_resp(403, "Not available while viewing as someone else.")
+        |> Plug.Conn.halt()
+
+      builtin? and not Config.get([:reauth, :enabled]) ->
+        conn
+
+      true ->
+        check_recent(conn, minutes)
+    end
   end
 
   defp check_recent(conn, minutes) do
@@ -157,11 +167,6 @@ defmodule Dwarpal.Reauth do
     cond do
       is_nil(scope) or is_nil(scope.user) ->
         Dwarpal.Auth.require_authenticated_user(conn, [])
-
-      scope.impersonator != nil ->
-        conn
-        |> Plug.Conn.send_resp(403, "Not available while viewing as someone else.")
-        |> Plug.Conn.halt()
 
       recent?(scope.user, minutes) ->
         conn

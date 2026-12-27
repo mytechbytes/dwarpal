@@ -1,36 +1,18 @@
 defmodule @@WEB_MODULE@@.AdminLive.Users do
   use @@WEB_MODULE@@, :live_view
 
+  alias @@WEB_MODULE@@.AppShell
+
   alias Dwarpal.{Accounts, Admin, Impersonation}
   alias @@WEB_MODULE@@.ListParams
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
+    <AppShell.admin flash={@flash} current_scope={@current_scope}>
       <div class="space-y-5">
         <.header>
           {gettext("Users")}
           <:subtitle>{gettext("Search accounts across the platform.")}</:subtitle>
-          <:actions>
-            <.link
-              :if={@show_features}
-              navigate={~p"/admin/features"}
-              class={button_class(nil)}
-              id="admin_features_link"
-            >
-              {gettext("Features")}
-            </.link>
-            <%!-- /admin/workspaces only exists where the app has workspaces,
-                  so this uses a plain path rather than a verified route. --%>
-            <.link
-              :if={@show_workspaces}
-              navigate="/admin/workspaces"
-              class={button_class(nil)}
-              id="admin_workspaces_link"
-            >
-              {gettext("Workspaces")}
-            </.link>
-          </:actions>
         </.header>
 
         <div class="flex flex-wrap items-center gap-3">
@@ -181,7 +163,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
           </div>
         </form>
       </.drawer>
-    </Layouts.app>
+    </AppShell.admin>
     """
   end
 
@@ -285,5 +267,5 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
     assign(socket, users: users, info: Map.put(info, :rows, users))
   end
 
-  defp users_path(query), do: ListParams.path(~p"/admin/users", query)
+  defp users_path(query), do: ListParams.path(Dwarpal.Admin.path("/users"), query)
 end

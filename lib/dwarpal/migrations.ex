@@ -33,6 +33,7 @@ defmodule Dwarpal.Migrations do
     users_session_proof
     users_suspension
     users_two_factor
+    users_two_factor_guard
     workspace_audit_events
   )
 

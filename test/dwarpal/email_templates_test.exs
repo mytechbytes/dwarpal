@@ -139,6 +139,33 @@ defmodule Dwarpal.EmailTemplatesTest do
 
       assert email.subject == "अपना पासवर्ड रीसेट करें"
       assert email.text_body =~ "https://x.test"
+      assert email.html_body =~ ~s(<html lang="hi">)
+      assert email.html_body =~ ~s(<a href="https://x.test")
+      assert email.html_body =~ "लिंक खोलें"
+    end
+
+    test "draws the HTML in the brand's colour and logo, with text escaped" do
+      put_config(
+        email: [from: {"Acme", "no-reply@x.test"}],
+        brand: [primary: "#ffd400", logo: "/images/logo.png"],
+        site: [name: "Acme <Traders>", support_email: "help@x.test"]
+      )
+
+      user = confirmed_user_fixture()
+
+      assert {:ok, email} = UserNotifier.deliver_password_changed_notice(user)
+      assert email.html_body =~ "border-top:4px solid #ffd400"
+      assert email.html_body =~ ~s(src="https://app.example.com/images/logo.png")
+      assert email.html_body =~ "Acme &lt;Traders&gt;"
+      assert email.html_body =~ "mailto:help@x.test"
+      refute email.html_body =~ "<a href=\"https:"
+    end
+
+    test "sends text only when HTML is switched off" do
+      put_config(email: [from: {"Acme", "no-reply@x.test"}, html: false])
+      user = confirmed_user_fixture()
+
+      assert {:ok, email} = UserNotifier.deliver_magic_link_instructions(user, "https://x.test")
       assert email.html_body == nil
     end
 

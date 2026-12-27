@@ -2,11 +2,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Departments do
   @moduledoc "The departments of a workspace as a tree, and who reports to whom."
   use @@WEB_MODULE@@, :live_view
 
+  on_mount({Dwarpal.Departments, :require_enabled})
+
   alias Dwarpal.Workspaces
-  alias @@APP_MODULE@@.Departments
-  alias @@APP_MODULE@@.Departments.Department
-  alias @@APP_MODULE@@.Departments.Members, as: DepartmentMembers
-  alias @@APP_MODULE@@.Departments.Reporting
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.Department
+  alias Dwarpal.Departments.Members, as: DepartmentMembers
+  alias Dwarpal.Departments.Reporting
 
   def render(assigns) do
     ~H"""

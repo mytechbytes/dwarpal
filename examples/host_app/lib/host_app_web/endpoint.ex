@@ -13,8 +13,8 @@ defmodule HostAppWeb.Endpoint do
 
   socket("/live", Phoenix.LiveView.Socket,
     # peer_data gives the client address, for rate limits and the audit log.
-    websocket: [connect_info: [:peer_data, session: @session_options]],
-    longpoll: [connect_info: [:peer_data, session: @session_options]]
+    websocket: [connect_info: [:peer_data, :x_headers, session: @session_options]],
+    longpoll: [connect_info: [:peer_data, :x_headers, session: @session_options]]
   )
 
   # Serve at "/" the static files from "priv/static" directory.

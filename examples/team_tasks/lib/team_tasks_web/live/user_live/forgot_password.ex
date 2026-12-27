@@ -44,7 +44,7 @@ defmodule TeamTasksWeb.UserLive.ForgotPassword do
      assign(socket,
        form: to_form(%{}, as: "user"),
        # Connect info can only be read while mounting.
-       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
+       client_ip: Dwarpal.Auth.client_ip(socket)
      )}
   end
 

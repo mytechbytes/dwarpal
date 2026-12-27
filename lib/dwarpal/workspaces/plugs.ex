@@ -116,7 +116,9 @@ defmodule Dwarpal.Workspaces.Plugs do
         redirect_to_current_slug(conn, slug, new_slug)
 
       :error ->
-        raise NotFoundError
+        if Workspaces.sso_restricted?(user, slug),
+          do: raise(Dwarpal.Workspaces.SsoSessionError),
+          else: raise(NotFoundError)
     end
   end
 

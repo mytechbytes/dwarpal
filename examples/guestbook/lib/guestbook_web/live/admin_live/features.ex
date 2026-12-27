@@ -5,6 +5,8 @@ defmodule GuestbookWeb.AdminLive.Features do
   """
   use GuestbookWeb, :live_view
 
+  alias GuestbookWeb.AppShell
+
   alias Dwarpal.Features
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_platform_permission, "platform_features:manage"}})
@@ -12,16 +14,13 @@ defmodule GuestbookWeb.AdminLive.Features do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
+    <AppShell.admin flash={@flash} current_scope={@current_scope}>
       <div class="space-y-5">
         <.header>
           {gettext("Features")}
           <:subtitle>
             {gettext("Switched off for everyone beats any workspace's own setting.")}
           </:subtitle>
-          <:actions>
-            <.link navigate={~p"/admin/users"} class={button_class(nil)}>{gettext("Users")}</.link>
-          </:actions>
         </.header>
 
         <.empty_state :if={@features == []} title={gettext("No features")}>
@@ -103,7 +102,7 @@ defmodule GuestbookWeb.AdminLive.Features do
           </div>
         </section>
       </div>
-    </Layouts.app>
+    </AppShell.admin>
     """
   end
 
@@ -145,8 +144,8 @@ defmodule GuestbookWeb.AdminLive.Features do
       for {id, opts} <- Features.flags() do
         %{
           id: Atom.to_string(id),
-          name: opts[:name],
-          description: opts[:description],
+          name: Features.name(id),
+          description: Features.description(id),
           default: opts[:default],
           global: Features.state(id).global,
           overrides: if(socket.assigns.workspaces?, do: Features.overrides(id), else: [])

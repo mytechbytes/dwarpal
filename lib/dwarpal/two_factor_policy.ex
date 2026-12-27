@@ -90,7 +90,8 @@ defmodule Dwarpal.TwoFactorPolicy do
   @doc "True when the person has a second factor this workspace accepts."
   @spec met?(User.t(), Workspace.t() | nil) :: boolean()
   def met?(%User{} = user, workspace \\ nil) do
-    (workspace != nil and user.sso_workspace_id == workspace.id) or
+    (workspace != nil and user.sso_workspace_id == workspace.id and
+       Dwarpal.Sso.trusts_two_factor?(workspace.id)) or
       (totp?() and TwoFactor.enabled_for?(user)) or
       (Dwarpal.Passkeys.enabled?() and Dwarpal.Passkeys.any?(user))
   end

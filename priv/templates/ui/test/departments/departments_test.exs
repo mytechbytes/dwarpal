@@ -119,6 +119,14 @@ defmodule @@APP_MODULE@@.Departments.ContextTest do
     end
 
     test "a role with departments:manage can change", %{workspace: workspace} do
+      original = Dwarpal.Config.get()
+      on_exit(fn -> Dwarpal.Config.load!(original) end)
+
+      roles =
+        Keyword.update!(original[:roles], :admin, &Enum.uniq(["departments:manage" | &1]))
+
+      Dwarpal.Config.load!(Keyword.put(original, :roles, roles))
+
       user = confirmed_user_fixture()
       membership_fixture(workspace, user, ["admin"])
 

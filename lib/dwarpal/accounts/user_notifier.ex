@@ -61,7 +61,7 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
   @doc "Emails one in-app notification (NT-05)."
   def deliver_notification(user, notification) do
-    url = absolute_url(notification.path)
+    url = absolute_url(Dwarpal.Notifications.path(notification))
 
     deliver(user.email, :notification, user, %{
       title: notification.title,
@@ -96,12 +96,46 @@ defmodule Dwarpal.Accounts.UserNotifier do
         name: person && greeting(person)
       })
 
-    {subject, text, html} = normalize(templates.render(kind, assigns))
+    {subject, text, html} = compose(templates, kind, assigns)
     send_email(recipient, subject, text, html, kind, assigns)
+  end
+
+  @doc false
+  def compose(templates \\ Dwarpal.Config.get([:email, :templates]), kind, assigns),
+    do: templates |> render(kind, assigns) |> normalize() |> with_html(assigns)
+
+  @doc false
+  def deliver_test(email, kind, person, assigns), do: deliver(email, kind, person, assigns)
+
+  # A templates module written before a kind was added has no clause for it;
+  # the built-in wording is sent instead of nothing.
+  defp render(templates, kind, assigns) do
+    templates.render(kind, assigns)
+  rescue
+    error in FunctionClauseError ->
+      if error.module != templates or templates == Dwarpal.Email.Default,
+        do: reraise(error, __STACKTRACE__)
+
+      require Logger
+
+      Logger.warning(
+        "Dwarpal: #{inspect(templates)} has no wording for #{inspect(kind)}; " <>
+          "sending the built-in message."
+      )
+
+      Dwarpal.Email.Default.render(kind, assigns)
   end
 
   defp normalize({subject, text}), do: {subject, text, nil}
   defp normalize({_subject, _text, _html} = rendered), do: rendered
+
+  defp with_html({subject, text, nil}, assigns) do
+    if Dwarpal.Config.get([:email, :html]),
+      do: {subject, text, Dwarpal.Email.HTML.render(subject, text, assigns)},
+      else: {subject, text, nil}
+  end
+
+  defp with_html(rendered, _assigns), do: rendered
 
   defp send_email(recipient, subject, text, html, kind, assigns) do
     mailer = Dwarpal.Config.get(:mailer) || raise_no_mailer()

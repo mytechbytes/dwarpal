@@ -20,7 +20,7 @@ mix igniter.install dwarpal
 mix ecto.migrate
 ```
 
-Or, without the archive, add `{:dwarpal, "~> 2.0"}` and
+Or, without the archive, add `{:dwarpal, "~> 3.0"}` and
 `{:igniter, "~> 0.6", only: [:dev], runtime: false}` to your deps, run
 `mix deps.get`, then `mix dwarpal.install` and `mix ecto.migrate`.
 
@@ -28,35 +28,20 @@ For an app with no workspaces, add `--tenancy none` (or `personal`); run it
 again with `--tenancy workspaces` when you need them.
 
 The installer shows a diff before it writes anything. It sets `config :dwarpal`,
-copies the migrations, patches your router, copies the screens and the font,
-and points `assets/css/app.css` at the new theme (dropping Phoenix's daisyUI
-plugin). Run it
+copies the migrations, patches your router, serves the screens from the package,
+copies the theme and fonts, and wires your assets to them (dropping Phoenix's
+daisyUI plugin). Run it
 again at any time: what is already in place is left alone. Dwarpal replaces
 `mix phx.gen.auth`, so remove that code first.
 
-Without Igniter, run the steps one by one:
-
-```bash
-mix dwarpal.gen.migrations   # database tables
-mix dwarpal.gen.ui           # screens, components, translations, emails
-```
-
-then add `import MyAppWeb.DwarpalRouter` and `dwarpal_routes()` to your router
-(see the comments in `lib/my_app_web/dwarpal_router.ex`).
-
-Then wire up the styling, which the screens need (`mix dwarpal.install` does
-this for you): in `assets/css/app.css`, delete Phoenix's daisyUI `@plugin`
-blocks and add `@import "./theme.css";` right after the Tailwind import. Without
-it the screens pick up daisyUI's colours and the brand panel has no background.
+Without Igniter, follow [Getting started](guides/getting-started.md#without-igniter).
 
 ## Screens
 
-`mix dwarpal.gen.ui` copies sign in, register, magic link, password reset,
-email verification, the workspace picker, workspace settings, members,
-invitations, roles, apps, your sessions and your profile into your app. After
-that the code is yours. A file that already exists is never overwritten unless
-you pass `--force`; `--only screens,components,gettext,emails` limits what is
-copied.
+Sign in, register, magic link, password reset, email verification, the
+workspace screens, account settings and the admin area are served by the
+package, so upgrades bring their fixes. Copy one to change it with
+`mix dwarpal.eject`, or copy them all with `mix dwarpal.gen.ui`.
 
 - **Components:** button, input, select, checkbox, dialog, dropdown menu,
   toast, table, badge, avatar, card and tabs, with dark mode.

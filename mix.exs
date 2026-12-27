@@ -1,7 +1,7 @@
 defmodule Dwarpal.MixProject do
   use Mix.Project
 
-  @version "2.3.1"
+  @version "3.0.0"
   @source_url "https://github.com/mytechbytes/dwarpal"
 
   def project do
@@ -10,6 +10,8 @@ defmodule Dwarpal.MixProject do
       version: @version,
       elixir: "~> 1.15",
       elixirc_paths: elixirc_paths(Mix.env()),
+      # For the hooks written beside the components in `Dwarpal.Web`.
+      compilers: [:phoenix_live_view] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
@@ -88,6 +90,9 @@ defmodule Dwarpal.MixProject do
       main: "getting-started",
       source_ref: "v#{@version}",
       source_url: @source_url,
+      # The screens are used through `Dwarpal.Web.Router`, not called.
+      filter_modules: fn module, _ -> not screen?(inspect(module)) end,
+      skip_code_autolink_to: &screen?/1,
       extras: [
         "guides/getting-started.md",
         "guides/tutorial.md",
@@ -112,6 +117,7 @@ defmodule Dwarpal.MixProject do
         "guides/mix-tasks.md",
         "guides/testing.md",
         "guides/upgrading.md",
+        "guides/importing.md",
         "guides/database.md",
         "guides/troubleshooting.md",
         "CHANGELOG.md",
@@ -142,6 +148,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.TwoFactorPolicy,
           Dwarpal.Reauth,
           Dwarpal.Webhooks,
+          Dwarpal.Webhooks.Address,
+          Dwarpal.Plug.ClientIP,
           Dwarpal.ApiKeys
         ],
         Identity: [
@@ -197,6 +205,22 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Plans,
           Dwarpal.Plans.WorkspacePlan,
           Dwarpal.Components,
+          Dwarpal.Departments,
+          Dwarpal.Departments.Roles,
+          Dwarpal.Departments.Members,
+          Dwarpal.Departments.Reporting,
+          Dwarpal.Departments.Profile,
+          Dwarpal.Departments.Department,
+          Dwarpal.Departments.Role,
+          Dwarpal.Departments.Member,
+          Dwarpal.Departments.Person,
+          Dwarpal.Web,
+          Dwarpal.Web.CoreComponents,
+          Dwarpal.Web.UIComponents,
+          Dwarpal.Web.Translate,
+          Dwarpal.Web.Router,
+          Dwarpal.Web.ErrorHTML,
+          Dwarpal.Brand,
           Dwarpal.Events
         ],
         Files: [~r/^Dwarpal\.(Files|Storage|Avatars)/],
@@ -206,6 +230,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.TwoFactor,
           Dwarpal.Accounts.UserTotp,
           Dwarpal.Crypto,
+          Dwarpal.Crypto.Rotation,
+          Dwarpal.Doctor,
           Dwarpal.Captcha,
           Dwarpal.RateLimit,
           Dwarpal.RateLimit.Store,
@@ -232,9 +258,13 @@ defmodule Dwarpal.MixProject do
           Dwarpal.MissingScopeError,
           Dwarpal.Apps.NotEnabledError,
           Dwarpal.Workspaces.NotFoundError,
-          Dwarpal.Workspaces.SuspendedError
+          Dwarpal.Workspaces.SuspendedError,
+          Dwarpal.Workspaces.SsoSessionError
         ]
       ]
     ]
   end
+
+  defp screen?(name),
+    do: name =~ ~r/^Dwarpal\.Web\.(\w+Live\.|\w+(Controller|HTML)$)/
 end

@@ -22,7 +22,7 @@ mix igniter.install dwarpal
 mix ecto.migrate
 ```
 
-Without the archive, add `{:dwarpal, "~> 2.0"}` and
+Without the archive, add `{:dwarpal, "~> 3.0"}` and
 `{:igniter, "~> 0.6", only: [:dev], runtime: false}` to your deps, run
 `mix deps.get`, then `mix dwarpal.install` and `mix ecto.migrate`.
 
@@ -35,11 +35,14 @@ It:
 - patches your router: three imports, `plug :fetch_current_scope_for_user` and
   `plug Dwarpal.Locale` in the `:browser` pipeline, and `dwarpal_routes()`
   before your first scope;
-- runs `mix dwarpal.gen.ui` to copy the screens (see
-  [Screens and translations](screens-and-translations.md));
+- serves the screens from the package, so none is copied (see
+  [Screens and translations](screens-and-translations.md) to change them), and
+  copies the theme, fonts and logos;
 - patches `assets/css/app.css`: it drops Phoenix's daisyUI `@plugin` blocks and
   adds `@import "./theme.css";` after the Tailwind import, so the screens take
-  their colours from the theme.
+  their colours from the theme, with an `@source` line for the package's classes;
+- adds the package's LiveView hooks to `assets/js/app.js` and the sidebar's
+  script to your root layout.
 
 Running it again changes nothing that is already in place.
 
@@ -59,17 +62,17 @@ and the router would not compile.
 ### Without Igniter
 
 ```bash
-mix dwarpal.gen.migrations   # database tables, owned by your app afterwards
-mix dwarpal.gen.ui           # screens, components, translations, emails
+mix dwarpal.gen.migrations       # database tables, owned by your app afterwards
+mix dwarpal.gen.ui --only assets # theme, fonts and logos
 ```
 
-Then add the configuration below, and in your router (the CSS step is below
-the router code):
+Then add the configuration below, `web: [gettext: MyAppWeb.Gettext]` with it,
+and in your router:
 
 ```elixir
 import Dwarpal.Auth
 import Dwarpal.Workspaces.Plugs
-import MyAppWeb.DwarpalRouter
+import Dwarpal.Web.Router
 
 pipeline :browser do
   # ...
@@ -80,10 +83,28 @@ end
 dwarpal_routes()
 ```
 
-Then wire up the styling, which the screens need (`mix dwarpal.install` does
-this for you): in `assets/css/app.css`, delete Phoenix's daisyUI `@plugin`
-blocks and add `@import "./theme.css";` right after the Tailwind import. Without
-it the screens pick up daisyUI's colours and the brand panel has no background.
+The API token routes need an `:api_authenticated` pipeline with
+`plug :fetch_api_token` and `plug :require_authenticated_api`.
+
+In `assets/css/app.css`, delete Phoenix's daisyUI `@plugin` blocks and add,
+right after the Tailwind import:
+
+```css
+@import "./theme.css";
+@source "../../deps/dwarpal/lib/dwarpal/web";
+```
+
+In `assets/js/app.js`, add the package's hooks:
+
+```js
+import {hooks as dwarpalHooks} from "phoenix-colocated/dwarpal"
+// ...
+hooks: {...colocatedHooks, ...dwarpalHooks},
+```
+
+The sidebar keeps its collapsed state with a script in the page's `<head>`: copy
+the one that mentions `dwarpal:sidebar` from
+`deps/dwarpal/priv/templates/ui/web/components/layouts/root.html.heex`.
 
 ## Configure
 

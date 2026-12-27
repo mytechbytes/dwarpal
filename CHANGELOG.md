@@ -4,6 +4,180 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 3.0.0 (2026-12-27)
+
+Departments, the screens and the admin area now come from the package, so
+upgrades bring their fixes. Read the upgrade notes below before you update.
+
+### Security
+
+- While an operator views the app as someone else, nothing that changes how
+  that person signs in works: password, email, two-factor, passkeys, API
+  tokens, linked providers and account deletion are refused, with
+  re-authentication on or off.
+- Five wrong two-factor codes (`lockout.max_attempts`) lock the second factor
+  for `lockout.duration_minutes`, drop the waiting sign-in and write
+  `user.two_factor_locked` to the audit log.
+- An authenticator code works once.
+- Email domains and custom domains are filtered by workspace in the query as
+  well as by row-level security, and a database role that skips row security
+  is warned about in the log.
+- Suspending a user or resetting their sign-in closes their open pages.
+- Changing or deleting a custom role takes every permission the role holds.
+- A new password or a new two-factor setup forgets remembered devices. A
+  recovery code and a passkey sign-in token each work once.
+- The audit CSV keeps a cell that reads as a spreadsheet formula as text.
+- A workspace can lower the bulk invite row cap but not raise it, and each
+  person invited counts against a new `bulk_invite` limit (200 an hour).
+- Single sign-on calls public `https` addresses only. An SSO session opens its
+  own workspace only, unless SSO is enforced for the person, and a connection
+  can require Dwarpal's two-factor. Verified domains are checked daily and
+  unverified after seven days without their DNS record.
+- Signed API requests can cover the method, path and query (`v2=`,
+  `Dwarpal.ApiKeys.sign/5`).
+- A token limited to scopes is refused on a route that names none.
+
+### Added
+
+- `Dwarpal.Plug.ClientIP` finds the visitor's address behind proxies, and
+  `Dwarpal.Auth.client_ip/1` takes a LiveView socket.
+- `Dwarpal.Webhooks.Address.safe_url?/1` checks that an address is public.
+- `mix dwarpal.install` turns re-authentication on for new installs and leaves
+  the client address plug in the endpoint, commented out.
+- Feature switches: translated names (`{Module, :function, args}`),
+  `require_feature` with `redirect:` and `message:`, and
+  `feature_workspace_permission`.
+- `Dwarpal.Components.plan_status_banner/1`, `plans: [enabled: false]` and
+  `plans: [max_extension_days:]`.
+- A workspace inbox at `/w/:slug/notifications`, and a `path:` builder per
+  notification kind.
+- `Dwarpal.ApiKeys.authenticate/1`, `scope/2` and `update/3`.
+- Your own runtime settings (`config :dwarpal, settings:`), with `:string` and
+  `:url` types, and `custom_roles.enabled` as a runtime setting.
+- A guide to importing trials, notifications and feature switches.
+- Departments as a package feature (`Dwarpal.Departments`), switched on with
+  `config :dwarpal, departments: [enabled: true]`, on the same tables.
+  `mix dwarpal.gen.departments` still copies the code for apps that change it.
+- Screens and controllers served by the package: `import Dwarpal.Web.Router`
+  and `dwarpal_routes()`. Name your own screen in place of one with
+  `dwarpal_routes(screens: [workspace_members: MyAppWeb.MembersLive])`, and your
+  page frame with `config :dwarpal, web: [layouts: MyAppWeb.Layouts]`.
+- `mix dwarpal.doctor` (`Dwarpal.Doctor`) checks migrations, the database role,
+  row security, the encryption key, the client address and the mailer.
+- Encryption key rotation: `previous_encryption_keys:` keeps old keys readable
+  and `mix dwarpal.encryption.rotate` moves secrets to the current one.
+- `tokens: [passkey_login_ttl_seconds:, two_factor_ttl_seconds:]`.
+- `mix dwarpal.gen.ui --dry-run` shows what would change and writes nothing.
+- `config :dwarpal, brand: [primary:, secondary:, accent:, tertiary:, logo:]`:
+  four colours over the theme's, `dark: [...]` for the dark theme, and a logo
+  for emails.
+- The sign-in pages have the theme switcher.
+- The admin area's header line and icon use the accent colour.
+- Emails have an HTML part, made from the text (`email: [html: false]` for text
+  only).
+- `Dwarpal.Web.ErrorHTML`: error pages in the primary colour and the person's
+  language. New installs use it.
+- `mix dwarpal.eject` copies one screen into an app and routes to the copy.
+- `config :dwarpal, web: [on_mount: [...]]` runs your own checks on each of the
+  package's LiveView screens.
+- New installs copy no screens. `mix dwarpal.install` wires the router, styles
+  and hooks to the package's; `--copy-ui` copies as before. `mix
+  dwarpal.gen.ui --only assets` copies the theme, fonts and logos.
+- The component set served by the package: `use Dwarpal.Web`, with
+  `Dwarpal.Web.CoreComponents` and `Dwarpal.Web.UIComponents`. Words come with
+  it, in English and Hindi (`config :dwarpal, web: [gettext:]` for your own).
+  `gen.ui` still copies the components for apps that keep their own.
+- An admin area with its own frame and menu: overview, users, workspaces
+  (create, detail, add an owner), roles, general, social, security, email
+  (preview and test send), features and audit log.
+- `components/app_shell.ex`: one frame behind the app and admin layouts and a
+  signed-out one.
+- Your own menu entries (`menu: [admin:, workspace:]`), a flat menu
+  (`menu: [style: :flat]`), admin screens in the app's frame
+  (`admin: [layout: :app]`) and admin routes moved or left out
+  (`admin: [path:]`).
+- Announcements to everyone or one workspace (`Dwarpal.Announcements`) and site
+  details (`Dwarpal.Site`, `config :dwarpal, site:`).
+- `Dwarpal.Admin`: `stats/1`, `get_workspace/2`, `list_workspace_members/2`,
+  `create_workspace/3`, `add_owner/3`, `put_setting/3`, `send_test_email/2`,
+  `list_staff/1`, `grant_role/3`, `revoke_role/3`, `path/1`.
+- `Dwarpal.Email.Templates.kinds/0` and `preview/2`.
+- `Dwarpal.Platform.grant/3` and `revoke/3` are audited as
+  `platform_role.granted` and `platform_role.revoked`.
+
+### Changed
+
+- The generated workspace menu shows Domains and Custom domains to those with
+  `members:manage`, and only when they are switched on. Phones get a Workspaces
+  link in the side menu.
+- A custom email templates module with no clause for a kind sends the built-in
+  wording and logs a warning.
+- `Dwarpal.Admin.change_plan/3` can return `{:error, :disabled}` or
+  `{:error, :too_many_days}`.
+- The generated layout takes a `:banner` slot, shown in place of the plan
+  banner.
+
+### Fixed
+
+- The notifications inbox crashed once it had more than one page.
+
+### Upgrade notes
+
+- **New migration.** Run `mix dwarpal.gen.migrations`, then `mix ecto.migrate`,
+  before the new code serves requests.
+- Tests that enrol in two-factor and then sign in with the same code now fail.
+  Clear `last_step` on `Dwarpal.Accounts.UserTotp` after enrolling, or use the
+  next code.
+- `current_scope.user` has a `credential_lock` (`:impersonation` or `:sso`)
+  when the session may not change how the person signs in. Code of your own that
+  changes a credential should refuse it, and code that calls the functions above
+  must not reload the user first.
+- **Scoped API tokens.** Name the scope on each route a limited token may use,
+  on the route (`private: %{dwarpal_scope: "reports:read"}`) or on the plug
+  (`plug :require_authenticated_api, scope: "reports:read"`). `:any` or
+  `any_token: true` lets every token in; add it to the generated `/api/me`
+  route. A later `require_scope/2` alone no longer lets a limited token
+  through. `api_tokens: [strict_scopes: false]` restores the old behaviour.
+- **Signed API keys.** The old `sha256=` signature still works. Move callers to
+  `v2=`, then set `api_keys: [accept_legacy_signatures: false]`.
+- **SSO screens.** Screens already in your app are not changed. Take the new
+  `sso_controller.ex` (without it "trust the provider's two-factor" has no
+  effect), `workspace_live/sso.ex` and `user_session_controller.ex` (passkey
+  token used once): `mix dwarpal.gen.ui` shows the differences.
+- A verified domain whose DNS record is gone is unverified after seven days of
+  the daily maintenance.
+- Client address: for LiveView screens already in your app, pass
+  `Dwarpal.Auth.client_ip(socket)` and add `:x_headers` to `connect_info`.
+- A copied `user_live/notifications.ex` has the inbox crash above: in its
+  `list_footer`, give the page path `&1`, not `&1.page`.
+- Turn re-authentication on with `reauth: [enabled: true]`.
+- For the workspace inbox in an app you already have, add
+  `live("/notifications", UserLive.Notifications, :workspace)` to the workspace
+  routes and take the new `user_live/notifications.ex`.
+- Translated feature names need the new `admin_live/features.ex`, which reads
+  them with `Dwarpal.Features.name/1`.
+- **Emails.** Messages now carry HTML as well as text, including those from a
+  templates module of yours that returns only text. Set `email: [html: false]`
+  to keep text only.
+- **Screens.** Your copied screens and router keep working. To move to the
+  package's, delete them, import `Dwarpal.Web.Router`, use `Dwarpal.Web` for
+  the components and set `web: [gettext:, layouts:]`.
+- **Departments.** Your copy keeps working. To move to the package's, switch
+  them on in config, delete `lib/my_app/departments*` and take the new screens.
+  The data stays as it is. A `max_depth` set for your copy becomes
+  `config :dwarpal, Dwarpal.Departments, max_depth:`.
+- **Components.** Copies you have keep working. If you take the new
+  `core_components.ex` or `ui_components.ex`, take the new translations with
+  them, or move to `use Dwarpal.Web` (see the screens and translations guide)
+  and delete your two files.
+- **Admin screens.** To get them in an app you have, run `mix dwarpal.gen.ui`,
+  take `components/layouts.ex` (`mix dwarpal.gen.layout`) and
+  `components/ui_components.ex`, and add the new admin routes to your
+  `dwarpal_router.ex`. Keep the old layout and router and nothing changes.
+  Platform permissions used: `platform_settings:manage`,
+  `platform_roles:manage`, `platform_audit:read`, `platform_workspaces:manage`;
+  `platform_admin` holds them all.
+
 ## 2.3.1 (2026-12-26)
 
 ### Changed

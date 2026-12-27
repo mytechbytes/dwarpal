@@ -5,20 +5,26 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentsTest do
   import Phoenix.LiveViewTest
   import Dwarpal.TestHelpers
 
-  alias HostApp.Departments
-  alias HostApp.Departments.Reporting, as: Members
-  alias HostApp.Departments.Members, as: DepartmentMembers
-  alias HostApp.Departments.Roles
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.Reporting, as: Members
+  alias Dwarpal.Departments.Members, as: DepartmentMembers
+  alias Dwarpal.Departments.Roles
+
+  # The package's departments read their own depth limit; a copy in the app
+  # reads the app's.
+  @depth_settings [{:dwarpal, Dwarpal.Departments}, {:host_app, HostApp.Departments}]
 
   setup do
-    original = Application.get_env(:host_app, HostApp.Departments)
-    Application.put_env(:host_app, HostApp.Departments, max_depth: 3)
+    for {app, key} <- @depth_settings do
+      original = Application.get_env(app, key)
+      Application.put_env(app, key, max_depth: 3)
 
-    on_exit(fn ->
-      if original,
-        do: Application.put_env(:host_app, HostApp.Departments, original),
-        else: Application.delete_env(:host_app, HostApp.Departments)
-    end)
+      on_exit(fn ->
+        if original,
+          do: Application.put_env(app, key, original),
+          else: Application.delete_env(app, key)
+      end)
+    end
 
     owner = confirmed_user_fixture()
     workspace = workspace_fixture(owner, %{name: "Acme Traders", slug: "dept-host"})

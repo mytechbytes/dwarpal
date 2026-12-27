@@ -1,6 +1,38 @@
 # Screens and translations
 
-`mix dwarpal.gen.ui` copies the screens into your app. After that the code is
+The screens are served by the package: a new app copies none of them, and an
+upgrade brings their fixes. You change what you need to.
+
+| To change | Do this |
+|---|---|
+| The brand colours | `config :dwarpal, brand: [primary:, secondary:, accent:, tertiary:]` |
+| Colours, font, logo | `assets/css/theme.css`, `priv/static/images` |
+| One screen | `mix dwarpal.eject workspace_members` (see below) |
+| The frame around every page | `config :dwarpal, web: [layouts: MyAppWeb.Layouts]` |
+| Menu entries | `config :dwarpal, menu: [admin: {M, f, []}, workspace: {M, f, []}]` |
+| A check on every LiveView screen | `config :dwarpal, web: [on_mount: [MyAppWeb.FeatureGate]]` |
+
+`mix dwarpal.eject` copies one screen under your app's name and names it in
+`dwarpal_routes(screens: [...])`; `--list` shows the names. Upgrades do not
+change your copy.
+
+An `on_mount` hook is a module with `on_mount/4`, or `{module, argument}`. It
+runs after the person and the workspace are assigned, and `{:halt, socket}`
+stops the screen. Pages served by a controller, such as sign-in and the
+invitation page, do not run it: use a plug for those.
+
+```elixir
+defmodule MyAppWeb.FeatureGate do
+  def on_mount(:default, _params, _session, socket) do
+    {:cont, socket}
+  end
+end
+```
+
+## Copying all of them
+
+An app can also own every screen. `mix dwarpal.gen.ui` copies them, and
+`mix dwarpal.install --copy-ui` does it at install time. After that the code is
 yours: edit it freely.
 
 ```bash
@@ -17,7 +49,8 @@ mix dwarpal.gen.ui
 - **Components:** badge, avatar, card, tabs, dialog, dropdown menu (in
   `MyAppWeb.UIComponents`), and a sign-in-with-provider button list. Button,
   input, select, checkbox, table and toast come from your own `CoreComponents`.
-- **Routes:** `MyAppWeb.DwarpalRouter.dwarpal_routes/0`, a macro in your app.
+- **Routes:** `dwarpal_routes/0`, from `Dwarpal.Web.Router`, or from
+  `MyAppWeb.DwarpalRouter` in an app with copies.
 - **Translations:** `priv/gettext` in English and Hindi.
 - **Emails:** `MyApp.Emails` and the `emails` Gettext domain.
 
@@ -113,6 +146,74 @@ The signed-in layout has a sidebar that collapses to an icon rail. The choice is
 kept in the browser (`localStorage`) and applied before the first paint, so a
 refresh keeps it. The script that does this lives in `root.html.heex`.
 
+## Brand colours and logo
+
+```elixir
+config :dwarpal,
+  brand: [
+    primary: "#6d28d9",
+    secondary: "#1e1b4b",
+    accent: "#d9822b",
+    tertiary: "#2e1065",
+    logo: "/images/logo.png"
+  ]
+```
+
+| Colour | Used for | Without it |
+| --- | --- | --- |
+| `primary` | Buttons, links, the focus ring, emails and error pages | `#17634f` |
+| `secondary` | The sidebar's background; its text turns black or white to suit | `#ffffff` |
+| `accent` | The admin area's header line and icon | `#d9822b` |
+| `tertiary` | The panel beside the sign-in form | `#10312a`, or a shade of `primary` |
+
+### Dark mode
+
+People switch between the system setting, light and dark with the buttons in the
+header, on the sign-in pages too; the choice is kept in the browser. Choose the
+dark theme's colours with `dark:`, using any of the same four names:
+
+```elixir
+config :dwarpal,
+  brand: [
+    primary: "#6d28d9",
+    dark: [primary: "#c4b5fd", secondary: "#141032", tertiary: "#1e1246"]
+  ]
+```
+
+A dark colour is used as given. Where you give none, `primary`, `accent` and
+`tertiary` are adjusted from the light ones, and the sidebar keeps the theme's.
+
+Set any of them. Each is laid over `theme.css`, so nothing else changes. Keep
+`primary` dark enough to read as text on white, at 4.5:1 or better. The logo
+appears in emails; use a PNG, since many mail programs do not show WebP.
+
+## Emails
+
+Each message goes out as text and as HTML: the logo (or `site: [name:]`), the
+wording, the link as a button and your support address. A templates module that
+returns its own HTML keeps it. For text only:
+
+```elixir
+config :dwarpal, email: [html: false]
+```
+
+## Error pages
+
+`Dwarpal.Web.ErrorHTML` has pages for 401, 403, 404, 429, 500 and the rest, in
+the person's language. A new install uses it. In an app you already have, name
+it in the endpoint's config:
+
+```elixir
+config :my_app, MyAppWeb.Endpoint,
+  render_errors: [
+    formats: [html: Dwarpal.Web.ErrorHTML, json: MyAppWeb.ErrorJSON],
+    layout: false
+  ]
+```
+
+In development Phoenix shows its debug page instead; set `debug_errors: false`
+on the endpoint to see these.
+
 ## Languages
 
 English and Hindi ship with the screens and the emails. The language of a
@@ -171,3 +272,91 @@ The screens have labelled fields, keyboard-operable controls, a skip link and a
 dialog that keeps focus inside. In Dwarpal's own CI, axe-core checks every screen
 in light and dark themes and in both languages (`scripts/a11y`). Run the same
 check on your own app after you restyle it.
+
+## Layouts and menus
+
+`components/app_shell.ex` holds the frames. `Layouts.app/1` uses
+`AppShell.shell/1`, the admin screens `AppShell.admin/1`, and signed-out pages
+`AppShell.public/1`.
+
+```elixir
+config :dwarpal,
+  menu: [
+    admin: {MyAppWeb.Nav, :admin, []},         # your entries, after Dwarpal's
+    workspace: {MyAppWeb.Nav, :workspace, []},
+    style: :flat                               # default :grouped
+  ],
+  admin: [
+    layout: :app,                              # keep admin screens in your frame
+    path: "/ops"                               # or false, for no admin screens
+  ]
+```
+
+A menu function is called with the scope and returns entries:
+
+```elixir
+def admin(_scope), do: [%{label: "Reports", icon: "hero-chart-pie", href: "/admin/reports"}]
+```
+
+Guard the pages yourself; an entry is only a link. Set `admin: [path:]` in
+`config/config.exs`, as the router reads it when it is compiled.
+
+## Screens from the package
+
+This is what `mix dwarpal.install` sets up. To move an app with copied screens
+over, delete them and use the package's routes in place of its
+`DwarpalRouter`:
+
+```elixir
+import Dwarpal.Web.Router
+dwarpal_routes()
+```
+
+Set up the components as below, and name your layouts module so the screens use
+your page frame:
+
+```elixir
+config :dwarpal, web: [gettext: MyAppWeb.Gettext, layouts: MyAppWeb.Layouts]
+```
+
+Its `app/1` receives `flash`, `current_scope` and the page as `inner_block`.
+Without one, the package's frame is used. To replace a single screen with your
+own LiveView or controller:
+
+```elixir
+dwarpal_routes(screens: [workspace_members: MyAppWeb.MembersLive])
+```
+
+## Components from the package
+
+An app can use the components straight from Dwarpal, so an update changes them
+with no files to merge. In your web module's `html_helpers`, replace the imports
+of `CoreComponents`, `UIComponents` and `Dwarpal.Components` with:
+
+```elixir
+use Dwarpal.Web
+```
+
+Delete the two copied files, then tell Tailwind and LiveView where the package
+is:
+
+```css
+/* assets/css/app.css */
+@source "../../deps/dwarpal/lib/dwarpal/web";
+```
+
+```js
+// assets/js/app.js
+import {hooks as dwarpalHooks} from "phoenix-colocated/dwarpal"
+// new LiveSocket("/live", Socket, {hooks: {...colocatedHooks, ...dwarpalHooks}, ...})
+```
+
+Name your Gettext backend so form errors are translated:
+
+```elixir
+config :dwarpal, web: [gettext: MyAppWeb.Gettext]
+```
+
+To keep your own version of one component, leave it out and define it:
+`use Dwarpal.Web, except: [button: 1]`. The package's own components still use
+the package's button. Colours and fonts come from your `theme.css` either way.

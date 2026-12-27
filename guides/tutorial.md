@@ -11,12 +11,12 @@ mix phx.new team_tasks --binary-id
 cd team_tasks
 ```
 
-Add `{:dwarpal, "~> 2.3"}` and `{:igniter, "~> 0.6", only: [:dev, :test]}` to
+Add `{:dwarpal, "~> 3.0"}` and `{:igniter, "~> 0.6", only: [:dev, :test]}` to
 your dependencies, then:
 
 ```bash
 mix deps.get
-mix dwarpal.install --tenancy workspaces --layout --home
+mix dwarpal.install --tenancy workspaces --home
 ```
 
 `--home` replaces Phoenix's home page, so update the text that

@@ -8,11 +8,13 @@ defmodule Mix.Tasks.Dwarpal.Gen.Layout do
 
       mix dwarpal.gen.layout
 
-  It writes two files into your app:
+  It writes three files into your app:
 
     * `lib/my_app_web/components/layouts.ex`: the `Layouts` module, with
       `Layouts.app/1` (the page shell every signed-in screen uses),
       `flash_group/1` and `theme_toggle/1`.
+    * `lib/my_app_web/components/app_shell.ex`: the frame behind the app, admin
+      and signed-out layouts (also copied by `mix dwarpal.gen.ui`).
     * `lib/my_app_web/components/layouts/root.html.heex`: the HTML document.
 
   The workspace screens (members, invitations, roles, settings and the rest)

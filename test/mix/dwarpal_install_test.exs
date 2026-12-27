@@ -29,6 +29,24 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     end
   end
 
+  test "asks for a recent sign-in on new installs only", %{project: project} do
+    assert diff(install(project), only: "config/config.exs") =~ "reauth: [enabled: true]"
+
+    existing =
+      Igniter.Project.Config.configure(project, "config.exs", :dwarpal, [:repo], Test.Repo)
+
+    refute diff(install(existing), only: "config/config.exs") =~ "reauth"
+  end
+
+  test "adds the client address plug, commented out", %{project: project} do
+    diff = diff(install(project), only: "lib/test_web/endpoint.ex")
+    assert diff =~ "# def call(conn, opts) do"
+    assert diff =~ "Dwarpal.Plug.ClientIP"
+
+    once = Mix.Tasks.Dwarpal.Install.add_client_ip("  use Phoenix.Endpoint, otp_app: :a\n")
+    assert Mix.Tasks.Dwarpal.Install.add_client_ip(once) == once
+  end
+
   test "sets the config", %{project: project} do
     igniter = install(project)
 
@@ -95,7 +113,7 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     for line <- [
           "import Dwarpal.Auth",
           "import Dwarpal.Workspaces.Plugs",
-          "import TestWeb.DwarpalRouter",
+          "import Dwarpal.Web.Router",
           "dwarpal_routes()"
         ] do
       assert router =~ line
@@ -111,7 +129,7 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
   end
 
   test "asks for the screens to be generated with the app's names", %{project: project} do
-    igniter = install(project)
+    igniter = install(project, ["--copy-ui"])
 
     assert_has_task(igniter, "dwarpal.gen.ui", [
       "--app",
@@ -150,12 +168,12 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
 
       assert router =~ "dwarpal_routes(:none)"
       assert router =~ "import Dwarpal.Auth"
-      assert router =~ "import TestWeb.DwarpalRouter"
+      assert router =~ "import Dwarpal.Web.Router"
       refute router =~ "Dwarpal.Workspaces.Plugs"
     end
 
     test "asks for the screens without workspaces", %{project: project} do
-      igniter = install(project, ["--tenancy", "none"])
+      igniter = install(project, ["--tenancy", "none", "--copy-ui"])
 
       assert_has_task(igniter, "dwarpal.gen.ui", [
         "--app",
@@ -210,7 +228,7 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     test "--departments copies the four migrations and asks the screens task for the source", %{
       project: project
     } do
-      igniter = install(project, ["--departments"])
+      igniter = install(project, ["--departments", "--copy-ui"])
 
       names = migration_names(igniter)
 
@@ -282,7 +300,7 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     assert router =~ "import Dwarpal.Auth"
     refute router =~ "DwarpalRouter"
     refute router =~ "dwarpal_routes"
-    assert_has_notice(igniter, &(&1 =~ "mix dwarpal.gen.ui"))
+    assert_has_notice(igniter, &(&1 =~ "serve the package's screens"))
   end
 
   test "--no-locale-plug leaves the app's own locale handling alone", %{project: project} do
@@ -519,17 +537,105 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     defp layout_task?(igniter),
       do: Enum.any?(igniter.tasks, &(elem(&1, 0) == "dwarpal.gen.layout"))
 
-    test "is replaced only when asked", %{project: project} do
-      assert project |> install(["--layout"]) |> layout_task?()
-      refute project |> install(["--no-layout"]) |> layout_task?()
+    test "with copied screens, is replaced only when asked", %{project: project} do
+      assert project |> install(["--copy-ui", "--layout"]) |> layout_task?()
+      refute project |> install(["--copy-ui", "--no-layout"]) |> layout_task?()
       # No terminal to ask at: nothing is replaced.
-      refute project |> install() |> layout_task?()
-      refute project |> install(["--no-ui", "--layout"]) |> layout_task?()
+      refute project |> install(["--copy-ui"]) |> layout_task?()
+      refute project |> install(["--copy-ui", "--no-ui", "--layout"]) |> layout_task?()
     end
 
-    test "the install notice names the command for later", %{project: project} do
-      assert project |> install() |> Map.fetch!(:notices) |> Enum.join() =~
-               "mix dwarpal.gen.layout"
+    test "is not copied for the package's screens, which say how to use it", %{project: project} do
+      igniter = install(project, ["--layout"])
+
+      refute layout_task?(igniter)
+      assert_has_notice(igniter, &(&1 =~ "Dwarpal.Web.Frame.app"))
+    end
+  end
+
+  describe "error pages" do
+    defp config(igniter),
+      do: igniter.rewrite |> Rewrite.source!("config/config.exs") |> Rewrite.Source.get(:content)
+
+    test "a new app gets Dwarpal's", %{project: project} do
+      assert config(install(project)) =~ "html: Dwarpal.Web.ErrorHTML"
+    end
+
+    test "an app that is set up keeps its own, and so does --no-ui", %{project: project} do
+      existing =
+        Igniter.Project.Config.configure(project, "config.exs", :dwarpal, [:repo], Test.Repo)
+
+      refute config(install(existing)) =~ "Dwarpal.Web.ErrorHTML"
+      refute config(install(project, ["--no-ui"])) =~ "Dwarpal.Web.ErrorHTML"
+    end
+  end
+
+  describe "the package's screens" do
+    defp content(igniter, path),
+      do: igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)
+
+    test "are served without copying any", %{project: project} do
+      igniter = install(project)
+
+      assert_has_task(igniter, "dwarpal.gen.ui", [
+        "--only",
+        "assets",
+        "--app",
+        "Test",
+        "--web",
+        "TestWeb",
+        "--tenancy",
+        "workspaces"
+      ])
+
+      assert content(igniter, "config/config.exs") =~ "gettext: TestWeb.Gettext"
+      refute content(igniter, "lib/test_web.ex") =~ "Dwarpal.Components"
+      assert_has_notice(igniter, &(&1 =~ "mix dwarpal.eject"))
+    end
+
+    test "are wired into the app's assets and root layout", %{project: project} do
+      igniter = install(project)
+
+      assert content(igniter, "assets/css/app.css") =~
+               ~s|@source "../../deps/dwarpal/lib/dwarpal/web";|
+
+      js = content(igniter, "assets/js/app.js")
+      assert js =~ ~s|import {hooks as dwarpalHooks} from "phoenix-colocated/dwarpal"|
+      assert js =~ "...colocatedHooks, ...dwarpalHooks}"
+      assert Mix.Tasks.Dwarpal.Install.add_hooks(js) == js
+
+      root = content(igniter, "lib/test_web/components/layouts/root.html.heex")
+      assert root =~ "dwarpal:sidebar"
+      assert Mix.Tasks.Dwarpal.Install.add_sidebar_script(root) == root
+    end
+
+    test "turn departments on in the config, with their migrations", %{project: project} do
+      igniter = install(project, ["--departments"])
+
+      assert content(igniter, "config/config.exs") =~ "departments: [enabled: true]"
+      assert Enum.any?(migration_names(igniter), &(&1 =~ "_departments_create_departments"))
+      {"dwarpal.gen.ui", args} = Enum.find(igniter.tasks, &(elem(&1, 0) == "dwarpal.gen.ui"))
+      refute "--departments" in args
+    end
+
+    test "are not forced on an app that has copies", %{project: project} do
+      copied =
+        Igniter.create_new_file(
+          project,
+          "lib/test_web/dwarpal_router.ex",
+          "defmodule TestWeb.DwarpalRouter do\nend\n"
+        )
+
+      igniter = install(copied)
+
+      assert router_source(igniter) =~ "import TestWeb.DwarpalRouter"
+      refute content(igniter, "config/config.exs") =~ "gettext: TestWeb.Gettext"
+    end
+
+    test "leaves assets alone with copies", %{project: project} do
+      igniter = install(project, ["--copy-ui"])
+
+      refute content(igniter, "assets/css/app.css") =~ "dwarpal/lib/dwarpal/web"
     end
   end
 end

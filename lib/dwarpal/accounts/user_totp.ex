@@ -16,6 +16,10 @@ defmodule Dwarpal.Accounts.UserTotp do
     field :secret, :binary
     field :recovery_hashes, {:array, :string}, default: []
     field :confirmed_at, :utc_datetime
+    # The period of the last code accepted, so it cannot be used again.
+    field :last_step, :integer
+    field :failed_attempts, :integer, default: 0
+    field :locked_until, :utc_datetime
     belongs_to :user, User, type: :binary_id
 
     timestamps(type: :utc_datetime)
