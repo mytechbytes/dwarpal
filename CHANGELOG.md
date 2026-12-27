@@ -20,6 +20,27 @@ is under **Upgrade notes**.
   well as by row-level security, and a database role that skips row security
   is warned about in the log.
 - Suspending a user or resetting their sign-in closes their open pages.
+- Changing or deleting a custom role takes every permission the role holds.
+- A new password or a new two-factor setup forgets remembered devices. A
+  recovery code and a passkey sign-in token each work once.
+- The audit CSV keeps a cell that reads as a spreadsheet formula as text.
+- A workspace can lower the bulk invite row cap but not raise it, and each
+  person invited counts against a new `bulk_invite` limit (200 an hour).
+- Single sign-on calls public `https` addresses only. An SSO session opens its
+  own workspace only, unless SSO is enforced for the person, and a connection
+  can require Dwarpal's two-factor. Verified domains are checked daily and
+  unverified after seven days without their DNS record.
+- Signed API requests can cover the method, path and query (`v2=`,
+  `Dwarpal.ApiKeys.sign/5`).
+- A token limited to scopes is refused on a route that names none.
+
+### Added
+
+- `Dwarpal.Plug.ClientIP` finds the visitor's address behind proxies, and
+  `Dwarpal.Auth.client_ip/1` takes a LiveView socket.
+- `Dwarpal.Webhooks.Address.safe_url?/1` checks that an address is public.
+- `mix dwarpal.install` turns re-authentication on for new installs and leaves
+  the client address plug in the endpoint, commented out.
 
 ### Upgrade notes
 
@@ -28,9 +49,27 @@ is under **Upgrade notes**.
 - Tests that enrol in two-factor and then sign in with the same code now fail.
   Clear `last_step` on `Dwarpal.Accounts.UserTotp` after enrolling, or use the
   next code.
-- `current_scope.user` has `impersonated: true` while viewing as someone. Code
-  of your own that changes a credential should refuse it, and code that calls
-  the functions above must not reload the user first.
+- `current_scope.user` has a `credential_lock` (`:impersonation` or `:sso`)
+  when the session may not change how the person signs in. Code of your own that
+  changes a credential should refuse it, and code that calls the functions above
+  must not reload the user first.
+- **Scoped API tokens.** Name the scope on each route a limited token may use,
+  on the route (`private: %{dwarpal_scope: "reports:read"}`) or on the plug
+  (`plug :require_authenticated_api, scope: "reports:read"`). `:any` or
+  `any_token: true` lets every token in; add it to the generated `/api/me`
+  route. A later `require_scope/2` alone no longer lets a limited token
+  through. `api_tokens: [strict_scopes: false]` restores the old behaviour.
+- **Signed API keys.** The old `sha256=` signature still works. Move callers to
+  `v2=`, then set `api_keys: [accept_legacy_signatures: false]`.
+- **SSO screens.** Screens already in your app are not changed. Take the new
+  `sso_controller.ex` (without it "trust the provider's two-factor" has no
+  effect), `workspace_live/sso.ex` and `user_session_controller.ex` (passkey
+  token used once): `mix dwarpal.gen.ui` shows the differences.
+- A verified domain whose DNS record is gone is unverified after seven days of
+  the daily maintenance.
+- Client address: for LiveView screens already in your app, pass
+  `Dwarpal.Auth.client_ip(socket)` and add `:x_headers` to `connect_info`.
+- Turn re-authentication on with `reauth: [enabled: true]`.
 
 ## 2.3.1 (2026-12-26)
 

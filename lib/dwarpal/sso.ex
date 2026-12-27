@@ -14,6 +14,16 @@ defmodule Dwarpal.Sso do
   the feature stays off until `encryption_key` is set (the `sso.enabled`
   setting requires it).
 
+  A session opened this way reaches the connection's workspace only. For
+  someone who also belongs to another workspace it may not add or change any
+  way of signing in, or use platform permissions; they sign in the normal way
+  for those. An `enforced` connection is the exception: there is no other way
+  in, so the session reaches everything.
+
+  Each connection says whether its provider's two-factor is enough
+  (`trust_two_factor`, on by default). When it is not, someone with two-factor
+  on is asked for their code after the provider (`second_factor_required?/2`).
+
   Sign-in trusts the provider's email **only** when its domain is a verified
   domain of the connection's workspace, so a misconfigured provider cannot
   assert accounts it does not own. A new account is created already confirmed;
@@ -28,7 +38,7 @@ defmodule Dwarpal.Sso do
 
   alias Dwarpal.{Accounts, Audit, Scope, Settings, Tenant}
   alias Dwarpal.Accounts.User
-  alias Dwarpal.Workspaces.{Domain, SsoConnection}
+  alias Dwarpal.Workspaces.{Domain, Membership, SsoConnection}
 
   @session_key :dwarpal_sso
 
@@ -160,7 +170,8 @@ defmodule Dwarpal.Sso do
   def authorize(conn, email, redirect_uri) do
     with {:ok, connection} <- for_email(email),
          {:ok, %{url: url, session_params: session_params}} <-
-           oidc_authorize(strategy_config(connection, redirect_uri)) do
+           oidc_authorize(strategy_config(connection, redirect_uri)),
+         true <- Dwarpal.Sso.HTTPAdapter.acceptable?(url) do
       state = %{"connection_id" => connection.id, "session_params" => session_params}
       {:ok, Plug.Conn.put_session(conn, @session_key, state), url}
     else
@@ -189,15 +200,71 @@ defmodule Dwarpal.Sso do
          {:ok, %{user: claims}} <- oidc_callback(config, params),
          {:ok, email} <- claim_email(claims),
          :ok <- ensure_domain(connection, email) do
-      # Read when the session is created (SE-08).
-      conn = Plug.Conn.put_session(conn, :dwarpal_sso_workspace, connection.workspace_id)
-      finish(conn, email, claims)
+      case finish(conn, email, claims) do
+        {:ok, conn, user, status} ->
+          # Read when the session is created (SE-08).
+          conn = Plug.Conn.put_session(conn, :dwarpal_sso_workspace, connection.workspace_id)
+          {:ok, conn, user, status}
+
+        error ->
+          error
+      end
     else
       nil -> {:error, conn, :invalid_session}
       %{} -> {:error, conn, :invalid_session}
       {:error, reason} when is_atom(reason) -> {:error, conn, reason}
       _ -> {:error, conn, :provider_error}
     end
+  end
+
+  @doc """
+  True when the sign-in `callback/3` just accepted still owes Dwarpal's second
+  factor: the connection does not trust the provider's, and the person has one.
+  Send them through `Dwarpal.Auth.start_two_factor/3` instead of signing in.
+  """
+  @spec second_factor_required?(Plug.Conn.t(), User.t()) :: boolean()
+  def second_factor_required?(conn, %User{} = user) do
+    case Plug.Conn.get_session(conn, :dwarpal_sso_workspace) do
+      nil ->
+        false
+
+      workspace_id ->
+        not trusts_two_factor?(workspace_id) and Dwarpal.Auth.two_factor_required?(conn, user)
+    end
+  end
+
+  @doc false
+  def trusts_two_factor?(workspace_id) do
+    not Tenant.system(fn ->
+      repo().exists?(
+        from s in SsoConnection,
+          where: s.workspace_id == ^workspace_id and s.trust_two_factor == false
+      )
+    end)
+  end
+
+  @doc false
+  # What a session made by SSO may do, worked out each time it is read so that
+  # joining another workspace or changing the connection applies at once.
+  def restrict_session(%User{sso_workspace_id: nil} = user), do: user
+
+  def restrict_session(%User{sso_workspace_id: workspace_id} = user) do
+    if enforced_for?(user.email) do
+      user
+    else
+      lock = if member_elsewhere?(user, workspace_id), do: :sso
+      %{user | sso_limited_to: workspace_id, credential_lock: lock}
+    end
+  end
+
+  defp member_elsewhere?(%User{id: user_id}, workspace_id) do
+    Tenant.system(fn ->
+      repo().exists?(
+        from m in Membership,
+          join: w in assoc(m, :workspace),
+          where: m.user_id == ^user_id and w.id != ^workspace_id and is_nil(w.deleted_at)
+      )
+    end)
   end
 
   ## Internals
@@ -312,7 +379,8 @@ defmodule Dwarpal.Sso do
       client_id: connection.client_id,
       client_secret: SsoConnection.client_secret(connection),
       base_url: connection.discovery_url,
-      redirect_uri: redirect_uri
+      redirect_uri: redirect_uri,
+      http_adapter: Dwarpal.Sso.HTTPAdapter
     ]
   end
 

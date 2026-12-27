@@ -83,6 +83,8 @@ config :dwarpal, sso: [enabled: true]
 - Screen: `/w/:slug/sso` (owner or `settings:edit`). Routes: `POST /sso/start`, `GET /sso/callback`.
 - Code: `Dwarpal.Sso.configure/…`, `for_email/1`, `enforced_for?/…`, `authorize/…`, `callback/…`.
 - When SSO is enforced for a domain, those people cannot use a password.
+- An SSO session opens its own workspace only, unless SSO is enforced for the person.
+- Each connection says whether the provider's two-factor is trusted.
 - Audit: `workspace.sso_configured`, `workspace.sso_removed`.
 - `authorize_fun` and `callback_fun` replace the network calls in tests.
 

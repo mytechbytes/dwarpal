@@ -214,11 +214,11 @@ defmodule Dwarpal.ApiTokens do
     end
   end
 
-  defp insert_personal(%User{impersonated: true}, token) do
+  defp insert_personal(%User{credential_lock: lock} = user, token) when not is_nil(lock) do
     changeset =
       token
       |> Ecto.Changeset.change()
-      |> Ecto.Changeset.add_error(:name, Dwarpal.Impersonation.refusal())
+      |> Ecto.Changeset.add_error(:name, Dwarpal.Impersonation.refusal(user))
 
     {:error, %{changeset | action: :insert}}
   end

@@ -448,7 +448,9 @@ defmodule Dwarpal.Auth.LiveHooks do
         {:halt, redirect(socket, to: Workspaces.path(new_slug))}
 
       :error ->
-        raise NotFoundError
+        if Workspaces.sso_restricted?(user, slug),
+          do: raise(Dwarpal.Workspaces.SsoSessionError),
+          else: raise(NotFoundError)
     end
   end
 

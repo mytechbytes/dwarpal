@@ -62,6 +62,12 @@ defmodule Dwarpal do
   separate from workspace roles and give no access to a workspace's data.
   """
   @spec platform_can?(Scope.t() | nil, String.t()) :: boolean()
+  # A single sign-on session opens one workspace, not the platform, for someone
+  # who has other workspaces.
+  def platform_can?(%Scope{user: %{credential_lock: :sso}}, permission)
+      when is_binary(permission),
+      do: false
+
   def platform_can?(%Scope{} = scope, permission) when is_binary(permission),
     do: Scope.signed_in?(scope) and Scope.platform_permitted?(scope, permission)
 

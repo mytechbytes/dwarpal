@@ -1,7 +1,7 @@
 defmodule Dwarpal.Maintenance do
   @moduledoc """
   The daily housekeeping (JB-01): purges accounts and workspaces whose grace
-  period has passed, retries file deletions, prunes the audit log and deletes
+  period has passed, checks verified domains still hold their DNS record, retries file deletions, prunes the audit log and deletes
   expired tokens and sessions.
 
   Dwarpal does not run it until you schedule it, in one of two ways:
@@ -19,6 +19,7 @@ defmodule Dwarpal.Maintenance do
 
   alias Dwarpal.Accounts.{ApiToken, UserToken}
   alias Dwarpal.{Accounts, Audit, Files, Notifications, ServiceToken, Tenancy, Tenant, Workspaces}
+  alias Dwarpal.Workspaces.Domains
 
   @type result :: %{atom() => {:ok, term()} | {:error, String.t()}}
 
@@ -39,6 +40,7 @@ defmodule Dwarpal.Maintenance do
       workspaces: workspaces? && (&purge_workspaces/0),
       plan_notices: workspaces? && (&Dwarpal.Plans.send_expiry_notices/0),
       files: workspaces? && (&Files.purge_cleanups/0),
+      domain_checks: workspaces? && domains_in_use?() && (&Domains.recheck_verified/0),
       audit_log: retention(:audit_retention_days) && (&prune_audit/0),
       api_tokens: &delete_expired_api_tokens/0,
       service_tokens: &delete_expired_service_tokens/0,
@@ -49,6 +51,8 @@ defmodule Dwarpal.Maintenance do
     ]
     |> Enum.filter(fn {_name, fun} -> fun end)
   end
+
+  defp domains_in_use?, do: Domains.enabled?() or Dwarpal.Sso.enabled?()
 
   defp step(name, fun) do
     {:ok, fun.()}
@@ -109,6 +113,7 @@ defmodule Dwarpal.Maintenance do
           (t.context == "session" and not t.remember_me and t.inserted_at <= ago(^session, "day")) or
             (t.context == "session" and t.remember_me and t.inserted_at <= ago(^remember, "day")) or
             (t.context == "reauth" and t.inserted_at <= ago(15, "minute")) or
+            (t.context == "passkey_used" and t.inserted_at <= ago(5, "minute")) or
             (t.context == "magic_link" and t.inserted_at <= ago(^magic, "minute")) or
             (t.context == "confirm" and t.inserted_at <= ago(^confirm, "day")) or
             (t.context == "reset_password" and t.inserted_at <= ago(^reset, "hour")) or

@@ -681,8 +681,9 @@ defmodule Dwarpal.Accounts do
   are returned so the caller can sign the user in again. API refresh tokens are
   revoked too; personal tokens keep working, so scripts keep running.
   """
-  def update_user_password(%User{impersonated: true} = user, _current_password, attrs),
-    do: refused(User.password_changeset(user, attrs), :password)
+  def update_user_password(%User{credential_lock: lock} = user, _current_password, attrs)
+      when not is_nil(lock),
+      do: refused(user, User.password_changeset(user, attrs), :password)
 
   def update_user_password(user, current_password, attrs) do
     changeset = User.password_changeset(user, attrs)
@@ -701,11 +702,11 @@ defmodule Dwarpal.Accounts do
 
   defp to_error(changeset), do: %{changeset | action: :update}
 
-  defp refused(changeset, field),
+  defp refused(user, changeset, field),
     do:
       {:error,
        changeset
-       |> Ecto.Changeset.add_error(field, Dwarpal.Impersonation.refusal())
+       |> Ecto.Changeset.add_error(field, Dwarpal.Impersonation.refusal(user))
        |> to_error()}
 
   defp notify_password_changed(%User{} = user) do
@@ -805,8 +806,8 @@ defmodule Dwarpal.Accounts do
     changeset = User.email_changeset(user, attrs)
 
     cond do
-      user.impersonated ->
-        refused(changeset, :current_password)
+      user.credential_lock ->
+        refused(user, changeset, :current_password)
 
       user.hashed_password && !User.valid_password?(user, current_password) ->
         {:error,
@@ -836,7 +837,7 @@ defmodule Dwarpal.Accounts do
   def update_user_email(%User{} = user, token) do
     context = "change:#{user.email}"
 
-    with false <- user.impersonated,
+    with nil <- user.credential_lock,
          {:ok, query} <- UserToken.verify_change_email_token_query(token, context),
          %UserToken{sent_to: new_email} <- repo().one(query),
          {:ok, %{user: user}} <- repo().transaction(update_email_multi(user, new_email)) do
@@ -1015,12 +1016,12 @@ defmodule Dwarpal.Accounts do
       {user, token} ->
         maybe_touch_session(token)
 
-        %{
+        Dwarpal.Sso.restrict_session(%{
           user
           | session_id: token.id,
             authenticated_at: token.authenticated_at || token.inserted_at,
             sso_workspace_id: token.sso_workspace_id
-        }
+        })
 
       nil ->
         nil

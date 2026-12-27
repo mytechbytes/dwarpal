@@ -18,11 +18,16 @@ defmodule Dwarpal.ApiKeys do
 
     * `:bearer` - `authorization: Bearer dwk_...`. Stored hashed.
     * `:signed` - three headers, `x-dwarpal-key` (the key id),
-      `x-dwarpal-timestamp` (unix seconds) and `x-dwarpal-signature`: `sha256=`
-      and the hex HMAC-SHA256 of `"<timestamp>.<body>"`. The secret never
-      travels. A timestamp more than five minutes off is refused. Stored
-      encrypted, so it needs `encryption_key`. `header_prefix` changes
+      `x-dwarpal-timestamp` (unix seconds) and `x-dwarpal-signature`, made by
+      `sign/5`: it covers the method, path, query, timestamp and body. The
+      secret never travels. A timestamp more than five minutes off is refused.
+      Stored encrypted, so it needs `encryption_key`. `header_prefix` changes
       `x-dwarpal`.
+
+  The older `sha256=` signature covers the timestamp and body only, so it can be
+  replayed against another method or path. It is still accepted until you set
+  `api_keys: [accept_legacy_signatures: false]`; do that once every caller sends
+  `v2=`.
 
   A signature covers the exact bytes of the body, so keep them when parsing:
 
@@ -146,6 +151,38 @@ defmodule Dwarpal.ApiKeys do
     end
   end
 
+  ## Signing
+
+  @doc """
+  The signature header for a request: `v2=` and the hex HMAC-SHA256, keyed by
+  the key's secret, of these lines joined with newlines: `v2`, the timestamp,
+  the method in capitals, the path, the query string (empty if none, without
+  the `?`) and the body.
+
+  `url` is a path or a full URL, written as it is sent.
+
+      sign(secret, System.os_time(:second), "POST", "/api/invoices?draft=1", body)
+  """
+  @spec sign(String.t(), integer(), String.t(), String.t(), iodata()) :: String.t()
+  def sign(secret, timestamp, method, url, body) do
+    %URI{path: path, query: query} = URI.parse(url)
+    mac(secret, timestamp, method, path || "/", query || "", body)
+  end
+
+  defp mac(secret, timestamp, method, path, query, body) do
+    head = ["v2", to_string(timestamp), String.upcase(method), path, query]
+    signed = [Enum.intersperse(head, "\n"), "\n", body]
+    "v2=" <> Base.encode16(:crypto.mac(:hmac, :sha256, secret, signed), case: :lower)
+  end
+
+  # What the signature that was sent should have been.
+  defp expected("v2=" <> _, secret, ts, conn, body),
+    do: mac(secret, ts, conn.method, conn.request_path, conn.query_string, body)
+
+  defp expected(_legacy, secret, ts, _conn, body) do
+    if setting(:accept_legacy_signatures), do: Dwarpal.Webhooks.sign(secret, ts, body)
+  end
+
   ## Authenticating
 
   @doc """
@@ -202,8 +239,9 @@ defmodule Dwarpal.ApiKeys do
          {key, workspace} <- find(key_id: key_id, mode: "signed"),
          {:ok, secret} <- Crypto.decrypt(key.secret_encrypted),
          {:ok, body, conn} <- raw_body(conn),
-         expected = Dwarpal.Webhooks.sign(secret, ts, body),
-         true <- Plug.Crypto.secure_compare(expected, String.downcase(signature)) do
+         signature = String.downcase(signature),
+         expected when is_binary(expected) <- expected(signature, secret, ts, conn, body),
+         true <- Plug.Crypto.secure_compare(expected, signature) do
       found(conn, {key, workspace})
     else
       {:fresh, false} -> {:error, conn, "stale"}

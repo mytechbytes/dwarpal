@@ -165,7 +165,9 @@ per-row report in file order — each `%{line:, email:, result:}` where `result`
 is `{:ok, invitation}` or `{:error, reason}` — so a bad row never stops the
 others; a `:duplicate` result marks an address repeated in the file. The row
 count may not exceed `invitations: [max_bulk_rows: 100]` (also the runtime
-setting `invitations.max_bulk_rows`); over it, nothing is sent.
+setting `invitations.max_bulk_rows`, which a workspace may lower but not raise);
+over it, nothing is sent. Each person invited counts against
+`rate_limits: [bulk_invite: {200, :hour}]`, per workspace.
 
 ## Custom roles (RP-08)
 
@@ -192,7 +194,8 @@ The rules that keep this safe:
   a config role name (`owner`, `admin`, …) — those are reserved.
 - **Within reach.** A custom role may grant only permissions the person creating
   it already holds, and never `:all`. So a custom role can't hand out more access
-  than its author has. `Dwarpal.Roles.grantable_permissions/1` lists what the
+  than its author has. Changing or deleting a role also takes every permission
+  the role holds. `Dwarpal.Roles.grantable_permissions/1` lists what the
   acting user may grant, for a management screen.
 - **Assignable like any role.** Once created, a custom role goes to members and
   invitations exactly as a config role does.

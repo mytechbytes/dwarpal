@@ -225,7 +225,7 @@ defmodule GuestbookWeb.DwarpalRouter do
       scope "/api", GuestbookWeb do
         pipe_through([:api, :api_authenticated])
 
-        get("/me", UserApiTokenController, :me)
+        get("/me", UserApiTokenController, :me, private: %{dwarpal_scope: :any})
       end
     end
   end

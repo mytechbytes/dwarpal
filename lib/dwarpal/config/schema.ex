@@ -317,7 +317,9 @@ defmodule Dwarpal.Config.Schema do
           enabled: [
             type: :boolean,
             default: false,
-            doc: "Guard the sensitive actions on the generated screens."
+            doc:
+              "Guard the sensitive actions on the generated screens. " <>
+                "`mix dwarpal.install` turns it on for a new install."
           ],
           minutes: [type: :pos_integer, default: 15, doc: "How long a proof lasts."],
           path: [type: :string, default: "/users/confirm-identity", doc: "The confirm screen."]
@@ -435,6 +437,13 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "Offer API tokens. Stays off while `token_signing_secret` is unset. Also a " <>
                 "runtime setting (`Dwarpal.Settings`): `api_tokens.enabled`."
+          ],
+          strict_scopes: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Refuse a token limited to scopes on a route that names none " <>
+                "(`Dwarpal.Auth.require_authenticated_api/2`). Applies to service tokens too."
           ]
         ]
       ],
@@ -479,7 +488,14 @@ defmodule Dwarpal.Config.Schema do
             default: [:bearer],
             doc: "`:bearer`, `:signed` or both. Signed keys need `encryption_key`."
           ],
-          header_prefix: [type: :string, default: "x-dwarpal", doc: "Signed request headers."]
+          header_prefix: [type: :string, default: "x-dwarpal", doc: "Signed request headers."],
+          accept_legacy_signatures: [
+            type: :boolean,
+            default: true,
+            doc:
+              "Also accept the older `sha256=` signature, which covers the timestamp and " <>
+                "body only. Turn it off once every caller sends `v2=`."
+          ]
         ]
       ],
       webhooks: [
@@ -968,7 +984,7 @@ defmodule Dwarpal.Config.Schema do
         doc:
           "Action name to `{count, unit}` (SE-01). Applied per IP address and per email (or user). " <>
             "Actions left out use the defaults: `sign_in: {5, :minute}`, `magic_link: {3, :minute}`, " <>
-            "`reset_password: {3, :minute}`, `invite: {20, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
+            "`reset_password: {3, :minute}`, `invite: {20, :hour}`, `bulk_invite: {200, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
         keys: [*: [type: {:custom, __MODULE__, :validate_rate_limit, []}]]
       ],
       rate_limit_store: [
@@ -1117,6 +1133,13 @@ defmodule Dwarpal.Config.Schema do
             doc:
               "Master switch for workspace SSO. Also a runtime setting (`sso.enabled`), which " <>
                 "needs `encryption_key` set to store provider secrets."
+          ],
+          allow_private_addresses: [
+            type: :boolean,
+            default: false,
+            doc:
+              "Allows a provider on a private network, or over plain http. A workspace " <>
+                "admin types the address, so leave it off unless you trust every one of them."
           ],
           authorize_fun: [type: {:or, [{:fun, 1}, :mfa]}],
           callback_fun: [type: {:or, [{:fun, 2}, :mfa]}]

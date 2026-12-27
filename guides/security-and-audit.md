@@ -32,11 +32,24 @@ shared count, implement `Dwarpal.RateLimit.Store` with Redis or the database and
 set `rate_limit_store: MyApp.SharedStore`.
 
 **The client address.** Dwarpal reads the connection's `remote_ip`. Behind a
-proxy or load balancer, set it first with a plug such as
-[`RemoteIp`](https://hexdocs.pm/remote_ip), or every visitor shares the proxy's
-address. Pass the address on to the functions that take `ip:` with
-`Dwarpal.Auth.client_ip/1`. For LiveView, add `:peer_data` to the socket's
-`connect_info` and read it at mount.
+proxy or load balancer that is the proxy, so every visitor shares one rate limit
+and one address in the audit log. `Dwarpal.Plug.ClientIP` sets it to the
+visitor's, from headers that only your proxies are believed about:
+
+```elixir
+# In the endpoint, after `use Phoenix.Endpoint`.
+def call(conn, opts) do
+  client_ip = Dwarpal.Plug.ClientIP.init(trusted: [:private])
+  conn |> Dwarpal.Plug.ClientIP.call(client_ip) |> super(opts)
+end
+```
+
+Behind Cloudflare, use `trusted: [:private, :cloudflare], header:
+"cf-connecting-ip"`. Pass the address to the functions that take `ip:` with
+`Dwarpal.Auth.client_ip/1`, which takes a `conn` or, while mounting, a LiveView
+socket. For sockets, add `:peer_data` and `:x_headers` to their `connect_info`.
+`mix dwarpal.install` leaves the lines in your endpoint, commented out. Without
+them, Dwarpal logs one warning when a private address sends `x-forwarded-for`.
 
 ## Captcha
 
@@ -148,7 +161,8 @@ The challenge page offers "remember this device": `Dwarpal.Auth.trust_device/2`
 sets a signed cookie so later sign-ins on that browser skip the code for
 `two_factor.remember_device_days` (default 30; `0` turns the choice off). The
 sign-in flow checks `two_factor_required?/2` (the two-argument form, which also
-reads the cookie) instead of `/1`. The cookie only skips the *second* factor —
+reads the cookie) instead of `/1`. A new password or a new two-factor setup
+forgets every remembered device. The cookie only skips the *second* factor —
 the first is still required — so a stolen cookie alone cannot sign in.
 
 ## Security emails

@@ -78,13 +78,14 @@ defmodule Dwarpal.Auth do
   @doc """
   Remembers this browser for `user`, in a signed cookie, so later sign-ins skip
   the second factor until it expires (`two_factor.remember_device_days`). Call it
-  after the code checks out when the user asked to be remembered. The cookie only
+  after the code checks out when the user asked to be remembered. A new password
+  or a new two-factor setup forgets the device. The cookie only
   skips the second factor; the first factor is still required, so a stolen cookie
   is not enough to sign in.
   """
   @spec trust_device(Plug.Conn.t(), Accounts.User.t()) :: Plug.Conn.t()
-  def trust_device(conn, %Accounts.User{id: id}) do
-    put_resp_cookie(conn, @trusted_device_cookie, id,
+  def trust_device(conn, %Accounts.User{} = user) do
+    put_resp_cookie(conn, @trusted_device_cookie, device_value(user),
       sign: true,
       max_age: remember_device_days() * 24 * 60 * 60,
       same_site: "Lax",
@@ -95,14 +96,19 @@ defmodule Dwarpal.Auth do
 
   @doc "True when this browser holds a valid, unexpired trusted-device cookie for `user`."
   @spec device_trusted?(Plug.Conn.t(), Accounts.User.t()) :: boolean()
-  def device_trusted?(conn, %Accounts.User{id: id}) do
+  def device_trusted?(conn, %Accounts.User{} = user) do
     if remember_device_offered?() do
       conn = fetch_cookies(conn, signed: [@trusted_device_cookie])
-      conn.cookies[@trusted_device_cookie] == id
+      conn.cookies[@trusted_device_cookie] == device_value(user)
     else
       false
     end
   end
+
+  # Changes with the password and with each new two-factor setup, so either one
+  # ends every remembered device.
+  defp device_value(%Accounts.User{id: id} = user),
+    do: id <> ":" <> Dwarpal.TwoFactor.device_stamp(user)
 
   @doc """
   Records, in the session, that `user` has passed the first factor and now owes a
@@ -111,10 +117,15 @@ defmodule Dwarpal.Auth do
   """
   @spec start_two_factor(Plug.Conn.t(), Accounts.User.t(), map()) :: Plug.Conn.t()
   def start_two_factor(conn, %Accounts.User{} = user, params \\ %{}) do
-    put_session(conn, @pending_two_factor_key, %{
+    sso_workspace_id = get_session(conn, :dwarpal_sso_workspace)
+
+    conn
+    |> delete_session(:dwarpal_sso_workspace)
+    |> put_session(@pending_two_factor_key, %{
       "user_id" => user.id,
       "remember_me" => remember_me?(params),
-      "at" => System.system_time(:second)
+      "at" => System.system_time(:second),
+      "sso_workspace_id" => sso_workspace_id
     })
   end
 
@@ -150,6 +161,7 @@ defmodule Dwarpal.Auth do
     case Accounts.get_user(pending["user_id"]) do
       %Accounts.User{} = user ->
         conn
+        |> put_session(:dwarpal_sso_workspace, pending["sso_workspace_id"])
         |> create_session(user, pending["remember_me"] == true)
         |> redirect(to: safe_path(return_to) || Dwarpal.Config.get([:auth, :signed_in_path]))
 
@@ -195,12 +207,49 @@ defmodule Dwarpal.Auth do
   @doc """
   The client's IP address as a string, for rate limits and the audit log. It is
   the connection's `remote_ip`; behind a proxy, set that first with a plug such
-  as `RemoteIp`. In a LiveView, pass `get_connect_info(socket, :peer_data)`.
+  as `Dwarpal.Plug.ClientIP`. In a LiveView, pass the socket while mounting.
   """
-  @spec client_ip(Plug.Conn.t() | %{address: :inet.ip_address()} | nil) :: String.t() | nil
+  @spec client_ip(
+          Plug.Conn.t()
+          | Phoenix.LiveView.Socket.t()
+          | %{address: :inet.ip_address()}
+          | nil
+        ) :: String.t() | nil
   def client_ip(%Plug.Conn{remote_ip: ip}), do: format_ip(ip)
+
+  def client_ip(%Phoenix.LiveView.Socket{} = socket) do
+    headers = Phoenix.LiveView.get_connect_info(socket, :x_headers)
+
+    case Dwarpal.Plug.ClientIP.from_headers(headers) do
+      nil -> client_ip(Phoenix.LiveView.get_connect_info(socket, :peer_data))
+      ip -> format_ip(ip)
+    end
+  end
+
   def client_ip(%{address: ip}), do: format_ip(ip)
   def client_ip(_), do: nil
+
+  # Says once when a proxy names the visitor and nothing reads it: everyone then
+  # shares the proxy's address in rate limits and the audit log.
+  defp warn_ignored_forwarding(%Plug.Conn{private: %{dwarpal_client_ip: true}}), do: :ok
+
+  defp warn_ignored_forwarding(%Plug.Conn{remote_ip: ip} = conn) do
+    key = {__MODULE__, :forwarding_warned}
+
+    if get_req_header(conn, "x-forwarded-for") != [] and Dwarpal.Plug.ClientIP.private?(ip) and
+         not :persistent_term.get(key, false) do
+      :persistent_term.put(key, true)
+
+      require Logger
+
+      Logger.warning(
+        "Dwarpal: requests carry x-forwarded-for but come from a private address, so " <>
+          "every visitor shares it. Add Dwarpal.Plug.ClientIP to the endpoint."
+      )
+    end
+
+    :ok
+  end
 
   defp format_ip(ip) when is_tuple(ip), do: ip |> :inet.ntoa() |> to_string()
   defp format_ip(_), do: nil
@@ -261,6 +310,7 @@ defmodule Dwarpal.Auth do
   signed in.
   """
   def fetch_current_scope_for_user(conn, _opts) do
+    warn_ignored_forwarding(conn)
     {token, conn} = ensure_user_token(conn)
     user = token && Accounts.get_user_by_session_token(token)
     scope = Dwarpal.Impersonation.apply(Scope.for_user(user), get_session(conn))
@@ -364,17 +414,53 @@ defmodule Dwarpal.Auth do
   end
 
   @doc """
-  Plug for API pipelines: responds `401` with a JSON body when there is no
-  authenticated principal (user or service), instead of redirecting to a
-  sign-in page.
+  Plug for API pipelines: responds `401` with a JSON body unless the request is
+  authenticated, and `403` unless the token may be used here.
+
+  A full-access token may be used anywhere. A token limited to scopes may be
+  used only where the route says which scope it takes, or that any token will
+  do. Say it on the route, or on the plug:
+
+      get "/reports", ReportController, :index, private: %{dwarpal_scope: "reports:read"}
+      get "/me", MeController, :show, private: %{dwarpal_scope: :any}
+
+      plug :require_authenticated_api, scope: "reports:read"
+      plug :require_authenticated_api, any_token: true
+
+  A token with no scopes at all passes where no scope is named. A
+  `require_scope/2` that runs later does not count, since this plug cannot see
+  it. `api_tokens: [strict_scopes: false]` lets limited tokens through unnamed
+  routes, as before 3.0.
   """
-  def require_authenticated_api(conn, _opts) do
-    if Scope.authenticated?(conn.assigns[:current_scope] || Scope.new()) do
-      conn
-    else
-      halt_json(conn, 401, "unauthorized")
+  def require_authenticated_api(conn, opts) do
+    cond do
+      not Scope.authenticated?(conn.assigns[:current_scope] || Scope.new()) ->
+        halt_json(conn, 401, "unauthorized")
+
+      token_fits?(conn.assigns[:api_scopes], named_scope(conn, opts)) ->
+        conn
+
+      true ->
+        halt_json(conn, 403, "insufficient_scope")
     end
   end
+
+  defp named_scope(conn, opts) do
+    cond do
+      scope = opts[:scope] -> scope
+      opts[:any_token] -> :any
+      true -> conn.private[:dwarpal_scope]
+    end
+  end
+
+  # No token (a session) and a full-access token are not limited.
+  defp token_fits?(limit, _named) when limit in [nil, :all], do: true
+  defp token_fits?(_scopes, :any), do: true
+
+  defp token_fits?(scopes, nil),
+    do: MapSet.size(scopes) == 0 or not Dwarpal.Config.get([:api_tokens, :strict_scopes])
+
+  defp token_fits?(scopes, named), do: MapSet.member?(scopes, named)
 
   @doc """
   Plug for API pipelines: responds `403` with a JSON body unless the request's

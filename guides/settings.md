@@ -120,7 +120,7 @@ identity-only (`:none`) app.
 
 ```elixir
 Dwarpal.Settings.get("invitations.max_bulk_rows", scope)   # workspace-aware read
-Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 500)
+Dwarpal.Settings.put(scope, "invitations.max_bulk_rows", 50)    # may lower the cap, not raise it
 Dwarpal.Settings.delete(scope, "invitations.max_bulk_rows")  # back to the global value
 Dwarpal.Settings.describe(scope)   # each overridable key: effective value, inherited default, overridden?
 ```

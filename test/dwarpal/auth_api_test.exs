@@ -51,6 +51,45 @@ defmodule Dwarpal.AuthApiTest do
     end
   end
 
+  describe "scoped tokens" do
+    defp call(raw, opts \\ [], private \\ nil) do
+      conn = bearer(raw)
+      conn = if private, do: put_private(conn, :dwarpal_scope, private), else: conn
+
+      conn |> Auth.fetch_api_token([]) |> Auth.require_authenticated_api(opts)
+    end
+
+    setup %{user: user} do
+      {:ok, {_, limited}} = ApiTokens.create_personal_token(user, %{scopes: ["reports:read"]})
+      {:ok, {_, plain}} = ApiTokens.create_personal_token(user, %{})
+      %{limited: limited, plain: plain}
+    end
+
+    test "are refused where no scope is named", %{limited: limited, plain: plain} do
+      assert call(limited).status == 403
+      refute call(plain).halted
+      refute call(ApiTokens.issue_pair(confirmed_user_fixture()).access).halted
+    end
+
+    test "pass where their scope, or any token, is named", %{limited: limited} do
+      refute call(limited, scope: "reports:read").halted
+      refute call(limited, any_token: true).halted
+      refute call(limited, [], "reports:read").halted
+      refute call(limited, [], :any).halted
+    end
+
+    test "need the scope that is named", %{limited: limited, plain: plain} do
+      assert call(limited, scope: "reports:write").status == 403
+      assert call(plain, [], "reports:read").status == 403
+    end
+
+    test "are let through unnamed routes when strictness is off", %{limited: limited} do
+      put_config(token_signing_secret: @key, api_tokens: [strict_scopes: false])
+
+      refute call(limited).halted
+    end
+  end
+
   describe "require_authenticated_api/2" do
     test "halts with 401 when anonymous" do
       conn =

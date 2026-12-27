@@ -37,7 +37,7 @@ defmodule Dwarpal.Passkeys do
 
   import Ecto.Query
 
-  alias Dwarpal.Accounts.{Passkey, User}
+  alias Dwarpal.Accounts.{Passkey, User, UserToken}
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
@@ -212,6 +212,34 @@ defmodule Dwarpal.Passkeys do
     else
       _ -> {:error, :invalid}
     end
+  end
+
+  @doc """
+  Checks the short-lived token the sign-in screen signed with
+  `Phoenix.Token.sign(endpoint, "passkey login", user.id)` and uses it up.
+  Returns `{:ok, user_id}` once, then `:error`.
+  """
+  @spec redeem_login_token(atom() | Plug.Conn.t(), String.t()) :: {:ok, Ecto.UUID.t()} | :error
+  def redeem_login_token(endpoint, token) when is_binary(token) do
+    with {:ok, user_id} <- Phoenix.Token.verify(endpoint, "passkey login", token, max_age: 60),
+         row = %UserToken{
+           user_id: user_id,
+           context: "passkey_used",
+           token: :crypto.hash(:sha256, token)
+         },
+         {:ok, _} <- use_once(row) do
+      {:ok, user_id}
+    else
+      _ -> :error
+    end
+  end
+
+  # The unique index on context and token lets the first caller through.
+  defp use_once(row) do
+    row
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.unique_constraint(:token, name: :dwarpal_user_tokens_context_token_index)
+    |> repo().insert(mode: :savepoint)
   end
 
   ## Internals

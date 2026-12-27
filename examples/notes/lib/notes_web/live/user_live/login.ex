@@ -205,7 +205,7 @@ defmodule NotesWeb.UserLive.Login do
        passkey_user_id: nil,
        passkey_challenge: nil,
        # Connect info can only be read while mounting.
-       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
+       client_ip: Dwarpal.Auth.client_ip(socket)
      )}
   end
 

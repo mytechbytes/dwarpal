@@ -25,7 +25,7 @@ defmodule Dwarpal.Impersonation do
   While viewing as someone, nothing that changes how they sign in works:
   password, email, two-factor, passkeys, API tokens, linked providers and
   account deletion are refused by the functions themselves, whether or not
-  re-authentication is on. `current_scope.user` carries `impersonated: true`
+  re-authentication is on. `current_scope.user` carries `credential_lock: :impersonation`
   for that, so pass it on as it is rather than reloading the user.
 
   You do not call this module directly to start or leave an impersonation; the
@@ -124,7 +124,7 @@ defmodule Dwarpal.Impersonation do
     with %{"user_id" => target_id} <- active(session),
          true <- Dwarpal.platform_can?(base, @permission),
          %User{} = target <- Accounts.get_user(target_id) do
-      %{Scope.for_user(%{target | impersonated: true}) | impersonator: operator}
+      %{Scope.for_user(%{target | credential_lock: :impersonation}) | impersonator: operator}
     else
       _ -> base
     end
@@ -135,11 +135,12 @@ defmodule Dwarpal.Impersonation do
   @doc false
   # For the functions that change how a person signs in.
   @spec forbid!(User.t()) :: :ok
-  def forbid!(%User{impersonated: true}), do: raise(Dwarpal.ForbiddenError)
-  def forbid!(%User{}), do: :ok
+  def forbid!(%User{credential_lock: nil}), do: :ok
+  def forbid!(%User{}), do: raise(Dwarpal.ForbiddenError)
 
   @doc false
-  def refusal, do: "is not available while viewing as someone else"
+  def refusal(%User{credential_lock: :sso}), do: "is not available in a single sign-on session"
+  def refusal(%User{}), do: "is not available while viewing as someone else"
 
   defp now, do: System.system_time(:second)
 end

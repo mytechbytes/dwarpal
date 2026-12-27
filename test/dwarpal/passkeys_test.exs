@@ -87,6 +87,17 @@ defmodule Dwarpal.PasskeysTest do
 
   defp b64(s), do: Base.url_encode64(s, padding: false)
 
+  describe "redeem_login_token/2" do
+    test "works once", %{user: user} do
+      secret = String.duplicate("k", 64)
+      token = Phoenix.Token.sign(secret, "passkey login", user.id)
+
+      assert Passkeys.redeem_login_token(secret, token) == {:ok, user.id}
+      assert Passkeys.redeem_login_token(secret, token) == :error
+      assert Passkeys.redeem_login_token(secret, "not a token") == :error
+    end
+  end
+
   describe "enabled?/0" do
     test "true when the flag is on and rp_id/origin are set" do
       assert Passkeys.enabled?()

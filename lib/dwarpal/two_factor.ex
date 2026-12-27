@@ -101,6 +101,18 @@ defmodule Dwarpal.TwoFactor do
     end
   end
 
+  @doc false
+  def device_stamp(%User{} = user) do
+    enrolment =
+      case row(user) do
+        %UserTotp{id: id} -> id
+        nil -> ""
+      end
+
+    :crypto.hash(:sha256, [user.hashed_password || "", 0, enrolment])
+    |> Base.url_encode64(padding: false)
+  end
+
   @doc "True while codes are refused because too many wrong ones were entered."
   @spec locked?(User.t()) :: boolean()
   def locked?(%User{} = user), do: locked_row?(row(user))
@@ -228,11 +240,19 @@ defmodule Dwarpal.TwoFactor do
         :error
 
       used ->
-        row
-        |> Ecto.Changeset.change(recovery_hashes: List.delete(hashes, used))
-        |> repo().update!()
+        # One statement, so two requests cannot both use the same code.
+        query =
+          from(t in UserTotp,
+            where: t.id == ^row.id and fragment("? = ANY(?)", ^used, t.recovery_hashes),
+            update: [
+              set: [recovery_hashes: fragment("array_remove(?, ?)", t.recovery_hashes, ^used)]
+            ]
+          )
 
-        :ok
+        case repo().update_all(query, []) do
+          {1, _} -> :ok
+          _ -> :error
+        end
     end
   end
 

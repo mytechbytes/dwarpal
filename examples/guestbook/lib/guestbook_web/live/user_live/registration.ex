@@ -75,7 +75,7 @@ defmodule GuestbookWeb.UserLive.Registration do
          Dwarpal.Tenancy.current() == :none and
            Dwarpal.Config.get([:sign_in, :magic_link, :enabled]),
        # Connect info can only be read while mounting.
-       client_ip: Dwarpal.Auth.client_ip(get_connect_info(socket, :peer_data))
+       client_ip: Dwarpal.Auth.client_ip(socket)
      )
      |> assign_form(Accounts.change_user_registration(%User{}, %{}))}
   end

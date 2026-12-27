@@ -137,19 +137,43 @@ config :dwarpal,
 
 Each workspace then configures its own connection from **SSO** on the workspace
 dashboard (owners and admins, `settings:edit`): the provider's issuer /
-discovery URL, a client id and secret, and two switches:
+discovery URL, a client id and secret, and three switches:
 
 - **Enabled** turns SSO on for the workspace. Anyone whose email is at one of its
   verified domains gets a **Continue with single sign-on** option on the sign-in
   page.
 - **Enforced** additionally refuses password, magic-link and social sign-in for
   those domains, so SSO becomes the only way in.
+- **Trust the provider's two-factor** (on by default). Off, someone with
+  two-factor on is asked for their code after the provider.
 
 Sign-in trusts the provider's email only when its domain is a verified domain of
 the connection's workspace, so a misconfigured provider cannot assert accounts it
 does not own. A first-time user is created already confirmed and joins workspaces
-by the usual verified-domain auto-join; SSO is strong external proof, so it does
-not also ask for a second factor.
+by the usual verified-domain auto-join.
+
+### What an SSO session may reach
+
+A workspace admin chooses the provider, so the session it makes opens **that
+workspace only**. Another workspace answers `403` until the person signs out and
+signs in the normal way. Someone who belongs to more than one workspace also
+cannot, from such a session, create API tokens or passkeys, change their
+password, email or two-factor, link providers, or use platform permissions.
+
+When SSO is **enforced** for the person's email domain there is no other way in,
+so the session reaches everything.
+
+### Addresses and domains
+
+The provider's address, and every address it names, must be a public `https`
+one. For a provider on your own network set `sso: [allow_private_addresses:
+true]`, and only if you trust every workspace admin with that.
+
+The daily maintenance looks up each verified domain's DNS record again. A domain
+whose record has been missing for seven days stops being verified.
+
+In your own sign-in controller, after `callback/3` succeeds, send the person to
+the two-factor page when `Dwarpal.Sso.second_factor_required?/2` is true.
 
 The server side is `Dwarpal.Sso`: `configure/2`, `get/1`, `verified_domains/1`
 and `delete/1` for administration; `for_email/1` and `enforced_for?/1` for

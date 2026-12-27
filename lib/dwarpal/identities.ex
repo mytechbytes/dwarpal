@@ -137,9 +137,13 @@ defmodule Dwarpal.Identities do
   """
   @spec link_identity(User.t(), provider(), claims()) ::
           {:ok, Identity.t()}
-          | {:error, :taken | :already_linked | :impersonating | Ecto.Changeset.t()}
-  def link_identity(%User{impersonated: true}, _provider, %{uid: _}),
+          | {:error,
+             :taken | :already_linked | :impersonating | :sso_session | Ecto.Changeset.t()}
+  def link_identity(%User{credential_lock: :impersonation}, _provider, %{uid: _}),
     do: {:error, :impersonating}
+
+  def link_identity(%User{credential_lock: :sso}, _provider, %{uid: _}),
+    do: {:error, :sso_session}
 
   def link_identity(%User{} = user, provider, %{uid: _} = claims) do
     provider = to_string(provider)

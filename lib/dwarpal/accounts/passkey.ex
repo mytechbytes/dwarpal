@@ -40,7 +40,7 @@ defmodule Dwarpal.Accounts.Passkey do
 
   @doc "The COSE public key, decoded from storage."
   @spec cose_key(t()) :: map()
-  def cose_key(%__MODULE__{public_key: bin}), do: :erlang.binary_to_term(bin)
+  def cose_key(%__MODULE__{public_key: bin}), do: :erlang.binary_to_term(bin, [:safe])
 
   @doc "Encodes a COSE public key for storage."
   @spec encode_cose_key(map()) :: binary()

@@ -180,6 +180,16 @@ defmodule Dwarpal.AuditTest do
   end
 
   describe "export_csv/2" do
+    test "a cell that reads as a spreadsheet formula is kept as text", %{
+      workspace: workspace,
+      scope: scope,
+      owner: owner
+    } do
+      Audit.log("=HYPERLINK(1)", workspace: workspace, actor: owner)
+
+      assert Audit.export_csv(scope, action: "=HYPERLINK(1)") =~ ",'=HYPERLINK(1),"
+    end
+
     test "needs audit:read", %{workspace: workspace} do
       admin = add(workspace, ["admin"])
 

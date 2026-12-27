@@ -25,8 +25,8 @@ defmodule Dwarpal.ImpersonationCredentialsTest do
 
   test "the viewed person is marked", %{viewed: viewed, target: target} do
     assert viewed.id == target.id
-    assert viewed.impersonated
-    refute target.impersonated
+    assert viewed.credential_lock == :impersonation
+    refute target.credential_lock
   end
 
   test "no API token is created", %{viewed: viewed} do

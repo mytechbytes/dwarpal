@@ -16,6 +16,7 @@ defmodule Dwarpal.Workspaces.Domain do
     field :domain, :string
     field :verification_token, :string
     field :verified_at, :utc_datetime
+    field :failing_since, :utc_datetime
     field :auto_join, :boolean, default: false
     field :join_role, :string, default: "member"
     field :include_subdomains, :boolean, default: false

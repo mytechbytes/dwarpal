@@ -122,7 +122,8 @@ defmodule Dwarpal.Roles do
   @doc """
   Updates a custom role's permissions (the name is fixed). Same permission as
   `create/2`, and the new permissions must still be within the acting user's
-  reach. Returns `{:ok, role}` or `{:error, reason | changeset}`.
+  reach, as must the ones the role holds now. Returns `{:ok, role}` or
+  `{:error, reason | changeset}`.
   """
   @spec update(Scope.t(), Ecto.UUID.t(), map()) ::
           {:ok, WorkspaceRole.t()} | {:error, error() | Ecto.Changeset.t()}
@@ -139,6 +140,8 @@ defmodule Dwarpal.Roles do
               repo().rollback(:not_found)
 
             role ->
+              require_reach_of(scope, role)
+
               # The name never changes here, so only permissions are cast.
               role
               |> WorkspaceRole.changeset(Map.put(normalize(attrs), "name", role.name))
@@ -169,7 +172,7 @@ defmodule Dwarpal.Roles do
 
   @doc """
   Deletes a custom role and strips it from every member who holds it (they keep
-  their other roles). Needs `roles:manage`. Returns `{:ok, role}` or
+  their other roles). Needs `roles:manage` and every permission the role holds. Returns `{:ok, role}` or
   `{:error, reason}`.
   """
   @spec delete(Scope.t(), Ecto.UUID.t()) :: {:ok, WorkspaceRole.t()} | {:error, error()}
@@ -185,6 +188,7 @@ defmodule Dwarpal.Roles do
               repo().rollback(:not_found)
 
             role ->
+              require_reach_of(scope, role)
               strip_from_members(workspace_id, role.name)
               repo().delete!(role)
           end
@@ -260,6 +264,14 @@ defmodule Dwarpal.Roles do
     if Enum.all?(permissions, &Dwarpal.can?(scope, &1)),
       do: :ok,
       else: {:error, :beyond_reach}
+  end
+
+  # Changing or removing a role changes what its members can do, so it takes
+  # everything the role holds now. An app being switched off does not count.
+  defp require_reach_of(scope, role) do
+    if scope.permissions != :all and
+         not Enum.all?(role.permissions, &MapSet.member?(scope.permissions, &1)),
+       do: repo().rollback(:beyond_reach)
   end
 
   defp normalize(attrs) do

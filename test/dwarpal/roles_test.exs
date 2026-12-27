@@ -184,6 +184,20 @@ defmodule Dwarpal.RolesTest do
       assert Roles.list(scope(owner, workspace)) == []
     end
 
+    test "a role holding more than the actor cannot be changed or deleted", %{
+      owner: owner,
+      workspace: workspace,
+      role: role
+    } do
+      admin = member_with(workspace, ["admin"])
+
+      assert {:error, :beyond_reach} =
+               Roles.update(scope(admin, workspace), role.id, %{"permissions" => []})
+
+      assert {:error, :beyond_reach} = Roles.delete(scope(admin, workspace), role.id)
+      assert [%{permissions: ["invoice:read"]}] = Roles.list(scope(owner, workspace))
+    end
+
     test "delete of an unknown role is not found", %{owner: owner, workspace: workspace} do
       assert {:error, :not_found} = Roles.delete(scope(owner, workspace), Ecto.UUID.generate())
     end

@@ -44,19 +44,38 @@ curl -H "Authorization: Bearer $API_KEY" https://example.com/api/invoices
 
 ## Signed requests
 
-The secret never travels. The timestamp must be within five minutes.
+The secret never travels. The timestamp must be within five minutes. The
+signature is `v2=` and the HMAC-SHA256 of these lines, joined with newlines:
+`v2`, the timestamp, the method, the path, the query string (empty if none,
+without the `?`) and the body.
 
 ```bash
 TS=$(date +%s)
 BODY='{"number":"INV-1"}'
-SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
+SIG=$(printf 'v2\n%s\n%s\n%s\n%s\n%s' "$TS" POST /api/invoices "" "$BODY" \
+  | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}')
 
 curl https://example.com/api/invoices \
   -H "content-type: application/json" \
   -H "x-dwarpal-key: $KEY_ID" \
   -H "x-dwarpal-timestamp: $TS" \
-  -H "x-dwarpal-signature: sha256=$SIG" \
+  -H "x-dwarpal-signature: v2=$SIG" \
   -d "$BODY"
+```
+
+An Elixir caller can use `Dwarpal.ApiKeys.sign/5`.
+
+The path and query are compared as the app receives them, so a proxy that
+rewrites them breaks the signature.
+
+### Older signatures
+
+`sha256=` and the HMAC of `"<timestamp>.<body>"` is still accepted. It does not
+cover the method or path, so a captured request can be replayed against another
+endpoint within five minutes. Once every caller sends `v2=`, turn it off:
+
+```elixir
+config :dwarpal, api_keys: [accept_legacy_signatures: false]
 ```
 
 ## Responses

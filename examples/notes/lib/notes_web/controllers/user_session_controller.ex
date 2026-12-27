@@ -108,7 +108,7 @@ defmodule NotesWeb.UserSessionController do
     endpoint = Phoenix.Controller.endpoint_module(conn)
 
     with true <- Dwarpal.Passkeys.enabled?(),
-         {:ok, user_id} <- Phoenix.Token.verify(endpoint, "passkey login", token, max_age: 60),
+         {:ok, user_id} <- Dwarpal.Passkeys.redeem_login_token(endpoint, token),
          %Accounts.User{} = user <- Accounts.get_user(user_id) do
       conn
       |> put_flash(:info, gettext("Welcome back!"))

@@ -27,7 +27,8 @@ if Code.ensure_loaded?(Igniter) do
     What it does:
 
       * sets `config :dwarpal` in `config/config.exs` (`repo`, `endpoint`,
-        `mailer`, `pubsub`, `email`), keeping any value you already set;
+        `mailer`, `pubsub`, `email`), keeping any value you already set. An app
+        that had no `repo` set yet also gets `reauth: [enabled: true]`;
       * copies the migrations into `priv/repo/migrations`;
       * adds `import Dwarpal.Auth`, `import Dwarpal.Workspaces.Plugs` and
         `import MyAppWeb.DwarpalRouter` to your router, `plug
@@ -141,6 +142,7 @@ if Code.ensure_loaded?(Igniter) do
       |> maybe_import_components(web_module)
       |> maybe_patch_css()
       |> maybe_add_banner(web_module)
+      |> maybe_add_client_ip(web_module)
       |> notices(app, app_module, tenancy)
     end
 
@@ -225,6 +227,10 @@ if Code.ensure_loaded?(Igniter) do
     ## Config
 
     defp configure(igniter, app_module, web_module, repo) do
+      # Read before anything is added: an app that already set Dwarpal up keeps
+      # its choice about asking people to sign in again.
+      new_install? = not Config.configures_key?(igniter, "config.exs", :dwarpal, [:repo])
+
       settings = [
         {[:repo], inspect(repo)},
         {[:endpoint], "#{inspect(web_module)}.Endpoint"},
@@ -232,6 +238,10 @@ if Code.ensure_loaded?(Igniter) do
         {[:pubsub], inspect(Module.module_name(igniter, "PubSub"))},
         {[:email, :from], ~s({"#{inspect(app_module)}", "no-reply@example.com"})}
       ]
+
+      # Sensitive actions on the generated screens ask for a recent sign-in.
+      settings =
+        if new_install?, do: settings ++ [{[:reauth], "[enabled: true]"}], else: settings
 
       settings
       |> Enum.reduce(igniter, fn {path, code}, igniter ->
@@ -843,6 +853,46 @@ if Code.ensure_loaded?(Igniter) do
 
       #{Enum.map_join(missing, "\n", &"    #{&1}")}
       """)
+    end
+
+    # Behind a proxy every visitor has the proxy's address. Which proxies to
+    # trust is the app's to say, so the plug goes in commented out.
+    defp maybe_add_client_ip(igniter, web_module) do
+      path = "lib/#{Macro.underscore(web_module)}/endpoint.ex"
+
+      if Igniter.exists?(igniter, path) do
+        Igniter.update_file(igniter, path, fn source ->
+          Rewrite.Source.update(source, :content, &add_client_ip/1)
+        end)
+      else
+        igniter
+      end
+    end
+
+    @client_ip_comment """
+      # Behind a reverse proxy, uncomment this so that rate limits and the audit
+      # log see each visitor, and add :x_headers to the sockets' connect_info.
+      # See `Dwarpal.Plug.ClientIP`; behind Cloudflare it takes
+      # `trusted: [:private, :cloudflare], header: "cf-connecting-ip"`.
+      #
+      # def call(conn, opts) do
+      #   client_ip = Dwarpal.Plug.ClientIP.init(trusted: [:private])
+      #   conn |> Dwarpal.Plug.ClientIP.call(client_ip) |> super(opts)
+      # end
+    """
+
+    @doc false
+    def add_client_ip(content) do
+      if String.contains?(content, "Dwarpal.Plug.ClientIP") do
+        content
+      else
+        String.replace(
+          content,
+          ~r{(^[ \t]*use Phoenix\.Endpoint,[^\n]*\n)}m,
+          "\\1\n" <> @client_ip_comment,
+          global: false
+        )
+      end
     end
 
     defp notices(igniter, app, app_module, tenancy) do

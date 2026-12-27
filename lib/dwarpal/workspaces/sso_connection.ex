@@ -22,6 +22,7 @@ defmodule Dwarpal.Workspaces.SsoConnection do
     field :client_secret, :binary, redact: true
     field :enabled, :boolean, default: false
     field :enforced, :boolean, default: false
+    field :trust_two_factor, :boolean, default: true
 
     belongs_to :workspace, Workspace, type: :binary_id
 
@@ -34,9 +35,14 @@ defmodule Dwarpal.Workspaces.SsoConnection do
   """
   def changeset(connection, attrs) do
     connection
-    |> cast(attrs, [:discovery_url, :client_id, :enabled, :enforced])
+    |> cast(attrs, [:discovery_url, :client_id, :enabled, :enforced, :trust_two_factor])
     |> validate_required([:discovery_url, :client_id])
     |> validate_format(:discovery_url, ~r{^https://}, message: "must be an https URL")
+    |> validate_change(:discovery_url, fn :discovery_url, url ->
+      if Dwarpal.Sso.HTTPAdapter.acceptable?(url),
+        do: [],
+        else: [discovery_url: "must be a public address"]
+    end)
     |> validate_length(:discovery_url, max: 2000)
     |> validate_length(:client_id, max: 500)
   end

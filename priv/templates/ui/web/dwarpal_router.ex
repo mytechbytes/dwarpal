@@ -233,7 +233,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
       scope "/api", @@WEB_MODULE@@ do
         pipe_through([:api, :api_authenticated])
 
-        get("/me", UserApiTokenController, :me)
+        get("/me", UserApiTokenController, :me, private: %{dwarpal_scope: :any})
       end
     end
   end

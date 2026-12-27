@@ -349,7 +349,7 @@ defmodule Dwarpal.Workspaces do
       two cannot be told apart, so a workspace's existence is not revealed.
   """
   @spec load_scope(User.t(), String.t()) :: {:ok, Scope.t()} | {:redirect, String.t()} | :error
-  def load_scope(%User{id: user_id} = user, slug) when is_binary(slug) do
+  def load_scope(%User{id: user_id, sso_limited_to: only} = user, slug) when is_binary(slug) do
     slug = String.downcase(slug)
 
     query =
@@ -358,6 +358,9 @@ defmodule Dwarpal.Workspaces do
         on: m.workspace_id == w.id and m.user_id == ^user_id,
         where: w.slug == ^slug and is_nil(w.deleted_at),
         select: {w, m}
+
+    # A single sign-on session opens its own workspace only.
+    query = if only, do: where(query, [w], w.id == ^only), else: query
 
     started = System.monotonic_time()
 
@@ -406,6 +409,13 @@ defmodule Dwarpal.Workspaces do
     end
   end
 
+  @doc false
+  # True when `load_scope/2` refused only because of the single sign-on session.
+  def sso_restricted?(%User{sso_limited_to: nil}, _slug), do: false
+
+  def sso_restricted?(%User{} = user, slug),
+    do: load_scope(%{user | sso_limited_to: nil}, slug) != :error
+
   ## Switching (WS-02, WS-03)
 
   @doc """
@@ -426,8 +436,12 @@ defmodule Dwarpal.Workspaces do
   @doc """
   The path to send a signed-in user to: their last used workspace, if they still
   belong to it. `nil` when there is none, so the app can show the picker.
+  A single sign-on session is sent to its own workspace.
   """
   @spec landing_path(User.t()) :: String.t() | nil
+  def landing_path(%User{sso_limited_to: only} = user) when not is_nil(only),
+    do: landing_path(%{user | last_workspace_id: only, sso_limited_to: nil})
+
   def landing_path(%User{last_workspace_id: nil}), do: nil
 
   def landing_path(%User{id: user_id, last_workspace_id: workspace_id}) do

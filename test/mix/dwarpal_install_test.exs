@@ -29,6 +29,24 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
     end
   end
 
+  test "asks for a recent sign-in on new installs only", %{project: project} do
+    assert diff(install(project), only: "config/config.exs") =~ "reauth: [enabled: true]"
+
+    existing =
+      Igniter.Project.Config.configure(project, "config.exs", :dwarpal, [:repo], Test.Repo)
+
+    refute diff(install(existing), only: "config/config.exs") =~ "reauth"
+  end
+
+  test "adds the client address plug, commented out", %{project: project} do
+    diff = diff(install(project), only: "lib/test_web/endpoint.ex")
+    assert diff =~ "# def call(conn, opts) do"
+    assert diff =~ "Dwarpal.Plug.ClientIP"
+
+    once = Mix.Tasks.Dwarpal.Install.add_client_ip("  use Phoenix.Endpoint, otp_app: :a\n")
+    assert Mix.Tasks.Dwarpal.Install.add_client_ip(once) == once
+  end
+
   test "sets the config", %{project: project} do
     igniter = install(project)
 

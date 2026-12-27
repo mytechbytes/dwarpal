@@ -142,6 +142,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.TwoFactorPolicy,
           Dwarpal.Reauth,
           Dwarpal.Webhooks,
+          Dwarpal.Webhooks.Address,
+          Dwarpal.Plug.ClientIP,
           Dwarpal.ApiKeys
         ],
         Identity: [
@@ -232,7 +234,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.MissingScopeError,
           Dwarpal.Apps.NotEnabledError,
           Dwarpal.Workspaces.NotFoundError,
-          Dwarpal.Workspaces.SuspendedError
+          Dwarpal.Workspaces.SuspendedError,
+          Dwarpal.Workspaces.SsoSessionError
         ]
       ]
     ]
