@@ -28,6 +28,18 @@ defmodule HostAppWeb.UserLive.NotificationsTest do
     refute has_element?(lv, "#mark_all_read")
   end
 
+  test "pages through both inboxes", %{conn: conn, user: user} do
+    workspace = Dwarpal.TestHelpers.workspace_fixture(user, %{slug: "busy-co"})
+    for n <- 1..21, do: notify(user, "Note #{n}", %{workspace: workspace})
+
+    for path <- [~p"/users/notifications", ~p"/w/busy-co/notifications"] do
+      {:ok, lv, _} = live(conn, path)
+      lv |> element(~s(nav a[aria-label="Page 2"])) |> render_click()
+
+      assert_patched(lv, "#{path}?page=2")
+    end
+  end
+
   test "opening one marks it read and goes there", %{conn: conn, user: user} do
     note = notify(user, "Look", %{path: "/users/settings"})
     {:ok, lv, _} = live(conn, ~p"/users/notifications")

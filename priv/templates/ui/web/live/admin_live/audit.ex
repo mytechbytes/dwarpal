@@ -38,7 +38,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Audit do
         <:col :let={event} label={gettext("IP address")}>{event.ip || "–"}</:col>
       </.table>
 
-      <.list_footer info={@info} path={&audit_path(&1.page)} />
+      <.list_footer info={@info} path={&audit_path/1} />
     </AppShell.admin>
     """
   end

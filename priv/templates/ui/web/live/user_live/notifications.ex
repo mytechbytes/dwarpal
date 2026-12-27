@@ -85,7 +85,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
             </:action>
           </.table>
 
-          <.list_footer info={@info} path={&inbox_path(@live_action, @current_scope, &1.page)} />
+          <.list_footer info={@info} path={&inbox_path(@live_action, @current_scope, &1)} />
         <% else %>
           <.empty_state :if={@kinds == []} title={gettext("No emails to choose")}>
             {gettext("Notifications here are not sent by email.")}

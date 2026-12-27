@@ -49,6 +49,15 @@ defmodule HostAppWeb.AdminConsoleTest do
       end
     end
 
+    test "the audit log pages through more events than fit on one", %{conn: conn} do
+      for n <- 1..31, do: Dwarpal.Audit.log("test.event_#{n}")
+
+      {:ok, view, _} = live(conn, "/admin/audit")
+      view |> element(~s(nav a[aria-label="Page 2"])) |> render_click()
+
+      assert_patched(view, "/admin/audit?page=2")
+    end
+
     test "site details show on signed-out pages", %{conn: conn} do
       {:ok, view, _} = live(conn, "/admin/general")
 
