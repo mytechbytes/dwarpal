@@ -209,9 +209,9 @@ exist where there are workspaces.
 
 ## Departments and managers
 
-Members can also be organised into departments and given a manager, with
-source copied into your app (`mix dwarpal.gen.departments`). That is separate
-from roles and gives no permissions: see [departments](departments.md).
+Members can also be organised into departments and given a manager, switched on
+with `config :dwarpal, departments: [enabled: true]`. That is separate from
+roles and gives no permissions: see [departments](departments.md).
 
 ## Events
 

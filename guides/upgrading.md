@@ -9,7 +9,8 @@ upgrades work.
 For every upgrade:
 
 1. Read the release's **Upgrade notes** in the changelog.
-2. `mix deps.update dwarpal`
+2. `mix deps.update dwarpal` (for a new major version, change the requirement in
+   `mix.exs` first).
 3. `mix dwarpal.gen.migrations`, then `mix ecto.migrate`.
 4. With copied screens: `mix dwarpal.gen.ui --dry-run` shows what changed; copy
    what you want. Compare the screens you ejected with the changelog.
@@ -21,6 +22,7 @@ For every upgrade:
 | What | Do |
 |---|---|
 | Migrations | Two new: `users_two_factor_guard` and, with workspaces, `workspace_sso_checks`. Run them before the new code serves requests. |
+| Version requirement | `{:dwarpal, "~> 3.0"}` |
 | New settings, all optional | `brand:`, `web:`, `departments:`, `plans:`, `previous_encryption_keys:`, `email: [html:]`, `tokens:` two-factor and passkey lifetimes |
 | Changed behaviour | Personal API token scopes are enforced by default; emails carry HTML. The changelog lists the rest. |
 | New email kinds | None |
@@ -98,21 +100,19 @@ nothing reads. Remove them yourself and set `tenancy: :none`.
 
 ## Departments
 
-Departments (see [departments](departments.md)) are not part of the library: they
-are source that `mix dwarpal.gen.departments` copies into your app, with four
-migrations of their own. An upgrade never touches them, and never adds them.
-
-To add them to an existing app with workspaces:
+[Departments](departments.md) are off until you switch them on. To add them to
+an app with workspaces:
 
 1. **Check your Postgres version.** Departments need Postgres 15 or later: a
    manager who leaves the workspace is cleared with `ON DELETE SET NULL
    (column)`, which older versions do not support. The migration fails on an
    older server. Nothing else in Dwarpal needs 15.
 
-2. Copy the code and the migrations, and run them:
+2. Switch them on, `config :dwarpal, departments: [enabled: true]`, then add
+   their tables:
 
    ```bash
-   mix dwarpal.gen.departments
+   mix dwarpal.gen.migrations --departments
    mix ecto.migrate
    ```
 
@@ -125,12 +125,15 @@ To add them to an existing app with workspaces:
 3. Give the roles that should manage them the `departments:manage` permission
    (the owner already has it).
 
-The command never replaces a file you have: your members list, routes and
-sidebar are shown as a diff and kept unless you answer `y`. With `tenancy: :none`
-or `:personal` there is nothing to add.
+With `tenancy: :none` or `:personal` there is nothing to add.
 
-## Screens belong to your app too
+An app that copied departments with `mix dwarpal.gen.departments` keeps its copy,
+which upgrades do not touch. See the changelog's upgrade notes to move to the
+package's.
 
+## Screens you copied
+
+The package's own screens are upgraded with it. For the ones in your app,
 `mix dwarpal.gen.ui` never changes a file behind your back. After an upgrade,
 re-run it: each screen whose template changed is shown as a diff against your
 copy, and you choose per file whether to take the new version. To review

@@ -569,14 +569,15 @@ role from members. Audit: `role.created`, `role.updated`, `role.deleted`.
 
 ### Departments
 
-Optional, and copied into your app as source you own: `mix dwarpal.gen.departments`
-(or answer yes to the installer's question for shared workspaces). It gives a
+Optional: switch them on with `config :dwarpal, departments: [enabled: true]` and
+add their tables with `mix dwarpal.gen.migrations --departments`. It gives a
 workspace a tree of departments, each with its own roles (optionally limited to a
 number of people) and one manager per person. Reading is open to members;
 changing needs `departments:manage`. Screens: `/w/:slug/departments`,
 `/departments/reporting`, `/departments/new`, `/departments/:id`. The code is
-`MyApp.Departments`, `.Roles`, `.Members` and `.Reporting`. Audit: `department.*`,
-`department_role.*`, `department_member.*`, `member.manager_set`,
+`Dwarpal.Departments`, `.Roles`, `.Members` and `.Reporting`;
+`mix dwarpal.gen.departments` copies it into an app that changes it. Audit:
+`department.*`, `department_role.*`, `department_member.*`, `member.manager_set`,
 `member.manager_cleared`. See [departments](departments.html).
 
 ### Platform roles

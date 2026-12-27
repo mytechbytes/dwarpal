@@ -4,7 +4,10 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-27)
+
+Departments, the screens and the admin area now come from the package, so
+upgrades bring their fixes. Read the upgrade notes below before you update.
 
 ### Security
 
@@ -114,6 +117,10 @@ is under **Upgrade notes**.
 - The generated layout takes a `:banner` slot, shown in place of the plan
   banner.
 
+### Fixed
+
+- The notifications inbox crashed once it had more than one page.
+
 ### Upgrade notes
 
 - **New migration.** Run `mix dwarpal.gen.migrations`, then `mix ecto.migrate`,
@@ -141,13 +148,14 @@ is under **Upgrade notes**.
   the daily maintenance.
 - Client address: for LiveView screens already in your app, pass
   `Dwarpal.Auth.client_ip(socket)` and add `:x_headers` to `connect_info`.
+- A copied `user_live/notifications.ex` has the inbox crash above: in its
+  `list_footer`, give the page path `&1`, not `&1.page`.
 - Turn re-authentication on with `reauth: [enabled: true]`.
 - For the workspace inbox in an app you already have, add
   `live("/notifications", UserLive.Notifications, :workspace)` to the workspace
   routes and take the new `user_live/notifications.ex`.
 - Translated feature names need the new `admin_live/features.ex`, which reads
   them with `Dwarpal.Features.name/1`.
-
 - **Emails.** Messages now carry HTML as well as text, including those from a
   templates module of yours that returns only text. Set `email: [html: false]`
   to keep text only.
