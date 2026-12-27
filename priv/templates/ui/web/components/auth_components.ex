@@ -34,7 +34,14 @@ defmodule @@WEB_MODULE@@.AuthComponents do
       {gettext("Skip to content")}
     </a>
     <div class="flex min-h-screen bg-surface">
-      <main id="main" tabindex="-1" class="flex flex-1 items-center justify-center px-6 py-10">
+      <main
+        id="main"
+        tabindex="-1"
+        class="relative flex flex-1 items-center justify-center px-6 py-16"
+      >
+        <div class="absolute right-4 top-4">
+          <@@WEB_MODULE@@.Layouts.theme_toggle />
+        </div>
         <div class="w-full max-w-sm space-y-5">
           <a href="/" class="mb-2 inline-flex lg:hidden">
             <.brand_logo name={@@WEB_MODULE@@.AppShell.app_name()} />

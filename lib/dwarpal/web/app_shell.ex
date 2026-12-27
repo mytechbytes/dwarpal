@@ -100,16 +100,16 @@ defmodule Dwarpal.Web.AppShell do
       current_scope={@current_scope}
       items={admin_nav_items(@current_scope)}
       nav_label={gettext("Admin")}
-      header_class="border-b-2 border-primary"
+      header_class="border-b-2 border-accent"
     >
       <:brand>{gettext("Platform admin")}</:brand>
       <:header>
         <span class="hidden min-w-0 items-center gap-2 text-sm font-semibold text-ink sm:inline-flex">
-          <.icon name="hero-shield-check" class="size-5 text-primary" />
+          <.icon name="hero-shield-check" class="size-5 text-accent" />
           <span class="truncate">{gettext("Admin area")}</span>
         </span>
         <span class="flex-1"></span>
-        <.link href="/" id="back_to_app" class={button_class("secondary", "sm")}>
+        <.link href="/" id="back_to_app" class={button_class("outline", "sm")}>
           <.icon name="hero-arrow-uturn-left" class="size-4" />
           {gettext("Back to app")}
         </.link>

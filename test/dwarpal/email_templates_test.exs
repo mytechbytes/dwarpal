@@ -147,7 +147,7 @@ defmodule Dwarpal.EmailTemplatesTest do
     test "draws the HTML in the brand's colour and logo, with text escaped" do
       put_config(
         email: [from: {"Acme", "no-reply@x.test"}],
-        brand: [color: "#ffd400", logo: "/images/logo.png"],
+        brand: [primary: "#ffd400", logo: "/images/logo.png"],
         site: [name: "Acme <Traders>", support_email: "help@x.test"]
       )
 

@@ -65,11 +65,14 @@ is under **Upgrade notes**.
   and `mix dwarpal.encryption.rotate` moves secrets to the current one.
 - `tokens: [passkey_login_ttl_seconds:, two_factor_ttl_seconds:]`.
 - `mix dwarpal.gen.ui --dry-run` shows what would change and writes nothing.
-- `config :dwarpal, brand: [color:, logo:]`: one colour for screens, emails and
-  error pages.
+- `config :dwarpal, brand: [primary:, secondary:, accent:, tertiary:, logo:]`:
+  four colours over the theme's, `dark: [...]` for the dark theme, and a logo
+  for emails.
+- The sign-in pages have the theme switcher.
+- The admin area's header line and icon use the accent colour.
 - Emails have an HTML part, made from the text (`email: [html: false]` for text
   only).
-- `Dwarpal.Web.ErrorHTML`: error pages in the brand colour and the person's
+- `Dwarpal.Web.ErrorHTML`: error pages in the primary colour and the person's
   language. New installs use it.
 - `mix dwarpal.eject` copies one screen into an app and routes to the copy.
 - `config :dwarpal, web: [on_mount: [...]]` runs your own checks on each of the

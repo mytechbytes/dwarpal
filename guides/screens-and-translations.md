@@ -5,7 +5,7 @@ upgrade brings their fixes. You change what you need to.
 
 | To change | Do this |
 |---|---|
-| The brand colour | `config :dwarpal, brand: [color:]` |
+| The brand colours | `config :dwarpal, brand: [primary:, secondary:, accent:, tertiary:]` |
 | Colours, font, logo | `assets/css/theme.css`, `priv/static/images` |
 | One screen | `mix dwarpal.eject workspace_members` (see below) |
 | The frame around every page | `config :dwarpal, web: [layouts: MyAppWeb.Layouts]` |
@@ -146,16 +146,46 @@ The signed-in layout has a sidebar that collapses to an icon rail. The choice is
 kept in the browser (`localStorage`) and applied before the first paint, so a
 refresh keeps it. The script that does this lives in `root.html.heex`.
 
-## Brand colour and logo
+## Brand colours and logo
 
 ```elixir
-config :dwarpal, brand: [color: "#6d28d9", logo: "/images/logo.png"]
+config :dwarpal,
+  brand: [
+    primary: "#6d28d9",
+    secondary: "#1e1b4b",
+    accent: "#d9822b",
+    tertiary: "#2e1065",
+    logo: "/images/logo.png"
+  ]
 ```
 
-The colour is used by the screens (over the primary colour of `theme.css`, in
-light and dark), the emails and the error pages. Pick one that reads as text on
-white, at 4.5:1 or better. Without it nothing changes. The logo appears in
-emails; use a PNG, since many mail programs do not show WebP.
+| Colour | Used for | Without it |
+| --- | --- | --- |
+| `primary` | Buttons, links, the focus ring, emails and error pages | `#17634f` |
+| `secondary` | The sidebar's background; its text turns black or white to suit | `#ffffff` |
+| `accent` | The admin area's header line and icon | `#d9822b` |
+| `tertiary` | The panel beside the sign-in form | `#10312a`, or a shade of `primary` |
+
+### Dark mode
+
+People switch between the system setting, light and dark with the buttons in the
+header, on the sign-in pages too; the choice is kept in the browser. Choose the
+dark theme's colours with `dark:`, using any of the same four names:
+
+```elixir
+config :dwarpal,
+  brand: [
+    primary: "#6d28d9",
+    dark: [primary: "#c4b5fd", secondary: "#141032", tertiary: "#1e1246"]
+  ]
+```
+
+A dark colour is used as given. Where you give none, `primary`, `accent` and
+`tertiary` are adjusted from the light ones, and the sidebar keeps the theme's.
+
+Set any of them. Each is laid over `theme.css`, so nothing else changes. Keep
+`primary` dark enough to read as text on white, at 4.5:1 or better. The logo
+appears in emails; use a PNG, since many mail programs do not show WebP.
 
 ## Emails
 

@@ -11,7 +11,7 @@ defmodule Dwarpal.Email.HTML do
   end
 
   defp page(subject, text, assigns) do
-    color = Dwarpal.Brand.color_or_default()
+    color = Dwarpal.Brand.primary_or_default()
     url = assigns[:url]
 
     """

@@ -643,13 +643,39 @@ defmodule Dwarpal.Config.Schema do
       brand: [
         type: :keyword_list,
         default: [],
-        doc: "The brand colour and logo (`Dwarpal.Brand`).",
+        doc: "The brand colours and logo (`Dwarpal.Brand`).",
         keys: [
-          color: [
+          primary: [
             type: {:custom, __MODULE__, :validate_color, []},
             doc:
-              "A hex colour, such as `\"#17634f\"`, for screens, emails and error pages. " <>
+              "A hex colour, such as `\"#17634f\"`, for buttons, links, emails and error pages. " <>
                 "Keep it dark enough to read as text on white."
+          ],
+          secondary: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc: "The sidebar's background, in the light theme."
+          ],
+          accent: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc: "Highlights, such as the line under the admin area's header."
+          ],
+          tertiary: [
+            type: {:custom, __MODULE__, :validate_color, []},
+            doc: "The panel beside the sign-in form."
+          ],
+          dark: [
+            type: :keyword_list,
+            default: [],
+            doc:
+              "The same four for the dark theme. Where one is not given, `primary`, " <>
+                "`accent` and `tertiary` are adjusted from the light ones, and the " <>
+                "sidebar keeps the theme's.",
+            keys: [
+              primary: [type: {:custom, __MODULE__, :validate_color, []}],
+              secondary: [type: {:custom, __MODULE__, :validate_color, []}],
+              accent: [type: {:custom, __MODULE__, :validate_color, []}],
+              tertiary: [type: {:custom, __MODULE__, :validate_color, []}]
+            ]
           ],
           logo: [
             type: :string,

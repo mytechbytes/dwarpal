@@ -1,6 +1,6 @@
 defmodule Dwarpal.Web.ErrorHTML do
   @moduledoc """
-  Error pages for 401, 403, 404, 429, 500 and the rest, in your brand colour
+  Error pages for 401, 403, 404, 429, 500 and the rest, in your primary brand colour
   and the person's language. Point your endpoint at it:
 
       config :my_app, MyAppWeb.Endpoint,
@@ -61,7 +61,7 @@ defmodule Dwarpal.Web.ErrorHTML do
   end
 
   defp page(status, title, message) do
-    color = Dwarpal.Brand.color_or_default()
+    color = Dwarpal.Brand.primary_or_default()
 
     """
     <!DOCTYPE html>
