@@ -1,6 +1,8 @@
 defmodule Dwarpal.Web.UserLive.Registration do
   use Dwarpal.Web, :live_view
 
+  require Logger
+
   alias Dwarpal.Accounts
   alias Dwarpal.Accounts.User
   import Dwarpal.Web.UIComponents, only: [divider: 1]
@@ -134,6 +136,20 @@ defmodule Dwarpal.Web.UserLive.Registration do
            :error,
            gettext("Too many requests. Try again in %{seconds} seconds.", seconds: seconds)
          )}
+
+      # The account was made; only the email did not go.
+      {:error, reason} ->
+        Logger.error("Dwarpal could not send an email: #{inspect(reason, limit: 8)}")
+
+        {:noreply,
+         socket
+         |> put_flash(
+           :error,
+           gettext(
+             "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
+           )
+         )
+         |> push_navigate(to: ~p"/users/confirm")}
     end
   end
 

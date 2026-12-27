@@ -752,7 +752,7 @@ msgstr ""
 msgid "All workspaces"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:18
+#: lib/dwarpal/web/live/user_live/registration.ex:20
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr ""
@@ -767,7 +767,7 @@ msgstr ""
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:108
+#: lib/dwarpal/web/live/user_live/registration.ex:110
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr ""
@@ -1165,7 +1165,7 @@ msgstr ""
 msgid "Create account and join"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:46
+#: lib/dwarpal/web/live/user_live/registration.ex:48
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr ""
@@ -1192,12 +1192,12 @@ msgstr ""
 msgid "Create workspace"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:10
+#: lib/dwarpal/web/live/user_live/registration.ex:12
 #, elixir-autogen, elixir-format
 msgid "Create your account."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:45
+#: lib/dwarpal/web/live/user_live/registration.ex:47
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr ""
@@ -1508,7 +1508,7 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/confirmation_instructions.ex:24
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:24
 #: lib/dwarpal/web/live/user_live/login.ex:32
-#: lib/dwarpal/web/live/user_live/registration.ex:31
+#: lib/dwarpal/web/live/user_live/registration.ex:33
 #: lib/dwarpal/web/live/user_live/settings.ex:305
 #: lib/dwarpal/web/live/user_live/settings.ex:410
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:113
@@ -1537,7 +1537,7 @@ msgstr ""
 msgid "Email me a link"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:61
+#: lib/dwarpal/web/live/user_live/registration.ex:63
 #, elixir-autogen, elixir-format
 msgid "Email me a link instead"
 msgstr ""
@@ -1685,7 +1685,7 @@ msgstr ""
 msgid "Expires in days (optional)"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:13
+#: lib/dwarpal/web/live/user_live/registration.ex:15
 #, elixir-autogen, elixir-format
 msgid "Export or delete your data any time"
 msgstr ""
@@ -2043,7 +2043,7 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/login.ex:18
 #: lib/dwarpal/web/live/user_live/login.ex:55
 #: lib/dwarpal/web/live/user_live/magic_link.ex:22
-#: lib/dwarpal/web/live/user_live/registration.ex:20
+#: lib/dwarpal/web/live/user_live/registration.ex:22
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr ""
@@ -2552,7 +2552,7 @@ msgstr ""
 msgid "On unless switched off"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:11
+#: lib/dwarpal/web/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
 msgid "One account for the whole app"
 msgstr ""
@@ -2659,7 +2659,7 @@ msgstr ""
 msgid "Passkeys"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:12
+#: lib/dwarpal/web/live/user_live/registration.ex:14
 #, elixir-autogen, elixir-format
 msgid "Passkeys and two-factor available from day one"
 msgstr ""
@@ -2676,7 +2676,7 @@ msgstr ""
 
 #: lib/dwarpal/web/live/user_live/confirm_identity.ex:36
 #: lib/dwarpal/web/live/user_live/login.ex:42
-#: lib/dwarpal/web/live/user_live/registration.ex:40
+#: lib/dwarpal/web/live/user_live/registration.ex:42
 #: lib/dwarpal/web/live/user_live/settings.ex:512
 #: lib/dwarpal/web/live/user_live/settings.ex:541
 #, elixir-autogen, elixir-format
@@ -2810,7 +2810,7 @@ msgstr ""
 #: lib/dwarpal/web/controllers/user_session_controller.ex:32
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:68
 #: lib/dwarpal/web/live/user_live/login.ex:265
-#: lib/dwarpal/web/live/user_live/registration.ex:128
+#: lib/dwarpal/web/live/user_live/registration.ex:130
 #, elixir-autogen, elixir-format
 msgid "Please complete the check and try again."
 msgstr ""
@@ -2913,7 +2913,7 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:16
+#: lib/dwarpal/web/live/user_live/registration.ex:18
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr ""
@@ -3411,7 +3411,7 @@ msgstr ""
 msgid "Search workspaces across the platform."
 msgstr ""
 
-#: lib/dwarpal/web/auth_components.ex:81
+#: lib/dwarpal/web/auth_components.ex:88
 #, elixir-autogen, elixir-format
 msgid "Secured by Dwarpal"
 msgstr ""
@@ -3884,7 +3884,7 @@ msgstr ""
 msgid "That did not match. Try again."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:122
+#: lib/dwarpal/web/live/user_live/registration.ex:124
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:260
 #: lib/dwarpal/web/live/workspace_live/domains.ex:368
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:448
@@ -4247,7 +4247,7 @@ msgstr ""
 
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:75
 #: lib/dwarpal/web/live/user_live/login.ex:272
-#: lib/dwarpal/web/live/user_live/registration.ex:135
+#: lib/dwarpal/web/live/user_live/registration.ex:137
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr ""
@@ -4516,7 +4516,7 @@ msgstr ""
 msgid "We could not start single sign-on. Please try again."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/registration.ex:99
+#: lib/dwarpal/web/live/user_live/registration.ex:101
 #, elixir-autogen, elixir-format
 msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
 msgstr ""
@@ -4938,7 +4938,7 @@ msgid "never used"
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/login.ex:62
-#: lib/dwarpal/web/live/user_live/registration.ex:51
+#: lib/dwarpal/web/live/user_live/registration.ex:53
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr ""
@@ -5018,4 +5018,9 @@ msgstr ""
 #: lib/dwarpal/web/error_html.ex:45
 #, elixir-autogen, elixir-format
 msgid "You do not have access to this page."
+msgstr ""
+
+#: lib/dwarpal/web/live/user_live/registration.ex:148
+#, elixir-autogen, elixir-format
+msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
 msgstr ""

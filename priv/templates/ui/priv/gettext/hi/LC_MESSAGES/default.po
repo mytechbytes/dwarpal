@@ -3717,3 +3717,7 @@ msgstr "थोड़ा रुकें, फिर कोशिश करें�
 msgid "You do not have access to this page."
 msgstr "आपको यह पेज देखने की अनुमति नहीं है।"
 
+#, elixir-autogen, elixir-format
+msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
+msgstr "आपका खाता बन गया है, पर पुष्टि का ईमेल नहीं भेजा जा सका। कुछ मिनट बाद इसे दोबारा मँगाएँ।"
+

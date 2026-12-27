@@ -3717,3 +3717,7 @@ msgstr ""
 msgid "You do not have access to this page."
 msgstr ""
 
+#, elixir-autogen, elixir-format
+msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
+msgstr ""
+

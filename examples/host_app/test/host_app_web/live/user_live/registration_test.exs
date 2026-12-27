@@ -65,3 +65,34 @@ defmodule HostAppWeb.UserLive.RegistrationTest do
     assert html =~ "has already been taken"
   end
 end
+
+defmodule HostAppWeb.UserLive.RegistrationMailFailureTest do
+  use HostAppWeb.ConnCase, async: false
+
+  alias Dwarpal.Accounts
+
+  defmodule FailingMailer do
+    def deliver(_email), do: {:error, :mailer_down}
+  end
+
+  setup do
+    original = Dwarpal.Config.get()
+    on_exit(fn -> Dwarpal.Config.load!(original) end)
+    Dwarpal.Config.load!(Keyword.put(original, :mailer, FailingMailer))
+  end
+
+  @tag :capture_log
+  test "keeps the account and offers the confirmation email again", %{conn: conn} do
+    {:ok, lv, _html} = live(conn, ~p"/users/register")
+    email = unique_user_email()
+
+    {:ok, _lv, html} =
+      lv
+      |> form("#registration_form", user: %{email: email, password: valid_user_password()})
+      |> render_submit()
+      |> follow_redirect(conn, ~p"/users/confirm")
+
+    assert html =~ "we could not send the confirmation email"
+    assert Accounts.get_user_by_email(email)
+  end
+end
