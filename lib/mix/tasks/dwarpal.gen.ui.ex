@@ -37,6 +37,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       `departments` group on top of the default ones. Prefer
       `mix dwarpal.gen.departments`, which copies the migrations too.
     * `--force` - overwrite every changed file without showing a diff or asking.
+    * `--dry-run` - say what would be created and show how changed files differ
+      from the templates, writing nothing.
     * `--app` - your app's module, such as `MyApp`. Defaults to the Mix project.
     * `--web` - your web module, such as `MyAppWeb`. Defaults to the app plus
       `Web`.
@@ -58,7 +60,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     app: :string,
     web: :string,
     tenancy: :string,
-    departments: :boolean
+    departments: :boolean,
+    dry_run: :boolean
   ]
 
   @impl Mix.Task
@@ -71,13 +74,15 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     groups = if opts[:departments], do: Enum.uniq(groups ++ [:departments]), else: groups
     features = features(groups, names)
     force? = Keyword.get(opts, :force, false)
+    entries = UI.entries(groups, tenancy)
 
-    results =
-      for entry <- UI.entries(groups, tenancy) do
-        copy(entry, names, features, force?)
-      end
+    if opts[:dry_run] do
+      preview(entries, names, features)
+    else
+      results = for entry <- entries, do: copy(entry, names, features, force?)
+      report(results, names, tenancy, :screens in groups)
+    end
 
-    report(results, names, tenancy, :screens in groups)
     :ok
   end
 
@@ -126,11 +131,41 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
   defp feature_marker(:departments, names), do: "lib/#{names.app}/departments.ex"
 
-  defp copy(entry, names, features, force?) do
-    target = entry.target |> UI.render(names)
-    template = Path.join(UI.template_root(), entry.template)
-    raw = File.read!(template)
+  # What a copy would do, one line a file, with the diff of a changed one.
+  defp preview(entries, names, features) do
+    counts =
+      Enum.frequencies_by(entries, fn entry ->
+        {target, text} = render(entry, names, features)
+
+        cond do
+          not File.exists?(target) ->
+            Mix.shell().info("* would create #{target}")
+            :create
+
+          Map.get(entry, :keep, false) or File.read!(target) == text ->
+            :same
+
+          true ->
+            Mix.shell().info("\n#{target} differs from the current template:\n")
+            unless UI.binary?(entry), do: Mix.shell().info(diff(File.read!(target), text))
+            :differ
+        end
+      end)
+
+    Mix.shell().info(
+      "\nNothing was written. #{Map.get(counts, :create, 0)} to create, " <>
+        "#{Map.get(counts, :differ, 0)} changed, #{Map.get(counts, :same, 0)} unchanged."
+    )
+  end
+
+  defp render(entry, names, features) do
+    raw = File.read!(Path.join(UI.template_root(), entry.template))
     text = if UI.binary?(entry), do: raw, else: UI.render(raw, names, features)
+    {UI.render(entry.target, names), text}
+  end
+
+  defp copy(entry, names, features, force?) do
+    {target, text} = render(entry, names, features)
 
     cond do
       not File.exists?(target) ->

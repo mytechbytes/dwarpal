@@ -59,6 +59,12 @@ is under **Upgrade notes**.
   and `dwarpal_routes()`. Name your own screen in place of one with
   `dwarpal_routes(screens: [workspace_members: MyAppWeb.MembersLive])`, and your
   page frame with `config :dwarpal, web: [layouts: MyAppWeb.Layouts]`.
+- `mix dwarpal.doctor` (`Dwarpal.Doctor`) checks migrations, the database role,
+  row security, the encryption key, the client address and the mailer.
+- Encryption key rotation: `previous_encryption_keys:` keeps old keys readable
+  and `mix dwarpal.encryption.rotate` moves secrets to the current one.
+- `tokens: [passkey_login_ttl_seconds:, two_factor_ttl_seconds:]`.
+- `mix dwarpal.gen.ui --dry-run` shows what would change and writes nothing.
 - `config :dwarpal, brand: [color:, logo:]`: one colour for screens, emails and
   error pages.
 - Emails have an HTML part, made from the text (`email: [html: false]` for text

@@ -44,7 +44,6 @@ defmodule Dwarpal.Auth do
   end
 
   @pending_two_factor_key :pending_two_factor
-  @pending_two_factor_ttl_seconds 600
 
   @doc """
   True when `user` must pass a second factor before being signed in (ID-12):
@@ -137,7 +136,9 @@ defmodule Dwarpal.Auth do
   @spec pending_two_factor_user(Plug.Conn.t()) :: Accounts.User.t() | nil
   def pending_two_factor_user(conn) do
     with %{"user_id" => id, "at" => at} <- get_session(conn, @pending_two_factor_key),
-         true <- System.system_time(:second) - at <= @pending_two_factor_ttl_seconds,
+         true <-
+           System.system_time(:second) - at <=
+             Dwarpal.Config.get([:tokens, :two_factor_ttl_seconds]),
          %Accounts.User{} = user <- Accounts.get_user(id),
          # Too many wrong codes: sign in again from the start.
          false <- Dwarpal.TwoFactor.locked?(user) do

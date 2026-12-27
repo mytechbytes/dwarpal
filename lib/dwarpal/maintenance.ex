@@ -106,6 +106,8 @@ defmodule Dwarpal.Maintenance do
     confirm = Dwarpal.Config.get([:tokens, :confirm_ttl_days])
     reset = Dwarpal.Config.get([:tokens, :reset_password_ttl_hours])
     change = Dwarpal.Config.get([:tokens, :change_email_ttl_days])
+    # A used passkey token is remembered at least as long as it could be replayed.
+    passkey = max(Dwarpal.Config.get([:tokens, :passkey_login_ttl_seconds]), 300)
 
     delete(
       from t in UserToken,
@@ -113,7 +115,7 @@ defmodule Dwarpal.Maintenance do
           (t.context == "session" and not t.remember_me and t.inserted_at <= ago(^session, "day")) or
             (t.context == "session" and t.remember_me and t.inserted_at <= ago(^remember, "day")) or
             (t.context == "reauth" and t.inserted_at <= ago(15, "minute")) or
-            (t.context == "passkey_used" and t.inserted_at <= ago(5, "minute")) or
+            (t.context == "passkey_used" and t.inserted_at <= ago(^passkey, "second")) or
             (t.context == "magic_link" and t.inserted_at <= ago(^magic, "minute")) or
             (t.context == "confirm" and t.inserted_at <= ago(^confirm, "day")) or
             (t.context == "reset_password" and t.inserted_at <= ago(^reset, "hour")) or

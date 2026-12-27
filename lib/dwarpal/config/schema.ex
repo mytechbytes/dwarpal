@@ -633,6 +633,13 @@ defmodule Dwarpal.Config.Schema do
           privacy_url: [type: :string]
         ]
       ],
+      previous_encryption_keys: [
+        type: {:list, {:custom, __MODULE__, :validate_encryption_key, []}},
+        default: [],
+        doc:
+          "Keys used before `encryption_key`, still read while secrets are moved to the " <>
+            "new one with `mix dwarpal.encryption.rotate`."
+      ],
       brand: [
         type: :keyword_list,
         default: [],
@@ -827,8 +834,20 @@ defmodule Dwarpal.Config.Schema do
         type: :keyword_list,
         default: [],
         doc:
-          "Lifetimes of single-use emailed links. The magic link lifetime is `sign_in.magic_link.ttl_minutes`.",
+          "Lifetimes of emailed links and sign-in tokens. The magic link lifetime is `sign_in.magic_link.ttl_minutes`.",
         keys: [
+          passkey_login_ttl_seconds: [
+            type: :pos_integer,
+            default: 60,
+            doc:
+              "How long the token handed from the passkey check to the sign-in request is " <>
+                "valid. It works once."
+          ],
+          two_factor_ttl_seconds: [
+            type: :pos_integer,
+            default: 600,
+            doc: "How long a person has to enter their two-factor code after their password."
+          ],
           confirm_ttl_days: [
             type: :pos_integer,
             default: 7,

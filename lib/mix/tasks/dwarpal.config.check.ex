@@ -102,5 +102,8 @@ defmodule Mix.Tasks.Dwarpal.Config.Check do
       String.ends_with?(name, "_key") or String.ends_with?(name, "_token")
   end
 
+  # A list of keys is masked whole.
+  defp secret?(:previous_encryption_keys, [_ | _]), do: true
+
   defp secret?(_key, _value), do: false
 end

@@ -4,6 +4,28 @@ Dwarpal follows [semantic versioning](https://semver.org). Each release's
 changes and anything you must do are in the changelog; this page explains how
 upgrades work.
 
+## Checklist
+
+For every upgrade:
+
+1. Read the release's **Upgrade notes** in the changelog.
+2. `mix deps.update dwarpal`
+3. `mix dwarpal.gen.migrations`, then `mix ecto.migrate`.
+4. With copied screens: `mix dwarpal.gen.ui --dry-run` shows what changed; copy
+   what you want. Compare the screens you ejected with the changelog.
+5. `mix gettext.extract --merge` if you copied screens or emails.
+6. `mix dwarpal.doctor`, and your tests.
+
+### 2.x to 3.0
+
+| What | Do |
+|---|---|
+| Migrations | Two new: `users_two_factor_guard` and, with workspaces, `workspace_sso_checks`. Run them before the new code serves requests. |
+| New settings, all optional | `brand:`, `web:`, `departments:`, `plans:`, `previous_encryption_keys:`, `email: [html:]`, `tokens:` two-factor and passkey lifetimes |
+| Changed behaviour | Personal API token scopes are enforced by default; emails carry HTML. The changelog lists the rest. |
+| New email kinds | None |
+| Routes | Copied routers keep working. New screens, such as the admin area and the workspace inbox, need their routes: see the changelog. |
+
 ## Migrations belong to your app
 
 Dwarpal never runs its own migrations. `mix dwarpal.gen.migrations` copies them

@@ -230,6 +230,8 @@ defmodule Dwarpal.MixProject do
           Dwarpal.TwoFactor,
           Dwarpal.Accounts.UserTotp,
           Dwarpal.Crypto,
+          Dwarpal.Crypto.Rotation,
+          Dwarpal.Doctor,
           Dwarpal.Captcha,
           Dwarpal.RateLimit,
           Dwarpal.RateLimit.Store,

@@ -69,4 +69,23 @@ defmodule Dwarpal.TwoFactorGuardTest do
     wrong(user, 5)
     refute Auth.pending_two_factor_user(conn)
   end
+
+  test "how long a code may be awaited comes from the config" do
+    user = Dwarpal.TestHelpers.confirmed_user_fixture()
+
+    conn =
+      :get
+      |> Plug.Test.conn("/")
+      |> Plug.Test.init_test_session(%{})
+      |> Auth.start_two_factor(user)
+
+    started = Plug.Conn.get_session(conn, :pending_two_factor)
+    earlier = %{started | "at" => started["at"] - 700}
+    conn = Plug.Conn.put_session(conn, :pending_two_factor, earlier)
+
+    refute Auth.pending_two_factor_user(conn)
+
+    Dwarpal.ConfigHelpers.put_config(tokens: [two_factor_ttl_seconds: 900])
+    assert Auth.pending_two_factor_user(conn)
+  end
 end

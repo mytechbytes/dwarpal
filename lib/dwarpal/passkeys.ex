@@ -221,7 +221,10 @@ defmodule Dwarpal.Passkeys do
   """
   @spec redeem_login_token(atom() | Plug.Conn.t(), String.t()) :: {:ok, Ecto.UUID.t()} | :error
   def redeem_login_token(endpoint, token) when is_binary(token) do
-    with {:ok, user_id} <- Phoenix.Token.verify(endpoint, "passkey login", token, max_age: 60),
+    max_age = Dwarpal.Config.get([:tokens, :passkey_login_ttl_seconds])
+
+    with {:ok, user_id} <-
+           Phoenix.Token.verify(endpoint, "passkey login", token, max_age: max_age),
          row = %UserToken{
            user_id: user_id,
            context: "passkey_used",

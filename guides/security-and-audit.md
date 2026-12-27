@@ -310,3 +310,27 @@ Metadata never holds an email address or a password. A burst of
 - Emailed links work once and expire.
 - Postgres row-level security backs every query filter.
 - An unknown workspace and a workspace you do not belong to look the same (404).
+
+## Changing the encryption key
+
+Two-factor secrets, single sign-on client secrets, webhook secrets and signed
+API key secrets are encrypted with `encryption_key`. To change it without
+locking anyone out:
+
+1. Set the new key and keep the old one for reading, then deploy:
+
+   ```elixir
+   config :dwarpal,
+     encryption_key: System.fetch_env!("DWARPAL_ENCRYPTION_KEY"),
+     previous_encryption_keys: [System.fetch_env!("DWARPAL_OLD_ENCRYPTION_KEY")]
+   ```
+
+2. `mix dwarpal.encryption.rotate --dry-run`, then without `--dry-run`. In a
+   release, call `Dwarpal.Crypto.Rotation.run()`.
+3. When nothing is left under it, remove the old key.
+
+## Sign-in token lifetimes
+
+`tokens: [two_factor_ttl_seconds: 600]` is how long a person has to enter their
+code; `passkey_login_ttl_seconds: 60` is how long the token between the passkey
+check and the sign-in request is valid.

@@ -98,6 +98,19 @@ defmodule Dwarpal.PasskeysTest do
     end
   end
 
+  describe "the passkey login token's lifetime" do
+    test "comes from the config", %{user: user} do
+      secret = String.duplicate("k", 64)
+      at = System.system_time(:second) - 120
+      token = Phoenix.Token.sign(secret, "passkey login", user.id, signed_at: at)
+
+      assert Passkeys.redeem_login_token(secret, token) == :error
+
+      Dwarpal.ConfigHelpers.put_config(tokens: [passkey_login_ttl_seconds: 300])
+      assert Passkeys.redeem_login_token(secret, token) == {:ok, user.id}
+    end
+  end
+
   describe "enabled?/0" do
     test "true when the flag is on and rp_id/origin are set" do
       assert Passkeys.enabled?()
