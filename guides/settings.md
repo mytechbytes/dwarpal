@@ -44,14 +44,18 @@ Everything else is config-only. `mix dwarpal.settings` lists them all.
 | `email.security_notices.password_change` | boolean | `email.security_notices.password_change` | Email the user when their password is changed or reset (needs a mailer). |
 | `custom_roles.enabled` | boolean | `custom_roles.enabled` | Workspaces may define their own roles. |
 
+The site's details, `site.name`, `site.support_email`, `site.terms_url` and
+`site.privacy_url`, are built in too. The admin area has screens for all of
+these.
+
 ## Your own settings
 
 ```elixir
 config :dwarpal,
   settings: [
-    "site.support_email": [type: :string],
-    "site.announcement": [type: :string, max: 280],
-    "site.help_url": [type: :url, default: "https://example.com/help"]
+    "billing.contact": [type: :string],
+    "billing.note": [type: :string, max: 280],
+    "help.url": [type: :url, default: "https://example.com/help"]
   ]
 ```
 

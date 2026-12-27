@@ -36,9 +36,10 @@ defmodule NotesWeb.AuthComponents do
       <main id="main" tabindex="-1" class="flex flex-1 items-center justify-center px-6 py-10">
         <div class="w-full max-w-sm space-y-5">
           <a href="/" class="mb-2 inline-flex lg:hidden">
-            <.brand_logo name="Notes" />
+            <.brand_logo name={NotesWeb.AppShell.app_name()} />
           </a>
           {render_slot(@inner_block)}
+          <NotesWeb.AppShell.site_links />
         </div>
       </main>
       <aside class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-brand p-14 text-on-brand lg:flex">
@@ -58,7 +59,9 @@ defmodule NotesWeb.AuthComponents do
         </svg>
         <a href="/" class="relative flex items-center gap-2.5 text-on-brand-strong">
           <.brand_mark />
-          <span class="text-lg font-bold tracking-tight">Notes</span>
+          <span class="text-lg font-bold tracking-tight">
+            {NotesWeb.AppShell.app_name()}
+          </span>
         </a>
         <div class="relative">
           <p

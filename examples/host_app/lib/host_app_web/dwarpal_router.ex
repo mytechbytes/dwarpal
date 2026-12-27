@@ -26,6 +26,10 @@ defmodule HostAppWeb.DwarpalRouter do
   defmacro dwarpal_routes(tenancy \\ :workspaces) do
     workspaces? = Dwarpal.Tenancy.workspace_screens?(tenancy)
 
+    # `config :dwarpal, admin: [path: "/ops"]` moves the admin screens, and
+    # `path: false` leaves them out.
+    admin_path = :dwarpal |> Application.get_env(:admin, []) |> Keyword.get(:path, "/admin")
+
     workspace_list =
       if workspaces? do
         quote do
@@ -40,6 +44,37 @@ defmodule HostAppWeb.DwarpalRouter do
       if workspaces? do
         quote do
           live("/workspaces", AdminLive.Workspaces, :index)
+          live("/workspaces/new", AdminLive.WorkspaceNew, :new)
+          live("/workspaces/:id", AdminLive.WorkspaceShow, :show)
+        end
+      end
+
+    admin_scope =
+      if admin_path do
+        quote do
+          ## Platform admin console (AD-02). Each screen guards itself with a
+          ## platform permission (see the LiveView's own on_mount).
+
+          scope unquote(admin_path), HostAppWeb do
+            pipe_through([:browser, :require_authenticated_user])
+
+            live_session :admin,
+              on_mount: [
+                {Dwarpal.Auth.LiveHooks, :require_authenticated},
+                {Dwarpal.Auth.LiveHooks, :set_locale}
+              ] do
+              live("/", AdminLive.Overview, :index)
+              live("/users", AdminLive.Users, :index)
+              live("/features", AdminLive.Features, :index)
+              live("/roles", AdminLive.Roles, :index)
+              live("/general", AdminLive.General, :index)
+              live("/social", AdminLive.Social, :index)
+              live("/security", AdminLive.Security, :index)
+              live("/email", AdminLive.Email, :index)
+              live("/audit", AdminLive.Audit, :index)
+              unquote(admin_workspace_list)
+            end
+          end
         end
       end
 
@@ -173,22 +208,7 @@ defmodule HostAppWeb.DwarpalRouter do
         delete("/impersonation", ImpersonationController, :delete)
       end
 
-      ## Platform admin console (AD-02). Each screen guards itself with a
-      ## platform permission (see the LiveView's own on_mount).
-
-      scope "/admin", HostAppWeb do
-        pipe_through([:browser, :require_authenticated_user])
-
-        live_session :admin,
-          on_mount: [
-            {Dwarpal.Auth.LiveHooks, :require_authenticated},
-            {Dwarpal.Auth.LiveHooks, :set_locale}
-          ] do
-          live("/users", AdminLive.Users, :index)
-          live("/features", AdminLive.Features, :index)
-          unquote(admin_workspace_list)
-        end
-      end
+      unquote(admin_scope)
 
       unquote(workspace_scope)
 

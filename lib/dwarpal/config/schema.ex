@@ -587,6 +587,52 @@ defmodule Dwarpal.Config.Schema do
           "The platform permission that switches a flag for one workspace. Switching it " <>
             "for everyone always needs `platform_features:manage`."
       ],
+      admin: [
+        type: :keyword_list,
+        default: [],
+        doc: "The platform admin screens.",
+        keys: [
+          path: [
+            type: {:or, [:string, {:in, [false]}]},
+            default: "/admin",
+            doc:
+              "Where the admin screens are mounted, or `false` to leave them out. Set it in " <>
+                "`config/config.exs`: the router reads it when it is compiled."
+          ],
+          layout: [
+            type: {:in, [:admin, :app]},
+            default: :admin,
+            doc: "`:app` keeps the admin screens inside the app's own frame."
+          ]
+        ]
+      ],
+      menu: [
+        type: :keyword_list,
+        default: [],
+        doc: "The side menus of the generated screens.",
+        keys: [
+          admin: [type: :mfa, doc: "Entries of your own, called with the scope."],
+          workspace: [type: :mfa, doc: "Entries of your own, called with the scope."],
+          style: [
+            type: {:in, [:grouped, :flat]},
+            default: :grouped,
+            doc: "`:flat` lists the pages of each group instead of folding them away."
+          ]
+        ]
+      ],
+      site: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "What the app says about itself (`Dwarpal.Site`). Each is also a runtime " <>
+            "setting, `site.name` and so on.",
+        keys: [
+          name: [type: :string],
+          support_email: [type: :string],
+          terms_url: [type: :string],
+          privacy_url: [type: :string]
+        ]
+      ],
       settings: [
         type: :keyword_list,
         default: [],
@@ -1031,7 +1077,7 @@ defmodule Dwarpal.Config.Schema do
         doc:
           "Action name to `{count, unit}` (SE-01). Applied per IP address and per email (or user). " <>
             "Actions left out use the defaults: `sign_in: {5, :minute}`, `magic_link: {3, :minute}`, " <>
-            "`reset_password: {3, :minute}`, `invite: {20, :hour}`, `bulk_invite: {200, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
+            "`reset_password: {3, :minute}`, `invite: {20, :hour}`, `bulk_invite: {200, :hour}`, `test_email: {5, :hour}`. Add your own and check them with `Dwarpal.RateLimit.check/2`.",
         keys: [*: [type: {:custom, __MODULE__, :validate_rate_limit, []}]]
       ],
       rate_limit_store: [

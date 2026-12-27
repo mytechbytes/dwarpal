@@ -1,20 +1,27 @@
 defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
   use @@WEB_MODULE@@, :live_view
 
+  alias @@WEB_MODULE@@.AppShell
+
   alias Dwarpal.{Admin, Workspaces}
   alias Dwarpal.Workspaces.Workspace
   alias @@WEB_MODULE@@.ListParams
 
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
+    <AppShell.admin flash={@flash} current_scope={@current_scope}>
       <div class="space-y-5">
         <.header>
           {gettext("Workspaces")}
           <:subtitle>{gettext("Search workspaces across the platform.")}</:subtitle>
           <:actions>
-            <.link navigate={~p"/admin/users"} class={button_class(nil)} id="admin_users_link">
-              {gettext("Users")}
+            <.link
+              :if={@can_create}
+              navigate={Dwarpal.Admin.path("/workspaces/new")}
+              id="new_workspace"
+              class={button_class("primary")}
+            >
+              {gettext("New workspace")}
             </.link>
           </:actions>
         </.header>
@@ -72,7 +79,13 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
           <li :for={workspace <- @workspaces} id={"workspace_#{workspace.id}"} class="py-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <p class="font-medium">{workspace.name}</p>
+                <.link
+                  navigate={Dwarpal.Admin.path("/workspaces/#{workspace.id}")}
+                  id={"show_#{workspace.id}"}
+                  class="font-medium hover:underline"
+                >
+                  {workspace.name}
+                </.link>
                 <p class="text-xs text-ink-faint">/{workspace.slug}</p>
               </div>
               <div class="flex gap-1">
@@ -190,7 +203,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
           </div>
         </form>
       </.drawer>
-    </Layouts.app>
+    </AppShell.admin>
     """
   end
 
@@ -204,6 +217,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
      |> assign(
        status_options: [{gettext("Suspended"), "suspended"}, {gettext("Deleted"), "deleted"}],
        can_suspend: Dwarpal.platform_can?(scope, "platform_workspaces:suspend"),
+       can_create: Dwarpal.platform_can?(scope, "platform_workspaces:manage"),
        can_manage_plans:
          Dwarpal.Plans.enabled?() and
            Dwarpal.platform_can?(scope, "platform_workspaces:manage_plans")
@@ -318,5 +332,6 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
   defp plan_label(%{status: :trial, days_left: days}),
     do: ngettext("Trial, %{count} day left", "Trial, %{count} days left", days)
 
-  defp workspaces_path(query), do: ListParams.path(~p"/admin/workspaces", query)
+  defp workspaces_path(query),
+    do: ListParams.path(Dwarpal.Admin.path("/workspaces"), query)
 end

@@ -289,6 +289,22 @@ over `pubsub`.
 - Screen: `/admin/features`, for `platform_features:manage`.
 - Audit: `feature.changed`, with the old and new values.
 
+### Admin area
+
+`/admin` has screens for users, workspaces, roles, runtime settings, email and
+the audit log. Each needs a platform permission, and the menu shows only what
+the person may open. Grant the first administrator from a console:
+`Dwarpal.Platform.grant(user, "platform_admin")`.
+
+### Announcements and site details
+
+```elixir
+config :dwarpal, site: [name: "Acme Desk", support_email: "help@example.com"]
+```
+
+A platform administrator changes these, and posts an announcement to everyone or
+one workspace, from the admin area (`Dwarpal.Site`, `Dwarpal.Announcements`).
+
 ### Impersonation
 
 A platform operator can view the app as a user to support them.

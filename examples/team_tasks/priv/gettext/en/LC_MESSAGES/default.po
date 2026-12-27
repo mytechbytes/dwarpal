@@ -4477,3 +4477,403 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Trust the provider's two-factor (do not ask for a code here)"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "A preview of every message, with made-up details."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add an owner by email"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add owner"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Admin area"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "All workspaces"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Announcement"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "App settings"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Back to app"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Confirm email"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Contact support"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Create"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Custom workspace roles"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Days a deleted workspace is kept"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Days a refresh token lasts"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Days before a deleted account is purged"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email address"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email change notice"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email on a new device"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email on a password change"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email templates"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Enter whole numbers in range."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Event"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Everything"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Everything recorded across the platform."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Give role"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "IP address"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Invitation"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Keep IP addresses"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Lets people who manage roles in a workspace make their own, from permissions they hold."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Limits"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Lockout"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Minutes it stays locked"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Most people in one bulk invite"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Needs configuration on the server before it works."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "New device"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "New email"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "New this week"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "New workspaces this week"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No account has that email address."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No events"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nothing has been recorded yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nothing of its own"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "On and off"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Owner added."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Owner's email"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Password changed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People may delete their account"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People may export their data"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Platform admin"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Platform roles"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Platform staff"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Platform staff, and what each role may do."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Privacy"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Privacy policy address"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Recent events"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Records"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Redirect address:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Role given."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Role removed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Roles and permissions"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Save it empty to take it down."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Send this to %{email}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Service tokens"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Set its client id and secret on the server, then restart."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Shown to everyone who is signed in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Shown to the people of this workspace"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in link"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in with another account."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Site"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Social"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Social sign-in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Some of that could not be saved. Check the values."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Stop recording security events? What happens while off is lost."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Subject:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Support email"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Suspended users"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Suspended workspaces"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Take this role away?"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Terms"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Terms of service address"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Test email sent."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That could not be changed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That name or address cannot be used. Try another."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That person has not confirmed their email address."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The email could not be sent."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The owner needs a confirmed account already."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The platform at a glance."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "These apply to everyone, at once."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Too many messages. Please try again later."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Two-factor sign-in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Verified email domains"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Viewing the app as a user"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "What the platform says about itself. All optional."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "When"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Who"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Workspace roles"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Workspaces may export their data"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Wrong passwords before an account is locked"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You cannot remove your own role."
+msgstr ""

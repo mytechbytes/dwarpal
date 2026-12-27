@@ -96,9 +96,16 @@ defmodule Dwarpal.Accounts.UserNotifier do
         name: person && greeting(person)
       })
 
-    {subject, text, html} = normalize(render(templates, kind, assigns))
+    {subject, text, html} = compose(templates, kind, assigns)
     send_email(recipient, subject, text, html, kind, assigns)
   end
+
+  @doc false
+  def compose(templates \\ Dwarpal.Config.get([:email, :templates]), kind, assigns),
+    do: normalize(render(templates, kind, assigns))
+
+  @doc false
+  def deliver_test(email, kind, person, assigns), do: deliver(email, kind, person, assigns)
 
   # A templates module written before a kind was added has no clause for it;
   # the built-in wording is sent instead of nothing.

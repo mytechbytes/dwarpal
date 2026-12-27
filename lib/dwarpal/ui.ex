@@ -57,10 +57,19 @@ defmodule Dwarpal.UI do
     controllers/impersonation_controller.ex
     live/admin_live/users.ex
     live/admin_live/features.ex
+    live/admin_live/overview.ex
+    live/admin_live/roles.ex
+    live/admin_live/general.ex
+    live/admin_live/social.ex
+    live/admin_live/security.ex
+    live/admin_live/email.ex
+    live/admin_live/audit.ex
   )
 
   @workspace_screens ~w(
     live/admin_live/workspaces.ex
+    live/admin_live/workspace_new.ex
+    live/admin_live/workspace_show.ex
     live/workspace_live/api_keys.ex
     live/workspace_live/apps.ex
     live/workspace_live/audit.ex
@@ -88,6 +97,7 @@ defmodule Dwarpal.UI do
     components/core_components.ex
     components/ui_components.ex
     components/auth_components.ex
+    components/app_shell.ex
     components/list_params.ex
   )
 
@@ -144,6 +154,7 @@ defmodule Dwarpal.UI do
   # root document that loads the theme. `mix dwarpal.gen.layout` copies them.
   @layout_files ~w(
     components/layouts.ex
+    components/app_shell.ex
     components/layouts/root.html.heex
   )
 

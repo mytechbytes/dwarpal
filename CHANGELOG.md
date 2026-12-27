@@ -52,9 +52,29 @@ is under **Upgrade notes**.
 - Your own runtime settings (`config :dwarpal, settings:`), with `:string` and
   `:url` types, and `custom_roles.enabled` as a runtime setting.
 - A guide to importing trials, notifications and feature switches.
+- An admin area with its own frame and menu: overview, users, workspaces
+  (create, detail, add an owner), roles, general, social, security, email
+  (preview and test send), features and audit log.
+- `components/app_shell.ex`: one frame behind the app and admin layouts and a
+  signed-out one.
+- Your own menu entries (`menu: [admin:, workspace:]`), a flat menu
+  (`menu: [style: :flat]`), admin screens in the app's frame
+  (`admin: [layout: :app]`) and admin routes moved or left out
+  (`admin: [path:]`).
+- Announcements to everyone or one workspace (`Dwarpal.Announcements`) and site
+  details (`Dwarpal.Site`, `config :dwarpal, site:`).
+- `Dwarpal.Admin`: `stats/1`, `get_workspace/2`, `list_workspace_members/2`,
+  `create_workspace/3`, `add_owner/3`, `put_setting/3`, `send_test_email/2`,
+  `list_staff/1`, `grant_role/3`, `revoke_role/3`, `path/1`.
+- `Dwarpal.Email.Templates.kinds/0` and `preview/2`.
+- `Dwarpal.Platform.grant/3` and `revoke/3` are audited as
+  `platform_role.granted` and `platform_role.revoked`.
 
 ### Changed
 
+- The generated workspace menu shows Domains and Custom domains to those with
+  `members:manage`, and only when they are switched on. Phones get a Workspaces
+  link in the side menu.
 - A custom email templates module with no clause for a kind sends the built-in
   wording and logs a warning.
 - `Dwarpal.Admin.change_plan/3` can return `{:error, :disabled}` or
@@ -95,6 +115,14 @@ is under **Upgrade notes**.
   routes and take the new `user_live/notifications.ex`.
 - Translated feature names need the new `admin_live/features.ex`, which reads
   them with `Dwarpal.Features.name/1`.
+
+- **Admin screens.** To get them in an app you have, run `mix dwarpal.gen.ui`,
+  take `components/layouts.ex` (`mix dwarpal.gen.layout`) and
+  `components/ui_components.ex`, and add the new admin routes to your
+  `dwarpal_router.ex`. Keep the old layout and router and nothing changes.
+  Platform permissions used: `platform_settings:manage`,
+  `platform_roles:manage`, `platform_audit:read`, `platform_workspaces:manage`;
+  `platform_admin` holds them all.
 
 ## 2.3.1 (2026-12-26)
 

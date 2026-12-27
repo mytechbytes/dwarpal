@@ -36,9 +36,10 @@ defmodule @@WEB_MODULE@@.AuthComponents do
       <main id="main" tabindex="-1" class="flex flex-1 items-center justify-center px-6 py-10">
         <div class="w-full max-w-sm space-y-5">
           <a href="/" class="mb-2 inline-flex lg:hidden">
-            <.brand_logo name="@@APP_MODULE@@" />
+            <.brand_logo name={@@WEB_MODULE@@.AppShell.app_name()} />
           </a>
           {render_slot(@inner_block)}
+          <@@WEB_MODULE@@.AppShell.site_links />
         </div>
       </main>
       <aside class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-brand p-14 text-on-brand lg:flex">
@@ -58,7 +59,9 @@ defmodule @@WEB_MODULE@@.AuthComponents do
         </svg>
         <a href="/" class="relative flex items-center gap-2.5 text-on-brand-strong">
           <.brand_mark />
-          <span class="text-lg font-bold tracking-tight">@@APP_MODULE@@</span>
+          <span class="text-lg font-bold tracking-tight">
+            {@@WEB_MODULE@@.AppShell.app_name()}
+          </span>
         </a>
         <div class="relative">
           <p

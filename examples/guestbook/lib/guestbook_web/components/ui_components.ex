@@ -1443,6 +1443,14 @@ defmodule GuestbookWeb.UIComponents do
 
   attr(:item, :map, required: true)
 
+  defp nav_item(%{item: %{heading: _}} = assigns) do
+    ~H"""
+    <p class="px-3 pt-3 text-xs font-semibold uppercase tracking-wide text-on-sidebar lg:sidebar-collapsed:hidden">
+      {@item.heading}
+    </p>
+    """
+  end
+
   defp nav_item(%{item: %{children: [_ | _]}} = assigns) do
     assigns = assign(assigns, :gid, "nav-" <> to_string(assigns.item.key))
 

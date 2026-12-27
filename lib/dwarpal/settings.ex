@@ -25,9 +25,9 @@ defmodule Dwarpal.Settings do
 
       config :dwarpal,
         settings: [
-          "site.support_email": [type: :string],
-          "site.announcement": [type: :string, max: 280],
-          "site.help_url": [type: :url, default: "https://example.com/help"]
+          "billing.contact": [type: :string],
+          "billing.note": [type: :string, max: 280],
+          "help.url": [type: :url, default: "https://example.com/help"]
         ]
 
   They are read and written like Dwarpal's own, with the key as a string. A
@@ -132,6 +132,10 @@ defmodule Dwarpal.Settings do
       type: :pos_integer,
       config: [:workspace, :deleted_retention_days]
     },
+    "site.name" => %{type: :string, max: 80, config: [:site, :name]},
+    "site.support_email" => %{type: :string, max: 160, config: [:site, :support_email]},
+    "site.terms_url" => %{type: :url, max: 500, config: [:site, :terms_url]},
+    "site.privacy_url" => %{type: :url, max: 500, config: [:site, :privacy_url]},
     "custom_roles.enabled" => %{type: :boolean, config: [:custom_roles, :enabled]},
     "domains.enabled" => %{type: :boolean, config: [:domains, :enabled]},
     "custom_domains.enabled" => %{type: :boolean, config: [:custom_domains, :enabled]},
@@ -282,15 +286,7 @@ defmodule Dwarpal.Settings do
   @spec put(String.t(), term()) :: {:ok, term()} | {:error, term()}
   def put(key, value) when is_binary(key) do
     with {:ok, _entry} <- validate(key, value) do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-      row = %Setting{key: key, value: %{"v" => value}, inserted_at: now, updated_at: now}
-
-      Tenant.system(fn ->
-        repo().insert!(row, on_conflict: {:replace, [:value, :updated_at]}, conflict_target: :key)
-      end)
-
-      cache_put(key, value)
-      broadcast()
+      write(key, value)
       {:ok, value}
     end
   end
@@ -302,11 +298,7 @@ defmodule Dwarpal.Settings do
   @spec delete(String.t()) :: {:ok, term()}
   def delete(key) when is_binary(key) do
     entry = fetch_entry!(key)
-
-    Tenant.system(fn -> repo().delete_all(from s in Setting, where: s.key == ^key) end)
-
-    cache_delete(key)
-    broadcast()
+    remove(key)
     {:ok, default(entry)}
   end
 
@@ -326,6 +318,54 @@ defmodule Dwarpal.Settings do
   def reset do
     if cache_available?(), do: :ets.delete_all_objects(@table)
     :ok
+  end
+
+  # --- rows Dwarpal keeps for itself, outside the registry ---
+
+  @doc false
+  def internal_get(key) do
+    case fetch_override(key) do
+      {:ok, value} -> value
+      :error -> nil
+    end
+  end
+
+  @doc false
+  def internal_put(key, value) do
+    write(key, value)
+    :ok
+  end
+
+  @doc false
+  def internal_delete(key) do
+    remove(key)
+    :ok
+  end
+
+  @doc false
+  def internal_list(prefix) do
+    like = prefix <> "%"
+
+    Tenant.system(fn -> repo().all(from s in Setting, where: like(s.key, ^like)) end)
+    |> Enum.map(fn %Setting{key: key, value: %{"v" => value}} -> {key, value} end)
+  end
+
+  defp write(key, value) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    row = %Setting{key: key, value: %{"v" => value}, inserted_at: now, updated_at: now}
+
+    Tenant.system(fn ->
+      repo().insert!(row, on_conflict: {:replace, [:value, :updated_at]}, conflict_target: :key)
+    end)
+
+    cache_put(key, value)
+    broadcast()
+  end
+
+  defp remove(key) do
+    Tenant.system(fn -> repo().delete_all(from s in Setting, where: s.key == ^key) end)
+    cache_delete(key)
+    broadcast()
   end
 
   # --- per-workspace overrides (CF-10) ---

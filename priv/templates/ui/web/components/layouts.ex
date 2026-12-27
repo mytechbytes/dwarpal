@@ -43,118 +43,82 @@ defmodule @@WEB_MODULE@@.Layouts do
       assign(assigns, :signed_in?, !!(assigns.current_scope && assigns.current_scope.user))
 
     ~H"""
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 rounded-field bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
+    <@@WEB_MODULE@@.AppShell.public :if={!@signed_in?} flash={@flash}>
+      {render_slot(@inner_block)}
+    </@@WEB_MODULE@@.AppShell.public>
+    <@@WEB_MODULE@@.AppShell.shell
+      :if={@signed_in?}
+      flash={@flash}
+      current_scope={@current_scope}
+      items={menu(@current_scope)}
+      nav_label={gettext("Main")}
     >
-      {gettext("Skip to content")}
-    </a>
-    <Dwarpal.Components.impersonation_banner current_scope={@current_scope} />
-
-    <%= if @signed_in? do %>
-      <div class="min-h-screen lg:flex">
-        <.sidebar items={nav_items(@current_scope)} label={gettext("Main")}>
-          <:brand>@@APP_MODULE@@</:brand>
-          <:footer>
-            <%!-- A phone's header has no room for it. --%>
-            <div class="flex justify-center py-1 sm:hidden">
-              <.theme_toggle />
-            </div>
-            <div class="flex items-center gap-2.5 py-1 lg:sidebar-collapsed:justify-center">
-              <.avatar name={@current_scope.user.name} email={@current_scope.user.email} size="sm" />
-              <span class="min-w-0 truncate text-[13px] lg:sidebar-collapsed:hidden">
-                {@current_scope.user.email}
-              </span>
-            </div>
-          </:footer>
-        </.sidebar>
-
-        <div class="flex min-w-0 flex-1 flex-col">
-          <header class="flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-8">
-            <button
-              type="button"
-              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-field text-ink-muted hover:bg-surface-muted lg:hidden"
-              phx-click={show_nav()}
-              aria-label={gettext("Open menu")}
-            >
-              <.icon name="hero-bars-3" class="size-5" />
-            </button>
-            <span
-              :if={@current_scope.workspace}
-              id="current_workspace"
-              class="min-w-0 truncate text-sm font-semibold text-ink"
-            >
-              {@current_scope.workspace.name}
-            </span>
-            <span class="flex-1"></span>
-            <.notification_bell
-              :if={Dwarpal.Notifications.enabled?()}
-              unread={@current_scope.unread_notifications}
-            />
-            <.link
-              :if={workspaces?()}
-              href="/workspaces"
-              class="hidden h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:inline-flex"
-            >
-              {gettext("Workspaces")}
-            </.link>
-            <.link
-              :if={Dwarpal.platform_can?(@current_scope, "platform_users:read")}
-              navigate={~p"/admin/users"}
-              id="admin_console_link"
-              class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
-            >
-              {gettext("Admin")}
-            </.link>
-            <.link
-              href={~p"/users/settings"}
-              class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
-            >
-              {gettext("Settings")}
-            </.link>
-            <.link
-              href={~p"/users/log-out"}
-              method="delete"
-              class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
-            >
-              {gettext("Log out")}
-            </.link>
-            <div class="hidden sm:block">
-              <.theme_toggle />
-            </div>
-          </header>
-
-          <main id="main" tabindex="-1" class="flex-1 px-4 py-6 sm:px-8 lg:py-8">
-            <div class="mx-auto max-w-8xl space-y-5">
-              <%= if @banner == [] do %>
-                <.plan_banner workspace={@current_scope.workspace} />
-              <% else %>
-                {render_slot(@banner)}
-              <% end %>
-              {render_slot(@inner_block)}
-            </div>
-          </main>
-        </div>
-      </div>
-    <% else %>
-      <header class="flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-8">
-        <a href="/" class="inline-flex">
-          <.brand_logo name="@@APP_MODULE@@" />
-        </a>
+      <:brand>{@@WEB_MODULE@@.AppShell.app_name()}</:brand>
+      <:footer>
+        <%!-- The header link is hidden on a phone. --%>
+        <.link
+          :if={workspaces?()}
+          href="/workspaces"
+          id="workspaces_link_small"
+          class="flex h-10 items-center gap-3 rounded-field px-3 text-sm font-medium text-on-sidebar hover:bg-sidebar-hover sm:hidden"
+        >
+          <.icon name="hero-arrows-right-left" class="size-5" />
+          {gettext("Workspaces")}
+        </.link>
+      </:footer>
+      <:header>
+        <span
+          :if={@current_scope.workspace}
+          id="current_workspace"
+          class="min-w-0 truncate text-sm font-semibold text-ink"
+        >
+          {@current_scope.workspace.name}
+        </span>
         <span class="flex-1"></span>
-        <.button href={~p"/users/register"} variant="ghost" size="sm">{gettext("Register")}</.button>
-        <.button href={~p"/users/log-in"} variant="primary" size="sm">{gettext("Log in")}</.button>
-        <.theme_toggle />
-      </header>
-
-      <main id="main" tabindex="-1" class="px-4 py-12 sm:px-8 lg:py-16">
-        <div class="mx-auto max-w-2xl space-y-5">
-          {render_slot(@inner_block)}
-        </div>
-      </main>
-    <% end %>
-
-    <.flash_group flash={@flash} />
+        <.notification_bell
+          :if={Dwarpal.Notifications.enabled?()}
+          unread={@current_scope.unread_notifications}
+        />
+        <.link
+          :if={workspaces?()}
+          href="/workspaces"
+          class="hidden h-9 items-center rounded-field px-3 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:inline-flex"
+        >
+          {gettext("Workspaces")}
+        </.link>
+        <.link
+          :if={
+            Dwarpal.Admin.routes?() and
+              Dwarpal.platform_can?(@current_scope, "platform_users:read")
+          }
+          href={Dwarpal.Admin.path()}
+          id="admin_console_link"
+          class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
+        >
+          {gettext("Admin")}
+        </.link>
+        <.link
+          href={~p"/users/settings"}
+          class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
+        >
+          {gettext("Settings")}
+        </.link>
+        <.link
+          href={~p"/users/log-out"}
+          method="delete"
+          class="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-field px-2 text-sm font-medium text-ink-muted hover:bg-surface-muted sm:px-3"
+        >
+          {gettext("Log out")}
+        </.link>
+      </:header>
+      <@@WEB_MODULE@@.AppShell.announcements workspace={@current_scope.workspace} />
+      <%= if @banner == [] do %>
+        <.plan_banner workspace={@current_scope.workspace} />
+      <% else %>
+        {render_slot(@banner)}
+      <% end %>
+      {render_slot(@inner_block)}
+    </@@WEB_MODULE@@.AppShell.shell>
     """
   end
 
@@ -214,6 +178,14 @@ defmodule @@WEB_MODULE@@.Layouts do
   # The side navigation: a link, or a group of links. Two levels at most.
   # Items the person cannot open are left out, and a group with nothing left
   # is dropped. IDs are left off on purpose: screens keep their own.
+  # The app's own entries follow the workspace's (`menu: [workspace:]`).
+  defp menu(scope) do
+    extra =
+      if scope.workspace, do: @@WEB_MODULE@@.AppShell.extra_items(:workspace, scope), else: []
+
+    @@WEB_MODULE@@.AppShell.menu_style(nav_items(scope) ++ extra)
+  end
+
   defp nav_items(scope) do
     cond do
       not workspace_mode?() ->
@@ -264,8 +236,10 @@ defmodule @@WEB_MODULE@@.Layouts do
       group(:settings, gettext("Settings"), "hero-cog-6-tooth", [
         {gettext("General"), w.("/settings"), can.("settings:edit")},
         {gettext("Single sign-on"), w.("/sso"), Dwarpal.Sso.enabled?() and can.("settings:edit")},
-        {gettext("Domains"), w.("/domains"), can.("settings:edit")},
-        {gettext("Custom domains"), w.("/custom-domains"), can.("settings:edit")},
+        {gettext("Domains"), w.("/domains"),
+         Dwarpal.Settings.enabled?("domains.enabled") and can.("members:manage")},
+        {gettext("Custom domains"), w.("/custom-domains"),
+         Dwarpal.Settings.enabled?("custom_domains.enabled") and can.("members:manage")},
         {gettext("Apps"), w.("/apps"), can.("apps:manage")},
         {gettext("Webhooks"), w.("/webhooks"),
          Dwarpal.Webhooks.enabled?() and can.("webhooks:manage")},

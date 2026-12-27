@@ -5,6 +5,8 @@ defmodule HostAppWeb.AdminLive.Features do
   """
   use HostAppWeb, :live_view
 
+  alias HostAppWeb.AppShell
+
   alias Dwarpal.Features
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_platform_permission, "platform_features:manage"}})
@@ -12,16 +14,13 @@ defmodule HostAppWeb.AdminLive.Features do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
+    <AppShell.admin flash={@flash} current_scope={@current_scope}>
       <div class="space-y-5">
         <.header>
           {gettext("Features")}
           <:subtitle>
             {gettext("Switched off for everyone beats any workspace's own setting.")}
           </:subtitle>
-          <:actions>
-            <.link navigate={~p"/admin/users"} class={button_class(nil)}>{gettext("Users")}</.link>
-          </:actions>
         </.header>
 
         <.empty_state :if={@features == []} title={gettext("No features")}>
@@ -103,7 +102,7 @@ defmodule HostAppWeb.AdminLive.Features do
           </div>
         </section>
       </div>
-    </Layouts.app>
+    </AppShell.admin>
     """
   end
 

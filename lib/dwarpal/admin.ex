@@ -13,6 +13,10 @@ defmodule Dwarpal.Admin do
     * acting on a user (`suspend_user/2`, `unsuspend_user/2`, `reset_sign_in/2`)
       needs `platform_users:manage`, which only `platform_admin` holds.
 
+  It also backs the other admin screens: creating a workspace and adding an
+  owner (`platform_workspaces:manage`), runtime settings and test email
+  (`platform_settings:manage`) and platform roles (`platform_roles:manage`).
+
   Suspending or unsuspending a workspace is `Dwarpal.Workspaces.suspend_workspace/2`
   and `unsuspend_workspace/2` (needs `platform_workspaces:suspend`).
 
@@ -22,9 +26,10 @@ defmodule Dwarpal.Admin do
 
   import Ecto.Query
 
-  alias Dwarpal.{Accounts, ApiTokens, Audit, Scope, Tenant}
-  alias Dwarpal.Accounts.User
-  alias Dwarpal.Workspaces.Workspace
+  alias Dwarpal.{Accounts, ApiTokens, Audit, Events, Permissions, Scope, Tenant}
+  alias Dwarpal.Accounts.{User, UserNotifier}
+  alias Dwarpal.Email.Templates
+  alias Dwarpal.Workspaces.{Membership, Workspace}
 
   defp repo, do: Dwarpal.Config.get(:repo)
 
@@ -213,6 +218,241 @@ defmodule Dwarpal.Admin do
       end)
       |> disconnect()
     end)
+  end
+
+  @doc "True unless the admin screens are switched off (`admin: [path: false]`)."
+  @spec routes?() :: boolean()
+  def routes?, do: Dwarpal.Config.get([:admin, :path]) != false
+
+  @doc "The address of an admin page: `path(\"/users\")`."
+  @spec path(String.t()) :: String.t()
+  def path(rest \\ "") do
+    base = Dwarpal.Config.get([:admin, :path]) || "/admin"
+
+    case String.trim_trailing(base, "/") <> rest do
+      "" -> "/"
+      path -> path
+    end
+  end
+
+  @doc """
+  Counts for the overview: `:users`, `:suspended_users`, `:new_users` (in seven
+  days) and the same for workspaces. Needs `platform_users:read`; the workspace
+  counts are `nil` without `platform_workspaces:read`.
+  """
+  @spec stats(Scope.t()) :: map()
+  def stats(%Scope{} = scope) do
+    Dwarpal.platform_authorize!(scope, "platform_users:read")
+    since = DateTime.add(DateTime.utc_now(), -7 * 86_400, :second)
+    workspaces? = Dwarpal.platform_can?(scope, "platform_workspaces:read")
+
+    Tenant.system(fn ->
+      count = fn query -> repo().aggregate(query, :count) end
+      new = fn schema -> count.(where(schema, [r], r.inserted_at > ^since)) end
+
+      workspace = fn fun -> if workspaces?, do: fun.() end
+
+      %{
+        users: count.(User),
+        suspended_users: count.(where(User, [u], not is_nil(u.suspended_at))),
+        new_users: new.(User),
+        workspaces: workspace.(fn -> count.(Workspace) end),
+        suspended_workspaces: workspace.(fn -> count.(where(Workspace, status: "suspended")) end),
+        new_workspaces: workspace.(fn -> new.(Workspace) end)
+      }
+    end)
+  end
+
+  @doc "One workspace by id, or `nil`. Needs `platform_workspaces:read`."
+  @spec get_workspace(Scope.t(), String.t()) :: Workspace.t() | nil
+  def get_workspace(%Scope{} = scope, id) do
+    Dwarpal.platform_authorize!(scope, "platform_workspaces:read")
+
+    case Ecto.UUID.cast(id) do
+      {:ok, id} -> Tenant.system(fn -> repo().get(Workspace, id) end)
+      :error -> nil
+    end
+  end
+
+  @doc "The memberships of a workspace, with users. Needs `platform_workspaces:read`."
+  @spec list_workspace_members(Scope.t(), Workspace.t()) :: [Membership.t()]
+  def list_workspace_members(%Scope{} = scope, %Workspace{id: id}) do
+    Dwarpal.platform_authorize!(scope, "platform_workspaces:read")
+
+    Tenant.system(fn ->
+      Membership
+      |> where([m], m.workspace_id == ^id)
+      |> order_by([m], asc: m.inserted_at, asc: m.id)
+      |> preload(:user)
+      |> repo().all()
+    end)
+  end
+
+  @doc """
+  Creates a workspace owned by the confirmed account with `owner_email`. Needs
+  `platform_workspaces:manage`.
+  """
+  @spec create_workspace(Scope.t(), String.t(), map()) ::
+          {:ok, Workspace.t()}
+          | {:error, :forbidden | :user_not_found | :unconfirmed | Ecto.Changeset.t()}
+  def create_workspace(%Scope{} = scope, owner_email, attrs) do
+    with :ok <- ensure(scope, "platform_workspaces:manage"),
+         {:ok, owner} <- confirmed(owner_email),
+         {:ok, workspace} <- Dwarpal.Workspaces.create_workspace(owner, attrs) do
+      Audit.log("workspace.created_by_operator",
+        actor: scope.user,
+        workspace: workspace.id,
+        metadata: %{"owner_id" => owner.id}
+      )
+
+      {:ok, workspace}
+    end
+  end
+
+  @doc """
+  Makes the confirmed account with `email` an owner of the workspace, adding
+  them if they are not a member. Needs `platform_workspaces:manage`.
+  """
+  @spec add_owner(Scope.t(), String.t(), String.t()) ::
+          :ok | {:error, :forbidden | :not_found | :user_not_found | :unconfirmed}
+  def add_owner(%Scope{} = scope, workspace_id, email) do
+    with :ok <- ensure(scope, "platform_workspaces:manage"),
+         {:ok, id} <- Ecto.UUID.cast(workspace_id),
+         %Workspace{} <- Tenant.system(fn -> repo().get(Workspace, id) end),
+         {:ok, user} <- confirmed(email) do
+      Tenant.system(fn ->
+        case repo().get_by(Membership, workspace_id: id, user_id: user.id) do
+          nil ->
+            repo().insert!(%Membership{workspace_id: id, user_id: user.id, roles: ["owner"]})
+
+          member ->
+            member
+            |> Ecto.Changeset.change(roles: Enum.uniq(member.roles ++ ["owner"]))
+            |> repo().update!()
+        end
+      end)
+
+      Events.membership_changed(id, user.id, :roles)
+
+      Audit.log("workspace.owner_added",
+        actor: scope.user,
+        workspace: id,
+        metadata: %{"target_id" => user.id}
+      )
+
+      :ok
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Sets a runtime setting (`Dwarpal.Settings`), or with `nil` returns it to the
+  config default. Needs `platform_settings:manage`; audited as
+  `setting.changed`.
+  """
+  @spec put_setting(Scope.t(), String.t(), term()) :: {:ok, term()} | {:error, term()}
+  def put_setting(%Scope{} = scope, key, value) do
+    with :ok <- ensure(scope, "platform_settings:manage"),
+         true <- Dwarpal.Settings.known?(key) || {:error, {:unknown_key, key}},
+         {:ok, value} <- write_setting(key, value) do
+      Audit.log("setting.changed",
+        actor: scope.user,
+        metadata: %{"key" => key, "value" => value}
+      )
+
+      {:ok, value}
+    end
+  end
+
+  defp write_setting(key, nil), do: Dwarpal.Settings.delete(key)
+  defp write_setting(key, value), do: Dwarpal.Settings.put(key, value)
+
+  @doc """
+  Sends one kind of email, with made-up details, to the person asking. Needs
+  `platform_settings:manage`; counted against `rate_limits: [test_email:]`.
+  """
+  @spec send_test_email(Scope.t(), atom()) :: :ok | {:error, term()}
+  def send_test_email(%Scope{user: %User{} = user} = scope, kind) do
+    with :ok <- ensure(scope, "platform_settings:manage"),
+         true <- kind in Templates.kinds() || {:error, :unknown_kind},
+         true <- Dwarpal.Config.get(:mailer) != nil || {:error, :no_mailer},
+         :ok <- Dwarpal.RateLimit.check(:test_email, user: user.id),
+         assigns = Map.drop(Templates.sample(), [:email, :name]),
+         {:ok, _} <- UserNotifier.deliver_test(user.email, kind, user, assigns) do
+      :ok
+    end
+  end
+
+  @doc "The accounts that hold a platform role. Needs `platform_users:read`."
+  @spec list_staff(Scope.t()) :: [User.t()]
+  def list_staff(%Scope{} = scope) do
+    Dwarpal.platform_authorize!(scope, "platform_users:read")
+
+    repo().all(
+      from u in User,
+        where: fragment("cardinality(?) > 0", u.platform_roles),
+        order_by: u.email
+    )
+  end
+
+  @doc """
+  Gives the confirmed account with `email` a platform role. Needs
+  `platform_roles:manage`, and every permission the role holds.
+  """
+  @spec grant_role(Scope.t(), String.t(), String.t()) ::
+          {:ok, User.t()}
+          | {:error, :forbidden | :user_not_found | :unconfirmed | :unknown_role}
+  def grant_role(%Scope{} = scope, email, role) do
+    with :ok <- ensure(scope, "platform_roles:manage"),
+         :ok <- within_reach(scope, role),
+         {:ok, user} <- confirmed(email) do
+      Dwarpal.Platform.grant(user, role, actor: scope.user)
+    end
+  end
+
+  @doc """
+  Takes a platform role away. Needs `platform_roles:manage` and every permission
+  the role holds. No one can take their own, so there is always an
+  administrator left.
+  """
+  @spec revoke_role(Scope.t(), String.t(), String.t()) ::
+          {:ok, User.t()} | {:error, :forbidden | :not_found | :own_role | :unknown_role}
+  def revoke_role(%Scope{user: me} = scope, user_id, role) do
+    with :ok <- ensure(scope, "platform_roles:manage"),
+         :ok <- within_reach(scope, role),
+         {:ok, id} <- Ecto.UUID.cast(user_id),
+         true <- id != me.id || {:error, :own_role},
+         %User{} = user <- repo().get(User, id) do
+      Dwarpal.Platform.revoke(user, role, actor: scope.user)
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp within_reach(%Scope{user: me}, role) do
+    mine = Dwarpal.Platform.permissions(me)
+
+    cond do
+      role not in Permissions.platform_role_names() -> {:error, :unknown_role}
+      mine == :all -> :ok
+      true -> covered(mine, Permissions.for_platform_roles([role]))
+    end
+  end
+
+  defp covered(_mine, :all), do: {:error, :forbidden}
+
+  defp covered(mine, theirs),
+    do: if(MapSet.subset?(theirs, mine), do: :ok, else: {:error, :forbidden})
+
+  defp confirmed(email) do
+    case Accounts.get_user_by_email(String.trim(to_string(email))) do
+      nil -> {:error, :user_not_found}
+      %User{confirmed_at: nil} -> {:error, :unconfirmed}
+      user -> {:ok, user}
+    end
   end
 
   ## Internals

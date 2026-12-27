@@ -171,3 +171,31 @@ The screens have labelled fields, keyboard-operable controls, a skip link and a
 dialog that keeps focus inside. In Dwarpal's own CI, axe-core checks every screen
 in light and dark themes and in both languages (`scripts/a11y`). Run the same
 check on your own app after you restyle it.
+
+## Layouts and menus
+
+`components/app_shell.ex` holds the frames. `Layouts.app/1` uses
+`AppShell.shell/1`, the admin screens `AppShell.admin/1`, and signed-out pages
+`AppShell.public/1`.
+
+```elixir
+config :dwarpal,
+  menu: [
+    admin: {MyAppWeb.Nav, :admin, []},         # your entries, after Dwarpal's
+    workspace: {MyAppWeb.Nav, :workspace, []},
+    style: :flat                               # default :grouped
+  ],
+  admin: [
+    layout: :app,                              # keep admin screens in your frame
+    path: "/ops"                               # or false, for no admin screens
+  ]
+```
+
+A menu function is called with the scope and returns entries:
+
+```elixir
+def admin(_scope), do: [%{label: "Reports", icon: "hero-chart-pie", href: "/admin/reports"}]
+```
+
+Guard the pages yourself; an entry is only a link. Set `admin: [path:]` in
+`config/config.exs`, as the router reads it when it is compiled.

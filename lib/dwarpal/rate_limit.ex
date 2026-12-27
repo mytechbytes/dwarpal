@@ -31,6 +31,7 @@ defmodule Dwarpal.RateLimit do
     magic_link: {3, :minute},
     reset_password: {3, :minute},
     invite: {20, :hour},
+    test_email: {5, :hour},
     bulk_invite: {200, :hour},
     api_key: {120, :minute}
   ]

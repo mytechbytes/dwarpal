@@ -223,7 +223,10 @@ defmodule Dwarpal.UITest do
       layouts = File.read!(Path.join(dir, "lib/shop_web/components/layouts.ex"))
       assert layouts =~ "defmodule ShopWeb.Layouts"
       assert layouts =~ "def app(assigns)"
-      assert layouts =~ "impersonation_banner"
+
+      assert File.read!(Path.join(dir, "lib/shop_web/components/app_shell.ex")) =~
+               "impersonation_banner"
+
       assert File.exists?(Path.join(dir, "lib/shop_web/components/layouts/root.html.heex"))
 
       home = File.read!(Path.join(dir, "lib/shop_web/controllers/page_html/home.html.heex"))
