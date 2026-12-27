@@ -3,8 +3,8 @@ defmodule HostAppWeb.AuthComponents do
   use Phoenix.Component
   use HostAppWeb, :verified_routes
   use Gettext, backend: HostAppWeb.Gettext
-  import HostAppWeb.CoreComponents, only: [icon: 1, button_class: 2]
-  import HostAppWeb.UIComponents, only: [divider: 1, brand_logo: 1, brand_mark: 1]
+  import Dwarpal.Web.CoreComponents, only: [icon: 1, button_class: 2]
+  import Dwarpal.Web.UIComponents, only: [divider: 1, brand_logo: 1, brand_mark: 1]
 
   @labels %{google: "Google", microsoft: "Microsoft"}
 

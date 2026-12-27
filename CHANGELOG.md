@@ -52,6 +52,10 @@ is under **Upgrade notes**.
 - Your own runtime settings (`config :dwarpal, settings:`), with `:string` and
   `:url` types, and `custom_roles.enabled` as a runtime setting.
 - A guide to importing trials, notifications and feature switches.
+- The component set served by the package: `use Dwarpal.Web`, with
+  `Dwarpal.Web.CoreComponents` and `Dwarpal.Web.UIComponents`. Words come with
+  it, in English and Hindi (`config :dwarpal, web: [gettext:]` for your own).
+  `gen.ui` still copies the components for apps that keep their own.
 - An admin area with its own frame and menu: overview, users, workspaces
   (create, detail, add an owner), roles, general, social, security, email
   (preview and test send), features and audit log.
@@ -116,6 +120,10 @@ is under **Upgrade notes**.
 - Translated feature names need the new `admin_live/features.ex`, which reads
   them with `Dwarpal.Features.name/1`.
 
+- **Components.** Copies you have keep working. If you take the new
+  `core_components.ex` or `ui_components.ex`, take the new translations with
+  them, or move to `use Dwarpal.Web` (see the screens and translations guide)
+  and delete your two files.
 - **Admin screens.** To get them in an app you have, run `mix dwarpal.gen.ui`,
   take `components/layouts.ex` (`mix dwarpal.gen.layout`) and
   `components/ui_components.ex`, and add the new admin routes to your

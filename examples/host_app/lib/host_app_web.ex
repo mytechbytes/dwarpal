@@ -85,9 +85,7 @@ defmodule HostAppWeb do
       # HTML escaping functionality
       import Phoenix.HTML
       # Core UI components
-      import HostAppWeb.CoreComponents
-      import HostAppWeb.UIComponents
-      import Dwarpal.Components
+      use Dwarpal.Web
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

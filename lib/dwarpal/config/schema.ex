@@ -633,6 +633,14 @@ defmodule Dwarpal.Config.Schema do
           privacy_url: [type: :string]
         ]
       ],
+      web: [
+        type: :keyword_list,
+        default: [],
+        doc: "The components Dwarpal ships (`Dwarpal.Web`).",
+        keys: [
+          gettext: [type: :atom, doc: "Your Gettext backend, for other languages or wording."]
+        ]
+      ],
       settings: [
         type: :keyword_list,
         default: [],

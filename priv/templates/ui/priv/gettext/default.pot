@@ -51,11 +51,6 @@ msgstr ""
 msgid "Account settings"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/core_components.ex:465
-#, elixir-autogen, elixir-format
-msgid "Actions"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/invoice_live/index.ex:25
 #, elixir-autogen, elixir-format
 msgid "Add invoice"
@@ -82,7 +77,6 @@ msgid "An email was sent to %{email}, please follow the link in it to confirm yo
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:243
-#: lib/@@WEB_PATH@@/components/ui_components.ex:352
 #: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:18
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:58
 #, elixir-autogen, elixir-format
@@ -108,7 +102,6 @@ msgstr ""
 msgid "Back to log in"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1049
 #: lib/@@WEB_PATH@@/live/user_live/api_tokens.ex:154
 #: lib/@@WEB_PATH@@/live/user_live/passkeys.ex:122
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:746
@@ -152,12 +145,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/controllers/invitation_html/show.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "Choose a password"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:417
-#: lib/@@WEB_PATH@@/components/ui_components.ex:806
-#, elixir-autogen, elixir-format
-msgid "Close"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/confirmation.ex:19
@@ -472,7 +459,7 @@ msgid "Member removed."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:217
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:39
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:41
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:23
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:40
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:29
@@ -617,7 +604,7 @@ msgid "Remembered"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/features.ex:77
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:45
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:49
 #: lib/@@WEB_PATH@@/live/user_live/passkeys.ex:94
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:117
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:233
@@ -753,7 +740,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/components/app_shell.ex:152
 #: lib/@@WEB_PATH@@/components/layouts.ex:104
 #: lib/@@WEB_PATH@@/components/layouts.ex:236
-#: lib/@@WEB_PATH@@/components/ui_components.ex:290
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:29
 #: lib/@@WEB_PATH@@/live/workspace_live/dashboard.ex:85
 #, elixir-autogen, elixir-format
@@ -1200,11 +1186,6 @@ msgstr ""
 msgid "belongs to this workspace."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/core_components.ex:76
-#, elixir-autogen, elixir-format
-msgid "close"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:221
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:425
 #, elixir-autogen, elixir-format
@@ -1271,11 +1252,6 @@ msgid_plural "%{count} workspaces"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:860
-#, elixir-autogen, elixir-format
-msgid "%{label} filter"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/workspace_live/index.ex:87
 #, elixir-autogen, elixir-format
 msgid "%{name} restored."
@@ -1317,11 +1293,6 @@ msgstr ""
 msgid "A second step keeps your account yours."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:205
-#, elixir-autogen, elixir-format
-msgid "API tokens"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/api_tokens.ex:41
 #, elixir-autogen, elixir-format
 msgid "API tokens are not available."
@@ -1329,7 +1300,6 @@ msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:194
 #: lib/@@WEB_PATH@@/components/layouts.ex:202
-#: lib/@@WEB_PATH@@/components/ui_components.ex:190
 #: lib/@@WEB_PATH@@/controllers/page_html/home.html.heex:56
 #, elixir-autogen, elixir-format
 msgid "Account"
@@ -1408,7 +1378,6 @@ msgstr ""
 msgid "Any actor"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1052
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:161
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:201
 #: lib/@@WEB_PATH@@/live/workspace_live/audit.ex:125
@@ -1464,7 +1433,6 @@ msgstr ""
 msgid "Claiming..."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1027
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:55
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:66
 #: lib/@@WEB_PATH@@/live/workspace_live/audit.ex:46
@@ -1484,11 +1452,6 @@ msgstr ""
 msgid "Client secret"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1405
-#, elixir-autogen, elixir-format
-msgid "Close menu"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/controllers/user_session_html/two_factor.html.heex:19
 #: lib/@@WEB_PATH@@/live/workspace_live/department_form.ex:42
 #, elixir-autogen, elixir-format
@@ -1499,13 +1462,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/user_live/two_factor_setup.ex:52
 #, elixir-autogen, elixir-format
 msgid "Code from your app"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1422
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1424
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1434
-#, elixir-autogen, elixir-format
-msgid "Collapse sidebar"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:109
@@ -1551,7 +1507,6 @@ msgid "Create your account."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:241
-#: lib/@@WEB_PATH@@/components/ui_components.ex:345
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:130
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:20
 #, elixir-autogen, elixir-format
@@ -1608,7 +1563,6 @@ msgstr ""
 msgid "Delete the %{name} role? Members keep their other roles."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:362
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:193
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:205
 #, elixir-autogen, elixir-format
@@ -1620,7 +1574,7 @@ msgstr ""
 msgid "Delete your account? Sign back in during the grace window to cancel."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:31
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:33
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:100
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:218
 #, elixir-autogen, elixir-format
@@ -1660,7 +1614,6 @@ msgid "Domain verified."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:239
-#: lib/@@WEB_PATH@@/components/ui_components.ex:340
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:20
 #, elixir-autogen, elixir-format
 msgid "Domains"
@@ -1726,11 +1679,6 @@ msgstr ""
 msgid "Enter the code from your authenticator app, or one of your recovery codes."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1423
-#, elixir-autogen, elixir-format
-msgid "Expand sidebar"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/api_tokens.ex:149
 #, elixir-autogen, elixir-format
 msgid "Expires in days (optional)"
@@ -1746,7 +1694,6 @@ msgstr ""
 msgid "Export workspace data"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:946
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:142
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:182
 #: lib/@@WEB_PATH@@/live/user_live/api_tokens.ex:161
@@ -1772,7 +1719,6 @@ msgstr ""
 
 #: lib/@@WEB_PATH@@/components/app_shell.ex:154
 #: lib/@@WEB_PATH@@/components/layouts.ex:237
-#: lib/@@WEB_PATH@@/components/ui_components.ex:328
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:18
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:80
 #, elixir-autogen, elixir-format
@@ -1912,16 +1858,6 @@ msgstr ""
 msgid "New role"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:929
-#, elixir-autogen, elixir-format
-msgid "Next page"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:930
-#, elixir-autogen, elixir-format
-msgid "Next ›"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/workspace_live/custom_domains.ex:67
 #, elixir-autogen, elixir-format
 msgid "No custom domains claimed yet."
@@ -1935,11 +1871,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/workspace_live/audit.ex:50
 #, elixir-autogen, elixir-format
 msgid "No events match"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1261
-#, elixir-autogen, elixir-format
-msgid "No match"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/workspace_live/members.ex:124
@@ -2019,16 +1950,6 @@ msgstr ""
 msgid "Ownership transferred."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:924
-#, elixir-autogen, elixir-format
-msgid "Page %{n}"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:912
-#, elixir-autogen, elixir-format
-msgid "Pagination"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/passkeys.ex:216
 #, elixir-autogen, elixir-format
 msgid "Passkey added."
@@ -2090,11 +2011,6 @@ msgstr ""
 msgid "Personal API tokens"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:915
-#, elixir-autogen, elixir-format
-msgid "Previous page"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/two_factor_setup.ex:18
 #, elixir-autogen, elixir-format
 msgid "Protect your account with a code from an authenticator app."
@@ -2130,19 +2046,9 @@ msgstr ""
 msgid "Remove %{host}?"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:875
-#, elixir-autogen, elixir-format
-msgid "Remove %{label} %{value}"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/workspace_live/sso.ex:84
 #, elixir-autogen, elixir-format
 msgid "Remove SSO"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:886
-#, elixir-autogen, elixir-format
-msgid "Remove all %{label} filters"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/workspace_live/sso.ex:82
@@ -2160,7 +2066,6 @@ msgstr ""
 msgid "Require SSO (block password, magic link and social sign-in)"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1045
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:158
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:198
 #: lib/@@WEB_PATH@@/live/workspace_live/audit.ex:122
@@ -2204,7 +2109,7 @@ msgstr ""
 msgid "Revoke this token? Anything using it stops working."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:69
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:73
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:112
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:174
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:296
@@ -2263,7 +2168,7 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:48
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:71
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:66
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:83
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:85
 #: lib/@@WEB_PATH@@/live/workspace_live/department_form.ex:57
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:285
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:202
@@ -2276,9 +2181,9 @@ msgid "Save"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:116
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:160
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:164
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:88
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:138
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:140
 #: lib/@@WEB_PATH@@/live/workspace_live/domains.ex:305
 #, elixir-autogen, elixir-format
 msgid "Saved."
@@ -2310,16 +2215,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:15
 #, elixir-autogen, elixir-format
 msgid "Search accounts across the platform."
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1217
-#, elixir-autogen, elixir-format
-msgid "Search and pick one"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1217
-#, elixir-autogen, elixir-format
-msgid "Search and pick several"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/workspace_live/invitations.ex:58
@@ -2366,11 +2261,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:16
 #, elixir-autogen, elixir-format
 msgid "Search workspaces across the platform."
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1233
-#, elixir-autogen, elixir-format
-msgid "Search…"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/auth_components.ex:80
@@ -2432,11 +2322,6 @@ msgstr ""
 msgid "Shortcuts"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:1070
-#, elixir-autogen, elixir-format
-msgid "Showing %{from} to %{to} of %{total}"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/login.ex:90
 #, elixir-autogen, elixir-format
 msgid "Sign in with a passkey"
@@ -2468,7 +2353,6 @@ msgid "Signed out of your other devices."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/layouts.ex:238
-#: lib/@@WEB_PATH@@/components/ui_components.ex:337
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:125
 #: lib/@@WEB_PATH@@/live/workspace_live/sso.ex:17
 #, elixir-autogen, elixir-format
@@ -2530,7 +2414,7 @@ msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:80
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:178
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:29
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:31
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:97
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:218
 #, elixir-autogen, elixir-format
@@ -2591,8 +2475,8 @@ msgstr ""
 msgid "That workspace can no longer be restored."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:99
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:146
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:101
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:148
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:295
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:311
 #, elixir-autogen, elixir-format
@@ -2777,10 +2661,10 @@ msgid "You are already an owner."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/features.ex:138
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:169
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:173
 #: lib/@@WEB_PATH@@/live/admin_live/users.ex:252
 #: lib/@@WEB_PATH@@/live/admin_live/workspace_new.ex:58
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:147
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:149
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:292
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:308
 #: lib/@@WEB_PATH@@/live/workspace_live/api_keys.ex:139
@@ -2851,11 +2735,6 @@ msgstr ""
 msgid "Your device could not create a passkey."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:916
-#, elixir-autogen, elixir-format
-msgid "‹ Previous"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/registration.ex:61
 #, elixir-autogen, elixir-format
 msgid "Email me a link instead"
@@ -2864,11 +2743,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/user_live/registration.ex:99
 #, elixir-autogen, elixir-format
 msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/core_components.ex:367
-#, elixir-autogen, elixir-format
-msgid "At least %{count} characters."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/workspace_live/apps.ex:39
@@ -2985,7 +2859,6 @@ msgstr ""
 msgid "Device"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:249
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:45
 #: lib/@@WEB_PATH@@/live/workspace_live/department_show.ex:315
 #: lib/@@WEB_PATH@@/live/workspace_live/departments.ex:191
@@ -3777,11 +3650,6 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:334
-#, elixir-autogen, elixir-format
-msgid "Access"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:579
 #, elixir-autogen, elixir-format
 msgid "Add a second step to every sign-in."
@@ -3803,24 +3671,9 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:354
-#, elixir-autogen, elixir-format
-msgid "Data"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:208
-#, elixir-autogen, elixir-format
-msgid "Data & privacy"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:673
 #, elixir-autogen, elixir-format
 msgid "Download a copy of everything we hold about you."
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:246
-#, elixir-autogen, elixir-format
-msgid "Edit %{section}"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:275
@@ -3831,16 +3684,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/workspace_live/settings.ex:35
 #, elixir-autogen, elixir-format
 msgid "Edit workspace details"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:357
-#, elixir-autogen, elixir-format
-msgid "Export"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:350
-#, elixir-autogen, elixir-format
-msgid "Integrations"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:426
@@ -3875,13 +3718,7 @@ msgstr ""
 msgid "Only an owner can export this workspace's data."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:331
-#, elixir-autogen, elixir-format
-msgid "Overrides"
-msgstr ""
-
 #: lib/@@WEB_PATH@@/components/app_shell.ex:135
-#: lib/@@WEB_PATH@@/components/ui_components.ex:192
 #: lib/@@WEB_PATH@@/live/admin_live/overview.ex:18
 #: lib/@@WEB_PATH@@/live/admin_live/overview.ex:60
 #, elixir-autogen, elixir-format
@@ -3889,7 +3726,6 @@ msgid "Overview"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/app_shell.ex:162
-#: lib/@@WEB_PATH@@/components/ui_components.ex:195
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:18
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:75
 #, elixir-autogen, elixir-format
@@ -3899,11 +3735,6 @@ msgstr ""
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:604
 #, elixir-autogen, elixir-format
 msgid "Sessions"
-msgstr ""
-
-#: lib/@@WEB_PATH@@/components/ui_components.ex:198
-#, elixir-autogen, elixir-format
-msgid "Sessions & devices"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:706
@@ -3926,7 +3757,6 @@ msgstr ""
 msgid "Sign-in & security"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/components/ui_components.ex:325
 #: lib/@@WEB_PATH@@/live/user_live/settings.ex:424
 #, elixir-autogen, elixir-format
 msgid "Workspace"
@@ -4244,7 +4074,7 @@ msgstr ""
 msgid "End this workspace's plan now?"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:35
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:37
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:330
 #, elixir-autogen, elixir-format
 msgid "Plan ended"
@@ -4255,7 +4085,7 @@ msgstr ""
 msgid "This workspace is read-only because its plan has ended. You can still read and export."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:33
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:35
 #: lib/@@WEB_PATH@@/live/admin_live/workspaces.ex:333
 #, elixir-autogen, elixir-format
 msgid "Trial, %{count} day left"
@@ -4545,12 +4375,12 @@ msgstr ""
 msgid "A preview of every message, with made-up details."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:64
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:66
 #, elixir-autogen, elixir-format
 msgid "Add an owner by email"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:68
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:70
 #, elixir-autogen, elixir-format
 msgid "Add owner"
 msgstr ""
@@ -4560,13 +4390,13 @@ msgstr ""
 msgid "Admin area"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:22
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:24
 #, elixir-autogen, elixir-format
 msgid "All workspaces"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:38
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:73
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:75
 #, elixir-autogen, elixir-format
 msgid "Announcement"
 msgstr ""
@@ -4596,8 +4426,8 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:78
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:88
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:82
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:92
 #, elixir-autogen, elixir-format
 msgid "Custom workspace roles"
 msgstr ""
@@ -4617,7 +4447,7 @@ msgstr ""
 msgid "Days before a deleted account is purged"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:59
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:63
 #, elixir-autogen, elixir-format
 msgid "Email address"
 msgstr ""
@@ -4652,7 +4482,7 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:120
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:124
 #, elixir-autogen, elixir-format
 msgid "Everything"
 msgstr ""
@@ -4662,7 +4492,7 @@ msgstr ""
 msgid "Everything recorded across the platform."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:73
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:77
 #, elixir-autogen, elixir-format
 msgid "Give role"
 msgstr ""
@@ -4682,7 +4512,7 @@ msgstr ""
 msgid "Keep IP addresses"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:81
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:85
 #, elixir-autogen, elixir-format
 msgid "Lets people who manage roles in a workspace make their own, from permissions they hold."
 msgstr ""
@@ -4732,9 +4562,9 @@ msgstr ""
 msgid "New workspaces this week"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:166
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:170
 #: lib/@@WEB_PATH@@/live/admin_live/workspace_new.ex:56
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:144
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:146
 #, elixir-autogen, elixir-format
 msgid "No account has that email address."
 msgstr ""
@@ -4749,7 +4579,7 @@ msgstr ""
 msgid "Nothing has been recorded yet."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:121
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:125
 #, elixir-autogen, elixir-format
 msgid "Nothing of its own"
 msgstr ""
@@ -4759,7 +4589,7 @@ msgstr ""
 msgid "On and off"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:121
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:123
 #, elixir-autogen, elixir-format
 msgid "Owner added."
 msgstr ""
@@ -4789,17 +4619,17 @@ msgstr ""
 msgid "Platform admin"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:102
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:106
 #, elixir-autogen, elixir-format
 msgid "Platform roles"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:24
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:28
 #, elixir-autogen, elixir-format
 msgid "Platform staff"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:20
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:24
 #, elixir-autogen, elixir-format
 msgid "Platform staff, and what each role may do."
 msgstr ""
@@ -4835,25 +4665,25 @@ msgstr ""
 msgid "Redirect address:"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:149
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:153
 #, elixir-autogen, elixir-format
 msgid "Role given."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:154
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:158
 #, elixir-autogen, elixir-format
 msgid "Role removed."
 msgstr ""
 
 #: lib/@@WEB_PATH@@/components/app_shell.ex:147
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:19
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:142
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:23
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:146
 #, elixir-autogen, elixir-format
 msgid "Roles and permissions"
 msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/general.ex:50
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:85
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:87
 #, elixir-autogen, elixir-format
 msgid "Save it empty to take it down."
 msgstr ""
@@ -4878,7 +4708,7 @@ msgstr ""
 msgid "Shown to everyone who is signed in"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:81
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:83
 #, elixir-autogen, elixir-format
 msgid "Shown to the people of this workspace"
 msgstr ""
@@ -4940,7 +4770,7 @@ msgstr ""
 msgid "Suspended workspaces"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:42
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:46
 #, elixir-autogen, elixir-format
 msgid "Take this role away?"
 msgstr ""
@@ -4962,7 +4792,7 @@ msgstr ""
 
 #: lib/@@WEB_PATH@@/live/admin_live/security.ex:97
 #: lib/@@WEB_PATH@@/live/admin_live/social.ex:64
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:139
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:141
 #, elixir-autogen, elixir-format
 msgid "That could not be changed."
 msgstr ""
@@ -4972,9 +4802,9 @@ msgstr ""
 msgid "That name or address cannot be used. Try another."
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:167
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:171
 #: lib/@@WEB_PATH@@/live/admin_live/workspace_new.ex:57
-#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:145
+#: lib/@@WEB_PATH@@/live/admin_live/workspace_show.ex:147
 #, elixir-autogen, elixir-format
 msgid "That person has not confirmed their email address."
 msgstr ""
@@ -5034,7 +4864,7 @@ msgstr ""
 msgid "Who"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:97
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:101
 #, elixir-autogen, elixir-format
 msgid "Workspace roles"
 msgstr ""
@@ -5049,7 +4879,7 @@ msgstr ""
 msgid "Wrong passwords before an account is locked"
 msgstr ""
 
-#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:168
+#: lib/@@WEB_PATH@@/live/admin_live/roles.ex:172
 #, elixir-autogen, elixir-format
 msgid "You cannot remove your own role."
 msgstr ""

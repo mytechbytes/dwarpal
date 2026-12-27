@@ -6,6 +6,8 @@
 @source "../css";
 @source "../js";
 @source "../../lib/host_app_web";
+/* The components served by the package. In your app: ../../deps/dwarpal/... */
+@source "../../../../lib/dwarpal/web";
 /* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
 @source "../../_build/dev/phoenix-colocated/host_app/*/";
 

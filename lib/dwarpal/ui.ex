@@ -93,6 +93,13 @@ defmodule Dwarpal.UI do
     controllers/sso_controller.ex
   )
 
+  # Served by the package (`Dwarpal.Web`); these are copied from there, for apps
+  # that keep their own.
+  @package_components %{
+    "components/core_components.ex" => "lib/dwarpal/web/core_components.ex",
+    "components/ui_components.ex" => "lib/dwarpal/web/ui_components.ex"
+  }
+
   @components ~w(
     components/core_components.ex
     components/ui_components.ex
@@ -232,7 +239,7 @@ defmodule Dwarpal.UI do
       group: group,
       tenancy: tenancy,
       template: "web/#{file}",
-      source: "#{@sample}/lib/host_app_web/#{file}",
+      source: Map.get(@package_components, file, "#{@sample}/lib/host_app_web/#{file}"),
       target: "lib/@@WEB_PATH@@/#{file}"
     }
   end
@@ -301,6 +308,16 @@ defmodule Dwarpal.UI do
   @spec template_root() :: Path.t()
   def template_root, do: Application.app_dir(:dwarpal, "priv/templates/ui")
 
+  # A copy of a package module is the app's own, under its name.
+  @copied_names [
+    {"Dwarpal.Web.CoreComponents", "@@WEB_MODULE@@.CoreComponents"},
+    {"Dwarpal.Web.UIComponents", "@@WEB_MODULE@@.UIComponents"},
+    {"Dwarpal.Web.Translate.backend()", "@@WEB_MODULE@@.Gettext"}
+  ]
+
+  # The package's components name the reader's app `MyApp` in their examples.
+  @example_names [{"MyAppWeb", "@@WEB_MODULE@@"}, {"MyApp", "@@APP_MODULE@@"}]
+
   @doc """
   Turns a source file's text into a template: the sample app's names become
   placeholders. The library's own default email module is also made into
@@ -321,14 +338,20 @@ defmodule Dwarpal.UI do
   end
 
   def to_template(entry, text) do
-    if binary?(entry), do: text, else: replace_names(text)
+    cond do
+      binary?(entry) -> text
+      entry[:source] in Map.values(@package_components) -> replace(text, @example_names)
+      true -> replace(text, [])
+    end
   end
 
   @doc "Whether the entry is a binary file (a font or an image), copied as it is, with no placeholders."
   def binary?(%{template: template}), do: Path.extname(template) in ~w(.woff2 .webp)
 
-  defp replace_names(text) do
-    Enum.reduce(@placeholders, text, fn {name, token}, acc -> String.replace(acc, name, token) end)
+  defp replace(text, more) do
+    Enum.reduce(@copied_names ++ more ++ @placeholders, text, fn {name, token}, acc ->
+      String.replace(acc, name, token)
+    end)
   end
 
   @doc "The features that are copied as source and marked in shared files."

@@ -10,6 +10,8 @@ defmodule Dwarpal.MixProject do
       version: @version,
       elixir: "~> 1.15",
       elixirc_paths: elixirc_paths(Mix.env()),
+      # For the hooks written beside the components in `Dwarpal.Web`.
+      compilers: [:phoenix_live_view] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
@@ -200,6 +202,10 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Plans,
           Dwarpal.Plans.WorkspacePlan,
           Dwarpal.Components,
+          Dwarpal.Web,
+          Dwarpal.Web.CoreComponents,
+          Dwarpal.Web.UIComponents,
+          Dwarpal.Web.Translate,
           Dwarpal.Events
         ],
         Files: [~r/^Dwarpal\.(Files|Storage|Avatars)/],

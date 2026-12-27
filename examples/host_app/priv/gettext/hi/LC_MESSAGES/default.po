@@ -51,11 +51,6 @@ msgstr "निमंत्रण स्वीकार करें"
 msgid "Account settings"
 msgstr "खाता सेटिंग"
 
-#: lib/host_app_web/components/core_components.ex:465
-#, elixir-autogen, elixir-format
-msgid "Actions"
-msgstr "कार्रवाइयाँ"
-
 #: lib/host_app_web/live/invoice_live/index.ex:25
 #, elixir-autogen, elixir-format
 msgid "Add invoice"
@@ -82,7 +77,6 @@ msgid "An email was sent to %{email}, please follow the link in it to confirm yo
 msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
 
 #: lib/host_app_web/components/layouts.ex:243
-#: lib/host_app_web/components/ui_components.ex:352
 #: lib/host_app_web/live/workspace_live/apps.ex:18
 #: lib/host_app_web/live/workspace_live/dashboard.ex:58
 #, elixir-autogen, elixir-format
@@ -108,7 +102,6 @@ msgstr "वापस"
 msgid "Back to log in"
 msgstr "लॉग इन पर वापस जाएँ"
 
-#: lib/host_app_web/components/ui_components.ex:1049
 #: lib/host_app_web/live/user_live/api_tokens.ex:154
 #: lib/host_app_web/live/user_live/passkeys.ex:122
 #: lib/host_app_web/live/user_live/settings.ex:746
@@ -153,12 +146,6 @@ msgstr "URL नाम बदलने पर भी पुराना पता
 #, elixir-autogen, elixir-format
 msgid "Choose a password"
 msgstr "पासवर्ड चुनें"
-
-#: lib/host_app_web/components/ui_components.ex:417
-#: lib/host_app_web/components/ui_components.ex:806
-#, elixir-autogen, elixir-format
-msgid "Close"
-msgstr "बंद करें"
 
 #: lib/host_app_web/live/user_live/confirmation.ex:19
 #, elixir-autogen, elixir-format
@@ -472,7 +459,7 @@ msgid "Member removed."
 msgstr "सदस्य हटा दिया गया।"
 
 #: lib/host_app_web/components/layouts.ex:217
-#: lib/host_app_web/live/admin_live/workspace_show.ex:39
+#: lib/host_app_web/live/admin_live/workspace_show.ex:41
 #: lib/host_app_web/live/workspace_live/dashboard.ex:23
 #: lib/host_app_web/live/workspace_live/dashboard.ex:40
 #: lib/host_app_web/live/workspace_live/domains.ex:29
@@ -617,7 +604,7 @@ msgid "Remembered"
 msgstr "याद रखा गया"
 
 #: lib/host_app_web/live/admin_live/features.ex:77
-#: lib/host_app_web/live/admin_live/roles.ex:45
+#: lib/host_app_web/live/admin_live/roles.ex:49
 #: lib/host_app_web/live/user_live/passkeys.ex:94
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:117
 #: lib/host_app_web/live/workspace_live/department_show.ex:233
@@ -753,7 +740,6 @@ msgstr "भेजा जा रहा है..."
 #: lib/host_app_web/components/app_shell.ex:152
 #: lib/host_app_web/components/layouts.ex:104
 #: lib/host_app_web/components/layouts.ex:236
-#: lib/host_app_web/components/ui_components.ex:290
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:29
 #: lib/host_app_web/live/workspace_live/dashboard.ex:85
 #, elixir-autogen, elixir-format
@@ -1200,11 +1186,6 @@ msgstr "भूमिका: %{roles}।"
 msgid "belongs to this workspace."
 msgstr "इसी वर्कस्पेस का है।"
 
-#: lib/host_app_web/components/core_components.ex:76
-#, elixir-autogen, elixir-format
-msgid "close"
-msgstr "बंद करें"
-
 #: lib/host_app_web/live/workspace_live/invitations.ex:221
 #: lib/host_app_web/live/workspace_live/invitations.ex:425
 #, elixir-autogen, elixir-format
@@ -1271,11 +1252,6 @@ msgid_plural "%{count} workspaces"
 msgstr[0] "%{count} वर्कस्पेस"
 msgstr[1] "%{count} वर्कस्पेस"
 
-#: lib/host_app_web/components/ui_components.ex:860
-#, elixir-autogen, elixir-format
-msgid "%{label} filter"
-msgstr "%{label} फ़िल्टर"
-
 #: lib/host_app_web/live/workspace_live/index.ex:87
 #, elixir-autogen, elixir-format
 msgid "%{name} restored."
@@ -1317,11 +1293,6 @@ msgstr "कोई भूमिका केवल वही अनुमति�
 msgid "A second step keeps your account yours."
 msgstr "दूसरा चरण आपके खाते को सुरक्षित रखता है।"
 
-#: lib/host_app_web/components/ui_components.ex:205
-#, elixir-autogen, elixir-format
-msgid "API tokens"
-msgstr "API टोकन"
-
 #: lib/host_app_web/live/user_live/api_tokens.ex:41
 #, elixir-autogen, elixir-format
 msgid "API tokens are not available."
@@ -1329,7 +1300,6 @@ msgstr "API टोकन उपलब्ध नहीं हैं।"
 
 #: lib/host_app_web/components/layouts.ex:194
 #: lib/host_app_web/components/layouts.ex:202
-#: lib/host_app_web/components/ui_components.ex:190
 #: lib/host_app_web/controllers/page_html/home.html.heex:56
 #, elixir-autogen, elixir-format
 msgid "Account"
@@ -1408,7 +1378,6 @@ msgstr "किसी अन्य वर्कस्पेस ने यह ह�
 msgid "Any actor"
 msgstr "कोई भी"
 
-#: lib/host_app_web/components/ui_components.ex:1052
 #: lib/host_app_web/live/admin_live/users.ex:161
 #: lib/host_app_web/live/admin_live/workspaces.ex:201
 #: lib/host_app_web/live/workspace_live/audit.ex:125
@@ -1464,7 +1433,6 @@ msgstr "होस्ट पर दावा करें"
 msgid "Claiming..."
 msgstr "दावा किया जा रहा है..."
 
-#: lib/host_app_web/components/ui_components.ex:1027
 #: lib/host_app_web/live/admin_live/users.ex:55
 #: lib/host_app_web/live/admin_live/workspaces.ex:66
 #: lib/host_app_web/live/workspace_live/audit.ex:46
@@ -1484,11 +1452,6 @@ msgstr "क्लाइंट ID"
 msgid "Client secret"
 msgstr "क्लाइंट सीक्रेट"
 
-#: lib/host_app_web/components/ui_components.ex:1405
-#, elixir-autogen, elixir-format
-msgid "Close menu"
-msgstr "मेनू बंद करें"
-
 #: lib/host_app_web/controllers/user_session_html/two_factor.html.heex:19
 #: lib/host_app_web/live/workspace_live/department_form.ex:42
 #, elixir-autogen, elixir-format
@@ -1500,13 +1463,6 @@ msgstr "कोड"
 #, elixir-autogen, elixir-format
 msgid "Code from your app"
 msgstr "आपके ऐप का कोड"
-
-#: lib/host_app_web/components/ui_components.ex:1422
-#: lib/host_app_web/components/ui_components.ex:1424
-#: lib/host_app_web/components/ui_components.ex:1434
-#, elixir-autogen, elixir-format
-msgid "Collapse sidebar"
-msgstr "साइडबार समेटें"
 
 #: lib/host_app_web/live/user_live/login.ex:109
 #, elixir-autogen, elixir-format
@@ -1551,7 +1507,6 @@ msgid "Create your account."
 msgstr "अपना खाता बनाएँ।"
 
 #: lib/host_app_web/components/layouts.ex:241
-#: lib/host_app_web/components/ui_components.ex:345
 #: lib/host_app_web/live/admin_live/security.ex:130
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:20
 #, elixir-autogen, elixir-format
@@ -1608,7 +1563,6 @@ msgstr "खाता हटाएँ"
 msgid "Delete the %{name} role? Members keep their other roles."
 msgstr "%{name} भूमिका हटाएँ? सदस्यों की बाकी भूमिकाएँ बनी रहेंगी।"
 
-#: lib/host_app_web/components/ui_components.ex:362
 #: lib/host_app_web/live/workspace_live/settings.ex:193
 #: lib/host_app_web/live/workspace_live/settings.ex:205
 #, elixir-autogen, elixir-format
@@ -1620,7 +1574,7 @@ msgstr "वर्कस्पेस हटाएँ"
 msgid "Delete your account? Sign back in during the grace window to cancel."
 msgstr "अपना खाता हटाएँ? रद्द करने के लिए निर्धारित अवधि के भीतर दोबारा साइन इन करें।"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:31
+#: lib/host_app_web/live/admin_live/workspace_show.ex:33
 #: lib/host_app_web/live/admin_live/workspaces.ex:100
 #: lib/host_app_web/live/admin_live/workspaces.ex:218
 #, elixir-autogen, elixir-format
@@ -1660,7 +1614,6 @@ msgid "Domain verified."
 msgstr "डोमेन सत्यापित हुआ।"
 
 #: lib/host_app_web/components/layouts.ex:239
-#: lib/host_app_web/components/ui_components.ex:340
 #: lib/host_app_web/live/workspace_live/domains.ex:20
 #, elixir-autogen, elixir-format
 msgid "Domains"
@@ -1726,11 +1679,6 @@ msgstr "शून्य से बड़ी पूर्ण संख्या �
 msgid "Enter the code from your authenticator app, or one of your recovery codes."
 msgstr "अपने ऑथेंटिकेटर ऐप का कोड या अपना कोई रिकवरी कोड दर्ज करें।"
 
-#: lib/host_app_web/components/ui_components.ex:1423
-#, elixir-autogen, elixir-format
-msgid "Expand sidebar"
-msgstr "साइडबार फैलाएँ"
-
 #: lib/host_app_web/live/user_live/api_tokens.ex:149
 #, elixir-autogen, elixir-format
 msgid "Expires in days (optional)"
@@ -1746,7 +1694,6 @@ msgstr "अपना डेटा कभी भी निर्यात या 
 msgid "Export workspace data"
 msgstr "वर्कस्पेस डेटा निर्यात करें"
 
-#: lib/host_app_web/components/ui_components.ex:946
 #: lib/host_app_web/live/admin_live/users.ex:142
 #: lib/host_app_web/live/admin_live/workspaces.ex:182
 #: lib/host_app_web/live/user_live/api_tokens.ex:161
@@ -1772,7 +1719,6 @@ msgstr "से"
 
 #: lib/host_app_web/components/app_shell.ex:154
 #: lib/host_app_web/components/layouts.ex:237
-#: lib/host_app_web/components/ui_components.ex:328
 #: lib/host_app_web/live/admin_live/general.ex:18
 #: lib/host_app_web/live/admin_live/general.ex:80
 #, elixir-autogen, elixir-format
@@ -1912,16 +1858,6 @@ msgstr "इस पासकी को नाम दें (जैसे \"मे
 msgid "New role"
 msgstr "नई भूमिका"
 
-#: lib/host_app_web/components/ui_components.ex:929
-#, elixir-autogen, elixir-format
-msgid "Next page"
-msgstr "अगला पृष्ठ"
-
-#: lib/host_app_web/components/ui_components.ex:930
-#, elixir-autogen, elixir-format
-msgid "Next ›"
-msgstr "अगला ›"
-
 #: lib/host_app_web/live/workspace_live/custom_domains.ex:67
 #, elixir-autogen, elixir-format
 msgid "No custom domains claimed yet."
@@ -1936,11 +1872,6 @@ msgstr "अभी तक किसी डोमेन पर दावा नह
 #, elixir-autogen, elixir-format
 msgid "No events match"
 msgstr "कोई घटना नहीं मिली"
-
-#: lib/host_app_web/components/ui_components.ex:1261
-#, elixir-autogen, elixir-format
-msgid "No match"
-msgstr "कोई परिणाम नहीं"
 
 #: lib/host_app_web/live/workspace_live/members.ex:124
 #, elixir-autogen, elixir-format
@@ -2019,16 +1950,6 @@ msgstr "इस वर्कस्पेस के बदलाव"
 msgid "Ownership transferred."
 msgstr "स्वामित्व सौंप दिया गया।"
 
-#: lib/host_app_web/components/ui_components.ex:924
-#, elixir-autogen, elixir-format
-msgid "Page %{n}"
-msgstr "पृष्ठ %{n}"
-
-#: lib/host_app_web/components/ui_components.ex:912
-#, elixir-autogen, elixir-format
-msgid "Pagination"
-msgstr "पृष्ठ नेविगेशन"
-
 #: lib/host_app_web/live/user_live/passkeys.ex:216
 #, elixir-autogen, elixir-format
 msgid "Passkey added."
@@ -2090,11 +2011,6 @@ msgstr "अनुमतियाँ"
 msgid "Personal API tokens"
 msgstr "निजी API टोकन"
 
-#: lib/host_app_web/components/ui_components.ex:915
-#, elixir-autogen, elixir-format
-msgid "Previous page"
-msgstr "पिछला पृष्ठ"
-
 #: lib/host_app_web/live/user_live/two_factor_setup.ex:18
 #, elixir-autogen, elixir-format
 msgid "Protect your account with a code from an authenticator app."
@@ -2130,20 +2046,10 @@ msgstr "%{domain} हटाएँ?"
 msgid "Remove %{host}?"
 msgstr "%{host} हटाएँ?"
 
-#: lib/host_app_web/components/ui_components.ex:875
-#, elixir-autogen, elixir-format
-msgid "Remove %{label} %{value}"
-msgstr "%{label} %{value} हटाएँ"
-
 #: lib/host_app_web/live/workspace_live/sso.ex:84
 #, elixir-autogen, elixir-format
 msgid "Remove SSO"
 msgstr "SSO हटाएँ"
-
-#: lib/host_app_web/components/ui_components.ex:886
-#, elixir-autogen, elixir-format
-msgid "Remove all %{label} filters"
-msgstr "सभी %{label} फ़िल्टर हटाएँ"
 
 #: lib/host_app_web/live/workspace_live/sso.ex:82
 #, elixir-autogen, elixir-format
@@ -2160,7 +2066,6 @@ msgstr "यह पासकी हटाएँ?"
 msgid "Require SSO (block password, magic link and social sign-in)"
 msgstr "SSO अनिवार्य करें (पासवर्ड, मैजिक लिंक और सोशल साइन-इन रोकें)"
 
-#: lib/host_app_web/components/ui_components.ex:1045
 #: lib/host_app_web/live/admin_live/users.ex:158
 #: lib/host_app_web/live/admin_live/workspaces.ex:198
 #: lib/host_app_web/live/workspace_live/audit.ex:122
@@ -2204,7 +2109,7 @@ msgstr "साइट के डिफ़ॉल्ट पर लौटा दि�
 msgid "Revoke this token? Anything using it stops working."
 msgstr "यह टोकन रद्द करें? इसे इस्तेमाल करने वाली हर चीज़ काम करना बंद कर देगी।"
 
-#: lib/host_app_web/live/admin_live/roles.ex:69
+#: lib/host_app_web/live/admin_live/roles.ex:73
 #: lib/host_app_web/live/workspace_live/department_show.ex:112
 #: lib/host_app_web/live/workspace_live/department_show.ex:174
 #: lib/host_app_web/live/workspace_live/department_show.ex:296
@@ -2263,7 +2168,7 @@ msgstr "SSO सहेजा गया।"
 #: lib/host_app_web/live/admin_live/general.ex:48
 #: lib/host_app_web/live/admin_live/general.ex:71
 #: lib/host_app_web/live/admin_live/security.ex:66
-#: lib/host_app_web/live/admin_live/workspace_show.ex:83
+#: lib/host_app_web/live/admin_live/workspace_show.ex:85
 #: lib/host_app_web/live/workspace_live/department_form.ex:57
 #: lib/host_app_web/live/workspace_live/department_show.ex:285
 #: lib/host_app_web/live/workspace_live/domains.ex:202
@@ -2276,9 +2181,9 @@ msgid "Save"
 msgstr "सहेजें"
 
 #: lib/host_app_web/live/admin_live/general.ex:116
-#: lib/host_app_web/live/admin_live/roles.ex:160
+#: lib/host_app_web/live/admin_live/roles.ex:164
 #: lib/host_app_web/live/admin_live/security.ex:88
-#: lib/host_app_web/live/admin_live/workspace_show.ex:138
+#: lib/host_app_web/live/admin_live/workspace_show.ex:140
 #: lib/host_app_web/live/workspace_live/domains.ex:305
 #, elixir-autogen, elixir-format
 msgid "Saved."
@@ -2311,16 +2216,6 @@ msgstr "खोजें"
 #, elixir-autogen, elixir-format
 msgid "Search accounts across the platform."
 msgstr "पूरे प्लेटफ़ॉर्म पर खाते खोजें।"
-
-#: lib/host_app_web/components/ui_components.ex:1217
-#, elixir-autogen, elixir-format
-msgid "Search and pick one"
-msgstr "खोजकर एक चुनें"
-
-#: lib/host_app_web/components/ui_components.ex:1217
-#, elixir-autogen, elixir-format
-msgid "Search and pick several"
-msgstr "खोजकर कई चुनें"
 
 #: lib/host_app_web/live/workspace_live/invitations.ex:58
 #, elixir-autogen, elixir-format
@@ -2367,11 +2262,6 @@ msgstr "वर्कस्पेस खोजें"
 #, elixir-autogen, elixir-format
 msgid "Search workspaces across the platform."
 msgstr "पूरे प्लेटफ़ॉर्म पर वर्कस्पेस खोजें।"
-
-#: lib/host_app_web/components/ui_components.ex:1233
-#, elixir-autogen, elixir-format
-msgid "Search…"
-msgstr "खोजें…"
 
 #: lib/host_app_web/components/auth_components.ex:80
 #, elixir-autogen, elixir-format
@@ -2432,11 +2322,6 @@ msgstr "सेटअप कुंजी"
 msgid "Shortcuts"
 msgstr "शॉर्टकट"
 
-#: lib/host_app_web/components/ui_components.ex:1070
-#, elixir-autogen, elixir-format
-msgid "Showing %{from} to %{to} of %{total}"
-msgstr "%{total} में से %{from} से %{to} दिख रहे हैं"
-
 #: lib/host_app_web/live/user_live/login.ex:90
 #, elixir-autogen, elixir-format
 msgid "Sign in with a passkey"
@@ -2468,7 +2353,6 @@ msgid "Signed out of your other devices."
 msgstr "आपके बाकी डिवाइस से साइन आउट हो गया।"
 
 #: lib/host_app_web/components/layouts.ex:238
-#: lib/host_app_web/components/ui_components.ex:337
 #: lib/host_app_web/live/admin_live/security.ex:125
 #: lib/host_app_web/live/workspace_live/sso.ex:17
 #, elixir-autogen, elixir-format
@@ -2530,7 +2414,7 @@ msgstr "यह वर्कस्पेस निलंबित करें? �
 
 #: lib/host_app_web/live/admin_live/users.ex:80
 #: lib/host_app_web/live/admin_live/users.ex:178
-#: lib/host_app_web/live/admin_live/workspace_show.ex:29
+#: lib/host_app_web/live/admin_live/workspace_show.ex:31
 #: lib/host_app_web/live/admin_live/workspaces.ex:97
 #: lib/host_app_web/live/admin_live/workspaces.ex:218
 #, elixir-autogen, elixir-format
@@ -2591,8 +2475,8 @@ msgstr "वह उपयोगकर्ता नहीं मिला।"
 msgid "That workspace can no longer be restored."
 msgstr "वह वर्कस्पेस अब बहाल नहीं किया जा सकता।"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:99
-#: lib/host_app_web/live/admin_live/workspace_show.ex:146
+#: lib/host_app_web/live/admin_live/workspace_show.ex:101
+#: lib/host_app_web/live/admin_live/workspace_show.ex:148
 #: lib/host_app_web/live/admin_live/workspaces.ex:295
 #: lib/host_app_web/live/admin_live/workspaces.ex:311
 #, elixir-autogen, elixir-format
@@ -2777,10 +2661,10 @@ msgid "You are already an owner."
 msgstr "आप पहले से स्वामी हैं।"
 
 #: lib/host_app_web/live/admin_live/features.ex:138
-#: lib/host_app_web/live/admin_live/roles.ex:169
+#: lib/host_app_web/live/admin_live/roles.ex:173
 #: lib/host_app_web/live/admin_live/users.ex:252
 #: lib/host_app_web/live/admin_live/workspace_new.ex:58
-#: lib/host_app_web/live/admin_live/workspace_show.ex:147
+#: lib/host_app_web/live/admin_live/workspace_show.ex:149
 #: lib/host_app_web/live/admin_live/workspaces.ex:292
 #: lib/host_app_web/live/admin_live/workspaces.ex:308
 #: lib/host_app_web/live/workspace_live/api_keys.ex:139
@@ -2851,11 +2735,6 @@ msgstr "आपका डेटा"
 msgid "Your device could not create a passkey."
 msgstr "आपका डिवाइस पासकी नहीं बना सका।"
 
-#: lib/host_app_web/components/ui_components.ex:916
-#, elixir-autogen, elixir-format
-msgid "‹ Previous"
-msgstr "‹ पिछला"
-
 #: lib/host_app_web/live/user_live/registration.ex:61
 #, elixir-autogen, elixir-format
 msgid "Email me a link instead"
@@ -2865,11 +2744,6 @@ msgstr "इसके बजाय मुझे लिंक ईमेल कर�
 #, elixir-autogen, elixir-format
 msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
 msgstr "हमने %{email} पर साइन-इन लिंक भेजा है। खाता बनाना पूरा करने के लिए उसे खोलें।"
-
-#: lib/host_app_web/components/core_components.ex:367
-#, elixir-autogen, elixir-format
-msgid "At least %{count} characters."
-msgstr "कम से कम %{count} अक्षर।"
 
 #: lib/host_app_web/live/workspace_live/apps.ex:39
 #, elixir-autogen, elixir-format
@@ -2985,7 +2859,6 @@ msgstr "कस्टम"
 msgid "Device"
 msgstr "डिवाइस"
 
-#: lib/host_app_web/components/ui_components.ex:249
 #: lib/host_app_web/live/workspace_live/department_show.ex:45
 #: lib/host_app_web/live/workspace_live/department_show.ex:315
 #: lib/host_app_web/live/workspace_live/departments.ex:191
@@ -3777,11 +3650,6 @@ msgstr "हर साइन-इन पर दूसरा चरण चालू
 msgid "About"
 msgstr "परिचय"
 
-#: lib/host_app_web/components/ui_components.ex:334
-#, elixir-autogen, elixir-format
-msgid "Access"
-msgstr "एक्सेस"
-
 #: lib/host_app_web/live/user_live/settings.ex:579
 #, elixir-autogen, elixir-format
 msgid "Add a second step to every sign-in."
@@ -3803,25 +3671,10 @@ msgstr "पासवर्ड बदलें"
 msgid "Confirmed"
 msgstr "पुष्टि हो चुकी"
 
-#: lib/host_app_web/components/ui_components.ex:354
-#, elixir-autogen, elixir-format
-msgid "Data"
-msgstr "डेटा"
-
-#: lib/host_app_web/components/ui_components.ex:208
-#, elixir-autogen, elixir-format
-msgid "Data & privacy"
-msgstr "डेटा और गोपनीयता"
-
 #: lib/host_app_web/live/user_live/settings.ex:673
 #, elixir-autogen, elixir-format
 msgid "Download a copy of everything we hold about you."
 msgstr "हमारे पास आपके बारे में जो भी है, उसकी एक प्रति डाउनलोड करें।"
-
-#: lib/host_app_web/components/ui_components.ex:246
-#, elixir-autogen, elixir-format
-msgid "Edit %{section}"
-msgstr "%{section} बदलें"
 
 #: lib/host_app_web/live/user_live/settings.ex:275
 #, elixir-autogen, elixir-format
@@ -3832,16 +3685,6 @@ msgstr "प्रोफ़ाइल बदलें"
 #, elixir-autogen, elixir-format
 msgid "Edit workspace details"
 msgstr "वर्कस्पेस का विवरण बदलें"
-
-#: lib/host_app_web/components/ui_components.ex:357
-#, elixir-autogen, elixir-format
-msgid "Export"
-msgstr "एक्सपोर्ट"
-
-#: lib/host_app_web/components/ui_components.ex:350
-#, elixir-autogen, elixir-format
-msgid "Integrations"
-msgstr "इंटीग्रेशन"
 
 #: lib/host_app_web/live/user_live/settings.ex:426
 #, elixir-autogen, elixir-format
@@ -3875,13 +3718,7 @@ msgstr "यहाँ कुछ भी ओवरराइड नहीं कि�
 msgid "Only an owner can export this workspace's data."
 msgstr "केवल मालिक ही इस वर्कस्पेस का डेटा एक्सपोर्ट कर सकता है।"
 
-#: lib/host_app_web/components/ui_components.ex:331
-#, elixir-autogen, elixir-format
-msgid "Overrides"
-msgstr "ओवरराइड"
-
 #: lib/host_app_web/components/app_shell.ex:135
-#: lib/host_app_web/components/ui_components.ex:192
 #: lib/host_app_web/live/admin_live/overview.ex:18
 #: lib/host_app_web/live/admin_live/overview.ex:60
 #, elixir-autogen, elixir-format
@@ -3889,7 +3726,6 @@ msgid "Overview"
 msgstr "अवलोकन"
 
 #: lib/host_app_web/components/app_shell.ex:162
-#: lib/host_app_web/components/ui_components.ex:195
 #: lib/host_app_web/live/admin_live/security.ex:18
 #: lib/host_app_web/live/admin_live/security.ex:75
 #, elixir-autogen, elixir-format
@@ -3900,11 +3736,6 @@ msgstr "सुरक्षा"
 #, elixir-autogen, elixir-format
 msgid "Sessions"
 msgstr "सेशन"
-
-#: lib/host_app_web/components/ui_components.ex:198
-#, elixir-autogen, elixir-format
-msgid "Sessions & devices"
-msgstr "सेशन और डिवाइस"
 
 #: lib/host_app_web/live/user_live/settings.ex:706
 #, elixir-autogen, elixir-format
@@ -3926,7 +3757,6 @@ msgstr "इस डिवाइस से, या जहाँ-जहाँ स�
 msgid "Sign-in & security"
 msgstr "साइन-इन और सुरक्षा"
 
-#: lib/host_app_web/components/ui_components.ex:325
 #: lib/host_app_web/live/user_live/settings.ex:424
 #, elixir-autogen, elixir-format
 msgid "Workspace"
@@ -4244,7 +4074,7 @@ msgstr "प्लान समाप्त करें"
 msgid "End this workspace's plan now?"
 msgstr "इस वर्कस्पेस का प्लान अभी समाप्त करें?"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:35
+#: lib/host_app_web/live/admin_live/workspace_show.ex:37
 #: lib/host_app_web/live/admin_live/workspaces.ex:330
 #, elixir-autogen, elixir-format
 msgid "Plan ended"
@@ -4255,7 +4085,7 @@ msgstr "प्लान समाप्त"
 msgid "This workspace is read-only because its plan has ended. You can still read and export."
 msgstr "इस वर्कस्पेस का प्लान समाप्त होने के कारण यह केवल पढ़ने के लिए है। आप अब भी पढ़ और एक्सपोर्ट कर सकते हैं।"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:33
+#: lib/host_app_web/live/admin_live/workspace_show.ex:35
 #: lib/host_app_web/live/admin_live/workspaces.ex:333
 #, elixir-autogen, elixir-format
 msgid "Trial, %{count} day left"
@@ -4545,12 +4375,12 @@ msgstr "प्रदाता के दो-चरणीय सत्याप�
 msgid "A preview of every message, with made-up details."
 msgstr "हर संदेश का नमूना, काल्पनिक विवरण के साथ।"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:64
+#: lib/host_app_web/live/admin_live/workspace_show.ex:66
 #, elixir-autogen, elixir-format
 msgid "Add an owner by email"
 msgstr "ईमेल से स्वामी जोड़ें"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:68
+#: lib/host_app_web/live/admin_live/workspace_show.ex:70
 #, elixir-autogen, elixir-format
 msgid "Add owner"
 msgstr "स्वामी जोड़ें"
@@ -4560,13 +4390,13 @@ msgstr "स्वामी जोड़ें"
 msgid "Admin area"
 msgstr "एडमिन क्षेत्र"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:22
+#: lib/host_app_web/live/admin_live/workspace_show.ex:24
 #, elixir-autogen, elixir-format
 msgid "All workspaces"
 msgstr "सभी वर्कस्पेस"
 
 #: lib/host_app_web/live/admin_live/general.ex:38
-#: lib/host_app_web/live/admin_live/workspace_show.ex:73
+#: lib/host_app_web/live/admin_live/workspace_show.ex:75
 #, elixir-autogen, elixir-format
 msgid "Announcement"
 msgstr "घोषणा"
@@ -4596,8 +4426,8 @@ msgstr "सहायता से संपर्क करें"
 msgid "Create"
 msgstr "बनाएँ"
 
-#: lib/host_app_web/live/admin_live/roles.ex:78
-#: lib/host_app_web/live/admin_live/roles.ex:88
+#: lib/host_app_web/live/admin_live/roles.ex:82
+#: lib/host_app_web/live/admin_live/roles.ex:92
 #, elixir-autogen, elixir-format
 msgid "Custom workspace roles"
 msgstr "वर्कस्पेस की अपनी भूमिकाएँ"
@@ -4617,7 +4447,7 @@ msgstr "रिफ़्रेश टोकन कितने दिन चल�
 msgid "Days before a deleted account is purged"
 msgstr "हटाया गया खाता कितने दिन बाद मिटाया जाए"
 
-#: lib/host_app_web/live/admin_live/roles.ex:59
+#: lib/host_app_web/live/admin_live/roles.ex:63
 #, elixir-autogen, elixir-format
 msgid "Email address"
 msgstr "ईमेल पता"
@@ -4652,7 +4482,7 @@ msgstr "सीमा के भीतर पूर्ण संख्याए�
 msgid "Event"
 msgstr "घटना"
 
-#: lib/host_app_web/live/admin_live/roles.ex:120
+#: lib/host_app_web/live/admin_live/roles.ex:124
 #, elixir-autogen, elixir-format
 msgid "Everything"
 msgstr "सब कुछ"
@@ -4662,7 +4492,7 @@ msgstr "सब कुछ"
 msgid "Everything recorded across the platform."
 msgstr "पूरे प्लेटफ़ॉर्म पर दर्ज हर घटना।"
 
-#: lib/host_app_web/live/admin_live/roles.ex:73
+#: lib/host_app_web/live/admin_live/roles.ex:77
 #, elixir-autogen, elixir-format
 msgid "Give role"
 msgstr "भूमिका दें"
@@ -4682,7 +4512,7 @@ msgstr "निमंत्रण"
 msgid "Keep IP addresses"
 msgstr "IP पते रखें"
 
-#: lib/host_app_web/live/admin_live/roles.ex:81
+#: lib/host_app_web/live/admin_live/roles.ex:85
 #, elixir-autogen, elixir-format
 msgid "Lets people who manage roles in a workspace make their own, from permissions they hold."
 msgstr "वर्कस्पेस में भूमिकाएँ संभालने वाले लोग अपनी अनुमतियों से नई भूमिकाएँ बना सकते हैं।"
@@ -4732,9 +4562,9 @@ msgstr "इस सप्ताह नए"
 msgid "New workspaces this week"
 msgstr "इस सप्ताह नए वर्कस्पेस"
 
-#: lib/host_app_web/live/admin_live/roles.ex:166
+#: lib/host_app_web/live/admin_live/roles.ex:170
 #: lib/host_app_web/live/admin_live/workspace_new.ex:56
-#: lib/host_app_web/live/admin_live/workspace_show.ex:144
+#: lib/host_app_web/live/admin_live/workspace_show.ex:146
 #, elixir-autogen, elixir-format
 msgid "No account has that email address."
 msgstr "इस ईमेल पते का कोई खाता नहीं है।"
@@ -4749,7 +4579,7 @@ msgstr "कोई घटना नहीं"
 msgid "Nothing has been recorded yet."
 msgstr "अभी तक कुछ दर्ज नहीं हुआ है।"
 
-#: lib/host_app_web/live/admin_live/roles.ex:121
+#: lib/host_app_web/live/admin_live/roles.ex:125
 #, elixir-autogen, elixir-format
 msgid "Nothing of its own"
 msgstr "अपनी कोई अनुमति नहीं"
@@ -4759,7 +4589,7 @@ msgstr "अपनी कोई अनुमति नहीं"
 msgid "On and off"
 msgstr "चालू और बंद"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:121
+#: lib/host_app_web/live/admin_live/workspace_show.ex:123
 #, elixir-autogen, elixir-format
 msgid "Owner added."
 msgstr "स्वामी जोड़ा गया।"
@@ -4789,17 +4619,17 @@ msgstr "लोग अपना डेटा निर्यात कर सक�
 msgid "Platform admin"
 msgstr "प्लेटफ़ॉर्म एडमिन"
 
-#: lib/host_app_web/live/admin_live/roles.ex:102
+#: lib/host_app_web/live/admin_live/roles.ex:106
 #, elixir-autogen, elixir-format
 msgid "Platform roles"
 msgstr "प्लेटफ़ॉर्म भूमिकाएँ"
 
-#: lib/host_app_web/live/admin_live/roles.ex:24
+#: lib/host_app_web/live/admin_live/roles.ex:28
 #, elixir-autogen, elixir-format
 msgid "Platform staff"
 msgstr "प्लेटफ़ॉर्म कर्मचारी"
 
-#: lib/host_app_web/live/admin_live/roles.ex:20
+#: lib/host_app_web/live/admin_live/roles.ex:24
 #, elixir-autogen, elixir-format
 msgid "Platform staff, and what each role may do."
 msgstr "प्लेटफ़ॉर्म के कर्मचारी, और हर भूमिका क्या कर सकती है।"
@@ -4835,25 +4665,25 @@ msgstr "अभिलेख"
 msgid "Redirect address:"
 msgstr "रीडायरेक्ट पता:"
 
-#: lib/host_app_web/live/admin_live/roles.ex:149
+#: lib/host_app_web/live/admin_live/roles.ex:153
 #, elixir-autogen, elixir-format
 msgid "Role given."
 msgstr "भूमिका दी गई।"
 
-#: lib/host_app_web/live/admin_live/roles.ex:154
+#: lib/host_app_web/live/admin_live/roles.ex:158
 #, elixir-autogen, elixir-format
 msgid "Role removed."
 msgstr "भूमिका हटाई गई।"
 
 #: lib/host_app_web/components/app_shell.ex:147
-#: lib/host_app_web/live/admin_live/roles.ex:19
-#: lib/host_app_web/live/admin_live/roles.ex:142
+#: lib/host_app_web/live/admin_live/roles.ex:23
+#: lib/host_app_web/live/admin_live/roles.ex:146
 #, elixir-autogen, elixir-format
 msgid "Roles and permissions"
 msgstr "भूमिकाएँ और अनुमतियाँ"
 
 #: lib/host_app_web/live/admin_live/general.ex:50
-#: lib/host_app_web/live/admin_live/workspace_show.ex:85
+#: lib/host_app_web/live/admin_live/workspace_show.ex:87
 #, elixir-autogen, elixir-format
 msgid "Save it empty to take it down."
 msgstr "हटाने के लिए खाली सहेजें।"
@@ -4878,7 +4708,7 @@ msgstr "सर्वर पर इसका क्लाइंट आईडी �
 msgid "Shown to everyone who is signed in"
 msgstr "साइन इन किए हर व्यक्ति को दिखेगी"
 
-#: lib/host_app_web/live/admin_live/workspace_show.ex:81
+#: lib/host_app_web/live/admin_live/workspace_show.ex:83
 #, elixir-autogen, elixir-format
 msgid "Shown to the people of this workspace"
 msgstr "इस वर्कस्पेस के लोगों को दिखेगी"
@@ -4940,7 +4770,7 @@ msgstr "निलंबित उपयोगकर्ता"
 msgid "Suspended workspaces"
 msgstr "निलंबित वर्कस्पेस"
 
-#: lib/host_app_web/live/admin_live/roles.ex:42
+#: lib/host_app_web/live/admin_live/roles.ex:46
 #, elixir-autogen, elixir-format
 msgid "Take this role away?"
 msgstr "यह भूमिका हटाएँ?"
@@ -4962,7 +4792,7 @@ msgstr "परीक्षण ईमेल भेजा गया।"
 
 #: lib/host_app_web/live/admin_live/security.ex:97
 #: lib/host_app_web/live/admin_live/social.ex:64
-#: lib/host_app_web/live/admin_live/workspace_show.ex:139
+#: lib/host_app_web/live/admin_live/workspace_show.ex:141
 #, elixir-autogen, elixir-format
 msgid "That could not be changed."
 msgstr "यह बदला नहीं जा सका।"
@@ -4972,9 +4802,9 @@ msgstr "यह बदला नहीं जा सका।"
 msgid "That name or address cannot be used. Try another."
 msgstr "यह नाम या पता इस्तेमाल नहीं हो सकता। कोई दूसरा आज़माएँ।"
 
-#: lib/host_app_web/live/admin_live/roles.ex:167
+#: lib/host_app_web/live/admin_live/roles.ex:171
 #: lib/host_app_web/live/admin_live/workspace_new.ex:57
-#: lib/host_app_web/live/admin_live/workspace_show.ex:145
+#: lib/host_app_web/live/admin_live/workspace_show.ex:147
 #, elixir-autogen, elixir-format
 msgid "That person has not confirmed their email address."
 msgstr "उस व्यक्ति ने अपने ईमेल पते की पुष्टि नहीं की है।"
@@ -5034,7 +4864,7 @@ msgstr "कब"
 msgid "Who"
 msgstr "किसने"
 
-#: lib/host_app_web/live/admin_live/roles.ex:97
+#: lib/host_app_web/live/admin_live/roles.ex:101
 #, elixir-autogen, elixir-format
 msgid "Workspace roles"
 msgstr "वर्कस्पेस भूमिकाएँ"
@@ -5049,7 +4879,7 @@ msgstr "वर्कस्पेस अपना डेटा निर्या
 msgid "Wrong passwords before an account is locked"
 msgstr "कितने गलत पासवर्ड के बाद खाता लॉक हो"
 
-#: lib/host_app_web/live/admin_live/roles.ex:168
+#: lib/host_app_web/live/admin_live/roles.ex:172
 #, elixir-autogen, elixir-format
 msgid "You cannot remove your own role."
 msgstr "आप अपनी भूमिका नहीं हटा सकते।"

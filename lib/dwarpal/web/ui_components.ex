@@ -1,7 +1,7 @@
-defmodule HostAppWeb.UIComponents do
+defmodule Dwarpal.Web.UIComponents do
   @moduledoc """
   The rest of the component set the screens are built from (UI-03): badge,
-  avatar, card, tabs, dialog and dropdown menu. `HostAppWeb.CoreComponents`
+  avatar, card, tabs, dialog and dropdown menu. `Dwarpal.Web.CoreComponents`
   has the button, input (text, select, checkbox), table and toast (flash).
 
   Everything is plain Tailwind. Colours, radii, shadows and the font come from
@@ -13,11 +13,9 @@ defmodule HostAppWeb.UIComponents do
   dialog keeps focus inside while it is open (UI-04).
   """
   use Phoenix.Component
-  use Gettext, backend: HostAppWeb.Gettext
+  import Dwarpal.Web.Translate
 
-  use HostAppWeb, :verified_routes
-
-  import HostAppWeb.CoreComponents,
+  import Dwarpal.Web.CoreComponents,
     only: [icon: 1, button: 1, button_class: 1, button_class: 2, control_class: 0]
 
   alias Phoenix.LiveView.JS
@@ -145,7 +143,7 @@ defmodule HostAppWeb.UIComponents do
   Navigation tabs: each is a link, and the current one is marked for screen
   readers.
 
-      <.tabs label={gettext("Account")}>
+      <.tabs label={t("Account")}>
         <:tab navigate={~p"/users/settings"} active>Profile</:tab>
         <:tab navigate={~p"/users/sessions"}>Devices</:tab>
       </.tabs>
@@ -187,25 +185,25 @@ defmodule HostAppWeb.UIComponents do
 
   def profile_tabs(assigns) do
     ~H"""
-    <.tabs label={gettext("Account")}>
-      <:tab navigate={~p"/users/settings"} active={@active == :overview}>
-        {gettext("Overview")}
+    <.tabs label={t("Account")}>
+      <:tab navigate="/users/settings" active={@active == :overview}>
+        {t("Overview")}
       </:tab>
-      <:tab navigate={~p"/users/settings/security"} active={@active == :security}>
-        {gettext("Security")}
+      <:tab navigate="/users/settings/security" active={@active == :security}>
+        {t("Security")}
       </:tab>
-      <:tab navigate={~p"/users/sessions"} active={@active == :sessions}>
-        {gettext("Sessions & devices")}
+      <:tab navigate="/users/sessions" active={@active == :sessions}>
+        {t("Sessions & devices")}
       </:tab>
       <:tab
         :if={Dwarpal.ApiTokens.enabled?()}
-        navigate={~p"/users/settings/api-tokens"}
+        navigate="/users/settings/api-tokens"
         active={@active == :tokens}
       >
-        {gettext("API tokens")}
+        {t("API tokens")}
       </:tab>
-      <:tab navigate={~p"/users/settings/data"} active={@active == :data}>
-        {gettext("Data & privacy")}
+      <:tab navigate="/users/settings/data" active={@active == :data}>
+        {t("Data & privacy")}
       </:tab>
     </.tabs>
     """
@@ -215,8 +213,8 @@ defmodule HostAppWeb.UIComponents do
   A section with a title and an Edit button that opens a drawer. The button
   sends `phx-click` with `edit`, so the LiveView decides which drawer to show.
 
-      <.section_card title={gettext("About")} edit="profile">
-        <.detail label={gettext("Name")}>Asha Rao</.detail>
+      <.section_card title={t("About")} edit="profile">
+        <.detail label={t("Name")}>Asha Rao</.detail>
       </.section_card>
   """
   attr(:id, :string, default: nil)
@@ -243,10 +241,10 @@ defmodule HostAppWeb.UIComponents do
             phx-click="edit"
             phx-value-section={@edit}
             class="inline-flex cursor-pointer items-center gap-1 rounded-field px-2 py-1 text-sm font-medium text-primary hover:bg-primary-soft focus-visible:bg-primary-soft lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
-            aria-label={gettext("Edit %{section}", section: @title)}
+            aria-label={t("Edit %{section}", section: @title)}
           >
             <.icon name="hero-pencil-square" class="size-4" />
-            {gettext("Edit")}
+            {t("Edit")}
           </button>
         </div>
       </div>
@@ -287,7 +285,7 @@ defmodule HostAppWeb.UIComponents do
 
     ~H"""
     <div class="gap-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <nav aria-label={gettext("Settings")} class="mb-6 lg:mb-0">
+      <nav aria-label={t("Settings")} class="mb-6 lg:mb-0">
         <div :for={{label, items} <- @groups} class="mb-4">
           <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">
             {label}
@@ -322,44 +320,44 @@ defmodule HostAppWeb.UIComponents do
     can = &Dwarpal.can?(scope, &1)
 
     [
-      {gettext("Workspace"),
+      {t("Workspace"),
        [
          if(can.("settings:edit"),
-           do: %{key: :general, label: gettext("General"), href: w.("/settings")}
+           do: %{key: :general, label: t("General"), href: w.("/settings")}
          ),
          if(can.("settings:edit"),
-           do: %{key: :overrides, label: gettext("Overrides"), href: w.("/settings/overrides")}
+           do: %{key: :overrides, label: t("Overrides"), href: w.("/settings/overrides")}
          )
        ]},
-      {gettext("Access"),
+      {t("Access"),
        [
          if(Dwarpal.Sso.enabled?() and can.("settings:edit"),
-           do: %{key: :sso, label: gettext("Single sign-on"), href: w.("/sso")}
+           do: %{key: :sso, label: t("Single sign-on"), href: w.("/sso")}
          ),
          if(can.("settings:edit"),
-           do: %{key: :domains, label: gettext("Domains"), href: w.("/domains")}
+           do: %{key: :domains, label: t("Domains"), href: w.("/domains")}
          ),
          if(can.("settings:edit"),
            do: %{
              key: :custom_domains,
-             label: gettext("Custom domains"),
+             label: t("Custom domains"),
              href: w.("/custom-domains")
            }
          )
        ]},
-      {gettext("Integrations"),
+      {t("Integrations"),
        [
-         if(can.("apps:manage"), do: %{key: :apps, label: gettext("Apps"), href: w.("/apps")})
+         if(can.("apps:manage"), do: %{key: :apps, label: t("Apps"), href: w.("/apps")})
        ]},
-      {gettext("Data"),
+      {t("Data"),
        [
          if(can.("settings:edit"),
-           do: %{key: :data, label: gettext("Export"), href: w.("/settings/data")}
+           do: %{key: :data, label: t("Export"), href: w.("/settings/data")}
          ),
          if(can.("workspace:delete"),
            do: %{
              key: :danger,
-             label: gettext("Delete workspace"),
+             label: t("Delete workspace"),
              href: w.("/settings/danger"),
              danger: true
            }
@@ -414,7 +412,7 @@ defmodule HostAppWeb.UIComponents do
           type="button"
           class="absolute right-3 top-3 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"
           phx-click={JS.exec("data-cancel", to: "##{@id}")}
-          aria-label={gettext("Close")}
+          aria-label={t("Close")}
         >
           ✕
         </button>
@@ -451,7 +449,7 @@ defmodule HostAppWeb.UIComponents do
   @doc """
   A button that opens a list of actions. Escape or a click outside closes it.
 
-      <.dropdown id="row-1" label={gettext("Actions")}>
+      <.dropdown id="row-1" label={t("Actions")}>
         <:item navigate={~p"/users/sessions"}>Open</:item>
         <:item phx-click="remove" phx-value-id="1">Remove</:item>
       </.dropdown>
@@ -626,7 +624,7 @@ defmodule HostAppWeb.UIComponents do
       @size == "md" && "size-10 p-1.5",
       @class
     ]}>
-      <img src={~p"/images/logo-mark.webp"} class="size-full object-contain" alt="" />
+      <img src="/images/logo-mark.webp" class="size-full object-contain" alt="" />
     </span>
     """
   end
@@ -644,7 +642,7 @@ defmodule HostAppWeb.UIComponents do
   def brand_logo(assigns) do
     ~H"""
     <span class="inline-flex items-center rounded-field dark:bg-white dark:px-2 dark:py-1">
-      <img src={~p"/images/logo.webp"} class={["w-auto", @class]} alt={@name} />
+      <img src="/images/logo.webp" class={["w-auto", @class]} alt={@name} />
     </span>
     """
   end
@@ -803,7 +801,7 @@ defmodule HostAppWeb.UIComponents do
             type="button"
             class="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink"
             phx-click={JS.exec("data-cancel", to: "##{@id}")}
-            aria-label={gettext("Close")}
+            aria-label={t("Close")}
           >
             <.icon name="hero-x-mark" class="size-5" />
           </button>
@@ -857,7 +855,7 @@ defmodule HostAppWeb.UIComponents do
     ~H"""
     <span
       role="group"
-      aria-label={gettext("%{label} filter", label: @label)}
+      aria-label={t("%{label} filter", label: @label)}
       class="inline-flex h-6.5 items-center gap-1 rounded-full bg-primary-soft pl-2 pr-0.5 text-xs font-medium text-primary"
     >
       {@label}:
@@ -872,7 +870,7 @@ defmodule HostAppWeb.UIComponents do
           phx-click={@on_remove}
           phx-value-field={@field}
           phx-value-value={value}
-          aria-label={gettext("Remove %{label} %{value}", label: @label, value: value)}
+          aria-label={t("Remove %{label} %{value}", label: @label, value: value)}
         >
           <.icon name="hero-x-mark-micro" class="size-2.5" />
         </button>
@@ -883,7 +881,7 @@ defmodule HostAppWeb.UIComponents do
         class="inline-flex size-5.5 cursor-pointer items-center justify-center rounded-full hover:bg-surface"
         phx-click={@on_clear}
         phx-value-field={@field}
-        aria-label={gettext("Remove all %{label} filters", label: @label)}
+        aria-label={t("Remove all %{label} filters", label: @label)}
       >
         <.icon name="hero-x-mark-micro" class="size-3" />
       </button>
@@ -909,11 +907,11 @@ defmodule HostAppWeb.UIComponents do
     ~H"""
     <nav
       :if={@total_pages > 1}
-      aria-label={gettext("Pagination")}
+      aria-label={t("Pagination")}
       class="flex flex-wrap items-center gap-1.5"
     >
-      <.page_link patch={@page > 1 && @path.(@page - 1)} aria-label={gettext("Previous page")}>
-        {if @compact, do: "‹", else: gettext("‹ Previous")}
+      <.page_link patch={@page > 1 && @path.(@page - 1)} aria-label={t("Previous page")}>
+        {if @compact, do: "‹", else: t("‹ Previous")}
       </.page_link>
       <%= for item <- @window do %>
         <span :if={item == :gap} class="min-w-6 text-center text-ink-faint" aria-hidden="true">…</span>
@@ -921,13 +919,13 @@ defmodule HostAppWeb.UIComponents do
           :if={item != :gap}
           patch={@path.(item)}
           current={item == @page}
-          aria-label={gettext("Page %{n}", n: item)}
+          aria-label={t("Page %{n}", n: item)}
         >
           {item}
         </.page_link>
       <% end %>
-      <.page_link patch={@page < @total_pages && @path.(@page + 1)} aria-label={gettext("Next page")}>
-        {if @compact, do: "›", else: gettext("Next ›")}
+      <.page_link patch={@page < @total_pages && @path.(@page + 1)} aria-label={t("Next page")}>
+        {if @compact, do: "›", else: t("Next ›")}
       </.page_link>
     </nav>
     """
@@ -943,7 +941,7 @@ defmodule HostAppWeb.UIComponents do
     ~H"""
     <button type="button" class={button_class("outline", "md")} phx-click={show_drawer(@drawer)}>
       <.icon name="hero-funnel" class="size-4" />
-      {gettext("Filters")}
+      {t("Filters")}
       <span
         :if={@count > 0}
         class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-on-primary"
@@ -959,7 +957,7 @@ defmodule HostAppWeb.UIComponents do
 
       <.list_toolbar id="role_search" q={@state.q} label="Search roles"
         placeholder="Search by name" drawer="role_filters_drawer" count={ListParams.count(@state)}>
-        {ngettext("%{count} role", "%{count} roles", @total)}
+        {tn("%{count} role", "%{count} roles", @total)}
       </.list_toolbar>
 
   The search sends `search` with `q`. Leave `drawer` out for a list with
@@ -1004,7 +1002,7 @@ defmodule HostAppWeb.UIComponents do
 
   @doc """
   The filters in force under a toolbar, with "Clear all". `state` is the map
-  `HostAppWeb.ListParams.parse/2` returns; each `:chip` is a
+  `MyAppWeb.ListParams.parse/2` returns; each `:chip` is a
   `{label, field, values}` tuple, and only the ones with a value show.
   """
   attr(:state, :map, required: true)
@@ -1024,7 +1022,7 @@ defmodule HostAppWeb.UIComponents do
         values={values}
       />
       <.link patch={@clear_path} class="ml-1 text-xs font-semibold text-primary hover:underline">
-        {gettext("Clear all")}
+        {t("Clear all")}
       </.link>
     </div>
     """
@@ -1042,14 +1040,14 @@ defmodule HostAppWeb.UIComponents do
         phx-click={hide_drawer(@drawer)}
         class="text-sm font-semibold text-primary hover:underline"
       >
-        {gettext("Reset all")}
+        {t("Reset all")}
       </.link>
       <div class="flex gap-2">
         <button type="button" phx-click={hide_drawer(@drawer)} class={button_class("outline")}>
-          {gettext("Cancel")}
+          {t("Cancel")}
         </button>
         <.button variant="primary" phx-click={hide_drawer(@drawer)}>
-          {gettext("Apply filters")}
+          {t("Apply filters")}
         </.button>
       </div>
     </div>
@@ -1058,7 +1056,7 @@ defmodule HostAppWeb.UIComponents do
 
   @doc """
   "Showing 11 to 20 of 79" with the page links, for the foot of a list. `info`
-  is the map `HostAppWeb.ListParams.paginate/3` returns.
+  is the map `MyAppWeb.ListParams.paginate/3` returns.
   """
   attr(:info, :map, required: true)
   attr(:path, :any, required: true, doc: "fn page -> url")
@@ -1067,7 +1065,7 @@ defmodule HostAppWeb.UIComponents do
     ~H"""
     <div :if={@info.total_pages > 1} class="flex flex-wrap items-center justify-between gap-3">
       <span class="text-sm text-ink-muted">
-        {gettext("Showing %{from} to %{to} of %{total}",
+        {t("Showing %{from} to %{to} of %{total}",
           from: @info.from,
           to: @info.to,
           total: @info.total
@@ -1211,10 +1209,10 @@ defmodule HostAppWeb.UIComponents do
 
     ~H"""
     <div id={@id} phx-hook=".Combobox" data-multiple={to_string(@multiple)} class="relative mb-5">
-      <label for={"#{@id}-search"} class={HostAppWeb.CoreComponents.label_class()}>
+      <label for={"#{@id}-search"} class={Dwarpal.Web.CoreComponents.label_class()}>
         {@label}
         <span class="font-normal text-ink-faint">
-          {if @multiple, do: gettext("Search and pick several"), else: gettext("Search and pick one")}
+          {if @multiple, do: t("Search and pick several"), else: t("Search and pick one")}
         </span>
       </label>
       <div
@@ -1230,7 +1228,7 @@ defmodule HostAppWeb.UIComponents do
           aria-controls={"#{@id}-list"}
           aria-autocomplete="list"
           autocomplete="off"
-          placeholder={@placeholder || gettext("Search…")}
+          placeholder={@placeholder || t("Search…")}
           class="min-w-24 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
         />
         <.icon name="hero-chevron-up-down" class="size-4 shrink-0 text-ink-muted" />
@@ -1258,7 +1256,7 @@ defmodule HostAppWeb.UIComponents do
           />
           <span>{text}</span>
         </label>
-        <p data-empty class="hidden px-3 py-2 text-sm text-ink-faint">{gettext("No match")}</p>
+        <p data-empty class="hidden px-3 py-2 text-sm text-ink-faint">{t("No match")}</p>
       </div>
 
       <script :type={Phoenix.LiveView.ColocatedHook} name=".Combobox">
@@ -1365,7 +1363,7 @@ defmodule HostAppWeb.UIComponents do
           %{label: "Billing", href: ~p"/billing"}
         ]}
       ]}>
-        <:brand>HostApp</:brand>
+        <:brand>MyApp</:brand>
         <:footer>Priya</:footer>
       </.sidebar>
   """
@@ -1402,7 +1400,7 @@ defmodule HostAppWeb.UIComponents do
           type="button"
           class="inline-flex size-8 cursor-pointer items-center justify-center rounded-field hover:bg-sidebar-hover lg:hidden"
           phx-click={hide_nav()}
-          aria-label={gettext("Close menu")}
+          aria-label={t("Close menu")}
         >
           <.icon name="hero-x-mark" class="size-5" />
         </button>
@@ -1419,9 +1417,9 @@ defmodule HostAppWeb.UIComponents do
         <button
           type="button"
           data-sidebar-toggle
-          data-label-collapse={gettext("Collapse sidebar")}
-          data-label-expand={gettext("Expand sidebar")}
-          aria-label={gettext("Collapse sidebar")}
+          data-label-collapse={t("Collapse sidebar")}
+          data-label-expand={t("Expand sidebar")}
+          aria-label={t("Collapse sidebar")}
           aria-expanded="true"
           aria-controls="sidenav"
           phx-click={JS.dispatch("phx:toggle-sidebar")}
@@ -1431,7 +1429,7 @@ defmodule HostAppWeb.UIComponents do
             name="hero-chevron-double-left"
             class="size-5 shrink-0 lg:sidebar-collapsed:rotate-180"
           />
-          <span class="lg:sidebar-collapsed:sr-only">{gettext("Collapse sidebar")}</span>
+          <span class="lg:sidebar-collapsed:sr-only">{t("Collapse sidebar")}</span>
         </button>
         <div :if={@footer != []} class="px-2 text-on-sidebar-strong lg:sidebar-collapsed:px-0">
           {render_slot(@footer)}

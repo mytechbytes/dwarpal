@@ -1,0 +1,250 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:858
+#, elixir-autogen, elixir-format
+msgid "%{label} filter"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:203
+#, elixir-autogen, elixir-format
+msgid "API tokens"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:332
+#, elixir-autogen, elixir-format
+msgid "Access"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:188
+#, elixir-autogen, elixir-format
+msgid "Account"
+msgstr ""
+
+#: lib/dwarpal/web/core_components.ex:465
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1050
+#, elixir-autogen, elixir-format
+msgid "Apply filters"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:350
+#, elixir-autogen, elixir-format
+msgid "Apps"
+msgstr ""
+
+#: lib/dwarpal/web/core_components.ex:367
+#, elixir-autogen, elixir-format
+msgid "At least %{count} characters."
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1047
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1025
+#, elixir-autogen, elixir-format
+msgid "Clear all"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:415
+#: lib/dwarpal/web/ui_components.ex:804
+#, elixir-autogen, elixir-format
+msgid "Close"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1403
+#, elixir-autogen, elixir-format
+msgid "Close menu"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1420
+#: lib/dwarpal/web/ui_components.ex:1422
+#: lib/dwarpal/web/ui_components.ex:1432
+#, elixir-autogen, elixir-format
+msgid "Collapse sidebar"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:343
+#, elixir-autogen, elixir-format
+msgid "Custom domains"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:352
+#, elixir-autogen, elixir-format
+msgid "Data"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:206
+#, elixir-autogen, elixir-format
+msgid "Data & privacy"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:360
+#, elixir-autogen, elixir-format
+msgid "Delete workspace"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:338
+#, elixir-autogen, elixir-format
+msgid "Domains"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:247
+#, elixir-autogen, elixir-format
+msgid "Edit"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:244
+#, elixir-autogen, elixir-format
+msgid "Edit %{section}"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1421
+#, elixir-autogen, elixir-format
+msgid "Expand sidebar"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:355
+#, elixir-autogen, elixir-format
+msgid "Export"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:944
+#, elixir-autogen, elixir-format
+msgid "Filters"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:326
+#, elixir-autogen, elixir-format
+msgid "General"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:348
+#, elixir-autogen, elixir-format
+msgid "Integrations"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:927
+#, elixir-autogen, elixir-format
+msgid "Next page"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:928
+#, elixir-autogen, elixir-format
+msgid "Next ›"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1259
+#, elixir-autogen, elixir-format
+msgid "No match"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:329
+#, elixir-autogen, elixir-format
+msgid "Overrides"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:190
+#, elixir-autogen, elixir-format
+msgid "Overview"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:922
+#, elixir-autogen, elixir-format
+msgid "Page %{n}"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:910
+#, elixir-autogen, elixir-format
+msgid "Pagination"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:913
+#, elixir-autogen, elixir-format
+msgid "Previous page"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:873
+#, elixir-autogen, elixir-format
+msgid "Remove %{label} %{value}"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:884
+#, elixir-autogen, elixir-format
+msgid "Remove all %{label} filters"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1043
+#, elixir-autogen, elixir-format
+msgid "Reset all"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1215
+#, elixir-autogen, elixir-format
+msgid "Search and pick one"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1215
+#, elixir-autogen, elixir-format
+msgid "Search and pick several"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1231
+#, elixir-autogen, elixir-format
+msgid "Search…"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:193
+#, elixir-autogen, elixir-format
+msgid "Security"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:196
+#, elixir-autogen, elixir-format
+msgid "Sessions & devices"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:288
+#, elixir-autogen, elixir-format
+msgid "Settings"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:1068
+#, elixir-autogen, elixir-format
+msgid "Showing %{from} to %{to} of %{total}"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:335
+#, elixir-autogen, elixir-format
+msgid "Single sign-on"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:323
+#, elixir-autogen, elixir-format
+msgid "Workspace"
+msgstr ""
+
+#: lib/dwarpal/web/core_components.ex:76
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr ""
+
+#: lib/dwarpal/web/ui_components.ex:914
+#, elixir-autogen, elixir-format
+msgid "‹ Previous"
+msgstr ""

@@ -199,3 +199,37 @@ def admin(_scope), do: [%{label: "Reports", icon: "hero-chart-pie", href: "/admi
 
 Guard the pages yourself; an entry is only a link. Set `admin: [path:]` in
 `config/config.exs`, as the router reads it when it is compiled.
+
+## Components from the package
+
+An app can use the components straight from Dwarpal, so an update changes them
+with no files to merge. In your web module's `html_helpers`, replace the imports
+of `CoreComponents`, `UIComponents` and `Dwarpal.Components` with:
+
+```elixir
+use Dwarpal.Web
+```
+
+Delete the two copied files, then tell Tailwind and LiveView where the package
+is:
+
+```css
+/* assets/css/app.css */
+@source "../../deps/dwarpal/lib/dwarpal/web";
+```
+
+```js
+// assets/js/app.js
+import {hooks as dwarpalHooks} from "phoenix-colocated/dwarpal"
+// new LiveSocket("/live", Socket, {hooks: {...colocatedHooks, ...dwarpalHooks}, ...})
+```
+
+Name your Gettext backend so form errors are translated:
+
+```elixir
+config :dwarpal, web: [gettext: MyAppWeb.Gettext]
+```
+
+To keep your own version of one component, leave it out and define it:
+`use Dwarpal.Web, except: [button: 1]`. The package's own components still use
+the package's button. Colours and fonts come from your `theme.css` either way.

@@ -3,7 +3,7 @@ defmodule HostAppWeb.UserLive.Registration do
 
   alias Dwarpal.Accounts
   alias Dwarpal.Accounts.User
-  import HostAppWeb.UIComponents, only: [divider: 1]
+  import Dwarpal.Web.UIComponents, only: [divider: 1]
 
   def render(assigns) do
     ~H"""

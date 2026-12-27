@@ -1,4 +1,4 @@
-defmodule HostAppWeb.CoreComponents do
+defmodule Dwarpal.Web.CoreComponents do
   @moduledoc """
   Provides core UI components.
 
@@ -23,7 +23,7 @@ defmodule HostAppWeb.CoreComponents do
 
   """
   use Phoenix.Component
-  use Gettext, backend: HostAppWeb.Gettext
+  import Dwarpal.Web.Translate
 
   alias Phoenix.LiveView.JS
 
@@ -73,7 +73,7 @@ defmodule HostAppWeb.CoreComponents do
           <p :if={@title} class="font-semibold">{@title}</p>
           <p>{msg}</p>
         </div>
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
+        <button type="button" class="group self-start cursor-pointer" aria-label={t("close")}>
           <.icon name="hero-x-mark" class="size-5 opacity-60 group-hover:opacity-100" />
         </button>
       </div>
@@ -364,7 +364,7 @@ defmodule HostAppWeb.CoreComponents do
 
   @doc "The line of help under a new-password field: how long a password has to be."
   def password_hint do
-    gettext("At least %{count} characters.",
+    t("At least %{count} characters.",
       count: Dwarpal.Config.get([:sign_in, :password, :min_length])
     )
   end
@@ -462,7 +462,7 @@ defmodule HostAppWeb.CoreComponents do
               {col[:label]}
             </th>
             <th :if={@action != []} class="px-4 py-2.5">
-              <span class="sr-only">{gettext("Actions")}</span>
+              <span class="sr-only">{t("Actions")}</span>
             </th>
           </tr>
         </thead>
@@ -583,9 +583,9 @@ defmodule HostAppWeb.CoreComponents do
     # with our gettext backend as first argument. Translations are
     # available in the errors.po file (as we use the "errors" domain).
     if count = opts[:count] do
-      Gettext.dngettext(HostAppWeb.Gettext, "errors", msg, msg, count, opts)
+      Gettext.dngettext(Dwarpal.Web.Translate.backend(), "errors", msg, msg, count, opts)
     else
-      Gettext.dgettext(HostAppWeb.Gettext, "errors", msg, opts)
+      Gettext.dgettext(Dwarpal.Web.Translate.backend(), "errors", msg, opts)
     end
   end
 
