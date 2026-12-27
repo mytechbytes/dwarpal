@@ -196,7 +196,7 @@ defmodule @@WEB_MODULE@@.AppShell do
 
   @doc """
   The app's own entries for a menu, from `config :dwarpal, menu: [admin:
-  {MyAppWeb.Nav, :admin, []}]` (or `workspace:`). The function is called with the
+  {@@WEB_MODULE@@.Nav, :admin, []}]` (or `workspace:`). The function is called with the
   scope and returns a list of `%{label:, icon:, href:}`.
   """
   def extra_items(menu, scope) do

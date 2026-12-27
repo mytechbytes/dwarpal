@@ -55,6 +55,16 @@ is under **Upgrade notes**.
 - Departments as a package feature (`Dwarpal.Departments`), switched on with
   `config :dwarpal, departments: [enabled: true]`, on the same tables.
   `mix dwarpal.gen.departments` still copies the code for apps that change it.
+- Screens and controllers served by the package: `import Dwarpal.Web.Router`
+  and `dwarpal_routes()`. Name your own screen in place of one with
+  `dwarpal_routes(screens: [workspace_members: MyAppWeb.MembersLive])`, and your
+  page frame with `config :dwarpal, web: [layouts: MyAppWeb.Layouts]`.
+- `mix dwarpal.eject` copies one screen into an app and routes to the copy.
+- `config :dwarpal, web: [on_mount: [...]]` runs your own checks on each of the
+  package's LiveView screens.
+- New installs copy no screens. `mix dwarpal.install` wires the router, styles
+  and hooks to the package's; `--copy-ui` copies as before. `mix
+  dwarpal.gen.ui --only assets` copies the theme, fonts and logos.
 - The component set served by the package: `use Dwarpal.Web`, with
   `Dwarpal.Web.CoreComponents` and `Dwarpal.Web.UIComponents`. Words come with
   it, in English and Hindi (`config :dwarpal, web: [gettext:]` for your own).
@@ -123,6 +133,9 @@ is under **Upgrade notes**.
 - Translated feature names need the new `admin_live/features.ex`, which reads
   them with `Dwarpal.Features.name/1`.
 
+- **Screens.** Your copied screens and router keep working. To move to the
+  package's, delete them, import `Dwarpal.Web.Router`, use `Dwarpal.Web` for
+  the components and set `web: [gettext:, layouts:]`.
 - **Departments.** Your copy keeps working. To move to the package's, switch
   them on in config, delete `lib/my_app/departments*` and take the new screens.
   The data stays as it is. A `max_depth` set for your copy becomes

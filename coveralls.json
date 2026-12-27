@@ -4,7 +4,13 @@
   },
   "skip_files": [
     "test/support/",
+    "lib/dwarpal/web/live/",
+    "lib/dwarpal/web/controllers/",
+    "lib/dwarpal/web/app_shell.ex",
+    "lib/dwarpal/web/auth_components.ex",
     "lib/dwarpal/web/core_components.ex",
+    "lib/dwarpal/web/layouts.ex",
+    "lib/dwarpal/web/list_params.ex",
     "lib/dwarpal/web/ui_components.ex"
   ]
 }

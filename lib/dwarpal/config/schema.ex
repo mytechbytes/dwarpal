@@ -644,7 +644,17 @@ defmodule Dwarpal.Config.Schema do
         default: [],
         doc: "The components Dwarpal ships (`Dwarpal.Web`).",
         keys: [
-          gettext: [type: :atom, doc: "Your Gettext backend, for other languages or wording."]
+          gettext: [type: :atom, doc: "Your Gettext backend, for other languages or wording."],
+          on_mount: [
+            type: {:list, :any},
+            doc:
+              "Your own `on_mount` hooks, a module or `{module, argument}`, run on each " <>
+                "of the package's LiveView screens (not on controller pages)."
+          ],
+          layouts: [
+            type: :atom,
+            doc: "Your layouts module; its `app/1` frames the package's screens."
+          ]
         ]
       ],
       settings: [

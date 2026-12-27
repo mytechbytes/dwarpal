@@ -90,6 +90,9 @@ defmodule Dwarpal.MixProject do
       main: "getting-started",
       source_ref: "v#{@version}",
       source_url: @source_url,
+      # The screens are used through `Dwarpal.Web.Router`, not called.
+      filter_modules: fn module, _ -> not screen?(inspect(module)) end,
+      skip_code_autolink_to: &screen?/1,
       extras: [
         "guides/getting-started.md",
         "guides/tutorial.md",
@@ -215,6 +218,7 @@ defmodule Dwarpal.MixProject do
           Dwarpal.Web.CoreComponents,
           Dwarpal.Web.UIComponents,
           Dwarpal.Web.Translate,
+          Dwarpal.Web.Router,
           Dwarpal.Events
         ],
         Files: [~r/^Dwarpal\.(Files|Storage|Avatars)/],
@@ -256,4 +260,7 @@ defmodule Dwarpal.MixProject do
       ]
     ]
   end
+
+  defp screen?(name),
+    do: name =~ ~r/^Dwarpal\.Web\.(\w+Live\.|\w+(Controller|HTML)$)/
 end

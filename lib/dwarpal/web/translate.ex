@@ -49,6 +49,29 @@ defmodule Dwarpal.Web.Translate do
     end
   end
 
+  # The screens in the package call these as they would an app's Gettext.
+  @doc false
+  defmacro gettext(msgid, bindings \\ Macro.escape(%{})) do
+    quote do
+      require Dwarpal.Web.Translate
+      Dwarpal.Web.Translate.t(unquote(msgid), unquote(bindings))
+    end
+  end
+
+  @doc false
+  defmacro ngettext(msgid, msgid_plural, count, bindings \\ Macro.escape(%{})) do
+    quote do
+      require Dwarpal.Web.Translate
+
+      Dwarpal.Web.Translate.tn(
+        unquote(msgid),
+        unquote(msgid_plural),
+        unquote(count),
+        unquote(bindings)
+      )
+    end
+  end
+
   @doc false
   defmacro t(msgid, bindings \\ Macro.escape(%{})) do
     quote do

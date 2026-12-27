@@ -1,6 +1,37 @@
 # Screens and translations
 
-`mix dwarpal.gen.ui` copies the screens into your app. After that the code is
+The screens are served by the package: a new app copies none of them, and an
+upgrade brings their fixes. You change what you need to.
+
+| To change | Do this |
+|---|---|
+| Colours, font, logo | `assets/css/theme.css`, `priv/static/images` |
+| One screen | `mix dwarpal.eject workspace_members` (see below) |
+| The frame around every page | `config :dwarpal, web: [layouts: MyAppWeb.Layouts]` |
+| Menu entries | `config :dwarpal, menu: [admin: {M, f, []}, workspace: {M, f, []}]` |
+| A check on every LiveView screen | `config :dwarpal, web: [on_mount: [MyAppWeb.FeatureGate]]` |
+
+`mix dwarpal.eject` copies one screen under your app's name and names it in
+`dwarpal_routes(screens: [...])`; `--list` shows the names. Upgrades do not
+change your copy.
+
+An `on_mount` hook is a module with `on_mount/4`, or `{module, argument}`. It
+runs after the person and the workspace are assigned, and `{:halt, socket}`
+stops the screen. Pages served by a controller, such as sign-in and the
+invitation page, do not run it: use a plug for those.
+
+```elixir
+defmodule MyAppWeb.FeatureGate do
+  def on_mount(:default, _params, _session, socket) do
+    {:cont, socket}
+  end
+end
+```
+
+## Copying all of them
+
+An app can also own every screen. `mix dwarpal.gen.ui` copies them, and
+`mix dwarpal.install --copy-ui` does it at install time. After that the code is
 yours: edit it freely.
 
 ```bash
@@ -17,7 +48,8 @@ mix dwarpal.gen.ui
 - **Components:** badge, avatar, card, tabs, dialog, dropdown menu (in
   `MyAppWeb.UIComponents`), and a sign-in-with-provider button list. Button,
   input, select, checkbox, table and toast come from your own `CoreComponents`.
-- **Routes:** `MyAppWeb.DwarpalRouter.dwarpal_routes/0`, a macro in your app.
+- **Routes:** `dwarpal_routes/0`, from `Dwarpal.Web.Router`, or from
+  `MyAppWeb.DwarpalRouter` in an app with copies.
 - **Translations:** `priv/gettext` in English and Hindi.
 - **Emails:** `MyApp.Emails` and the `emails` Gettext domain.
 
@@ -199,6 +231,32 @@ def admin(_scope), do: [%{label: "Reports", icon: "hero-chart-pie", href: "/admi
 
 Guard the pages yourself; an entry is only a link. Set `admin: [path:]` in
 `config/config.exs`, as the router reads it when it is compiled.
+
+## Screens from the package
+
+This is what `mix dwarpal.install` sets up. To move an app with copied screens
+over, delete them and use the package's routes in place of its
+`DwarpalRouter`:
+
+```elixir
+import Dwarpal.Web.Router
+dwarpal_routes()
+```
+
+Set up the components as below, and name your layouts module so the screens use
+your page frame:
+
+```elixir
+config :dwarpal, web: [gettext: MyAppWeb.Gettext, layouts: MyAppWeb.Layouts]
+```
+
+Its `app/1` receives `flash`, `current_scope` and the page as `inner_block`.
+Without one, the package's frame is used. To replace a single screen with your
+own LiveView or controller:
+
+```elixir
+dwarpal_routes(screens: [workspace_members: MyAppWeb.MembersLive])
+```
 
 ## Components from the package
 

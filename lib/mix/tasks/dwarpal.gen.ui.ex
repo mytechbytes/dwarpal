@@ -20,7 +20,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
 
   ## Options
 
-    * `--only` - what to copy: `screens`, `components`, `gettext`, `emails`.
+    * `--only` - what to copy: `screens`, `components`, `assets` (the theme,
+      fonts and logos, which `components` includes), `gettext`, `emails`.
       Repeat it or separate with commas: `--only screens,components`. Two more
       groups are copied only when named: `layout` (see `mix dwarpal.gen.layout`)
       and `home` (a short introduction home page, which replaces your home
@@ -76,7 +77,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
         copy(entry, names, features, force?)
       end
 
-    report(results, names, tenancy)
+    report(results, names, tenancy, :screens in groups)
     :ok
   end
 
@@ -183,7 +184,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
     File.write!(target, text)
   end
 
-  defp report(results, names, tenancy) do
+  defp report(results, names, tenancy, screens?) do
     for {status, target} <- results, status not in [:unchanged, :kept] do
       Mix.shell().info("* #{status} #{target}")
     end
@@ -204,6 +205,10 @@ defmodule Mix.Tasks.Dwarpal.Gen.Ui do
       )
     end
 
+    if screens?, do: next_steps(names, tenancy)
+  end
+
+  defp next_steps(names, tenancy) do
     Mix.shell().info("""
 
     Next:

@@ -38,23 +38,16 @@ grep -rlE 'HostApp|host_app' --exclude-dir=_build --exclude-dir=deps . \
 # Point the sample app's dependency on Dwarpal at this checkout.
 sed -i.bak "s#path: \"../..\"#path: \"$root\"#" mix.exs && rm -f mix.exs.bak
 
-# The sample app uses the package's components; make this one use copies, as an
+# The sample app runs on the package's screens; make this one use copies, as an
 # app that keeps its own would, so the generated files are what gets tested.
 perl -pi -e 's/^      use Dwarpal\.Web$/      import ShopWeb.CoreComponents\n      import ShopWeb.UIComponents\n      import Dwarpal.Components/' lib/shop_web.ex
 grep -q "import ShopWeb.UIComponents" lib/shop_web.ex
+perl -pi -e 's/Dwarpal\.Web\.Router\b/ShopWeb.DwarpalRouter/g' lib/shop_web/router.ex test/shop_web/dwarpal_router_test.exs
+grep -q "import ShopWeb.DwarpalRouter" lib/shop_web/router.ex
 
 # Delete what the generator writes, then write it again.
 rm -f priv/gettext/default.pot priv/gettext/en/LC_MESSAGES/default.po \
   priv/gettext/hi/LC_MESSAGES/default.po priv/gettext/hi/LC_MESSAGES/errors.po
-rm -f lib/shop_web/dwarpal_router.ex lib/shop_web/components/ui_components.ex \
-  lib/shop_web/components/auth_components.ex lib/shop_web/components/app_shell.ex
-rm -rf lib/shop_web/live/user_live lib/shop_web/live/workspace_live lib/shop_web/live/admin_live
-rm -f lib/shop_web/controllers/invitation_controller.ex \
-  lib/shop_web/controllers/invitation_html.ex \
-  lib/shop_web/controllers/user_oauth_controller.ex \
-  lib/shop_web/controllers/user_session_controller.ex \
-  lib/shop_web/controllers/user_settings_controller.ex
-rm -rf lib/shop_web/controllers/invitation_html
 # Departments are source the generator copies only when asked for.
 rm -rf lib/shop/departments.ex lib/shop/departments test/shop/departments
 # The layout and the home page are generated only when asked for.
@@ -66,6 +59,12 @@ mix deps.get >/dev/null
 mix dwarpal.gen.ui --app Shop --web ShopWeb --only screens,components,gettext --departments </dev/null
 mix dwarpal.gen.layout --app Shop --web ShopWeb </dev/null
 mix dwarpal.gen.ui --app Shop --web ShopWeb --only home </dev/null
+
+# A copy must not lean on the package's screens.
+if grep -rnE "Dwarpal\.Web\.[A-SU-Z{]" lib; then
+  echo "A generated file still names a module of the package's screens." >&2
+  exit 1
+fi
 
 mix compile --warnings-as-errors
 mix test

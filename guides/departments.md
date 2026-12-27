@@ -33,13 +33,13 @@ It copies, under your app's names:
 | --- | --- |
 | The tree, roles, people and reporting lines | `lib/my_app/departments.ex` and `lib/my_app/departments/*.ex` |
 | The migrations (four) | `priv/repo/migrations/*_departments_*.exs` |
-| The screens, which then use your copy | `lib/my_app_web/` |
+| The screens that show departments, which then use your copy | `lib/my_app_web/` |
 | Tests for all of it | `test/my_app/departments/` |
 
 Nothing that exists is replaced. A file that is there and differs is shown as a
 diff and kept unless you answer `y` (the default is no). Upgrades do not touch a
-copy. During installation, `mix dwarpal.install` still makes a copy when you ask
-for departments (`--departments`).
+copy. `mix dwarpal.install --departments` turns departments on without copying,
+unless your app has its own copies of the screens.
 
 Then give the roles that may manage departments the `departments:manage`
 permission. The owner holds it through `:all`:

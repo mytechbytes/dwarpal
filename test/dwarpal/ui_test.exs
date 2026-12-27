@@ -299,7 +299,10 @@ defmodule Dwarpal.UITest do
       refute settings =~ "@@"
 
       router = File.read!(Path.join(dir, "lib/shop_web/dwarpal_router.ex"))
-      assert router =~ ~s|live("/departments", WorkspaceLive.Departments, :index)|
+
+      assert router =~
+               ~s|live("/departments", unquote(screen.(WorkspaceLive.Departments)), :index)|
+
       assert output =~ "file(s) written"
 
       for file <- Path.wildcard(Path.join(dir, "{lib,test}/**/*.{ex,exs}")) do
