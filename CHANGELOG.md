@@ -4,6 +4,18 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 3.0.1 (2026-12-27)
+
+### Fixed
+
+- Registering with a password crashed when the confirmation email could not be
+  sent. The account is kept, and the person is asked to request the email again.
+
+### Upgrade notes
+
+- A copied `user_live/registration.ex` has the same crash: take the new one
+  (`mix dwarpal.gen.ui` shows the difference).
+
 ## 3.0.0 (2026-12-27)
 
 Departments, the screens and the admin area now come from the package, so

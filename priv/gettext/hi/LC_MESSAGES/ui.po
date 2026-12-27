@@ -752,7 +752,7 @@ msgstr "सभी सदस्य"
 msgid "All workspaces"
 msgstr "सभी वर्कस्पेस"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:18
+#: lib/dwarpal/web/live/user_live/registration.ex:20
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr "पहले से पंजीकृत हैं?"
@@ -767,7 +767,7 @@ msgstr "हमेशा भेजा जाता है"
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
 msgstr "%{email} के लिए खाता पहले से मौजूद है। उसमें लॉग इन करें, आपका खाता जोड़ दिया जाएगा।"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:108
+#: lib/dwarpal/web/live/user_live/registration.ex:110
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
 msgstr "%{email} पर एक ईमेल भेजा गया है। अपने खाते की पुष्टि के लिए उसमें दिए लिंक पर जाएँ।"
@@ -1165,7 +1165,7 @@ msgstr "वर्कस्पेस बनाएँ"
 msgid "Create account and join"
 msgstr "खाता बनाएँ और जुड़ें"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:46
+#: lib/dwarpal/web/live/user_live/registration.ex:48
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr "खाता बनाएँ"
@@ -1192,12 +1192,12 @@ msgstr "टोकन बनाएँ"
 msgid "Create workspace"
 msgstr "वर्कस्पेस बनाएँ"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:10
+#: lib/dwarpal/web/live/user_live/registration.ex:12
 #, elixir-autogen, elixir-format
 msgid "Create your account."
 msgstr "अपना खाता बनाएँ।"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:45
+#: lib/dwarpal/web/live/user_live/registration.ex:47
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr "खाता बनाया जा रहा है..."
@@ -1508,7 +1508,7 @@ msgstr "वर्कस्पेस का विवरण बदलें"
 #: lib/dwarpal/web/live/user_live/confirmation_instructions.ex:24
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:24
 #: lib/dwarpal/web/live/user_live/login.ex:32
-#: lib/dwarpal/web/live/user_live/registration.ex:31
+#: lib/dwarpal/web/live/user_live/registration.ex:33
 #: lib/dwarpal/web/live/user_live/settings.ex:305
 #: lib/dwarpal/web/live/user_live/settings.ex:410
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:113
@@ -1537,7 +1537,7 @@ msgstr "ईमेल सफलतापूर्वक बदल दिया �
 msgid "Email me a link"
 msgstr "मुझे लिंक ईमेल करें"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:61
+#: lib/dwarpal/web/live/user_live/registration.ex:63
 #, elixir-autogen, elixir-format
 msgid "Email me a link instead"
 msgstr "इसके बजाय मुझे लिंक ईमेल करें"
@@ -1685,7 +1685,7 @@ msgstr "इतने दिनों बाद समाप्त (वैकल�
 msgid "Expires in days (optional)"
 msgstr "समाप्ति (दिनों में, वैकल्पिक)"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:13
+#: lib/dwarpal/web/live/user_live/registration.ex:15
 #, elixir-autogen, elixir-format
 msgid "Export or delete your data any time"
 msgstr "अपना डेटा कभी भी निर्यात या हटाएँ"
@@ -2043,7 +2043,7 @@ msgstr "खाता लॉक"
 #: lib/dwarpal/web/live/user_live/login.ex:18
 #: lib/dwarpal/web/live/user_live/login.ex:55
 #: lib/dwarpal/web/live/user_live/magic_link.ex:22
-#: lib/dwarpal/web/live/user_live/registration.ex:20
+#: lib/dwarpal/web/live/user_live/registration.ex:22
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "लॉग इन"
@@ -2552,7 +2552,7 @@ msgstr "चालू और बंद"
 msgid "On unless switched off"
 msgstr "बंद न करने तक चालू"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:11
+#: lib/dwarpal/web/live/user_live/registration.ex:13
 #, elixir-autogen, elixir-format
 msgid "One account for the whole app"
 msgstr "पूरे ऐप के लिए एक खाता"
@@ -2659,7 +2659,7 @@ msgstr "पासकी साइन-इन रद्द हुआ या वि
 msgid "Passkeys"
 msgstr "पासकी"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:12
+#: lib/dwarpal/web/live/user_live/registration.ex:14
 #, elixir-autogen, elixir-format
 msgid "Passkeys and two-factor available from day one"
 msgstr "पासकी और टू-फ़ैक्टर पहले दिन से उपलब्ध"
@@ -2676,7 +2676,7 @@ msgstr "पासकी, टू-फ़ैक्टर और सिंगल स
 
 #: lib/dwarpal/web/live/user_live/confirm_identity.ex:36
 #: lib/dwarpal/web/live/user_live/login.ex:42
-#: lib/dwarpal/web/live/user_live/registration.ex:40
+#: lib/dwarpal/web/live/user_live/registration.ex:42
 #: lib/dwarpal/web/live/user_live/settings.ex:512
 #: lib/dwarpal/web/live/user_live/settings.ex:541
 #, elixir-autogen, elixir-format
@@ -2810,7 +2810,7 @@ msgstr "प्लेटफ़ॉर्म के कर्मचारी, औ�
 #: lib/dwarpal/web/controllers/user_session_controller.ex:32
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:68
 #: lib/dwarpal/web/live/user_live/login.ex:265
-#: lib/dwarpal/web/live/user_live/registration.ex:128
+#: lib/dwarpal/web/live/user_live/registration.ex:130
 #, elixir-autogen, elixir-format
 msgid "Please complete the check and try again."
 msgstr "कृपया जाँच पूरी करें और फिर से कोशिश करें।"
@@ -2913,7 +2913,7 @@ msgstr "रीडायरेक्ट पता:"
 msgid "Register"
 msgstr "पंजीकरण करें"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:16
+#: lib/dwarpal/web/live/user_live/registration.ex:18
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr "खाते के लिए पंजीकरण करें"
@@ -3411,7 +3411,7 @@ msgstr "वर्कस्पेस खोजें"
 msgid "Search workspaces across the platform."
 msgstr "पूरे प्लेटफ़ॉर्म पर वर्कस्पेस खोजें।"
 
-#: lib/dwarpal/web/auth_components.ex:81
+#: lib/dwarpal/web/auth_components.ex:88
 #, elixir-autogen, elixir-format
 msgid "Secured by Dwarpal"
 msgstr "Dwarpal द्वारा सुरक्षित"
@@ -3884,7 +3884,7 @@ msgstr "वह विभाग या भूमिका संग्रहि�
 msgid "That did not match. Try again."
 msgstr "यह मेल नहीं खाया। फिर कोशिश करें।"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:122
+#: lib/dwarpal/web/live/user_live/registration.ex:124
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:260
 #: lib/dwarpal/web/live/workspace_live/domains.ex:368
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:448
@@ -4247,7 +4247,7 @@ msgstr "बहुत अधिक संदेश। कृपया बाद �
 
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:75
 #: lib/dwarpal/web/live/user_live/login.ex:272
-#: lib/dwarpal/web/live/user_live/registration.ex:135
+#: lib/dwarpal/web/live/user_live/registration.ex:137
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr "बहुत अधिक अनुरोध। %{seconds} सेकंड बाद दोबारा कोशिश करें।"
@@ -4516,7 +4516,7 @@ msgstr "हम उस प्रदाता से आपको साइन इ
 msgid "We could not start single sign-on. Please try again."
 msgstr "हम सिंगल साइन-ऑन शुरू नहीं कर सके। कृपया फिर कोशिश करें।"
 
-#: lib/dwarpal/web/live/user_live/registration.ex:99
+#: lib/dwarpal/web/live/user_live/registration.ex:101
 #, elixir-autogen, elixir-format
 msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
 msgstr "हमने %{email} पर साइन-इन लिंक भेजा है। खाता बनाना पूरा करने के लिए उसे खोलें।"
@@ -4938,7 +4938,7 @@ msgid "never used"
 msgstr "कभी उपयोग नहीं हुई"
 
 #: lib/dwarpal/web/live/user_live/login.ex:62
-#: lib/dwarpal/web/live/user_live/registration.ex:51
+#: lib/dwarpal/web/live/user_live/registration.ex:53
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr "या"
@@ -5019,3 +5019,8 @@ msgstr "थोड़ा रुकें, फिर कोशिश करें�
 #, elixir-autogen, elixir-format
 msgid "You do not have access to this page."
 msgstr "आपको यह पेज देखने की अनुमति नहीं है।"
+
+#: lib/dwarpal/web/live/user_live/registration.ex:148
+#, elixir-autogen, elixir-format
+msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
+msgstr "आपका खाता बन गया है, पर पुष्टि का ईमेल नहीं भेजा जा सका। कुछ मिनट बाद इसे दोबारा मँगाएँ।"
