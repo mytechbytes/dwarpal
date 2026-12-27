@@ -2,10 +2,12 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentShow do
   @moduledoc "One department: who is in it, and its roles."
   use HostAppWeb, :live_view
 
+  on_mount({Dwarpal.Departments, :require_enabled})
+
   alias Dwarpal.Workspaces
-  alias HostApp.Departments
-  alias HostApp.Departments.{Department, Reporting, Role, Roles}
-  alias HostApp.Departments.Members, as: DepartmentMembers
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.{Department, Reporting, Role, Roles}
+  alias Dwarpal.Departments.Members, as: DepartmentMembers
 
   def render(assigns) do
     ~H"""

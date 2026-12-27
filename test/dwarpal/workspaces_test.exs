@@ -246,15 +246,17 @@ defmodule Dwarpal.WorkspacesTest do
     test "loads the scope in one query" do
       owner = confirmed_user_fixture()
       workspace = workspace_fixture(owner)
-      # The runtime settings are cached, and not read from here again.
-      Dwarpal.Settings.get("custom_roles.enabled")
       parent = self()
       handler = "count-#{System.unique_integer()}"
 
       :telemetry.attach(
         handler,
         [:dwarpal, :test_repo, :query],
-        fn _, _, _, _ -> if self() == parent, do: send(parent, :query) end,
+        # Not the runtime settings: they are cached, and another test may clear
+        # the cache meanwhile.
+        fn _, _, meta, _ ->
+          if self() == parent and meta[:source] != "dwarpal_settings", do: send(parent, :query)
+        end,
         nil
       )
 

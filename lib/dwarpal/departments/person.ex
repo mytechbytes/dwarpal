@@ -1,4 +1,4 @@
-defmodule HostApp.Departments.Person do
+defmodule Dwarpal.Departments.Person do
   @moduledoc """
   A workspace member as the reporting lines see them: the membership row with
   its `manager_membership_id`. It reads the same table as

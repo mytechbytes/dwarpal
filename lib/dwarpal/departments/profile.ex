@@ -1,4 +1,4 @@
-defmodule HostApp.Departments.Profile do
+defmodule Dwarpal.Departments.Profile do
   @moduledoc """
   A person's place in a workspace, for their own profile: the departments they
   are in with their role in each, who they report to, and the reporting line
@@ -7,24 +7,23 @@ defmodule HostApp.Departments.Profile do
   Peers and other branches are left out on purpose: it is the line through the
   person, not the whole organisation.
 
-  Part of your application: edit it freely.
   """
   alias Dwarpal.Scope
-  alias HostApp.Departments.{Members, Reporting}
+  alias Dwarpal.Departments.{Members, Reporting}
 
   # How many people below someone are listed before the rest are only counted.
   @max_below 100
 
   @type row :: %{
-          person: HostApp.Departments.Person.t(),
+          person: Dwarpal.Departments.Person.t(),
           depth: non_neg_integer(),
           kind: :above | :you | :below,
-          department: HostApp.Departments.Department.t() | nil
+          department: Dwarpal.Departments.Department.t() | nil
         }
 
   @type t :: %{
-          departments: [HostApp.Departments.Member.t()],
-          manager: HostApp.Departments.Person.t() | nil,
+          departments: [Dwarpal.Departments.Member.t()],
+          manager: Dwarpal.Departments.Person.t() | nil,
           outline: [row()],
           more: non_neg_integer()
         }

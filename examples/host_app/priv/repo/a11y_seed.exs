@@ -56,12 +56,12 @@ end
 
 # Departments, with roles, people and a reporting line, so the departments
 # screens have something to show.
-if Code.ensure_loaded?(HostApp.Departments) do
+if Code.ensure_loaded?(Dwarpal.Departments) do
   {:ok, scope} = Workspaces.load_scope(user, "a11y")
 
-  if HostApp.Departments.list(scope, status: :all) == [] do
-    alias HostApp.Departments
-    alias HostApp.Departments.{Members, Reporting, Roles}
+  if Dwarpal.Departments.list(scope, status: :all) == [] do
+    alias Dwarpal.Departments
+    alias Dwarpal.Departments.{Members, Reporting, Roles}
 
     {:ok, eng} = Departments.create(scope, %{name: "Engineering", code: "ENG"})
     {:ok, platform} = Departments.create(scope, %{name: "Platform", parent_id: eng.id})

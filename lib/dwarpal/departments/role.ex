@@ -1,13 +1,13 @@
-defmodule HostApp.Departments.Role do
+defmodule Dwarpal.Departments.Role do
   @moduledoc """
   A role inside one department, such as "Project Manager" or "QA".
   `max_members` caps how many people may hold it (empty means no limit).
-  Roles are archived, never deleted. See `HostApp.Departments.Roles`.
+  Roles are archived, never deleted. See `Dwarpal.Departments.Roles`.
   """
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias HostApp.Departments.Department
+  alias Dwarpal.Departments.Department
   alias Dwarpal.Workspaces.Workspace
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -17,7 +17,7 @@ defmodule HostApp.Departments.Role do
     field :name, :string
     field :max_members, :integer
     field :archived_at, :utc_datetime
-    # How many people hold the role. Filled in by `HostApp.Departments.Roles.list/3`.
+    # How many people hold the role. Filled in by `Dwarpal.Departments.Roles.list/3`.
     field :holders, :integer, virtual: true
 
     belongs_to :workspace, Workspace, type: :binary_id

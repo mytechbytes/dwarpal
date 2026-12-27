@@ -1,27 +1,27 @@
-defmodule HostApp.Departments.Roles do
+defmodule Dwarpal.Departments.Roles do
   @moduledoc """
   The roles inside one department, such as "Project Manager" (one person) or
   "QA" (up to ten).
 
   `max_members` caps how many people may hold a role; leave it empty for no
-  limit. The cap is checked when someone is added (`HostApp.Departments.Members`)
+  limit. The cap is checked when someone is added (`Dwarpal.Departments.Members`)
   and when it is lowered here: it cannot go below the number of people who hold
   the role now (`{:error, :over_capacity}`).
 
   Roles are archived, never deleted. An archived role stays with the people who
   hold it and cannot be given to anyone new. Same access and switch as
-  `HostApp.Departments`: reading is open to members, changing needs
+  `Dwarpal.Departments`: reading is open to members, changing needs
   `departments:manage`, and changes are logged to `Dwarpal.Audit`.
   """
   import Ecto.Query, warn: false
 
   alias Dwarpal.{Audit, Query, Scope}
-  alias HostApp.Departments
-  alias HostApp.Departments.{Department, Member, Role}
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.{Department, Member, Role}
 
   @type error :: Departments.error() | :over_capacity
 
-  defp repo, do: HostApp.Repo
+  defp repo, do: Dwarpal.Config.get(:repo)
 
   @doc """
   The roles of a department, sorted by name, each with `holders` filled in.

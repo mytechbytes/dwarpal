@@ -1,4 +1,4 @@
-defmodule HostApp.Departments.Members do
+defmodule Dwarpal.Departments.Members do
   @moduledoc """
   Who is in which department, and in which of its roles.
 
@@ -7,21 +7,21 @@ defmodule HostApp.Departments.Members do
   becomes primary; if the primary one is removed they have none until
   `set_primary/3` picks one, and the next department they join becomes primary.
 
-  A role may have a cap (`max_members`, see `HostApp.Departments.Roles`).
+  A role may have a cap (`max_members`, see `Dwarpal.Departments.Roles`).
   Adding someone to a full role returns `{:error, :role_full}`. The role's row
   is locked while the people are counted, so two people added at the same moment
   cannot both take the last place.
 
   Only people who are already members of the workspace can be added. An
   archived department or role takes no new people. People are named by user id.
-  Same access and switch as `HostApp.Departments`: reading is open to members,
+  Same access and switch as `Dwarpal.Departments`: reading is open to members,
   changing needs `departments:manage`, and changes are logged to `Dwarpal.Audit`.
   """
   import Ecto.Query, warn: false
 
   alias Dwarpal.{Audit, Query, Scope, Tenant}
-  alias HostApp.Departments
-  alias HostApp.Departments.{Department, Member, Role, Roles}
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.{Department, Member, Role, Roles}
   alias Dwarpal.Workspaces.Membership
 
   @type error ::
@@ -31,7 +31,7 @@ defmodule HostApp.Departments.Members do
           | :role_mismatch
           | :role_full
 
-  defp repo, do: HostApp.Repo
+  defp repo, do: Dwarpal.Config.get(:repo)
 
   @doc """
   The people in a department, oldest first, each with `role`, `department` and

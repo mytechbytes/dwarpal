@@ -633,6 +633,12 @@ defmodule Dwarpal.Config.Schema do
           privacy_url: [type: :string]
         ]
       ],
+      departments: [
+        type: :keyword_list,
+        default: [],
+        doc: "Departments inside a workspace (`Dwarpal.Departments`).",
+        keys: [enabled: [type: :boolean, default: false]]
+      ],
       web: [
         type: :keyword_list,
         default: [],

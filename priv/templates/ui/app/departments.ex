@@ -2,8 +2,13 @@ defmodule @@APP_MODULE@@.Departments do
   @moduledoc """
   Departments inside a workspace.
 
-  This module is part of your application: edit it freely. It was copied by
-  `mix dwarpal.gen.departments` and is not updated by Dwarpal upgrades.
+  Switch them on, and run the migrations
+  (`mix dwarpal.gen.migrations --departments`):
+
+      nothing to switch on
+
+  `mix dwarpal.gen.departments` copies this code into your app instead, for an
+  app that needs to change it.
 
   Departments form a tree: each has at most one parent, and the tree is at most
   `max_depth` levels deep (a top-level department is level 1; set it with
@@ -39,6 +44,17 @@ defmodule @@APP_MODULE@@.Departments do
   @type node_t :: %{department: Department.t(), children: [node_t()]}
 
   defp repo, do: @@APP_MODULE@@.Repo
+
+  @doc "Whether this app uses departments (`config :dwarpal, departments:`)."
+  @spec enabled?() :: boolean()
+  def enabled?,
+    do: :@@APP@@ |> Application.get_env(__MODULE__, []) |> Keyword.get(:enabled, true)
+
+  @doc false
+  # The department screens do not exist in an app that has not switched them on.
+  def on_mount(:require_enabled, _params, _session, socket) do
+    if enabled?(), do: {:cont, socket}, else: raise(Dwarpal.Workspaces.NotFoundError)
+  end
 
   @doc "The most levels a department tree may have."
   @spec max_depth() :: pos_integer()

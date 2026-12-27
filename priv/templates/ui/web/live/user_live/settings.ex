@@ -443,7 +443,6 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
           </div>
         </section>
 
-        <%!-- @@IF departments@@ --%>
         <section :for={org <- @organisation} id={"your_place_#{org.workspace.id}"}>
           <h2 class="mb-3 text-lg font-semibold text-ink">
             {gettext("Your place in %{workspace}", workspace: org.workspace.name)}
@@ -461,7 +460,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
                 </ul>
               </.detail>
               <.detail label={gettext("Reports to")}>
-                <span :if={org.manager}>{@@APP_MODULE@@.Departments.Profile.name(org.manager)}</span>
+                <span :if={org.manager}>{Dwarpal.Departments.Profile.name(org.manager)}</span>
                 <span :if={is_nil(org.manager)} class="text-ink-muted">{gettext("No manager")}</span>
               </.detail>
             </dl>
@@ -482,7 +481,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
                   aria-current={row.kind == :you && "true"}
                 >
                   <span class={row.kind != :you && "text-ink"}>
-                    {@@APP_MODULE@@.Departments.Profile.name(row.person)}
+                    {Dwarpal.Departments.Profile.name(row.person)}
                   </span>
                   <.badge :if={row.kind == :you}>{gettext("You")}</.badge>
                   <span :if={row.department} class="text-xs text-ink-faint">
@@ -498,7 +497,6 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
             </div>
           </.card>
         </section>
-        <%!-- @@END departments@@ --%>
 
         <section id="security_summary">
           <div class="mb-3 flex items-center justify-between">
@@ -779,9 +777,7 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
       |> assign_avatar_form(user)
       |> assign_email_form(Accounts.change_user_email(user))
       |> assign_password_form(Accounts.change_user_password(user))
-      # @@IF departments@@
       |> assign_organisation()
-      # @@END departments@@
     }
   end
 
@@ -959,7 +955,6 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
       else: []
   end
 
-  # @@IF departments@@
   # Where the person sits in each workspace: departments, manager and the
   # reporting line around them. Only workspaces where there is something to show.
   defp assign_organisation(socket) do
@@ -967,15 +962,15 @@ defmodule @@WEB_MODULE@@.UserLive.Settings do
 
     organisation =
       for {workspace, _membership} <- socket.assigns.workspaces,
+          Dwarpal.Departments.enabled?(),
           {:ok, scope} <- [Dwarpal.Workspaces.load_scope(user, workspace.slug)],
-          profile = @@APP_MODULE@@.Departments.Profile.for_user(scope, user.id),
+          profile = Dwarpal.Departments.Profile.for_user(scope, user.id),
           profile != nil,
           do: Map.put(profile, :workspace, workspace)
 
     assign(socket, organisation: organisation)
   end
 
-  # @@END departments@@
   defp photo_saved(socket, user, message) do
     socket
     |> put_flash(:info, message)

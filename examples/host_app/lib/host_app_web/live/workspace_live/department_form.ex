@@ -2,12 +2,14 @@ defmodule HostAppWeb.WorkspaceLive.DepartmentForm do
   @moduledoc "The page to create a department, or to rename or move one."
   use HostAppWeb, :live_view
 
+  on_mount({Dwarpal.Departments, :require_enabled})
+
   # Needs departments:manage; a user demoted while the page is open is sent away.
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "departments:manage"}})
 
   alias Dwarpal.Workspaces
-  alias HostApp.Departments
-  alias HostApp.Departments.Department
+  alias Dwarpal.Departments
+  alias Dwarpal.Departments.Department
 
   def render(assigns) do
     ~H"""

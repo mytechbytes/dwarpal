@@ -7,7 +7,6 @@ defmodule @@APP_MODULE@@.Departments.Profile do
   Peers and other branches are left out on purpose: it is the line through the
   person, not the whole organisation.
 
-  Part of your application: edit it freely.
   """
   alias Dwarpal.Scope
   alias @@APP_MODULE@@.Departments.{Members, Reporting}

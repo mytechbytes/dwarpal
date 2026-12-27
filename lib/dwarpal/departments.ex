@@ -1,21 +1,26 @@
-defmodule HostApp.Departments do
+defmodule Dwarpal.Departments do
   @moduledoc """
   Departments inside a workspace.
 
-  This module is part of your application: edit it freely. It was copied by
-  `mix dwarpal.gen.departments` and is not updated by Dwarpal upgrades.
+  Switch them on, and run the migrations
+  (`mix dwarpal.gen.migrations --departments`):
+
+      config :dwarpal, departments: [enabled: true]
+
+  `mix dwarpal.gen.departments` copies this code into your app instead, for an
+  app that needs to change it.
 
   Departments form a tree: each has at most one parent, and the tree is at most
   `max_depth` levels deep (a top-level department is level 1; set it with
-  `config :host_app, HostApp.Departments, max_depth: 8`). A
+  `config :dwarpal, Dwarpal.Departments, max_depth: 8`). A
   department is archived, never deleted: it keeps its history and its people,
   and takes no new ones. A department with active children cannot be archived.
 
   Reading is open to any member of the workspace. Changing needs the
   `departments:manage` permission (the owner holds it through `:all`).
 
-  The roles in a department are in `HostApp.Departments.Roles`, and who is in
-  it in `HostApp.Departments.Members`. Everything here is logged to
+  The roles in a department are in `Dwarpal.Departments.Roles`, and who is in
+  it in `Dwarpal.Departments.Members`. Everything here is logged to
   `Dwarpal.Audit` once the change is saved.
 
   Changes that touch the shape of the tree take a lock for the workspace, so
@@ -24,7 +29,7 @@ defmodule HostApp.Departments do
   import Ecto.Query, warn: false
 
   alias Dwarpal.{Audit, Query, Scope, Tenant}
-  alias HostApp.Departments.Department
+  alias Dwarpal.Departments.Department
 
   @type error ::
           :forbidden
@@ -38,12 +43,22 @@ defmodule HostApp.Departments do
 
   @type node_t :: %{department: Department.t(), children: [node_t()]}
 
-  defp repo, do: HostApp.Repo
+  defp repo, do: Dwarpal.Config.get(:repo)
+
+  @doc "Whether this app uses departments (`config :dwarpal, departments:`)."
+  @spec enabled?() :: boolean()
+  def enabled?, do: Dwarpal.Config.get([:departments, :enabled]) == true
+
+  @doc false
+  # The department screens do not exist in an app that has not switched them on.
+  def on_mount(:require_enabled, _params, _session, socket) do
+    if enabled?(), do: {:cont, socket}, else: raise(Dwarpal.Workspaces.NotFoundError)
+  end
 
   @doc "The most levels a department tree may have."
   @spec max_depth() :: pos_integer()
   def max_depth do
-    :host_app |> Application.get_env(__MODULE__, []) |> Keyword.get(:max_depth, 8)
+    :dwarpal |> Application.get_env(__MODULE__, []) |> Keyword.get(:max_depth, 8)
   end
 
   ## Reading

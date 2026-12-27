@@ -1,7 +1,7 @@
-defmodule HostApp.Departments.DepartmentSchemasTest do
-  use HostApp.DataCase, async: true
+defmodule Dwarpal.Departments.DepartmentSchemasTest do
+  use Dwarpal.DataCase, async: true
 
-  alias HostApp.Departments.{Department, Role}
+  alias Dwarpal.Departments.{Department, Role}
 
   describe "Department.changeset/2" do
     test "needs a name" do

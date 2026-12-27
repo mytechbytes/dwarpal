@@ -1,10 +1,10 @@
-defmodule HostApp.Departments.ReportingLinesTest do
-  use HostApp.DataCase, async: true
+defmodule Dwarpal.Departments.ReportingLinesTest do
+  use Dwarpal.DataCase, async: true
 
   import Dwarpal.TestHelpers
 
   alias Dwarpal.Audit
-  alias HostApp.Departments.Reporting, as: Members
+  alias Dwarpal.Departments.Reporting, as: Members
 
   setup do
     owner = confirmed_user_fixture()

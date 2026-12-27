@@ -52,6 +52,9 @@ is under **Upgrade notes**.
 - Your own runtime settings (`config :dwarpal, settings:`), with `:string` and
   `:url` types, and `custom_roles.enabled` as a runtime setting.
 - A guide to importing trials, notifications and feature switches.
+- Departments as a package feature (`Dwarpal.Departments`), switched on with
+  `config :dwarpal, departments: [enabled: true]`, on the same tables.
+  `mix dwarpal.gen.departments` still copies the code for apps that change it.
 - The component set served by the package: `use Dwarpal.Web`, with
   `Dwarpal.Web.CoreComponents` and `Dwarpal.Web.UIComponents`. Words come with
   it, in English and Hindi (`config :dwarpal, web: [gettext:]` for your own).
@@ -120,6 +123,10 @@ is under **Upgrade notes**.
 - Translated feature names need the new `admin_live/features.ex`, which reads
   them with `Dwarpal.Features.name/1`.
 
+- **Departments.** Your copy keeps working. To move to the package's, switch
+  them on in config, delete `lib/my_app/departments*` and take the new screens.
+  The data stays as it is. A `max_depth` set for your copy becomes
+  `config :dwarpal, Dwarpal.Departments, max_depth:`.
 - **Components.** Copies you have keep working. If you take the new
   `core_components.ex` or `ui_components.ex`, take the new translations with
   them, or move to `use Dwarpal.Web` (see the screens and translations guide)

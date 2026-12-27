@@ -12,7 +12,7 @@ end
 
 # Run the shipped migrations (the ones `mix dwarpal.gen.migrations` copies).
 migrations =
-  Dwarpal.Migrations.files()
+  (Dwarpal.Migrations.files() ++ Dwarpal.Migrations.feature_files(:departments))
   |> Enum.with_index(1)
   |> Enum.map(fn {file, version} ->
     [{module, _}] = Code.require_file(file)

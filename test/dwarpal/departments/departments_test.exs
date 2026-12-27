@@ -1,20 +1,20 @@
-defmodule HostApp.Departments.ContextTest do
+defmodule Dwarpal.Departments.ContextTest do
   # async: false, because it sets the tree depth, which is global.
-  use HostApp.DataCase, async: false
+  use Dwarpal.DataCase, async: false
 
   import Dwarpal.TestHelpers
 
   alias Dwarpal.Audit
-  alias HostApp.Departments
+  alias Dwarpal.Departments
 
   setup do
-    original = Application.get_env(:host_app, HostApp.Departments)
-    Application.put_env(:host_app, HostApp.Departments, max_depth: 4)
+    original = Application.get_env(:dwarpal, Dwarpal.Departments)
+    Application.put_env(:dwarpal, Dwarpal.Departments, max_depth: 4)
 
     on_exit(fn ->
       if original,
-        do: Application.put_env(:host_app, HostApp.Departments, original),
-        else: Application.delete_env(:host_app, HostApp.Departments)
+        do: Application.put_env(:dwarpal, Dwarpal.Departments, original),
+        else: Application.delete_env(:dwarpal, Dwarpal.Departments)
     end)
 
     owner = confirmed_user_fixture()
@@ -119,6 +119,14 @@ defmodule HostApp.Departments.ContextTest do
     end
 
     test "a role with departments:manage can change", %{workspace: workspace} do
+      original = Dwarpal.Config.get()
+      on_exit(fn -> Dwarpal.Config.load!(original) end)
+
+      roles =
+        Keyword.update!(original[:roles], :admin, &Enum.uniq(["departments:manage" | &1]))
+
+      Dwarpal.Config.load!(Keyword.put(original, :roles, roles))
+
       user = confirmed_user_fixture()
       membership_fixture(workspace, user, ["admin"])
 
@@ -379,7 +387,7 @@ defmodule HostApp.Departments.ContextTest do
   end
 
   defp owner_of(workspace) do
-    HostApp.Repo.one!(
+    Dwarpal.TestRepo.one!(
       from m in Dwarpal.Workspaces.Membership,
         where: m.workspace_id == ^workspace.id,
         join: u in assoc(m, :user),

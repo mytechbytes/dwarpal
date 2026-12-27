@@ -75,6 +75,9 @@ defmodule Dwarpal.UI do
     live/workspace_live/audit.ex
     live/workspace_live/custom_domains.ex
     live/workspace_live/dashboard.ex
+    live/workspace_live/department_form.ex
+    live/workspace_live/department_show.ex
+    live/workspace_live/departments.ex
     live/workspace_live/domains.ex
     live/workspace_live/index.ex
     live/workspace_live/invitations.ex
@@ -141,12 +144,6 @@ defmodule Dwarpal.UI do
     departments/roles.ex
   )
 
-  @department_screens ~w(
-    live/workspace_live/department_form.ex
-    live/workspace_live/department_show.ex
-    live/workspace_live/departments.ex
-  )
-
   @department_tests ~w(
     departments/departments_test.exs
     departments/members_test.exs
@@ -210,9 +207,8 @@ defmodule Dwarpal.UI do
         images() ++
         for(f <- @layout_files, do: web(:layout, f)) ++
         [web(:home, "controllers/page_html/home.html.heex")] ++
-        for(f <- @department_screens, do: web(:departments, f, :workspaces)) ++
-        for(f <- @department_lib, do: app_file(:departments, "lib", f)) ++
-        for(f <- @department_tests, do: app_file(:departments, "test", f)) ++
+        for(f <- @department_lib, do: department_file("lib", f)) ++
+        for(f <- @department_tests, do: department_file("test", f)) ++
         for(f <- @screen_gettext, do: gettext(:gettext, f, "#{@sample}/priv/gettext/#{f}")) ++
         for(f <- @email_gettext, do: gettext(:emails, f, "priv/gettext/#{f}")) ++
         [emails_module()]
@@ -222,14 +218,14 @@ defmodule Dwarpal.UI do
     |> Enum.filter(&(&1.tenancy == :core or Dwarpal.Tenancy.workspace_screens?(tenancy)))
   end
 
-  # A file of the app's own code (not the web layer): `lib/host_app/...` or
-  # `test/host_app/...`, kept as `app/...` or `test/...` in the templates.
-  defp app_file(group, root, file) do
+  # A copy of the package's departments, in the app's own code (not the web
+  # layer): kept as `app/...` or `test/...` in the templates.
+  defp department_file(root, file) do
     %{
-      group: group,
+      group: :departments,
       tenancy: :workspaces,
       template: if(root == "lib", do: "app/#{file}", else: "test/#{file}"),
-      source: "#{@sample}/#{root}/host_app/#{file}",
+      source: if(root == "lib", do: "lib/dwarpal/#{file}", else: "test/dwarpal/#{file}"),
       target: "#{root}/@@APP@@/#{file}"
     }
   end
@@ -318,6 +314,20 @@ defmodule Dwarpal.UI do
   # The package's components name the reader's app `MyApp` in their examples.
   @example_names [{"MyAppWeb", "@@WEB_MODULE@@"}, {"MyApp", "@@APP_MODULE@@"}]
 
+  # An app's copy of departments is its own: under its names, reading its repo
+  # and always on.
+  @department_names [
+    {"defp repo, do: Dwarpal.Config.get(:repo)", "defp repo, do: @@APP_MODULE@@.Repo"},
+    {"def enabled?, do: Dwarpal.Config.get([:departments, :enabled]) == true",
+     "def enabled?,\n    do: :@@APP@@ |> Application.get_env(__MODULE__, []) |> Keyword.get(:enabled, true)"},
+    {"config :dwarpal, departments: [enabled: true]", "nothing to switch on"},
+    {":dwarpal, Dwarpal.Departments", ":@@APP@@, @@APP_MODULE@@.Departments"},
+    {":dwarpal |> Application.get_env(__MODULE__", ":@@APP@@ |> Application.get_env(__MODULE__"},
+    {"Dwarpal.DataCase", "@@APP_MODULE@@.DataCase"},
+    {"Dwarpal.TestRepo", "@@APP_MODULE@@.Repo"},
+    {"Dwarpal.Departments", "@@APP_MODULE@@.Departments"}
+  ]
+
   @doc """
   Turns a source file's text into a template: the sample app's names become
   placeholders. The library's own default email module is also made into
@@ -337,6 +347,8 @@ defmodule Dwarpal.UI do
     )
   end
 
+  def to_template(%{group: :departments}, text), do: replace(text, @department_names)
+
   def to_template(entry, text) do
     cond do
       binary?(entry) -> text
@@ -344,6 +356,11 @@ defmodule Dwarpal.UI do
       true -> replace(text, [])
     end
   end
+
+  defp own_departments(text, false), do: text
+
+  defp own_departments(text, true),
+    do: String.replace(text, "Dwarpal.Departments", "@@APP_MODULE@@.Departments")
 
   @doc "Whether the entry is a binary file (a font or an image), copied as it is, with no placeholders."
   def binary?(%{template: template}), do: Path.extname(template) in ~w(.woff2 .webp)
@@ -436,6 +453,7 @@ defmodule Dwarpal.UI do
 
     text
     |> strip(features)
+    |> own_departments(:departments in features)
     |> String.replace("@@WEB_MODULE@@", names.web_module)
     |> String.replace("@@APP_MODULE@@", names.app_module)
     |> String.replace("@@WEB_PATH@@", web_path)
