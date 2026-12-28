@@ -126,6 +126,37 @@ acting owner steps down, keeping their other roles (or the `outgoing_roles` you
 pass). Because the target is made an owner in the same step, there is always an
 owner afterwards, so the last-owner rule is never tripped.
 
+### Using one role at a time
+
+By default a person holds all their roles at once. With
+`config :dwarpal, role_switching: true`, someone with two or more works in one of
+them, picked in the top bar, and only its permissions apply. The choice is
+remembered per workspace; until they choose, it is their role with the most
+permissions. API tokens, API keys and notifications use all their roles.
+In code: `Dwarpal.Members.switch_role/2`, `Dwarpal.Scope.roles/1` and
+`Dwarpal.Scope.has_role?/2`.
+
+### People who do not sign in
+
+Some people belong to a workspace without using it: they are assigned work, sit
+in departments and have a manager. **Add person** on the Members screen records
+one with a name and, optionally, an email
+(`Dwarpal.Members.create_person/2`). They count towards seats and cannot be an
+owner. Their `user.email` is `nil` and the address, if any, is in
+`user.contact_email`, which reserves nothing. Show them with
+`Dwarpal.Accounts.User.label/1` or their name.
+
+**Turn on sign-in** emails a link (`Dwarpal.Members.invite_to_sign_in/4`). Using
+it within 7 days makes the address theirs, verified, and they set a password.
+
+### Switching a member's access off
+
+**Switch off access** closes this workspace to a member who stays on the list,
+keeping their roles and departments. Their account and other workspaces are not
+affected (`Dwarpal.Members.disable_access/2`, `enable_access/2`). Not for
+yourself or an owner. Audit: `member.added`, `member.access_disabled`,
+`member.access_enabled`, `user.sign_in_enabled`.
+
 ## Invitations
 
 ```elixir

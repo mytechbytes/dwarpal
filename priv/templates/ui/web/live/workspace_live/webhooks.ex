@@ -107,7 +107,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Webhooks do
               <span class="min-w-0">
                 <span class="font-medium">{delivery.event}</span>
                 <span class="text-ink-muted">
-                  {Calendar.strftime(delivery.inserted_at, "%d %b %H:%M")} UTC
+                  <.local_time
+                    id={"delivery_time_#{delivery.id}"}
+                    at={delivery.inserted_at}
+                    zone={Dwarpal.TimeZones.for_scope(@current_scope)}
+                    locale={@current_scope.user.locale}
+                  />
                 </span>
               </span>
               <span class="flex items-center gap-2">

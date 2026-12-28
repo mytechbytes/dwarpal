@@ -71,6 +71,7 @@ defmodule @@WEB_MODULE@@.Layouts do
           {@current_scope.workspace.name}
         </span>
         <span class="flex-1"></span>
+        <Dwarpal.Components.role_switcher current_scope={@current_scope} />
         <.notification_bell
           :if={Dwarpal.Notifications.enabled?()}
           unread={@current_scope.unread_notifications}

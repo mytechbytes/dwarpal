@@ -54,7 +54,10 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
             <:col :let={note} label={gettext("Notification")}>
               <span class={["block", is_nil(note.read_at) && "font-semibold"]}>{note.title}</span>
               <span :if={note.body} class="block text-sm text-ink-muted">{note.body}</span>
-              <span class="mt-0.5 block text-xs text-ink-muted">{format_time(note.inserted_at)}</span>
+              <span class="mt-0.5 block text-xs text-ink-muted">
+                <.local_time id={"note_time_#{note.id}"} at={note.inserted_at} zone={@zone}
+    locale={@current_scope.user.locale} />
+              </span>
               <.badge :if={is_nil(note.read_at)} variant="primary" class="mt-1">
                 {gettext("Unread")}
               </.badge>
@@ -123,7 +126,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
   @impl true
   def mount(_params, _session, socket) do
     if Notifications.enabled?() do
-      {:ok, socket}
+      {:ok, assign(socket, zone: Dwarpal.TimeZones.for_scope(socket.assigns.current_scope))}
     else
       {:ok, push_navigate(socket, to: ~p"/users/settings")}
     end
@@ -206,8 +209,6 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
     do: [workspace: scope.workspace]
 
   defp filter(_socket), do: []
-
-  defp format_time(datetime), do: Calendar.strftime(datetime, "%d %b %Y, %H:%M UTC")
 
   defp inbox_path(:workspace, scope, page) do
     path = Dwarpal.Workspaces.path(scope.workspace, "/notifications")

@@ -29,7 +29,12 @@ defmodule Dwarpal.Web.AdminLive.Audit do
         row_id={&"event_#{&1.id}"}
       >
         <:col :let={event} label={gettext("When")}>
-          {Calendar.strftime(event.inserted_at, "%d %b %Y, %H:%M UTC")}
+          <.local_time
+            id={"event_time_#{event.id}"}
+            at={event.inserted_at}
+            zone={@zone}
+            locale={@current_scope.user.locale}
+          />
         </:col>
         <:col :let={event} label={gettext("Event")}>
           <span class="font-mono text-xs">{event.action}</span>
@@ -44,8 +49,11 @@ defmodule Dwarpal.Web.AdminLive.Audit do
   end
 
   @impl true
-  def mount(_params, _session, socket),
-    do: {:ok, assign(socket, page_title: gettext("Audit log"))}
+  def mount(_params, _session, socket) do
+    zone = Dwarpal.TimeZones.for_scope(socket.assigns.current_scope)
+
+    {:ok, assign(socket, page_title: gettext("Audit log"), zone: zone)}
+  end
 
   @impl true
   def handle_params(params, _uri, socket) do

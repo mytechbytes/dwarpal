@@ -45,7 +45,7 @@ defmodule Dwarpal.Web.AdminLive.WorkspaceShow do
             id={"member_#{member.user_id}"}
             class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
           >
-            <span>{member.user.email}</span>
+            <span>{Dwarpal.Accounts.User.label(member.user)}</span>
             <span class="flex gap-1">
               <.badge :for={role <- member.roles} variant="primary">{role}</.badge>
             </span>

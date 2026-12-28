@@ -54,7 +54,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
         <.table :if={@events != []} id="audit_events" rows={@events} row_id={&"event_#{&1.id}"}>
           <:col :let={event} label={gettext("Time")}>
             <span class="whitespace-nowrap">
-              {Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S UTC")}
+              <.local_time
+                id={"event_time_#{event.id}"}
+                at={event.inserted_at}
+                zone={Dwarpal.TimeZones.for_scope(@current_scope)}
+                locale={@current_scope.user.locale}
+                precision={:second}
+              />
             </span>
           </:col>
           <:col :let={event} label={gettext("Action")}>
@@ -139,8 +145,8 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
 
     {:ok,
      socket
-     |> assign(actors: Enum.map(members, &{&1.user.email, &1.user_id}))
-     |> assign(emails: Map.new(members, &{&1.user_id, &1.user.email}))}
+     |> assign(actors: Enum.map(members, &{Dwarpal.Accounts.User.label(&1.user), &1.user_id}))
+     |> assign(emails: Map.new(members, &{&1.user_id, Dwarpal.Accounts.User.label(&1.user)}))}
   end
 
   # The filters and the page are in the address.
@@ -148,7 +154,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
     scope = socket.assigns.current_scope
     params = params |> Map.take(@keys ++ ["page"]) |> Map.reject(fn {_k, v} -> v == "" end)
 
-    filters = filters(params)
+    filters = filters(params, Dwarpal.TimeZones.for_scope(socket.assigns.current_scope))
     info = ListParams.window(Audit.count(scope, filters), ListParams.page(params), @per_page)
     events = Audit.list(scope, [limit: @per_page, offset: info.offset] ++ filters)
     info = Map.put(info, :rows, events)
@@ -194,13 +200,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
   Turns the filter query params (`"action"`, `"actor"`, `"since"`, `"until"`)
   into options for `Dwarpal.Audit.list/2` and `export_csv/2`. Shared by the
   viewer and the CSV download controller so both read the log the same way.
+  The dates are days in the viewer's time zone.
   """
-  def filters(params) do
+  def filters(params, zone) do
     [
       action: blank_to_nil(params["action"]),
       actor: blank_to_nil(params["actor"]),
-      since: date_bound(params["since"], ~T[00:00:00]),
-      until: date_bound(params["until"], ~T[23:59:59])
+      since: date_bound(params["since"], ~T[00:00:00], zone),
+      until: date_bound(params["until"], ~T[23:59:59.999999], zone)
     ]
   end
 
@@ -224,11 +231,11 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
   defp blank_to_nil(value) when value in [nil, ""], do: nil
   defp blank_to_nil(value), do: value
 
-  defp date_bound(value, _time) when value in [nil, ""], do: nil
+  defp date_bound(value, _time, _zone) when value in [nil, ""], do: nil
 
-  defp date_bound(value, time) do
+  defp date_bound(value, time, zone) do
     case Date.from_iso8601(value) do
-      {:ok, date} -> DateTime.new!(date, time, "Etc/UTC")
+      {:ok, date} -> Dwarpal.TimeZones.to_utc(date, time, zone)
       _ -> nil
     end
   end

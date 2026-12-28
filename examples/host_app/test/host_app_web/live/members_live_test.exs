@@ -337,4 +337,29 @@ defmodule HostAppWeb.MembersLiveTest do
              |> render_submit() =~ "no seats left"
     end
   end
+
+  describe "bulk invitations" do
+    test "the report stays open so the failed rows can be read", %{conn: conn, owner: owner} do
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live(~p"/w/team-co/invitations")
+      refute has_element?(lv, "details#bulk_invite[open]")
+
+      lv |> form("#bulk_invite_form", %{"csv" => "nonsense,member"}) |> render_submit()
+
+      assert has_element?(lv, "details#bulk_invite[open] #bulk_failures")
+    end
+  end
+
+  describe "row actions" do
+    test "an admin is not offered what would be refused on an owner",
+         %{conn: conn, owner: owner, workspace: workspace} do
+      admin = add(workspace, ["admin"])
+      member = add(workspace, ["member"])
+      {:ok, lv, _} = conn |> log_in_user(admin) |> live(~p"/w/team-co/members")
+
+      assert has_element?(lv, "#member_actions_#{member.id} button", "Change roles")
+      refute has_element?(lv, "#member_#{owner.id} button", "Change roles")
+      refute has_element?(lv, "#member_#{owner.id} button", "Remove")
+      refute has_element?(lv, "#member_menu_#{owner.id}", "Remove")
+    end
+  end
 end

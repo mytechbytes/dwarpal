@@ -26,6 +26,7 @@ defmodule Dwarpal.Migrations do
     users_lockout
     users_metadata
     users_notifications
+    users_optional_time_zone_and_email
     users_passkeys
     users_platform_roles
     users_session_details
@@ -87,7 +88,8 @@ defmodule Dwarpal.Migrations do
   # in this order (a later one points at an earlier one).
   @feature_migrations %{
     departments:
-      ~w(create_departments add_member_manager create_department_roles create_department_memberships)
+      ~w(create_departments add_member_manager create_department_roles create_department_memberships
+         add_department_granted_roles)
   }
 
   @doc """

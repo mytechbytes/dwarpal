@@ -68,7 +68,15 @@ defmodule Dwarpal.Web.UserLive.Sessions do
             <.badge :if={session.remember_me} class="ml-1">{gettext("Remembered")}</.badge>
             <p class="mt-0.5 text-xs text-ink-muted">
               <span :if={session.ip}>{session.ip} &middot;</span>
-              {gettext("Last active %{time}", time: format_time(session.last_used_at))}
+              <%!-- The time is an element, so the sentence is split around it. --%>
+              <% [before_time, after_time] =
+                String.split(gettext("Last active %{time}", time: "\0"), "\0", parts: 2) %>
+              {before_time}<.local_time
+                id={"last_active_#{session.id}"}
+                at={session.last_used_at}
+                zone={@zone}
+                locale={@current_scope.user.locale}
+              />{after_time}
             </p>
           </:col>
           <:action :let={session}>
@@ -108,7 +116,9 @@ defmodule Dwarpal.Web.UserLive.Sessions do
   end
 
   def mount(_params, session, socket) do
-    {:ok, assign(socket, token: session["user_token"])}
+    zone = Dwarpal.TimeZones.for_scope(socket.assigns.current_scope)
+
+    {:ok, assign(socket, token: session["user_token"], zone: zone)}
   end
 
   # The search, filters and page live in the address.
@@ -173,8 +183,6 @@ defmodule Dwarpal.Web.UserLive.Sessions do
 
   defp device_label("this"), do: gettext("This device")
   defp device_label("other"), do: gettext("Other devices")
-
-  defp format_time(datetime), do: Calendar.strftime(datetime, "%d %b %Y, %H:%M UTC")
 
   defp sessions_path(query), do: ListParams.path(~p"/users/sessions", query)
 end

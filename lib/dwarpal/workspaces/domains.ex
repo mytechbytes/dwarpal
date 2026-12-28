@@ -216,8 +216,9 @@ defmodule Dwarpal.Workspaces.Domains do
     end
   end
 
-  # Every check runs before the insert, inside one system transaction, so a
-  # refusal needs no rollback and the seat count cannot go stale.
+  # Every check runs before the insert, inside one system transaction, so the
+  # seat count cannot go stale. A refusal returns without rolling back: under
+  # row-level security this transaction is nested in the system one.
   defp join_one(user, email, record) do
     result =
       Tenant.system(fn ->
@@ -238,7 +239,7 @@ defmodule Dwarpal.Workspaces.Domains do
 
             {membership, workspace}
           else
-            _ -> repo().rollback(:skip)
+            _ -> :skip
           end
         end)
       end)
@@ -254,7 +255,7 @@ defmodule Dwarpal.Workspaces.Domains do
         Callbacks.notify(:member_joined, [workspace, user])
         {:ok, membership}
 
-      {:error, :skip} ->
+      {:ok, :skip} ->
         :skip
     end
   end

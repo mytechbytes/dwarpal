@@ -234,8 +234,11 @@ the `"app"` key: implement `c:Dwarpal.Callbacks.export_user_data/1` to add it.
 Deletion runs on a grace window. `request_account_deletion/1` records when the
 window ends (`account.deletion_grace_days`, default 30), signs the user out of
 every device, and returns the revoked tokens so you can
-`Dwarpal.Auth.disconnect_sessions/1`. During the window the user can sign back
-in and `cancel_account_deletion/1` keeps the account.
+`Dwarpal.Auth.disconnect_sessions/1`. Signing in during the window keeps the
+account: `Dwarpal.Auth.create_session/3`, and so `log_in_user/3`, cancels the
+deletion and says so. `cancel_account_deletion/1` does the same from your own
+code. An API token request does not count as signing in; it is refused while a
+deletion is pending.
 
 `purge_due_account_deletions/0` is what actually deletes: for each account whose
 window has passed it runs `c:Dwarpal.Callbacks.delete_user_data/1` and then

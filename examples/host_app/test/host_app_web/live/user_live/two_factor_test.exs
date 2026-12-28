@@ -165,4 +165,54 @@ defmodule HostAppWeb.UserLive.TwoFactorTest do
       assert redirected_to(conn) == ~p"/users/two-factor"
     end
   end
+
+  describe "after too many wrong codes" do
+    test "the person is told why they are back at sign in", %{conn: conn} do
+      user = Dwarpal.TestHelpers.confirmed_user_fixture()
+      enroll(user)
+
+      credentials = %{
+        "email" => user.email,
+        "password" => Dwarpal.TestHelpers.valid_user_password()
+      }
+
+      conn = post(conn, ~p"/users/log-in", %{"user" => credentials})
+
+      conn =
+        Enum.reduce(1..Dwarpal.Settings.get("lockout.max_attempts"), conn, fn _, conn ->
+          conn
+          |> recycle()
+          |> post(~p"/users/two-factor", %{"two_factor" => %{"code" => "000000"}})
+        end)
+
+      # The last wrong code locks, and says so at once.
+      assert redirected_to(conn) == ~p"/users/log-in"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Too many wrong codes"
+
+      # So does the next sign-in with the right password.
+      conn = build_conn() |> post(~p"/users/log-in", %{"user" => credentials})
+      conn = conn |> recycle() |> get(~p"/users/two-factor")
+
+      assert redirected_to(conn) == ~p"/users/log-in"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Too many wrong codes"
+    end
+  end
+
+  describe "an earlier error message" do
+    setup :register_and_log_in_user
+
+    test "goes away once the retry succeeds", %{conn: conn} do
+      {:ok, lv, _} = live(conn, ~p"/users/settings/two-factor")
+      html = lv |> element("#enable_two_factor") |> render_click()
+      secret = Regex.run(~r/id="two_factor_secret"[^>]*>([A-Z2-7]+)</, html) |> Enum.at(1)
+
+      lv |> form("#confirm_two_factor_form", totp: %{code: "000000"}) |> render_submit()
+      assert has_element?(lv, "#flash-error")
+
+      lv |> form("#confirm_two_factor_form", totp: %{code: code(secret)}) |> render_submit()
+
+      assert has_element?(lv, "#recovery_codes")
+      refute has_element?(lv, "#flash-error")
+    end
+  end
 end

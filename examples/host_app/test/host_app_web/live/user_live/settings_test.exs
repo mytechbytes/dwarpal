@@ -57,6 +57,7 @@ defmodule HostAppWeb.UserLive.SettingsTest do
     test "saves name, language and time zone", %{conn: conn, user: user} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
       open(lv, "profile")
+      own_time_zone(lv)
 
       html =
         lv
@@ -73,9 +74,22 @@ defmodule HostAppWeb.UserLive.SettingsTest do
                {"Asha Rao", "hi-IN", "Asia/Kolkata"}
     end
 
+    test "goes back to the workspace time zone", %{conn: conn, user: user} do
+      {:ok, user} = Accounts.update_user_profile(user, %{time_zone: "Asia/Kolkata"})
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+      open(lv, "profile")
+
+      lv
+      |> form("#profile_form", user: %{use_workspace_time_zone: "true"})
+      |> render_submit()
+
+      assert Accounts.get_user!(user.id).time_zone == nil
+    end
+
     test "shows errors for bad values", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
       open(lv, "profile")
+      own_time_zone(lv)
 
       html =
         lv
@@ -255,5 +269,12 @@ defmodule HostAppWeb.UserLive.SettingsTest do
       assert has_element?(lv, "#log_out_everywhere")
       assert has_element?(lv, "#log_out_all")
     end
+  end
+
+  # The zone field shows once the workspace's zone is not wanted.
+  defp own_time_zone(lv) do
+    lv
+    |> form("#profile_form", user: %{use_workspace_time_zone: "false"})
+    |> render_change()
   end
 end

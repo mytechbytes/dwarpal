@@ -283,14 +283,14 @@ defmodule Dwarpal.Web.WorkspaceLive.Departments do
             </button>
             <span :if={not row.has_reports} class="size-7 shrink-0" aria-hidden="true"></span>
 
-            <.avatar name={row.member.user.name} email={row.member.user.email} size="sm" />
+            <.avatar name={row.member.user.name} email={Dwarpal.Accounts.User.label(row.member.user)} size="sm" />
             <div class="min-w-0 flex-1">
               <p class="truncate font-semibold">{person_name(row.member)}</p>
               <p :if={row.primary} class="truncate text-xs text-ink-muted">
                 {row.primary.department.name} · {row.primary.role.name}
               </p>
               <p :if={is_nil(row.primary)} class="truncate text-xs text-ink-muted">
-                {row.member.user.email}
+                {row.member.user.email || row.member.user.contact_email}
               </p>
             </div>
             <.badge :if={row.has_reports}>
@@ -488,7 +488,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Departments do
 
   defp person_matches?(member, q) do
     String.contains?(String.downcase(member.user.name || ""), q) or
-      String.contains?(String.downcase(member.user.email), q)
+      String.contains?(String.downcase(Dwarpal.Accounts.User.label(member.user)), q)
   end
 
   defp ancestors(members, id) do
@@ -548,7 +548,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Departments do
   defp sort_people(people),
     do: Enum.sort_by(people, &String.downcase(person_name(&1)))
 
-  defp person_name(member), do: member.user.name || member.user.email
+  defp person_name(member), do: member.user.name || Dwarpal.Accounts.User.label(member.user)
 
   ## Helpers
 

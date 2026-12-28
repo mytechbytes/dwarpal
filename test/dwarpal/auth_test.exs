@@ -88,6 +88,15 @@ defmodule Dwarpal.AuthTest do
   end
 
   describe "create_session/3" do
+    test "keeps an account that was waiting to be deleted, and says so" do
+      {:ok, user, _tokens} = Accounts.request_account_deletion(user_fixture())
+
+      conn = Auth.log_in_user(new_conn(), user)
+
+      refute Accounts.deletion_scheduled?(Accounts.get_user!(user.id))
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "deletion was cancelled"
+    end
+
     test "signs in without redirecting" do
       user = user_fixture()
       conn = Auth.create_session(new_conn(), user)

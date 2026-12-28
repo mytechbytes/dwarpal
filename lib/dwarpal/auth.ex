@@ -25,6 +25,7 @@ defmodule Dwarpal.Auth do
 
   import Plug.Conn
   import Phoenix.Controller
+  import Dwarpal.Web.Translate, only: [gettext: 1]
 
   alias Dwarpal.{Accounts, Scope}
   alias Dwarpal.Accounts.UserToken
@@ -148,6 +149,18 @@ defmodule Dwarpal.Auth do
     end
   end
 
+  # True when a sign-in waiting for its code is held because of too many wrong
+  # ones, so the person can be told why they are back at the start.
+  @doc false
+  def two_factor_locked?(conn) do
+    with %{"user_id" => id} <- get_session(conn, @pending_two_factor_key),
+         %Accounts.User{} = user <- Accounts.get_user(id) do
+      Dwarpal.TwoFactor.locked?(user)
+    else
+      _ -> false
+    end
+  end
+
   @doc """
   Finishes sign-in once the second factor has been verified: clears the pending
   marker, creates the session with the remembered choice, and redirects. Verify
@@ -173,7 +186,9 @@ defmodule Dwarpal.Auth do
 
   @doc """
   Signs the user in without redirecting. The session is rotated and any
-  session of a previous user on this connection is ended.
+  session of a previous user on this connection is ended. An account waiting
+  to be deleted is kept: signing in cancels the deletion, and the flash says
+  so when the connection has one.
   """
   def create_session(conn, user, remember_me? \\ false) do
     pending = get_session(conn, Dwarpal.OAuth.pending_session_key())
@@ -194,6 +209,8 @@ defmodule Dwarpal.Auth do
     ip = client_ip(conn)
     Dwarpal.Audit.log("user.signed_in", actor: user, ip: ip)
     Dwarpal.Telemetry.count([:sign_in, :success], %{user_id: user.id, ip: ip})
+
+    {conn, user} = keep_account(conn, user)
 
     # Join any workspace whose verified domain matches this account (IN-04). A
     # failure here must never block a sign-in, so it is contained.
@@ -254,6 +271,23 @@ defmodule Dwarpal.Auth do
 
   defp format_ip(ip) when is_tuple(ip), do: ip |> :inet.ntoa() |> to_string()
   defp format_ip(_), do: nil
+
+  # ID-16: coming back during the grace window keeps the account.
+  defp keep_account(conn, user) do
+    with true <- Accounts.deletion_scheduled?(user),
+         {:ok, user} <- Accounts.cancel_account_deletion(user) do
+      {put_kept_flash(conn), user}
+    else
+      _ -> {conn, user}
+    end
+  end
+
+  # `create_session/3` also serves pipelines that fetch no flash.
+  defp put_kept_flash(%{assigns: %{flash: _}} = conn) do
+    put_flash(conn, :info, gettext("Welcome back! Your account deletion was cancelled."))
+  end
+
+  defp put_kept_flash(conn), do: conn
 
   defp join_by_domain(user) do
     Dwarpal.Workspaces.Domains.join_by_domain(user)
@@ -393,6 +427,8 @@ defmodule Dwarpal.Auth do
     with ["Bearer " <> raw] <- get_req_header(conn, "authorization"),
          {:ok, scope, scopes} <- authenticate_bearer(raw) do
       conn
+      # There is no role to choose from in a token request (see `load_scope/3`).
+      |> put_private(:dwarpal_api_token, true)
       |> assign(:current_scope, scope)
       |> assign(:api_scopes, scopes)
     else

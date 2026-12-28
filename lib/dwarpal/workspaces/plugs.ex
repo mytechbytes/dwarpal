@@ -105,7 +105,7 @@ defmodule Dwarpal.Workspaces.Plugs do
   end
 
   defp load(conn, user, slug) do
-    case Workspaces.load_scope(user, slug) do
+    case Workspaces.load_scope(user, slug, all_roles: conn.private[:dwarpal_api_token] == true) do
       {:ok, %Scope{} = scope} ->
         if Workspace.suspended?(scope.workspace), do: raise(SuspendedError)
         user = Workspaces.touch_last_used(user, scope.workspace)

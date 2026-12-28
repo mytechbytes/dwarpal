@@ -11,7 +11,7 @@
 msgid ""
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:858
+#: lib/dwarpal/web/ui_components.ex:915
 #, elixir-autogen, elixir-format
 msgid "%{label} filter"
 msgstr ""
@@ -26,8 +26,8 @@ msgstr ""
 msgid "Access"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:188
-#: lib/dwarpal/web/layouts.ex:196
+#: lib/dwarpal/web/layouts.ex:189
+#: lib/dwarpal/web/layouts.ex:197
 #: lib/dwarpal/web/ui_components.ex:188
 #, elixir-autogen, elixir-format
 msgid "Account"
@@ -40,15 +40,15 @@ msgstr ""
 
 #: lib/dwarpal/web/live/admin_live/users.ex:161
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:201
-#: lib/dwarpal/web/live/workspace_live/audit.ex:125
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:240
-#: lib/dwarpal/web/live/workspace_live/members.ex:368
-#: lib/dwarpal/web/ui_components.ex:1050
+#: lib/dwarpal/web/live/workspace_live/audit.ex:131
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:245
+#: lib/dwarpal/web/live/workspace_live/members.ex:527
+#: lib/dwarpal/web/ui_components.ex:1107
 #, elixir-autogen, elixir-format
 msgid "Apply filters"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:237
+#: lib/dwarpal/web/layouts.ex:238
 #: lib/dwarpal/web/live/workspace_live/apps.ex:18
 #: lib/dwarpal/web/live/workspace_live/dashboard.ex:58
 #: lib/dwarpal/web/ui_components.ex:350
@@ -63,18 +63,20 @@ msgstr ""
 
 #: lib/dwarpal/web/live/user_live/api_tokens.ex:154
 #: lib/dwarpal/web/live/user_live/passkeys.ex:122
-#: lib/dwarpal/web/live/user_live/settings.ex:744
+#: lib/dwarpal/web/live/user_live/settings.ex:758
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:146
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:56
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:284
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:309
 #: lib/dwarpal/web/live/workspace_live/domains.ex:159
 #: lib/dwarpal/web/live/workspace_live/domains.ex:204
-#: lib/dwarpal/web/live/workspace_live/members.ex:292
-#: lib/dwarpal/web/live/workspace_live/members.ex:325
-#: lib/dwarpal/web/live/workspace_live/members.ex:365
+#: lib/dwarpal/web/live/workspace_live/members.ex:381
+#: lib/dwarpal/web/live/workspace_live/members.ex:414
+#: lib/dwarpal/web/live/workspace_live/members.ex:450
+#: lib/dwarpal/web/live/workspace_live/members.ex:484
+#: lib/dwarpal/web/live/workspace_live/members.ex:524
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:70
 #: lib/dwarpal/web/live/workspace_live/settings.ex:52
-#: lib/dwarpal/web/ui_components.ex:1047
+#: lib/dwarpal/web/ui_components.ex:1104
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
@@ -83,8 +85,8 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:66
 #: lib/dwarpal/web/live/workspace_live/audit.ex:46
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:99
-#: lib/dwarpal/web/live/workspace_live/members.ex:115
-#: lib/dwarpal/web/ui_components.ex:1025
+#: lib/dwarpal/web/live/workspace_live/members.ex:119
+#: lib/dwarpal/web/ui_components.ex:1082
 #, elixir-autogen, elixir-format
 msgid "Clear all"
 msgstr ""
@@ -95,19 +97,19 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1403
+#: lib/dwarpal/web/ui_components.ex:1460
 #, elixir-autogen, elixir-format
 msgid "Close menu"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1420
-#: lib/dwarpal/web/ui_components.ex:1422
-#: lib/dwarpal/web/ui_components.ex:1432
+#: lib/dwarpal/web/ui_components.ex:1477
+#: lib/dwarpal/web/ui_components.ex:1479
+#: lib/dwarpal/web/ui_components.ex:1489
 #, elixir-autogen, elixir-format
 msgid "Collapse sidebar"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:235
+#: lib/dwarpal/web/layouts.ex:236
 #: lib/dwarpal/web/live/admin_live/security.ex:130
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:20
 #: lib/dwarpal/web/ui_components.ex:343
@@ -132,7 +134,7 @@ msgstr ""
 msgid "Delete workspace"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:233
+#: lib/dwarpal/web/layouts.ex:234
 #: lib/dwarpal/web/live/workspace_live/domains.ex:20
 #: lib/dwarpal/web/ui_components.ex:338
 #, elixir-autogen, elixir-format
@@ -140,7 +142,7 @@ msgid "Domains"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:47
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:317
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:342
 #: lib/dwarpal/web/live/workspace_live/departments.ex:193
 #: lib/dwarpal/web/live/workspace_live/roles.ex:108
 #: lib/dwarpal/web/ui_components.ex:247
@@ -153,7 +155,7 @@ msgstr ""
 msgid "Edit %{section}"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1421
+#: lib/dwarpal/web/ui_components.ex:1478
 #, elixir-autogen, elixir-format
 msgid "Expand sidebar"
 msgstr ""
@@ -167,21 +169,21 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:182
 #: lib/dwarpal/web/live/user_live/api_tokens.ex:161
 #: lib/dwarpal/web/live/user_live/passkeys.ex:129
-#: lib/dwarpal/web/live/user_live/sessions.ex:93
+#: lib/dwarpal/web/live/user_live/sessions.ex:101
 #: lib/dwarpal/web/live/workspace_live/apps.ex:86
-#: lib/dwarpal/web/live/workspace_live/audit.ex:73
+#: lib/dwarpal/web/live/workspace_live/audit.ex:79
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:153
 #: lib/dwarpal/web/live/workspace_live/domains.ex:211
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:215
-#: lib/dwarpal/web/live/workspace_live/members.ex:332
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:220
+#: lib/dwarpal/web/live/workspace_live/members.ex:491
 #: lib/dwarpal/web/live/workspace_live/roles.ex:131
-#: lib/dwarpal/web/ui_components.ex:944
+#: lib/dwarpal/web/ui_components.ex:1001
 #, elixir-autogen, elixir-format
 msgid "Filters"
 msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:155
-#: lib/dwarpal/web/layouts.ex:231
+#: lib/dwarpal/web/layouts.ex:232
 #: lib/dwarpal/web/live/admin_live/general.ex:18
 #: lib/dwarpal/web/live/admin_live/general.ex:80
 #: lib/dwarpal/web/ui_components.ex:326
@@ -194,17 +196,17 @@ msgstr ""
 msgid "Integrations"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:927
+#: lib/dwarpal/web/ui_components.ex:984
 #, elixir-autogen, elixir-format
 msgid "Next page"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:928
+#: lib/dwarpal/web/ui_components.ex:985
 #, elixir-autogen, elixir-format
 msgid "Next ›"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1259
+#: lib/dwarpal/web/ui_components.ex:1316
 #, elixir-autogen, elixir-format
 msgid "No match"
 msgstr ""
@@ -216,58 +218,58 @@ msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:136
 #: lib/dwarpal/web/live/admin_live/overview.ex:18
-#: lib/dwarpal/web/live/admin_live/overview.ex:60
+#: lib/dwarpal/web/live/admin_live/overview.ex:66
 #: lib/dwarpal/web/ui_components.ex:190
 #, elixir-autogen, elixir-format
 msgid "Overview"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:922
+#: lib/dwarpal/web/ui_components.ex:979
 #, elixir-autogen, elixir-format
 msgid "Page %{n}"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:910
+#: lib/dwarpal/web/ui_components.ex:967
 #, elixir-autogen, elixir-format
 msgid "Pagination"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:913
+#: lib/dwarpal/web/ui_components.ex:970
 #, elixir-autogen, elixir-format
 msgid "Previous page"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:873
+#: lib/dwarpal/web/ui_components.ex:930
 #, elixir-autogen, elixir-format
 msgid "Remove %{label} %{value}"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:884
+#: lib/dwarpal/web/ui_components.ex:941
 #, elixir-autogen, elixir-format
 msgid "Remove all %{label} filters"
 msgstr ""
 
 #: lib/dwarpal/web/live/admin_live/users.ex:158
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:198
-#: lib/dwarpal/web/live/workspace_live/audit.ex:122
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:237
-#: lib/dwarpal/web/live/workspace_live/members.ex:357
-#: lib/dwarpal/web/ui_components.ex:1043
+#: lib/dwarpal/web/live/workspace_live/audit.ex:128
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:242
+#: lib/dwarpal/web/live/workspace_live/members.ex:516
+#: lib/dwarpal/web/ui_components.ex:1100
 #, elixir-autogen, elixir-format
 msgid "Reset all"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1215
+#: lib/dwarpal/web/ui_components.ex:1272
 #, elixir-autogen, elixir-format
 msgid "Search and pick one"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1215
+#: lib/dwarpal/web/ui_components.ex:1272
 #, elixir-autogen, elixir-format
 msgid "Search and pick several"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1231
+#: lib/dwarpal/web/ui_components.ex:1288
 #, elixir-autogen, elixir-format
 msgid "Search…"
 msgstr ""
@@ -286,8 +288,8 @@ msgid "Sessions & devices"
 msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:153
-#: lib/dwarpal/web/layouts.ex:98
-#: lib/dwarpal/web/layouts.ex:230
+#: lib/dwarpal/web/layouts.ex:99
+#: lib/dwarpal/web/layouts.ex:231
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:29
 #: lib/dwarpal/web/live/workspace_live/dashboard.ex:85
 #: lib/dwarpal/web/ui_components.ex:288
@@ -295,12 +297,12 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:1068
+#: lib/dwarpal/web/ui_components.ex:1125
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} of %{total}"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:232
+#: lib/dwarpal/web/layouts.ex:233
 #: lib/dwarpal/web/live/admin_live/security.ex:125
 #: lib/dwarpal/web/live/workspace_live/sso.ex:17
 #: lib/dwarpal/web/ui_components.ex:335
@@ -308,7 +310,7 @@ msgstr ""
 msgid "Single sign-on"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:424
+#: lib/dwarpal/web/live/user_live/settings.ex:438
 #: lib/dwarpal/web/ui_components.ex:323
 #, elixir-autogen, elixir-format
 msgid "Workspace"
@@ -319,7 +321,7 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: lib/dwarpal/web/ui_components.ex:914
+#: lib/dwarpal/web/ui_components.ex:971
 #, elixir-autogen, elixir-format
 msgid "‹ Previous"
 msgstr ""
@@ -341,7 +343,7 @@ msgid_plural "%{count} apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/dwarpal/web/layouts.ex:129
+#: lib/dwarpal/web/layouts.ex:130
 #, elixir-autogen, elixir-format
 msgid "%{count} day left on your trial."
 msgid_plural "%{count} days left on your trial."
@@ -383,14 +385,14 @@ msgid_plural "%{count} invitations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:526
+#: lib/dwarpal/web/live/user_live/settings.ex:540
 #, elixir-autogen, elixir-format
 msgid "%{count} linked"
 msgid_plural "%{count} linked"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:84
+#: lib/dwarpal/web/live/workspace_live/members.ex:88
 #, elixir-autogen, elixir-format
 msgid "%{count} member"
 msgid_plural "%{count} members"
@@ -455,7 +457,7 @@ msgid_plural "%{count} workspaces"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:536
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:578
 #, elixir-autogen, elixir-format
 msgid "%{name} (full, %{count} of %{max})"
 msgstr ""
@@ -465,7 +467,7 @@ msgstr ""
 msgid "%{name} restored."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:846
+#: lib/dwarpal/web/live/user_live/settings.ex:861
 #, elixir-autogen, elixir-format
 msgid "%{provider} account unlinked."
 msgstr ""
@@ -480,7 +482,7 @@ msgstr ""
 msgid "%{used} seats used"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:307
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:332
 #, elixir-autogen, elixir-format
 msgid "(no limit)"
 msgstr ""
@@ -491,7 +493,7 @@ msgstr ""
 msgid "(unnamed)"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:160
+#: lib/dwarpal/web/live/workspace_live/members.ex:189
 #, elixir-autogen, elixir-format
 msgid "+%{count}"
 msgstr ""
@@ -506,12 +508,12 @@ msgstr ""
 msgid "A department cannot go inside itself or one of its own."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:434
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:439
 #, elixir-autogen, elixir-format
 msgid "A duplicate of an earlier row."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:914
+#: lib/dwarpal/web/live/user_live/settings.ex:937
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr ""
@@ -536,7 +538,7 @@ msgstr ""
 msgid "A role can only grant permissions you hold."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:576
+#: lib/dwarpal/web/live/user_live/settings.ex:590
 #, elixir-autogen, elixir-format
 msgid "A second step is on for every sign-in."
 msgstr ""
@@ -551,12 +553,12 @@ msgstr ""
 msgid "A workspace holds your data and your team."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:677
+#: lib/dwarpal/web/live/workspace_live/members.ex:941
 #, elixir-autogen, elixir-format
 msgid "A workspace needs at least one owner."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:240
+#: lib/dwarpal/web/layouts.ex:241
 #: lib/dwarpal/web/live/workspace_live/api_keys.ex:15
 #, elixir-autogen, elixir-format
 msgid "API keys"
@@ -572,7 +574,7 @@ msgstr ""
 msgid "API tokens are not available."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:402
+#: lib/dwarpal/web/live/user_live/settings.ex:414
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr ""
@@ -592,9 +594,9 @@ msgstr ""
 msgid "Account settings"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/audit.ex:60
-#: lib/dwarpal/web/live/workspace_live/audit.ex:76
-#: lib/dwarpal/web/live/workspace_live/audit.ex:175
+#: lib/dwarpal/web/live/workspace_live/audit.ex:66
+#: lib/dwarpal/web/live/workspace_live/audit.ex:82
+#: lib/dwarpal/web/live/workspace_live/audit.ex:181
 #, elixir-autogen, elixir-format
 msgid "Action"
 msgstr ""
@@ -605,7 +607,7 @@ msgid "Actions for %{domain}"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:133
-#: lib/dwarpal/web/live/workspace_live/members.ex:227
+#: lib/dwarpal/web/live/workspace_live/members.ex:293
 #, elixir-autogen, elixir-format
 msgid "Actions for %{email}"
 msgstr ""
@@ -617,7 +619,7 @@ msgstr ""
 
 #: lib/dwarpal/web/live/user_live/api_tokens.ex:112
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:215
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:315
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:340
 #: lib/dwarpal/web/live/workspace_live/departments.ex:188
 #: lib/dwarpal/web/live/workspace_live/roles.ex:105
 #, elixir-autogen, elixir-format
@@ -636,9 +638,9 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/audit.ex:63
-#: lib/dwarpal/web/live/workspace_live/audit.ex:89
-#: lib/dwarpal/web/live/workspace_live/audit.ex:176
+#: lib/dwarpal/web/live/workspace_live/audit.ex:69
+#: lib/dwarpal/web/live/workspace_live/audit.ex:95
+#: lib/dwarpal/web/live/workspace_live/audit.ex:182
 #, elixir-autogen, elixir-format
 msgid "Actor"
 msgstr ""
@@ -670,7 +672,7 @@ msgstr ""
 msgid "Add a role under Roles first."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:577
+#: lib/dwarpal/web/live/user_live/settings.ex:591
 #, elixir-autogen, elixir-format
 msgid "Add a second step to every sign-in."
 msgstr ""
@@ -685,7 +687,7 @@ msgstr ""
 msgid "Add an owner by email"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:450
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:455
 #, elixir-autogen, elixir-format
 msgid "Add at least one row."
 msgstr ""
@@ -716,7 +718,7 @@ msgstr ""
 msgid "Added %{date}"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:412
+#: lib/dwarpal/web/live/user_live/settings.ex:426
 #, elixir-autogen, elixir-format
 msgid "Address"
 msgstr ""
@@ -727,7 +729,7 @@ msgid "Address (https)"
 msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:102
-#: lib/dwarpal/web/layouts.ex:92
+#: lib/dwarpal/web/layouts.ex:93
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -742,7 +744,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:212
+#: lib/dwarpal/web/layouts.ex:213
 #, elixir-autogen, elixir-format
 msgid "All members"
 msgstr ""
@@ -757,7 +759,7 @@ msgstr ""
 msgid "Already registered?"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:111
+#: lib/dwarpal/web/live/user_live/notifications.ex:114
 #, elixir-autogen, elixir-format
 msgid "Always sent"
 msgstr ""
@@ -788,7 +790,7 @@ msgstr ""
 msgid "Another workspace has already verified that host."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/audit.ex:90
+#: lib/dwarpal/web/live/workspace_live/audit.ex:96
 #, elixir-autogen, elixir-format
 msgid "Any actor"
 msgstr ""
@@ -809,7 +811,7 @@ msgid "Apps on"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:61
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:329
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:354
 #: lib/dwarpal/web/live/workspace_live/departments.ex:206
 #, elixir-autogen, elixir-format
 msgid "Archive"
@@ -821,35 +823,35 @@ msgstr ""
 msgid "Archive %{name}? Its people stay in it, and it takes no new ones."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:324
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:349
 #, elixir-autogen, elixir-format
 msgid "Archive %{name}? People keep it, and no one new can be given it."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:568
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:611
 #: lib/dwarpal/web/live/workspace_live/departments.ex:576
 #, elixir-autogen, elixir-format
 msgid "Archive or move its departments first."
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:20
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:301
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:326
 #: lib/dwarpal/web/live/workspace_live/departments.ex:175
 #: lib/dwarpal/web/live/workspace_live/departments.ex:556
 #, elixir-autogen, elixir-format
 msgid "Archived"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:288
-#: lib/dwarpal/web/layouts.ex:303
+#: lib/dwarpal/web/layouts.ex:289
+#: lib/dwarpal/web/layouts.ex:304
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:170
-#: lib/dwarpal/web/layouts.ex:225
+#: lib/dwarpal/web/layouts.ex:226
 #: lib/dwarpal/web/live/admin_live/audit.ex:17
-#: lib/dwarpal/web/live/admin_live/audit.ex:48
+#: lib/dwarpal/web/live/admin_live/audit.ex:55
 #: lib/dwarpal/web/live/admin_live/security.ex:136
 #: lib/dwarpal/web/live/workspace_live/audit.ex:17
 #: lib/dwarpal/web/live/workspace_live/dashboard.ex:67
@@ -908,7 +910,7 @@ msgstr ""
 msgid "Built-in"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:700
+#: lib/dwarpal/web/live/user_live/settings.ex:714
 #, elixir-autogen, elixir-format
 msgid "Cancel deletion"
 msgstr ""
@@ -918,38 +920,38 @@ msgstr ""
 msgid "Cancel the invitation for %{email}?"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:389
+#: lib/dwarpal/web/live/user_live/settings.ex:401
 #, elixir-autogen, elixir-format
 msgid "Change"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:295
-#: lib/dwarpal/web/live/user_live/settings.ex:321
+#: lib/dwarpal/web/live/user_live/settings.ex:307
+#: lib/dwarpal/web/live/user_live/settings.ex:333
 #, elixir-autogen, elixir-format
 msgid "Change email"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:213
-#: lib/dwarpal/web/live/workspace_live/members.ex:245
-#: lib/dwarpal/web/live/workspace_live/members.ex:305
+#: lib/dwarpal/web/live/workspace_live/members.ex:250
+#: lib/dwarpal/web/live/workspace_live/members.ex:311
+#: lib/dwarpal/web/live/workspace_live/members.ex:394
 #, elixir-autogen, elixir-format
 msgid "Change manager"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:326
-#: lib/dwarpal/web/live/user_live/settings.ex:550
+#: lib/dwarpal/web/live/user_live/settings.ex:338
+#: lib/dwarpal/web/live/user_live/settings.ex:564
 #, elixir-autogen, elixir-format
 msgid "Change password"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:383
+#: lib/dwarpal/web/live/user_live/settings.ex:395
 #, elixir-autogen, elixir-format
 msgid "Change profile photo"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:204
-#: lib/dwarpal/web/live/workspace_live/members.ex:238
-#: lib/dwarpal/web/live/workspace_live/members.ex:274
+#: lib/dwarpal/web/live/workspace_live/members.ex:241
+#: lib/dwarpal/web/live/workspace_live/members.ex:304
+#: lib/dwarpal/web/live/workspace_live/members.ex:363
 #, elixir-autogen, elixir-format
 msgid "Change roles"
 msgstr ""
@@ -1059,7 +1061,7 @@ msgid "Confirm my account"
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/reset_password.ex:35
-#: lib/dwarpal/web/live/user_live/settings.ex:357
+#: lib/dwarpal/web/live/user_live/settings.ex:369
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
 msgstr ""
@@ -1095,7 +1097,7 @@ msgstr ""
 msgid "Confirm your email address, then come back to this link."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:396
+#: lib/dwarpal/web/live/user_live/settings.ex:408
 #, elixir-autogen, elixir-format
 msgid "Confirmed"
 msgstr ""
@@ -1212,8 +1214,8 @@ msgstr ""
 msgid "Crop area. Use the arrow keys to move the picture."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:315
-#: lib/dwarpal/web/live/user_live/settings.ex:341
+#: lib/dwarpal/web/live/user_live/settings.ex:327
+#: lib/dwarpal/web/live/user_live/settings.ex:353
 #, elixir-autogen, elixir-format
 msgid "Current password"
 msgstr ""
@@ -1249,7 +1251,7 @@ msgstr ""
 msgid "Custom workspace roles"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:210
+#: lib/dwarpal/web/layouts.ex:211
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr ""
@@ -1296,8 +1298,8 @@ msgstr ""
 msgid "Delete %{name}?"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:687
-#: lib/dwarpal/web/live/user_live/settings.ex:715
+#: lib/dwarpal/web/live/user_live/settings.ex:701
+#: lib/dwarpal/web/live/user_live/settings.ex:729
 #, elixir-autogen, elixir-format
 msgid "Delete account"
 msgstr ""
@@ -1317,7 +1319,7 @@ msgstr ""
 msgid "Delete this key? Anything using it stops working."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:712
+#: lib/dwarpal/web/live/user_live/settings.ex:726
 #, elixir-autogen, elixir-format
 msgid "Delete your account? Sign back in during the grace window to cancel."
 msgstr ""
@@ -1329,20 +1331,20 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:208
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:213
 #, elixir-autogen, elixir-format
 msgid "Delivered"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:75
-#: lib/dwarpal/web/live/workspace_live/members.ex:107
-#: lib/dwarpal/web/live/workspace_live/members.ex:152
-#: lib/dwarpal/web/live/workspace_live/members.ex:345
+#: lib/dwarpal/web/live/workspace_live/members.ex:111
+#: lib/dwarpal/web/live/workspace_live/members.ex:181
+#: lib/dwarpal/web/live/workspace_live/members.ex:504
 #, elixir-autogen, elixir-format
 msgid "Department"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:376
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:403
 #: lib/dwarpal/web/live/workspace_live/departments.ex:359
 #, elixir-autogen, elixir-format
 msgid "Department archived."
@@ -1353,7 +1355,7 @@ msgstr ""
 msgid "Department created."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:388
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:415
 #: lib/dwarpal/web/live/workspace_live/departments.ex:364
 #, elixir-autogen, elixir-format
 msgid "Department restored."
@@ -1364,13 +1366,13 @@ msgstr ""
 msgid "Department saved."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:218
-#: lib/dwarpal/web/live/user_live/settings.ex:452
+#: lib/dwarpal/web/layouts.ex:219
+#: lib/dwarpal/web/live/user_live/settings.ex:466
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:25
 #: lib/dwarpal/web/live/workspace_live/departments.ex:18
 #: lib/dwarpal/web/live/workspace_live/departments.ex:37
 #: lib/dwarpal/web/live/workspace_live/departments.ex:39
-#: lib/dwarpal/web/live/workspace_live/members.ex:43
+#: lib/dwarpal/web/live/workspace_live/members.ex:47
 #, elixir-autogen, elixir-format
 msgid "Departments"
 msgstr ""
@@ -1381,7 +1383,7 @@ msgid "Departments are optional. Add one to group people by team, with their own
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:187
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:565
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:608
 #: lib/dwarpal/web/live/workspace_live/departments.ex:574
 #, elixir-autogen, elixir-format
 msgid "Departments are turned off."
@@ -1392,7 +1394,7 @@ msgstr ""
 msgid "Departments can sit inside other departments, up to %{levels} levels deep."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/audit.ex:64
+#: lib/dwarpal/web/live/workspace_live/audit.ex:70
 #: lib/dwarpal/web/live/workspace_live/settings.ex:63
 #, elixir-autogen, elixir-format
 msgid "Details"
@@ -1400,12 +1402,12 @@ msgstr ""
 
 #: lib/dwarpal/web/live/user_live/sessions.ex:49
 #: lib/dwarpal/web/live/user_live/sessions.ex:63
-#: lib/dwarpal/web/live/user_live/sessions.ex:97
+#: lib/dwarpal/web/live/user_live/sessions.ex:105
 #, elixir-autogen, elixir-format
 msgid "Device"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:130
+#: lib/dwarpal/web/live/user_live/sessions.ex:140
 #, elixir-autogen, elixir-format
 msgid "Device signed out."
 msgstr ""
@@ -1446,7 +1448,7 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:289
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:305
 #: lib/dwarpal/web/live/workspace_live/api_keys.ex:158
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:186
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:191
 #, elixir-autogen, elixir-format
 msgid "Done."
 msgstr ""
@@ -1461,12 +1463,12 @@ msgstr ""
 msgid "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:671
+#: lib/dwarpal/web/live/user_live/settings.ex:685
 #, elixir-autogen, elixir-format
 msgid "Download a copy of everything we hold about you."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:678
+#: lib/dwarpal/web/live/user_live/settings.ex:692
 #, elixir-autogen, elixir-format
 msgid "Download a copy of your data"
 msgstr ""
@@ -1491,7 +1493,7 @@ msgstr ""
 msgid "Edit profile"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:246
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:271
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:15
 #, elixir-autogen, elixir-format
 msgid "Edit role"
@@ -1509,10 +1511,11 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:24
 #: lib/dwarpal/web/live/user_live/login.ex:32
 #: lib/dwarpal/web/live/user_live/registration.ex:33
-#: lib/dwarpal/web/live/user_live/settings.ex:305
-#: lib/dwarpal/web/live/user_live/settings.ex:410
+#: lib/dwarpal/web/live/user_live/settings.ex:317
+#: lib/dwarpal/web/live/user_live/settings.ex:424
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:113
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:159
+#: lib/dwarpal/web/live/workspace_live/members.ex:471
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr ""
@@ -1558,7 +1561,7 @@ msgid "Email on a password change"
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/notifications.ex:39
-#: lib/dwarpal/web/live/user_live/notifications.ex:96
+#: lib/dwarpal/web/live/user_live/notifications.ex:99
 #, elixir-autogen, elixir-format
 msgid "Email preferences"
 msgstr ""
@@ -1588,7 +1591,7 @@ msgstr ""
 msgid "Enter a valid domain, like example.com."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:430
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:435
 #, elixir-autogen, elixir-format
 msgid "Enter a valid email address."
 msgstr ""
@@ -1613,7 +1616,7 @@ msgstr ""
 msgid "Enter whole numbers in range."
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/audit.ex:34
+#: lib/dwarpal/web/live/admin_live/audit.ex:39
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr ""
@@ -1633,7 +1636,7 @@ msgstr ""
 msgid "Everyone"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:471
+#: lib/dwarpal/web/live/user_live/settings.ex:485
 #, elixir-autogen, elixir-format
 msgid "Everyone above you, up to the top, and everyone below you."
 msgstr ""
@@ -1695,7 +1698,7 @@ msgstr ""
 msgid "Export workspace data"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:209
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:214
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr ""
@@ -1713,13 +1716,13 @@ msgid "Forgot your password?"
 msgstr ""
 
 #: lib/dwarpal/web/live/admin_live/email.ex:25
-#: lib/dwarpal/web/live/workspace_live/audit.ex:96
-#: lib/dwarpal/web/live/workspace_live/audit.ex:177
+#: lib/dwarpal/web/live/workspace_live/audit.ex:102
+#: lib/dwarpal/web/live/workspace_live/audit.ex:183
 #, elixir-autogen, elixir-format
 msgid "From"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:309
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:334
 #, elixir-autogen, elixir-format
 msgid "Full"
 msgstr ""
@@ -1739,7 +1742,7 @@ msgstr ""
 msgid "Hide the reports of %{name}"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:187
+#: lib/dwarpal/web/layouts.ex:188
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr ""
@@ -1775,7 +1778,7 @@ msgstr ""
 msgid "I have saved these"
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/audit.ex:38
+#: lib/dwarpal/web/live/admin_live/audit.ex:43
 #, elixir-autogen, elixir-format
 msgid "IP address"
 msgstr ""
@@ -1830,7 +1833,7 @@ msgstr ""
 msgid "Invitation"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:366
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:371
 #, elixir-autogen, elixir-format
 msgid "Invitation cancelled."
 msgstr ""
@@ -1845,30 +1848,30 @@ msgstr ""
 msgid "Invitation not found"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:354
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:359
 #, elixir-autogen, elixir-format
 msgid "Invitation sent again to %{email}."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:322
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:327
 #, elixir-autogen, elixir-format
 msgid "Invitation sent to %{email}."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:213
+#: lib/dwarpal/web/layouts.ex:214
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:17
 #, elixir-autogen, elixir-format
 msgid "Invitations"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:180
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:185
 #, elixir-autogen, elixir-format
 msgid "Invite many from CSV"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:36
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:153
-#: lib/dwarpal/web/live/workspace_live/members.ex:27
+#: lib/dwarpal/web/live/workspace_live/members.ex:31
 #, elixir-autogen, elixir-format
 msgid "Invite people"
 msgstr ""
@@ -1919,7 +1922,7 @@ msgstr ""
 msgid "Join-by-domain is switched off for this site."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:426
+#: lib/dwarpal/web/live/user_live/settings.ex:440
 #, elixir-autogen, elixir-format
 msgid "Joined"
 msgstr ""
@@ -1953,14 +1956,14 @@ msgid "Kind"
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/settings.ex:286
-#: lib/dwarpal/web/live/user_live/settings.ex:405
+#: lib/dwarpal/web/live/user_live/settings.ex:417
 #: lib/dwarpal/web/live/workspace_live/settings.ex:43
 #: lib/dwarpal/web/live/workspace_live/settings.ex:68
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:71
+#: lib/dwarpal/web/live/user_live/sessions.ex:73
 #, elixir-autogen, elixir-format
 msgid "Last active %{time}"
 msgstr ""
@@ -1976,12 +1979,12 @@ msgstr ""
 msgid "Leave blank to keep the current secret"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:48
+#: lib/dwarpal/web/live/workspace_live/members.ex:52
 #, elixir-autogen, elixir-format
 msgid "Leave this workspace?"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:51
+#: lib/dwarpal/web/live/workspace_live/members.ex:55
 #, elixir-autogen, elixir-format
 msgid "Leave workspace"
 msgstr ""
@@ -2012,17 +2015,17 @@ msgstr ""
 msgid "Limits"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:203
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:208
 #, elixir-autogen, elixir-format
 msgid "Line %{line}: %{email} — %{reason}"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:650
+#: lib/dwarpal/web/live/user_live/settings.ex:664
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:524
+#: lib/dwarpal/web/live/user_live/settings.ex:538
 #, elixir-autogen, elixir-format
 msgid "Linked accounts"
 msgstr ""
@@ -2055,22 +2058,22 @@ msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:121
 #: lib/dwarpal/web/controllers/invitation_html/show.html.heex:53
-#: lib/dwarpal/web/layouts.ex:105
+#: lib/dwarpal/web/layouts.ex:106
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:621
+#: lib/dwarpal/web/live/user_live/settings.ex:635
 #, elixir-autogen, elixir-format
 msgid "Log out of all devices"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:613
+#: lib/dwarpal/web/live/user_live/settings.ex:627
 #, elixir-autogen, elixir-format
 msgid "Log out of this device"
 msgstr ""
 
-#: lib/dwarpal/web/controllers/user_session_controller.ex:126
+#: lib/dwarpal/web/controllers/user_session_controller.ex:148
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr ""
@@ -2086,7 +2089,7 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:180
+#: lib/dwarpal/web/live/workspace_live/members.ex:209
 #, elixir-autogen, elixir-format
 msgid "Make %{email} an owner and step down? You keep your other roles."
 msgstr ""
@@ -2096,8 +2099,8 @@ msgstr ""
 msgid "Make a new signing secret?"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:197
-#: lib/dwarpal/web/live/workspace_live/members.ex:235
+#: lib/dwarpal/web/live/workspace_live/members.ex:233
+#: lib/dwarpal/web/live/workspace_live/members.ex:301
 #, elixir-autogen, elixir-format
 msgid "Make owner"
 msgstr ""
@@ -2112,9 +2115,9 @@ msgstr ""
 msgid "Make this their primary department"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:508
-#: lib/dwarpal/web/live/user_live/settings.ex:571
-#: lib/dwarpal/web/live/user_live/settings.ex:592
+#: lib/dwarpal/web/live/user_live/settings.ex:522
+#: lib/dwarpal/web/live/user_live/settings.ex:585
+#: lib/dwarpal/web/live/user_live/settings.ex:606
 #, elixir-autogen, elixir-format
 msgid "Manage"
 msgstr ""
@@ -2125,12 +2128,12 @@ msgid "Manage your profile, email address and password"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:207
-#: lib/dwarpal/web/live/workspace_live/members.ex:168
+#: lib/dwarpal/web/live/workspace_live/members.ex:197
 #, elixir-autogen, elixir-format
 msgid "Manager"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:470
+#: lib/dwarpal/web/live/workspace_live/members.ex:631
 #, elixir-autogen, elixir-format
 msgid "Manager saved."
 msgstr ""
@@ -2140,28 +2143,28 @@ msgstr ""
 msgid "Mark all as read"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:82
+#: lib/dwarpal/web/live/user_live/notifications.ex:85
 #, elixir-autogen, elixir-format
 msgid "Mark as read"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:124
+#: lib/dwarpal/web/live/workspace_live/members.ex:128
 #, elixir-autogen, elixir-format
 msgid "Member"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:503
+#: lib/dwarpal/web/live/workspace_live/members.ex:720
 #, elixir-autogen, elixir-format
 msgid "Member removed."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:211
+#: lib/dwarpal/web/layouts.ex:212
 #: lib/dwarpal/web/live/admin_live/workspace_show.ex:41
 #: lib/dwarpal/web/live/workspace_live/dashboard.ex:23
 #: lib/dwarpal/web/live/workspace_live/dashboard.ex:40
 #: lib/dwarpal/web/live/workspace_live/domains.ex:29
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:32
-#: lib/dwarpal/web/live/workspace_live/members.ex:18
+#: lib/dwarpal/web/live/workspace_live/members.ex:19
 #: lib/dwarpal/web/live/workspace_live/roles.ex:26
 #, elixir-autogen, elixir-format
 msgid "Members"
@@ -2172,12 +2175,12 @@ msgstr ""
 msgid "Minutes it stays locked"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:573
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:616
 #, elixir-autogen, elixir-format
 msgid "More people hold that role than the limit allows."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:263
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:288
 #, elixir-autogen, elixir-format
 msgid "Most people"
 msgstr ""
@@ -2193,10 +2196,11 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/api_tokens.ex:137
 #: lib/dwarpal/web/live/user_live/passkeys.ex:72
 #: lib/dwarpal/web/live/user_live/settings.ex:282
-#: lib/dwarpal/web/live/user_live/settings.ex:404
+#: lib/dwarpal/web/live/user_live/settings.ex:416
 #: lib/dwarpal/web/live/workspace_live/api_keys.ex:31
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:37
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:251
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:276
+#: lib/dwarpal/web/live/workspace_live/members.ex:429
 #: lib/dwarpal/web/live/workspace_live/new.ex:31
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:32
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:37
@@ -2206,7 +2210,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:558
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:600
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:161
 #, elixir-autogen, elixir-format
 msgid "Name %{error}."
@@ -2253,12 +2257,12 @@ msgid "New email"
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/reset_password.ex:26
-#: lib/dwarpal/web/live/user_live/settings.ex:349
+#: lib/dwarpal/web/live/user_live/settings.ex:361
 #, elixir-autogen, elixir-format
 msgid "New password"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:246
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:271
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:15
 #: lib/dwarpal/web/live/workspace_live/roles.ex:34
 #, elixir-autogen, elixir-format
@@ -2270,7 +2274,7 @@ msgstr ""
 msgid "New secret"
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/overview.ex:73
+#: lib/dwarpal/web/live/admin_live/overview.ex:79
 #, elixir-autogen, elixir-format
 msgid "New this week"
 msgstr ""
@@ -2283,7 +2287,7 @@ msgstr ""
 msgid "New workspace"
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/overview.ex:77
+#: lib/dwarpal/web/live/admin_live/overview.ex:83
 #, elixir-autogen, elixir-format
 msgid "New workspaces this week"
 msgstr ""
@@ -2325,7 +2329,7 @@ msgstr ""
 msgid "No domains match"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:90
+#: lib/dwarpal/web/live/user_live/notifications.ex:93
 #, elixir-autogen, elixir-format
 msgid "No emails to choose"
 msgstr ""
@@ -2360,18 +2364,18 @@ msgstr ""
 msgid "No keys yet."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:271
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:296
 #, elixir-autogen, elixir-format
 msgid "No limit"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:464
-#: lib/dwarpal/web/live/workspace_live/members.ex:312
+#: lib/dwarpal/web/live/user_live/settings.ex:478
+#: lib/dwarpal/web/live/workspace_live/members.ex:401
 #, elixir-autogen, elixir-format
 msgid "No manager"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:119
+#: lib/dwarpal/web/live/workspace_live/members.ex:123
 #, elixir-autogen, elixir-format
 msgid "No members match"
 msgstr ""
@@ -2416,7 +2420,7 @@ msgstr ""
 msgid "No roles match"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:293
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:318
 #, elixir-autogen, elixir-format
 msgid "No roles yet"
 msgstr ""
@@ -2441,7 +2445,7 @@ msgstr ""
 msgid "No tokens match"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:135
+#: lib/dwarpal/web/live/workspace_live/members.ex:156
 #, elixir-autogen, elixir-format
 msgid "No two-factor"
 msgstr ""
@@ -2466,12 +2470,12 @@ msgstr ""
 msgid "Nobody"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:688
+#: lib/dwarpal/web/live/workspace_live/members.ex:952
 #, elixir-autogen, elixir-format
 msgid "Nobody can be their own manager."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:396
+#: lib/dwarpal/web/live/user_live/settings.ex:408
 #, elixir-autogen, elixir-format
 msgid "Not confirmed"
 msgstr ""
@@ -2497,19 +2501,19 @@ msgstr ""
 msgid "Notification"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:156
+#: lib/dwarpal/web/layouts.ex:157
 #: lib/dwarpal/web/live/user_live/notifications.ex:19
 #: lib/dwarpal/web/live/user_live/notifications.ex:34
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:91
+#: lib/dwarpal/web/live/user_live/notifications.ex:94
 #, elixir-autogen, elixir-format
 msgid "Notifications here are not sent by email."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:155
+#: lib/dwarpal/web/layouts.ex:156
 #, elixir-autogen, elixir-format
 msgid "Notifications, %{count} unread"
 msgstr ""
@@ -2517,7 +2521,7 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/features.ex:66
 #: lib/dwarpal/web/live/admin_live/features.ex:94
 #: lib/dwarpal/web/live/admin_live/features.ex:159
-#: lib/dwarpal/web/live/user_live/settings.ex:731
+#: lib/dwarpal/web/live/user_live/settings.ex:745
 #: lib/dwarpal/web/live/workspace_live/apps.ex:61
 #: lib/dwarpal/web/live/workspace_live/apps.ex:93
 #: lib/dwarpal/web/live/workspace_live/apps.ex:170
@@ -2534,7 +2538,7 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/features.ex:66
 #: lib/dwarpal/web/live/admin_live/features.ex:94
 #: lib/dwarpal/web/live/admin_live/features.ex:159
-#: lib/dwarpal/web/live/user_live/settings.ex:731
+#: lib/dwarpal/web/live/user_live/settings.ex:745
 #: lib/dwarpal/web/live/workspace_live/apps.ex:61
 #: lib/dwarpal/web/live/workspace_live/apps.ex:93
 #: lib/dwarpal/web/live/workspace_live/apps.ex:169
@@ -2557,7 +2561,7 @@ msgstr ""
 msgid "One account for the whole app"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:183
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:188
 #, elixir-autogen, elixir-format
 msgid "One per line: email first, then roles. For example"
 msgstr ""
@@ -2568,6 +2572,7 @@ msgstr ""
 msgid "One quick step to confirm your email."
 msgstr ""
 
+#: lib/dwarpal/web/live/user_live/enable_sign_in.ex:10
 #: lib/dwarpal/web/live/user_live/login.ex:10
 #: lib/dwarpal/web/live/user_live/magic_link.ex:10
 #, elixir-autogen, elixir-format
@@ -2579,7 +2584,7 @@ msgstr ""
 msgid "Only an owner can export this workspace's data."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:72
+#: lib/dwarpal/web/live/user_live/notifications.ex:75
 #: lib/dwarpal/web/live/workspace_live/index.ex:41
 #, elixir-autogen, elixir-format
 msgid "Open"
@@ -2605,8 +2610,8 @@ msgstr ""
 msgid "Or use a picture from a web address"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:100
-#: lib/dwarpal/web/live/user_live/sessions.ex:175
+#: lib/dwarpal/web/live/user_live/sessions.ex:108
+#: lib/dwarpal/web/live/user_live/sessions.ex:185
 #, elixir-autogen, elixir-format
 msgid "Other devices"
 msgstr ""
@@ -2631,7 +2636,7 @@ msgstr ""
 msgid "Owner's email"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:493
+#: lib/dwarpal/web/live/workspace_live/members.ex:710
 #, elixir-autogen, elixir-format
 msgid "Ownership transferred."
 msgstr ""
@@ -2653,8 +2658,8 @@ msgstr ""
 
 #: lib/dwarpal/web/live/admin_live/security.ex:124
 #: lib/dwarpal/web/live/user_live/passkeys.ex:19
-#: lib/dwarpal/web/live/user_live/settings.ex:520
-#: lib/dwarpal/web/live/user_live/settings.ex:584
+#: lib/dwarpal/web/live/user_live/settings.ex:534
+#: lib/dwarpal/web/live/user_live/settings.ex:598
 #, elixir-autogen, elixir-format
 msgid "Passkeys"
 msgstr ""
@@ -2677,8 +2682,8 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/confirm_identity.ex:36
 #: lib/dwarpal/web/live/user_live/login.ex:42
 #: lib/dwarpal/web/live/user_live/registration.ex:42
-#: lib/dwarpal/web/live/user_live/settings.ex:512
-#: lib/dwarpal/web/live/user_live/settings.ex:541
+#: lib/dwarpal/web/live/user_live/settings.ex:526
+#: lib/dwarpal/web/live/user_live/settings.ex:555
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr ""
@@ -2710,12 +2715,12 @@ msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:137
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:80
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:304
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:329
 #, elixir-autogen, elixir-format
 msgid "People"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:347
+#: lib/dwarpal/web/live/workspace_live/members.ex:506
 #, elixir-autogen, elixir-format
 msgid "People in any of these"
 msgstr ""
@@ -2754,12 +2759,13 @@ msgstr ""
 msgid "Person"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:409
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:448
+#: lib/dwarpal/web/live/workspace_live/members.ex:650
 #, elixir-autogen, elixir-format
 msgid "Person added."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:429
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:468
 #, elixir-autogen, elixir-format
 msgid "Person removed."
 msgstr ""
@@ -2775,8 +2781,8 @@ msgstr ""
 msgid "Pick a workspace to work in, or create a new one."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:432
-#: lib/dwarpal/web/live/workspace_live/members.ex:679
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:437
+#: lib/dwarpal/web/live/workspace_live/members.ex:943
 #, elixir-autogen, elixir-format
 msgid "Pick at least one role."
 msgstr ""
@@ -2820,7 +2826,7 @@ msgstr ""
 msgid "Prefer a social account? Sign in with one that uses %{email}."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:165
+#: lib/dwarpal/web/live/user_live/notifications.ex:168
 #, elixir-autogen, elixir-format
 msgid "Preferences saved."
 msgstr ""
@@ -2831,13 +2837,13 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:458
+#: lib/dwarpal/web/live/user_live/settings.ex:472
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:204
 #, elixir-autogen, elixir-format
 msgid "Primary"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:423
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:462
 #, elixir-autogen, elixir-format
 msgid "Primary department changed."
 msgstr ""
@@ -2857,18 +2863,18 @@ msgstr ""
 msgid "Profile photo"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:830
+#: lib/dwarpal/web/live/user_live/settings.ex:845
 #, elixir-autogen, elixir-format
 msgid "Profile photo removed."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:797
-#: lib/dwarpal/web/live/user_live/settings.ex:820
+#: lib/dwarpal/web/live/user_live/settings.ex:812
+#: lib/dwarpal/web/live/user_live/settings.ex:835
 #, elixir-autogen, elixir-format
 msgid "Profile photo updated."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:879
+#: lib/dwarpal/web/live/user_live/settings.ex:902
 #, elixir-autogen, elixir-format
 msgid "Profile updated."
 msgstr ""
@@ -2934,8 +2940,8 @@ msgstr ""
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:117
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:235
 #: lib/dwarpal/web/live/workspace_live/domains.ex:129
-#: lib/dwarpal/web/live/workspace_live/members.ex:221
-#: lib/dwarpal/web/live/workspace_live/members.ex:253
+#: lib/dwarpal/web/live/workspace_live/members.ex:287
+#: lib/dwarpal/web/live/workspace_live/members.ex:342
 #, elixir-autogen, elixir-format
 msgid "Remove"
 msgstr ""
@@ -2945,7 +2951,7 @@ msgstr ""
 msgid "Remove %{domain}?"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:183
+#: lib/dwarpal/web/live/workspace_live/members.ex:212
 #, elixir-autogen, elixir-format
 msgid "Remove %{email}?"
 msgstr ""
@@ -2980,8 +2986,8 @@ msgstr ""
 msgid "Reporting"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:462
-#: lib/dwarpal/web/live/workspace_live/members.ex:310
+#: lib/dwarpal/web/live/user_live/settings.ex:476
+#: lib/dwarpal/web/live/workspace_live/members.ex:399
 #, elixir-autogen, elixir-format
 msgid "Reports to"
 msgstr ""
@@ -3002,7 +3008,7 @@ msgid "Required of"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:136
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:121
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:126
 #, elixir-autogen, elixir-format
 msgid "Resend"
 msgstr ""
@@ -3048,7 +3054,7 @@ msgid "Resetting..."
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:70
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:332
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:357
 #: lib/dwarpal/web/live/workspace_live/departments.ex:209
 #: lib/dwarpal/web/live/workspace_live/index.ex:64
 #, elixir-autogen, elixir-format
@@ -3079,23 +3085,24 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/roles.ex:73
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:114
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:176
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:298
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:323
 #: lib/dwarpal/web/live/workspace_live/domains.ex:197
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:91
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:226
-#: lib/dwarpal/web/live/workspace_live/members.ex:101
-#: lib/dwarpal/web/live/workspace_live/members.ex:336
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:231
+#: lib/dwarpal/web/live/workspace_live/members.ex:105
+#: lib/dwarpal/web/live/workspace_live/members.ex:495
 #: lib/dwarpal/web/live/workspace_live/roles.ex:65
+#: lib/dwarpal/web/role_switcher.ex:26
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:465
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:504
 #, elixir-autogen, elixir-format
 msgid "Role archived."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:417
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:456
 #, elixir-autogen, elixir-format
 msgid "Role changed."
 msgstr ""
@@ -3125,24 +3132,24 @@ msgstr ""
 msgid "Role removed."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:470
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:509
 #, elixir-autogen, elixir-format
 msgid "Role restored."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:447
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:486
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:149
 #, elixir-autogen, elixir-format
 msgid "Role saved."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:215
-#: lib/dwarpal/web/live/user_live/settings.ex:425
+#: lib/dwarpal/web/layouts.ex:216
+#: lib/dwarpal/web/live/user_live/settings.ex:439
 #: lib/dwarpal/web/live/workspace_live/department_show.ex:86
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:122
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:161
-#: lib/dwarpal/web/live/workspace_live/members.ex:35
-#: lib/dwarpal/web/live/workspace_live/members.ex:140
+#: lib/dwarpal/web/live/workspace_live/members.ex:39
+#: lib/dwarpal/web/live/workspace_live/members.ex:161
 #: lib/dwarpal/web/live/workspace_live/roles.ex:14
 #: lib/dwarpal/web/live/workspace_live/settings.ex:94
 #, elixir-autogen, elixir-format
@@ -3161,12 +3168,13 @@ msgstr ""
 msgid "Roles and permissions"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:481
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:427
+#: lib/dwarpal/web/live/workspace_live/members.ex:698
 #, elixir-autogen, elixir-format
 msgid "Roles saved."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:294
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:319
 #, elixir-autogen, elixir-format
 msgid "Roles say what people do here, and how many can hold each one."
 msgstr ""
@@ -3202,7 +3210,7 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/security.ex:66
 #: lib/dwarpal/web/live/admin_live/workspace_show.ex:85
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:59
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:287
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:312
 #: lib/dwarpal/web/live/workspace_live/domains.ex:202
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:67
 #: lib/dwarpal/web/live/workspace_live/settings.ex:114
@@ -3218,22 +3226,23 @@ msgstr ""
 msgid "Save it empty to take it down."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:323
+#: lib/dwarpal/web/live/workspace_live/members.ex:412
 #, elixir-autogen, elixir-format
 msgid "Save manager"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:361
+#: lib/dwarpal/web/live/user_live/settings.ex:373
 #, elixir-autogen, elixir-format
 msgid "Save password"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:290
+#: lib/dwarpal/web/live/user_live/settings.ex:302
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:290
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:264
+#: lib/dwarpal/web/live/workspace_live/members.ex:379
 #, elixir-autogen, elixir-format
 msgid "Save roles"
 msgstr ""
@@ -3252,7 +3261,7 @@ msgstr ""
 msgid "Saved."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:742
+#: lib/dwarpal/web/live/user_live/settings.ex:756
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:66
 #: lib/dwarpal/web/live/workspace_live/settings.ex:48
 #: lib/dwarpal/web/live/workspace_live/sso.ex:70
@@ -3277,7 +3286,7 @@ msgstr ""
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:61
 #: lib/dwarpal/web/live/workspace_live/domains.ex:61
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:79
-#: lib/dwarpal/web/live/workspace_live/members.ex:95
+#: lib/dwarpal/web/live/workspace_live/members.ex:99
 #: lib/dwarpal/web/live/workspace_live/roles.ex:54
 #, elixir-autogen, elixir-format
 msgid "Search"
@@ -3331,7 +3340,7 @@ msgid "Search by name or code"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/departments.ex:241
-#: lib/dwarpal/web/live/workspace_live/members.ex:74
+#: lib/dwarpal/web/live/workspace_live/members.ex:78
 #, elixir-autogen, elixir-format
 msgid "Search by name or email"
 msgstr ""
@@ -3366,7 +3375,7 @@ msgstr ""
 msgid "Search invitations"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:75
+#: lib/dwarpal/web/live/workspace_live/members.ex:79
 #, elixir-autogen, elixir-format
 msgid "Search members"
 msgstr ""
@@ -3425,11 +3434,11 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:188
 #: lib/dwarpal/web/live/user_live/api_tokens.ex:167
 #: lib/dwarpal/web/live/user_live/passkeys.ex:135
-#: lib/dwarpal/web/live/user_live/sessions.ex:99
+#: lib/dwarpal/web/live/user_live/sessions.ex:107
 #: lib/dwarpal/web/live/workspace_live/apps.ex:92
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:159
 #: lib/dwarpal/web/live/workspace_live/domains.ex:217
-#: lib/dwarpal/web/live/workspace_live/members.ex:338
+#: lib/dwarpal/web/live/workspace_live/members.ex:497
 #: lib/dwarpal/web/live/workspace_live/roles.ex:138
 #, elixir-autogen, elixir-format
 msgid "Select one or more"
@@ -3440,7 +3449,7 @@ msgstr ""
 msgid "Send a test"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:193
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:198
 #, elixir-autogen, elixir-format
 msgid "Send bulk invitations"
 msgstr ""
@@ -3469,12 +3478,12 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/confirmation_instructions.ex:28
 #: lib/dwarpal/web/live/user_live/forgot_password.ex:28
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:174
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:192
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:197
 #, elixir-autogen, elixir-format
 msgid "Sending..."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:199
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:204
 #, elixir-autogen, elixir-format
 msgid "Sent %{n} invitation(s)."
 msgstr ""
@@ -3489,7 +3498,7 @@ msgstr ""
 msgid "Service tokens"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:602
+#: lib/dwarpal/web/live/user_live/settings.ex:616
 #, elixir-autogen, elixir-format
 msgid "Sessions"
 msgstr ""
@@ -3560,7 +3569,7 @@ msgstr ""
 msgid "Shown to the people of this workspace"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:704
+#: lib/dwarpal/web/live/user_live/settings.ex:718
 #, elixir-autogen, elixir-format
 msgid "Sign back in during the grace window to cancel."
 msgstr ""
@@ -3570,7 +3579,7 @@ msgstr ""
 msgid "Sign in with a passkey"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:598
+#: lib/dwarpal/web/live/user_live/settings.ex:612
 #, elixir-autogen, elixir-format
 msgid "Sign in with your fingerprint, face or device PIN."
 msgstr ""
@@ -3580,7 +3589,7 @@ msgstr ""
 msgid "Sign in without a password using your device, fingerprint or a security key."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:83
+#: lib/dwarpal/web/live/user_live/sessions.ex:91
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr ""
@@ -3595,12 +3604,12 @@ msgstr ""
 msgid "Sign out of all other devices?"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:604
+#: lib/dwarpal/web/live/user_live/settings.ex:618
 #, elixir-autogen, elixir-format
 msgid "Sign out of this device, or everywhere you are signed in."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:80
+#: lib/dwarpal/web/live/user_live/sessions.ex:88
 #, elixir-autogen, elixir-format
 msgid "Sign out this device?"
 msgstr ""
@@ -3615,7 +3624,7 @@ msgstr ""
 msgid "Sign up"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:503
+#: lib/dwarpal/web/live/user_live/settings.ex:517
 #, elixir-autogen, elixir-format
 msgid "Sign-in & security"
 msgstr ""
@@ -3625,7 +3634,7 @@ msgstr ""
 msgid "Sign-in link"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:626
+#: lib/dwarpal/web/live/user_live/settings.ex:640
 #, elixir-autogen, elixir-format
 msgid "Sign-in methods"
 msgstr ""
@@ -3635,7 +3644,7 @@ msgstr ""
 msgid "Sign-in with another account."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:148
+#: lib/dwarpal/web/live/user_live/sessions.ex:158
 #, elixir-autogen, elixir-format
 msgid "Signed out of your other devices."
 msgstr ""
@@ -3679,14 +3688,14 @@ msgstr ""
 msgid "Some of that could not be saved. Check the values."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:295
+#: lib/dwarpal/web/layouts.ex:296
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/two_factor_setup.ex:126
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:192
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:574
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:617
 #: lib/dwarpal/web/live/workspace_live/departments.ex:578
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:166
 #: lib/dwarpal/web/live/workspace_live/roles.ex:246
@@ -3711,7 +3720,7 @@ msgstr ""
 #: lib/dwarpal/web/live/workspace_live/domains.ex:215
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:85
 #: lib/dwarpal/web/live/workspace_live/invitations.ex:125
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:219
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:224
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
@@ -3756,12 +3765,12 @@ msgstr ""
 msgid "Suspended"
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/overview.ex:74
+#: lib/dwarpal/web/live/admin_live/overview.ex:80
 #, elixir-autogen, elixir-format
 msgid "Suspended users"
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/overview.ex:79
+#: lib/dwarpal/web/live/admin_live/overview.ex:85
 #, elixir-autogen, elixir-format
 msgid "Suspended workspaces"
 msgstr ""
@@ -3831,7 +3840,7 @@ msgstr ""
 msgid "That account is already linked to another user."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:859
+#: lib/dwarpal/web/live/user_live/settings.ex:874
 #, elixir-autogen, elixir-format
 msgid "That account is not linked."
 msgstr ""
@@ -3841,7 +3850,7 @@ msgstr ""
 msgid "That app does not exist."
 msgstr ""
 
-#: lib/dwarpal/web/controllers/user_session_controller.ex:92
+#: lib/dwarpal/web/controllers/user_session_controller.ex:95
 #: lib/dwarpal/web/live/user_live/two_factor_setup.ex:119
 #, elixir-autogen, elixir-format
 msgid "That code is not valid. Try again."
@@ -3856,7 +3865,7 @@ msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/api_keys.ex:156
 #: lib/dwarpal/web/live/workspace_live/settings.ex:310
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:184
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:189
 #, elixir-autogen, elixir-format
 msgid "That could not be saved."
 msgstr ""
@@ -3868,13 +3877,13 @@ msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:82
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:188
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:360
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:387
 #: lib/dwarpal/web/live/workspace_live/departments.ex:575
 #, elixir-autogen, elixir-format
 msgid "That department no longer exists."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:567
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:610
 #, elixir-autogen, elixir-format
 msgid "That department or role is archived."
 msgstr ""
@@ -3887,8 +3896,8 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/registration.ex:124
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:260
 #: lib/dwarpal/web/live/workspace_live/domains.ex:368
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:448
-#: lib/dwarpal/web/live/workspace_live/members.ex:690
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:453
+#: lib/dwarpal/web/live/workspace_live/members.ex:954
 #, elixir-autogen, elixir-format
 msgid "That did not work."
 msgstr ""
@@ -3903,17 +3912,17 @@ msgstr ""
 msgid "That file is not a picture."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:436
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:441
 #, elixir-autogen, elixir-format
 msgid "That invitation is no longer open."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:855
+#: lib/dwarpal/web/live/user_live/settings.ex:870
 #, elixir-autogen, elixir-format
 msgid "That is your only way to sign in, so it cannot be removed."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:686
+#: lib/dwarpal/web/live/workspace_live/members.ex:950
 #, elixir-autogen, elixir-format
 msgid "That member is no longer in the workspace."
 msgstr ""
@@ -3928,7 +3937,7 @@ msgstr ""
 msgid "That name or address cannot be used. Try another."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:566
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:609
 #, elixir-autogen, elixir-format
 msgid "That no longer exists."
 msgstr ""
@@ -3943,12 +3952,12 @@ msgstr ""
 msgid "That passkey could not be verified."
 msgstr ""
 
-#: lib/dwarpal/web/controllers/user_session_controller.ex:119
+#: lib/dwarpal/web/controllers/user_session_controller.ex:141
 #, elixir-autogen, elixir-format
 msgid "That passkey sign-in could not be completed."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:689
+#: lib/dwarpal/web/live/workspace_live/members.ex:953
 #, elixir-autogen, elixir-format
 msgid "That person already reports to them."
 msgstr ""
@@ -3960,48 +3969,48 @@ msgstr ""
 msgid "That person has not confirmed their email address."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:570
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:613
 #, elixir-autogen, elixir-format
 msgid "That person is already in this department."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:431
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:436
 #, elixir-autogen, elixir-format
 msgid "That person is already in this workspace."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:687
+#: lib/dwarpal/web/live/workspace_live/members.ex:951
 #, elixir-autogen, elixir-format
 msgid "That person is no longer in the workspace."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:569
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:612
 #, elixir-autogen, elixir-format
 msgid "That person is not in this workspace."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:993
+#: lib/dwarpal/web/live/user_live/settings.ex:1016
 #, elixir-autogen, elixir-format
 msgid "That picture is empty."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:991
+#: lib/dwarpal/web/live/user_live/settings.ex:1014
 #, elixir-autogen, elixir-format
 msgid "That picture is too large."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:571
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:614
 #, elixir-autogen, elixir-format
 msgid "That role belongs to another department."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:560
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:602
 #: lib/dwarpal/web/live/workspace_live/role_form.ex:162
 #, elixir-autogen, elixir-format
 msgid "That role could not be saved."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:572
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:615
 #, elixir-autogen, elixir-format
 msgid "That role is full."
 msgstr ""
@@ -4013,7 +4022,7 @@ msgstr ""
 msgid "That role no longer exists."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/sessions.ex:134
+#: lib/dwarpal/web/live/user_live/sessions.ex:144
 #, elixir-autogen, elixir-format
 msgid "That session is already gone."
 msgstr ""
@@ -4072,18 +4081,20 @@ msgstr ""
 msgid "The email could not be sent."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:447
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:452
 #, elixir-autogen, elixir-format
 msgid "The email could not be sent. Try Resend."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:559
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:601
 #, elixir-autogen, elixir-format
 msgid "The limit %{error}."
 msgstr ""
 
+#: lib/dwarpal/web/controllers/enable_sign_in_controller.ex:32
 #: lib/dwarpal/web/controllers/user_session_controller.ex:15
 #: lib/dwarpal/web/live/user_live/confirm_identity.ex:170
+#: lib/dwarpal/web/live/user_live/enable_sign_in.ex:41
 #: lib/dwarpal/web/live/user_live/magic_link.ex:35
 #, elixir-autogen, elixir-format
 msgid "The link is invalid or it has expired."
@@ -4104,7 +4115,7 @@ msgstr ""
 msgid "The picture could not be prepared."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:994
+#: lib/dwarpal/web/live/user_live/settings.ex:1017
 #, elixir-autogen, elixir-format
 msgid "The picture could not be saved. Try again."
 msgstr ""
@@ -4155,8 +4166,8 @@ msgid "This app is not included in the workspace's plan."
 msgstr ""
 
 #: lib/dwarpal/web/live/user_live/sessions.ex:66
-#: lib/dwarpal/web/live/user_live/sessions.ex:100
-#: lib/dwarpal/web/live/user_live/sessions.ex:174
+#: lib/dwarpal/web/live/user_live/sessions.ex:108
+#: lib/dwarpal/web/live/user_live/sessions.ex:184
 #, elixir-autogen, elixir-format
 msgid "This device"
 msgstr ""
@@ -4201,12 +4212,12 @@ msgstr ""
 msgid "This keeps your account safe before a sensitive change."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:439
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:444
 #, elixir-autogen, elixir-format
 msgid "This workspace has no seats left on its plan. Remove a member or upgrade."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:136
+#: lib/dwarpal/web/layouts.ex:137
 #, elixir-autogen, elixir-format
 msgid "This workspace is read-only because its plan has ended. You can still read and export."
 msgstr ""
@@ -4216,16 +4227,16 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:289
-#: lib/dwarpal/web/live/user_live/settings.ex:406
+#: lib/dwarpal/web/live/user_live/settings.ex:300
+#: lib/dwarpal/web/live/user_live/settings.ex:418
 #: lib/dwarpal/web/live/workspace_live/settings.ex:46
 #: lib/dwarpal/web/live/workspace_live/settings.ex:71
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/audit.ex:106
-#: lib/dwarpal/web/live/workspace_live/audit.ex:178
+#: lib/dwarpal/web/live/workspace_live/audit.ex:112
+#: lib/dwarpal/web/live/workspace_live/audit.ex:184
 #, elixir-autogen, elixir-format
 msgid "To"
 msgstr ""
@@ -4252,7 +4263,7 @@ msgstr ""
 msgid "Too many requests. Try again in %{seconds} seconds."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:453
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:458
 #, elixir-autogen, elixir-format
 msgid "Too many rows. The most allowed is %{max}."
 msgstr ""
@@ -4286,7 +4297,7 @@ msgstr ""
 #: lib/dwarpal/web/live/workspace_live/apps.ex:52
 #: lib/dwarpal/web/live/workspace_live/custom_domains.ex:72
 #: lib/dwarpal/web/live/workspace_live/domains.ex:72
-#: lib/dwarpal/web/live/workspace_live/members.ex:120
+#: lib/dwarpal/web/live/workspace_live/members.ex:124
 #: lib/dwarpal/web/live/workspace_live/roles.ex:61
 #, elixir-autogen, elixir-format
 msgid "Try a different search, or clear the filters."
@@ -4318,8 +4329,8 @@ msgid "Turn on two-factor"
 msgstr ""
 
 #: lib/dwarpal/web/controllers/user_session_html/two_factor.html.heex:8
-#: lib/dwarpal/web/live/user_live/settings.ex:515
-#: lib/dwarpal/web/live/user_live/settings.ex:563
+#: lib/dwarpal/web/live/user_live/settings.ex:529
+#: lib/dwarpal/web/live/user_live/settings.ex:577
 #: lib/dwarpal/web/live/user_live/two_factor_setup.ex:16
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication"
@@ -4385,17 +4396,17 @@ msgid "Unknown device"
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/domains.ex:366
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:433
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:438
 #, elixir-autogen, elixir-format
 msgid "Unknown role."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:642
+#: lib/dwarpal/web/live/user_live/settings.ex:656
 #, elixir-autogen, elixir-format
 msgid "Unlink"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/notifications.ex:59
+#: lib/dwarpal/web/live/user_live/notifications.ex:62
 #, elixir-autogen, elixir-format
 msgid "Unread"
 msgstr ""
@@ -4406,12 +4417,12 @@ msgstr ""
 msgid "Use"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:681
+#: lib/dwarpal/web/live/workspace_live/members.ex:945
 #, elixir-autogen, elixir-format
 msgid "Use Leave workspace to remove yourself."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:992
+#: lib/dwarpal/web/live/user_live/settings.ex:1015
 #, elixir-autogen, elixir-format
 msgid "Use a PNG, JPEG or WebP picture."
 msgstr ""
@@ -4421,17 +4432,17 @@ msgstr ""
 msgid "Use default (%{default})"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:345
+#: lib/dwarpal/web/layouts.ex:346
 #, elixir-autogen, elixir-format
 msgid "Use the dark theme"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:335
+#: lib/dwarpal/web/layouts.ex:336
 #, elixir-autogen, elixir-format
 msgid "Use the light theme"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:325
+#: lib/dwarpal/web/layouts.ex:326
 #, elixir-autogen, elixir-format
 msgid "Use the system theme"
 msgstr ""
@@ -4453,7 +4464,7 @@ msgid "Used"
 msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:139
-#: lib/dwarpal/web/live/admin_live/overview.ex:72
+#: lib/dwarpal/web/live/admin_live/overview.ex:78
 #: lib/dwarpal/web/live/admin_live/users.ex:14
 #, elixir-autogen, elixir-format
 msgid "Users"
@@ -4496,12 +4507,12 @@ msgstr ""
 msgid "Viewing the app as a user"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:210
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:215
 #, elixir-autogen, elixir-format
 msgid "Waiting"
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:280
+#: lib/dwarpal/web/layouts.ex:281
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -4536,7 +4547,7 @@ msgstr ""
 msgid "We will send a password reset link to your inbox."
 msgstr ""
 
-#: lib/dwarpal/web/layouts.ex:238
+#: lib/dwarpal/web/layouts.ex:239
 #: lib/dwarpal/web/live/workspace_live/webhooks.ex:13
 #, elixir-autogen, elixir-format
 msgid "Webhooks"
@@ -4547,6 +4558,7 @@ msgstr ""
 msgid "Webhooks are not available right now."
 msgstr ""
 
+#: lib/dwarpal/web/live/user_live/enable_sign_in.ex:14
 #: lib/dwarpal/web/live/user_live/magic_link.ex:14
 #, elixir-autogen, elixir-format
 msgid "Welcome %{email}"
@@ -4555,7 +4567,7 @@ msgstr ""
 #: lib/dwarpal/web/controllers/user_oauth_controller.ex:37
 #: lib/dwarpal/web/controllers/user_session_controller.ex:61
 #: lib/dwarpal/web/controllers/user_session_controller.ex:87
-#: lib/dwarpal/web/controllers/user_session_controller.ex:114
+#: lib/dwarpal/web/controllers/user_session_controller.ex:136
 #, elixir-autogen, elixir-format
 msgid "Welcome back!"
 msgstr ""
@@ -4601,7 +4613,7 @@ msgstr ""
 msgid "Where you are signed in. Sign out of any you do not recognise."
 msgstr ""
 
-#: lib/dwarpal/web/live/admin_live/audit.ex:37
+#: lib/dwarpal/web/live/admin_live/audit.ex:42
 #, elixir-autogen, elixir-format
 msgid "Who"
 msgstr ""
@@ -4630,6 +4642,7 @@ msgid "Workspace export is not available."
 msgstr ""
 
 #: lib/dwarpal/web/live/admin_live/roles.ex:101
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:245
 #, elixir-autogen, elixir-format
 msgid "Workspace roles"
 msgstr ""
@@ -4641,9 +4654,9 @@ msgstr ""
 
 #: lib/dwarpal/web/app_shell.ex:142
 #: lib/dwarpal/web/layouts.ex:60
-#: lib/dwarpal/web/layouts.ex:81
-#: lib/dwarpal/web/layouts.ex:194
-#: lib/dwarpal/web/live/admin_live/overview.ex:76
+#: lib/dwarpal/web/layouts.ex:82
+#: lib/dwarpal/web/layouts.ex:195
+#: lib/dwarpal/web/live/admin_live/overview.ex:82
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:15
 #, elixir-autogen, elixir-format
 msgid "Workspaces"
@@ -4659,7 +4672,7 @@ msgstr ""
 msgid "Wrong passwords before an account is locked"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:486
+#: lib/dwarpal/web/live/user_live/settings.ex:500
 #: lib/dwarpal/web/live/workspace_live/roles.ex:67
 #, elixir-autogen, elixir-format
 msgid "You"
@@ -4685,7 +4698,7 @@ msgstr ""
 msgid "You are all caught up."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:684
+#: lib/dwarpal/web/live/workspace_live/members.ex:948
 #, elixir-autogen, elixir-format
 msgid "You are already an owner."
 msgstr ""
@@ -4704,12 +4717,12 @@ msgstr ""
 #: lib/dwarpal/web/live/admin_live/workspaces.ex:308
 #: lib/dwarpal/web/live/workspace_live/api_keys.ex:139
 #: lib/dwarpal/web/live/workspace_live/sso.ex:112
-#: lib/dwarpal/web/live/workspace_live/webhooks.ex:189
+#: lib/dwarpal/web/live/workspace_live/webhooks.ex:194
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:443
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:448
 #, elixir-autogen, elixir-format
 msgid "You are sending invitations too fast. Try again in %{seconds} seconds."
 msgstr ""
@@ -4719,7 +4732,7 @@ msgstr ""
 msgid "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:597
+#: lib/dwarpal/web/live/user_live/settings.ex:611
 #, elixir-autogen, elixir-format
 msgid "You can sign in with a passkey on this device."
 msgstr ""
@@ -4739,17 +4752,19 @@ msgstr ""
 msgid "You cannot delete this workspace."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:678
+#: lib/dwarpal/web/controllers/role_switch_controller.ex:17
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:607
+#: lib/dwarpal/web/live/workspace_live/members.ex:942
 #, elixir-autogen, elixir-format
 msgid "You cannot do that."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:435
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:440
 #, elixir-autogen, elixir-format
 msgid "You cannot invite with those roles."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:680
+#: lib/dwarpal/web/live/workspace_live/members.ex:944
 #, elixir-autogen, elixir-format
 msgid "You cannot leave your personal workspace."
 msgstr ""
@@ -4760,7 +4775,6 @@ msgid "You cannot manage custom domains."
 msgstr ""
 
 #: lib/dwarpal/web/live/workspace_live/department_form.ex:186
-#: lib/dwarpal/web/live/workspace_live/department_show.ex:564
 #: lib/dwarpal/web/live/workspace_live/departments.ex:573
 #, elixir-autogen, elixir-format
 msgid "You cannot manage departments."
@@ -4797,7 +4811,7 @@ msgstr ""
 msgid "You have no passkeys yet."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:556
+#: lib/dwarpal/web/live/user_live/settings.ex:570
 #, elixir-autogen, elixir-format
 msgid "You have no password yet. Set one to sign in with it."
 msgstr ""
@@ -4817,17 +4831,17 @@ msgstr ""
 msgid "You joined %{workspace}."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/members.ex:516
+#: lib/dwarpal/web/live/workspace_live/members.ex:733
 #, elixir-autogen, elixir-format
 msgid "You left the workspace."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:555
+#: lib/dwarpal/web/live/user_live/settings.ex:569
 #, elixir-autogen, elixir-format
 msgid "You sign in with a password."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:690
+#: lib/dwarpal/web/live/user_live/settings.ex:704
 #, elixir-autogen, elixir-format
 msgid "Your account is scheduled for deletion on %{date}."
 msgstr ""
@@ -4847,7 +4861,7 @@ msgstr ""
 msgid "Your account will no longer be deleted."
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:668
+#: lib/dwarpal/web/live/user_live/settings.ex:682
 #, elixir-autogen, elixir-format
 msgid "Your data"
 msgstr ""
@@ -4872,12 +4886,12 @@ msgstr ""
 msgid "Your name"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:448
+#: lib/dwarpal/web/live/user_live/settings.ex:462
 #, elixir-autogen, elixir-format
 msgid "Your place in %{workspace}"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:469
+#: lib/dwarpal/web/live/user_live/settings.ex:483
 #, elixir-autogen, elixir-format
 msgid "Your reporting line"
 msgstr ""
@@ -4887,7 +4901,7 @@ msgstr ""
 msgid "Your workspace will live at %{path}"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:419
+#: lib/dwarpal/web/live/user_live/settings.ex:433
 #: lib/dwarpal/web/live/workspace_live/index.ex:10
 #, elixir-autogen, elixir-format
 msgid "Your workspaces"
@@ -4898,7 +4912,7 @@ msgstr ""
 msgid "Zoom"
 msgstr ""
 
-#: lib/dwarpal/web/live/user_live/settings.ex:493
+#: lib/dwarpal/web/live/user_live/settings.ex:507
 #, elixir-autogen, elixir-format
 msgid "and %{count} more below"
 msgid_plural "and %{count} more below"
@@ -4915,8 +4929,8 @@ msgstr ""
 msgid "belongs to this workspace."
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:221
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:425
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:226
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:430
 #, elixir-autogen, elixir-format
 msgid "expired"
 msgstr ""
@@ -4943,8 +4957,8 @@ msgstr ""
 msgid "or"
 msgstr ""
 
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:221
-#: lib/dwarpal/web/live/workspace_live/invitations.ex:424
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:226
+#: lib/dwarpal/web/live/workspace_live/invitations.ex:429
 #, elixir-autogen, elixir-format
 msgid "pending"
 msgstr ""
@@ -5023,4 +5037,161 @@ msgstr ""
 #: lib/dwarpal/web/live/user_live/registration.ex:148
 #, elixir-autogen, elixir-format
 msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
+msgstr ""
+
+#: lib/dwarpal/web/controllers/user_session_controller.ex:109
+#, elixir-autogen, elixir-format
+msgid "Too many wrong codes. Wait %{minutes} minutes, then sign in again."
+msgstr ""
+
+#: lib/dwarpal/auth.ex:287
+#, elixir-autogen, elixir-format
+msgid "Welcome back! Your account deletion was cancelled."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:149
+#, elixir-autogen, elixir-format
+msgid "Access off"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:685
+#, elixir-autogen, elixir-format
+msgid "Access switched off."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:686
+#, elixir-autogen, elixir-format
+msgid "Access switched on."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:24
+#: lib/dwarpal/web/live/workspace_live/members.ex:421
+#: lib/dwarpal/web/live/workspace_live/members.ex:448
+#, elixir-autogen, elixir-format
+msgid "Add person"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:937
+#, elixir-autogen, elixir-format
+msgid "An owner has to be able to sign in."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:931
+#, elixir-autogen, elixir-format
+msgid "Check the name and email address."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:433
+#, elixir-autogen, elixir-format
+msgid "Email (optional)"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/department_show.ex:247
+#, elixir-autogen, elixir-format
+msgid "Everyone in this department, and in the departments under it, holds these roles while they belong."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:423
+#, elixir-autogen, elixir-format
+msgid "For someone who works here but does not sign in. To give someone an account of their own, invite them."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:173
+#, elixir-autogen, elixir-format
+msgid "From a department"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:670
+#, elixir-autogen, elixir-format
+msgid "Link sent to %{email}."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:141
+#, elixir-autogen, elixir-format
+msgid "No sign-in"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:482
+#, elixir-autogen, elixir-format
+msgid "Send link"
+msgstr ""
+
+#: lib/dwarpal/web/controllers/enable_sign_in_controller.ex:17
+#, elixir-autogen, elixir-format
+msgid "Sign-in is on. Set a password so you can come back."
+msgstr ""
+
+#: lib/dwarpal/web/controllers/enable_sign_in_controller.ex:13
+#, elixir-autogen, elixir-format
+msgid "Sign-in is on. Use your organisation's single sign-on."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:269
+#: lib/dwarpal/web/live/workspace_live/members.ex:326
+#, elixir-autogen, elixir-format
+msgid "Switch off access"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:214
+#, elixir-autogen, elixir-format
+msgid "Switch off access for %{name}? Their other workspaces are not affected."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:278
+#: lib/dwarpal/web/live/workspace_live/members.ex:333
+#, elixir-autogen, elixir-format
+msgid "Switch on access"
+msgstr ""
+
+#: lib/dwarpal/web/controllers/enable_sign_in_controller.ex:30
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Ask for an invitation instead."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:934
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Invite them instead."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:939
+#, elixir-autogen, elixir-format
+msgid "There are no seats left."
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:936
+#, elixir-autogen, elixir-format
+msgid "They can already sign in."
+msgstr ""
+
+#: lib/dwarpal/web/live/user_live/enable_sign_in.ex:26
+#: lib/dwarpal/web/live/workspace_live/members.ex:259
+#: lib/dwarpal/web/live/workspace_live/members.ex:318
+#: lib/dwarpal/web/live/workspace_live/members.ex:462
+#, elixir-autogen, elixir-format
+msgid "Turn on sign-in"
+msgstr ""
+
+#: lib/dwarpal/web/live/user_live/settings.ex:294
+#, elixir-autogen, elixir-format
+msgid "Use the workspace time zone"
+msgstr ""
+
+#: lib/dwarpal/web/live/workspace_live/members.ex:464
+#, elixir-autogen, elixir-format
+msgid "We email %{name} a link. The address becomes their sign-in when they use it."
+msgstr ""
+
+#: lib/dwarpal/web/live/user_live/settings.ex:419
+#, elixir-autogen, elixir-format
+msgid "Workspace time zone"
+msgstr ""
+
+#: lib/dwarpal/web/controllers/role_switch_controller.ex:14
+#, elixir-autogen, elixir-format
+msgid "You are now working as %{role}."
+msgstr ""
+
+#: lib/dwarpal/web/live/user_live/enable_sign_in.ex:17
+#, elixir-autogen, elixir-format
+msgid "You will sign in with %{email}. Set a password after this step."
 msgstr ""

@@ -29,7 +29,10 @@ defmodule @@WEB_MODULE@@.ImpersonationController do
          :ok <- Impersonation.ensure_allowed(scope, target) do
       conn
       |> Auth.impersonate(target)
-      |> put_flash(:info, "You are now viewing the app as #{target.email}.")
+      |> put_flash(
+        :info,
+        "You are now viewing the app as #{Dwarpal.Accounts.User.label(target)}."
+      )
       |> redirect(to: Dwarpal.Config.get([:auth, :signed_in_path]))
     else
       {:error, :disabled} ->

@@ -225,7 +225,7 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
       refute "--departments" in args
     end
 
-    test "--departments copies the four migrations and asks the screens task for the source", %{
+    test "--departments copies the five migrations and asks the screens task for the source", %{
       project: project
     } do
       igniter = install(project, ["--departments", "--copy-ui"])
@@ -233,7 +233,8 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
       names = migration_names(igniter)
 
       for name <-
-            ~w(create_departments add_member_manager create_department_roles create_department_memberships) do
+            ~w(create_departments add_member_manager create_department_roles create_department_memberships
+           add_department_granted_roles) do
         assert Enum.any?(names, &String.ends_with?(&1, "_departments_#{name}.exs")), name
       end
 

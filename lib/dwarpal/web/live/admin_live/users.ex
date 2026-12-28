@@ -68,7 +68,7 @@ defmodule Dwarpal.Web.AdminLive.Users do
           <li :for={user <- @users} id={"user_#{user.id}"} class="py-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <p class="font-medium">{user.email}</p>
+                <p class="font-medium">{Dwarpal.Accounts.User.label(user)}</p>
                 <p :if={user.name} class="text-xs text-ink-faint">{user.name}</p>
               </div>
               <div class="flex gap-1">
@@ -87,7 +87,7 @@ defmodule Dwarpal.Web.AdminLive.Users do
 
             <div :if={@can_manage} class="flex flex-wrap gap-2">
               <.button
-                :if={not Accounts.suspended?(user)}
+                :if={user.id != @current_scope.user.id and not Accounts.suspended?(user)}
                 phx-click="suspend"
                 phx-value-id={user.id}
                 variant="danger-soft"

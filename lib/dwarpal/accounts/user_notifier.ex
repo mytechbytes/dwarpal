@@ -86,6 +86,9 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
   # The wording comes from the configured templates module, in the language
   # of `person` (whose locale is saved), so the host can replace it.
+  # Someone added without an address has nowhere to send to.
+  defp deliver(nil, _kind, _person, _assigns), do: {:ok, :no_address}
+
   defp deliver(recipient, kind, person, assigns) do
     templates = Dwarpal.Config.get([:email, :templates])
 

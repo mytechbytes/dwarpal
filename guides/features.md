@@ -106,6 +106,13 @@ with a password and see a notice.
 `Dwarpal.Accounts.update_user_profile/2`. For your own fields, see
 [extending users and workspaces](extending.html).
 
+**Time zones.** The screens show times in the signed-in person's `time_zone`,
+and the audit log's date filter counts days in it. Zone names are checked
+against Postgres (`pg_timezone_names`). The browser does the conversion with a
+hook from `phoenix-colocated/dwarpal`, so a page shows UTC until the hook runs.
+In your own pages, use `Dwarpal.Web.UIComponents.local_time/1`. The workspace's
+`time_zone` is stored for your app and is not used by these screens.
+
 **Profile photo.** A person can upload a picture or give a web address. The
 generated profile page opens a cropper: they pick a file, drag and zoom it inside
 a square with a round preview (the avatar style), and the browser sends a
@@ -383,6 +390,12 @@ See [API access](api-access.html).
   custom domain, or a dedicated single-tenant instance. `workspace: [resolve_by: [...]]`.
 - Backfill personal workspaces for existing users: `mix dwarpal.tenancy.backfill`.
 
+### People who do not sign in
+
+Add someone by name, with no account to sign in to, and turn sign-in on later by
+email. A member's access to one workspace can also be switched off. See
+[roles and members](roles-and-members.html).
+
 ### Lifecycle
 
 Owners soft-delete a workspace (hidden at once, restorable for
@@ -560,6 +573,11 @@ person may hold several roles. Check with `Dwarpal.Scope.permitted?/2` or the
 admin, manager, member, viewer. A person can give a role only if they hold
 every permission in it, so an admin cannot hand out more than they have. See [roles and members](roles-and-members.html).
 
+### Working in one role at a time
+
+`role_switching: true`: someone with two or more roles picks one in the top bar
+and only its permissions apply.
+
 ### Custom roles
 
 `custom_roles: [enabled: true]` lets a workspace create its own roles from the
@@ -572,7 +590,8 @@ role from members. Audit: `role.created`, `role.updated`, `role.deleted`.
 Optional: switch them on with `config :dwarpal, departments: [enabled: true]` and
 add their tables with `mix dwarpal.gen.migrations --departments`. It gives a
 workspace a tree of departments, each with its own roles (optionally limited to a
-number of people) and one manager per person. Reading is open to members;
+number of people), workspace roles that its members
+get automatically, and one manager per person. Reading is open to members;
 changing needs `departments:manage`. Screens: `/w/:slug/departments`,
 `/departments/reporting`, `/departments/new`, `/departments/:id`. The code is
 `Dwarpal.Departments`, `.Roles`, `.Members` and `.Reporting`;

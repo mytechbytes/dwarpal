@@ -19,7 +19,7 @@ defmodule Mix.Tasks.Dwarpal.Gen.DepartmentsTest do
 
   @args ["--app", "Shop", "--web", "ShopWeb"]
 
-  test "copies the source, the screens and the four migrations", %{dir: dir} do
+  test "copies the source, the screens and the five migrations", %{dir: dir} do
     output = run_in(dir, @args)
 
     assert File.exists?(Path.join(dir, "lib/shop/departments.ex"))
@@ -28,7 +28,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.DepartmentsTest do
     migrations = File.ls!(Path.join(dir, "priv/repo/migrations"))
 
     for name <-
-          ~w(create_departments add_member_manager create_department_roles create_department_memberships) do
+          ~w(create_departments add_member_manager create_department_roles create_department_memberships
+           add_department_granted_roles) do
       assert Enum.any?(migrations, &String.ends_with?(&1, "_departments_#{name}.exs")), name
     end
 
@@ -41,7 +42,8 @@ defmodule Mix.Tasks.Dwarpal.Gen.DepartmentsTest do
       |> Enum.map(&String.replace(&1, ~r/^\d+_departments_|\.exs$/, ""))
 
     assert ordered ==
-             ~w(create_departments add_member_manager create_department_roles create_department_memberships)
+             ~w(create_departments add_member_manager create_department_roles create_department_memberships
+           add_department_granted_roles)
 
     assert output =~ "mix ecto.migrate"
     assert output =~ "departments:manage"

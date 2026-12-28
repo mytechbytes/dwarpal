@@ -238,6 +238,23 @@ defmodule Dwarpal.Roles do
     query
     |> Ecto.Query.update([m], set: [roles: fragment("array_remove(?, ?)", m.roles, ^name)])
     |> repo().update_all([])
+
+    strip_from_departments(workspace_id, name)
+  end
+
+  # A department that gave the role stops, and so does what people got from it.
+  defp strip_from_departments(workspace_id, name) do
+    if Dwarpal.Departments.enabled?() do
+      for {table, column} <- [
+            {"dwarpal_departments", "granted_roles"},
+            {"dwarpal_memberships", "inherited_roles"}
+          ] do
+        repo().query!(
+          "UPDATE #{table} SET #{column} = array_remove(#{column}, $2) WHERE workspace_id = $1",
+          [Ecto.UUID.dump!(workspace_id), name]
+        )
+      end
+    end
   end
 
   defp require_enabled do

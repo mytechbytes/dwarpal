@@ -325,7 +325,7 @@ defmodule Dwarpal.Workspaces do
       from w in Workspace,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: is_nil(w.deleted_at),
+        where: is_nil(w.deleted_at) and is_nil(m.login_disabled_at),
         select: {w, m}
 
     query =
@@ -340,6 +340,8 @@ defmodule Dwarpal.Workspaces do
   Finds the workspace for `slug` and builds the scope for `user`, in one query
   (WS-04).
 
+  `all_roles: true` ignores role switching (see `Dwarpal.Scope.for_membership/5`).
+
   Returns:
 
     * `{:ok, scope}` - the user is a member.
@@ -348,15 +350,17 @@ defmodule Dwarpal.Workspaces do
     * `:error` - there is no such workspace, or the user is not a member. The
       two cannot be told apart, so a workspace's existence is not revealed.
   """
-  @spec load_scope(User.t(), String.t()) :: {:ok, Scope.t()} | {:redirect, String.t()} | :error
-  def load_scope(%User{id: user_id, sso_limited_to: only} = user, slug) when is_binary(slug) do
+  @spec load_scope(User.t(), String.t(), keyword()) ::
+          {:ok, Scope.t()} | {:redirect, String.t()} | :error
+  def load_scope(%User{id: user_id, sso_limited_to: only} = user, slug, opts \\ [])
+      when is_binary(slug) do
     slug = String.downcase(slug)
 
     query =
       from w in Workspace,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: w.slug == ^slug and is_nil(w.deleted_at),
+        where: w.slug == ^slug and is_nil(w.deleted_at) and is_nil(m.login_disabled_at),
         select: {w, m}
 
     # A single sign-on session opens its own workspace only.
@@ -369,7 +373,7 @@ defmodule Dwarpal.Workspaces do
         case repo().one(query) do
           {workspace, membership} ->
             custom = Dwarpal.Roles.permission_table(workspace.id)
-            scope = Scope.for_membership(user, workspace, membership, custom)
+            scope = Scope.for_membership(user, workspace, membership, custom, opts)
             {:ok, %{scope | apps: Dwarpal.Apps.load_enabled(workspace.id)}}
 
           nil ->
@@ -400,7 +404,7 @@ defmodule Dwarpal.Workspaces do
         on: w.id == r.workspace_id,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: r.slug == ^slug and is_nil(w.deleted_at),
+        where: r.slug == ^slug and is_nil(w.deleted_at) and is_nil(m.login_disabled_at),
         select: w.slug
 
     case repo().one(query) do
@@ -449,7 +453,7 @@ defmodule Dwarpal.Workspaces do
       from w in Workspace,
         join: m in Membership,
         on: m.workspace_id == w.id and m.user_id == ^user_id,
-        where: w.id == ^workspace_id and is_nil(w.deleted_at),
+        where: w.id == ^workspace_id and is_nil(w.deleted_at) and is_nil(m.login_disabled_at),
         select: w.slug
 
     case sys(fn -> repo().one(query) end) do
@@ -669,6 +673,7 @@ defmodule Dwarpal.Workspaces do
   @spec export_workspace(Scope.t()) :: {:ok, map()} | {:error, :forbidden | :disabled}
   def export_workspace(%Scope{user: %User{} = user, workspace: %Workspace{} = workspace} = scope) do
     with :ok <- ensure_export_enabled(),
+         :ok <- ensure_acting_owner(scope),
          :ok <- ensure_owner(user, workspace) do
       {:ok, build_export(scope, workspace)}
     end
@@ -831,6 +836,12 @@ defmodule Dwarpal.Workspaces do
 
   defp ensure_platform(scope, permission),
     do: if(Scope.platform_permitted?(scope, permission), do: :ok, else: {:error, :forbidden})
+
+  # An owner working in another role is not an owner for the moment.
+  defp ensure_acting_owner(%Scope{acting_role: role}) when role not in [nil, @owner_role],
+    do: {:error, :forbidden}
+
+  defp ensure_acting_owner(_scope), do: :ok
 
   defp ensure_owner(%User{id: user_id}, %Workspace{id: workspace_id}) do
     owner? =

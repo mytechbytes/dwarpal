@@ -247,6 +247,7 @@ defmodule Dwarpal.MixProject do
         "Screens and emails": [
           Dwarpal.UI,
           Dwarpal.Locale,
+          Dwarpal.TimeZones,
           Dwarpal.Gettext,
           Dwarpal.Email.Templates,
           Dwarpal.Email.Hook,

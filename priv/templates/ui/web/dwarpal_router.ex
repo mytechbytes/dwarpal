@@ -151,6 +151,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
             end
 
             # File downloads, so plain controller routes rather than LiveViews.
+            post("/role", @@WEB_MODULE@@.RoleSwitchController, :update)
             get("/settings/export", unquote(screen.(WorkspaceController)), :export)
             get("/audit/export.csv", unquote(screen.(AuditController)), :export)
           end
@@ -291,6 +292,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
         post("/users/two-factor", unquote(screen.(UserSessionController)), :verify_two_factor)
         post("/users/passkey", unquote(screen.(UserSessionController)), :passkey)
         delete("/users/log-out", unquote(screen.(UserSessionController)), :delete)
+        post("/users/enable-sign-in", @@WEB_MODULE@@.EnableSignInController, :create)
 
         live_session :current_user,
           on_mount: [
@@ -299,6 +301,7 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
           ] do
           live("/users/confirm", unquote(screen.(UserLive.ConfirmationInstructions)), :new)
           live("/users/confirm/:token", unquote(screen.(UserLive.Confirmation)), :edit)
+          live("/users/enable-sign-in/:token", unquote(screen.(UserLive.EnableSignIn)), :new)
         end
       end
 

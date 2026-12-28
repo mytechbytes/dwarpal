@@ -35,6 +35,7 @@ defmodule Dwarpal.Web do
   defmacro __using__(:live_view) do
     quote do
       use Phoenix.LiveView
+      on_mount({Dwarpal.Web.AppHooks, :clear_stale_errors})
       on_mount(Dwarpal.Web.AppHooks)
       unquote(screen_helpers())
     end

@@ -1,7 +1,8 @@
 defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
   use @@WEB_MODULE@@, :live_view
 
-  alias Dwarpal.{Members, Permissions, Workspaces}
+  alias Dwarpal.{Members, Permissions, Scope, Workspaces}
+  alias Dwarpal.Accounts.User
   alias Dwarpal.Departments
   alias Dwarpal.Departments.Members, as: DepartmentMembers
   alias Dwarpal.Departments.Reporting
@@ -19,6 +20,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         <:subtitle>{@current_scope.workspace.name}</:subtitle>
         <:actions>
           <.can scope={@current_scope} permission="members:manage">
+            <button type="button" id="add_person" phx-click="add_person" class={button_class(nil)}>
+              {gettext("Add person")}
+            </button>
             <.link
               navigate={Workspaces.path(@current_scope.workspace, "/invitations")}
               id="invitations_link"
@@ -123,10 +127,27 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
       <.table :if={@visible != []} id="members" rows={@visible} row_id={&"member_#{&1.user_id}"}>
         <:col :let={member} label={gettext("Member")}>
           <div class="flex items-center gap-3">
-            <.avatar name={member.user.name} email={member.user.email} size="sm" />
+            <.avatar name={member.user.name} email={User.label(member.user)} size="sm" />
             <div class="min-w-0">
-              <p class="truncate font-semibold">{member.user.name || member.user.email}</p>
-              <p class="truncate text-xs text-ink-muted">{member.user.email}</p>
+              <p class="truncate font-semibold">{person_name(member)}</p>
+              <p class="truncate text-xs text-ink-muted">
+                {member.user.email || member.user.contact_email}
+              </p>
+              <.badge
+                :if={not User.can_sign_in?(member.user)}
+                class="mr-1"
+                id={"no_sign_in_#{member.user_id}"}
+              >
+                {gettext("No sign-in")}
+              </.badge>
+              <.badge
+                :if={member.login_disabled_at}
+                variant="warning"
+                class="mr-1"
+                id={"access_off_#{member.user_id}"}
+              >
+                {gettext("Access off")}
+              </.badge>
               <.badge
                 :if={MapSet.member?(@unenrolled, member.user_id)}
                 variant="warning"
@@ -142,6 +163,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
             :for={role <- member.roles}
             class="mr-1"
             variant={if role == "owner", do: "primary", else: "neutral"}
+          >
+            {role}
+          </.badge>
+          <.badge
+            :for={role <- member.inherited_roles -- member.roles}
+            class="mr-1 border border-dashed border-line"
+            id={"inherited_role_#{member.user_id}_#{role}"}
+            title={gettext("From a department")}
           >
             {role}
           </.badge>
@@ -170,7 +199,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         >
           <% manager = @by_id[@manager_ids[member.id]] %>
           <span :if={manager} id={"member_manager_#{member.user_id}"}>
-            {manager.user.name || manager.user.email}
+            {person_name(manager)}
           </span>
           <span :if={is_nil(manager)} class="text-ink-muted">—</span>
         </:col>
@@ -178,17 +207,24 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
           <.can scope={@current_scope} permission="members:manage">
             <% confirm_owner =
               gettext("Make %{email} an owner and step down? You keep your other roles.",
-                email: member.user.email
+                email: User.label(member.user)
               ) %>
-            <% confirm_remove = gettext("Remove %{email}?", email: member.user.email) %>
-            <div :if={member.user_id != @current_scope.user.id}>
+            <% confirm_remove = gettext("Remove %{email}?", email: User.label(member.user)) %>
+            <% confirm_off =
+              gettext("Switch off access for %{name}? Their other workspaces are not affected.",
+                name: person_name(member)
+              ) %>
+            <% reachable? = MapSet.member?(@reachable, member.user_id) %>
+            <div :if={
+              member.user_id != @current_scope.user.id and (reachable? or @can_manage_departments)
+            }>
               <%!-- Wide screens show the actions; a phone gets one menu. --%>
               <div
                 id={"member_actions_#{member.user_id}"}
-                class="flex justify-end gap-2 max-sm:hidden"
+                class="ml-auto flex min-w-60 max-w-80 flex-wrap justify-end gap-2 max-sm:hidden"
               >
                 <button
-                  :if={@is_owner and "owner" not in member.roles}
+                  :if={@is_owner and may_own?(member)}
                   phx-click="make_owner"
                   phx-value-user-id={member.user_id}
                   data-confirm={confirm_owner}
@@ -197,6 +233,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
                   {gettext("Make owner")}
                 </button>
                 <button
+                  :if={reachable?}
                   phx-click="edit"
                   phx-value-user-id={member.user_id}
                   class={button_class("outline", "sm")}
@@ -213,6 +250,35 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
                   {gettext("Change manager")}
                 </button>
                 <button
+                  :if={reachable? and not User.can_sign_in?(member.user)}
+                  phx-click="edit_sign_in"
+                  phx-value-user-id={member.user_id}
+                  id={"turn_on_sign_in_#{member.user_id}"}
+                  class={button_class("outline", "sm")}
+                >
+                  {gettext("Turn on sign-in")}
+                </button>
+                <button
+                  :if={reachable? and may_switch_off?(member)}
+                  phx-click="disable_access"
+                  phx-value-user-id={member.user_id}
+                  id={"disable_access_#{member.user_id}"}
+                  data-confirm={confirm_off}
+                  class={button_class("outline", "sm")}
+                >
+                  {gettext("Switch off access")}
+                </button>
+                <button
+                  :if={reachable? and member.login_disabled_at}
+                  phx-click="enable_access"
+                  phx-value-user-id={member.user_id}
+                  id={"enable_access_#{member.user_id}"}
+                  class={button_class("outline", "sm")}
+                >
+                  {gettext("Switch on access")}
+                </button>
+                <button
+                  :if={reachable?}
                   phx-click="remove"
                   phx-value-user-id={member.user_id}
                   data-confirm={confirm_remove}
@@ -224,17 +290,17 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
               <div class="flex justify-end sm:hidden">
                 <.dropdown
                   id={"member_menu_#{member.user_id}"}
-                  label={gettext("Actions for %{email}", email: member.user.email)}
+                  label={gettext("Actions for %{email}", email: User.label(member.user))}
                 >
                   <:item
-                    :if={@is_owner and "owner" not in member.roles}
+                    :if={@is_owner and may_own?(member)}
                     phx-click="make_owner"
                     phx-value-user-id={member.user_id}
                     data-confirm={confirm_owner}
                   >
                     {gettext("Make owner")}
                   </:item>
-                  <:item phx-click="edit" phx-value-user-id={member.user_id}>
+                  <:item :if={reachable?} phx-click="edit" phx-value-user-id={member.user_id}>
                     {gettext("Change roles")}
                   </:item>
                   <:item
@@ -245,6 +311,29 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
                     {gettext("Change manager")}
                   </:item>
                   <:item
+                    :if={reachable? and not User.can_sign_in?(member.user)}
+                    phx-click="edit_sign_in"
+                    phx-value-user-id={member.user_id}
+                  >
+                    {gettext("Turn on sign-in")}
+                  </:item>
+                  <:item
+                    :if={reachable? and may_switch_off?(member)}
+                    phx-click="disable_access"
+                    phx-value-user-id={member.user_id}
+                    data-confirm={confirm_off}
+                  >
+                    {gettext("Switch off access")}
+                  </:item>
+                  <:item
+                    :if={reachable? and member.login_disabled_at}
+                    phx-click="enable_access"
+                    phx-value-user-id={member.user_id}
+                  >
+                    {gettext("Switch on access")}
+                  </:item>
+                  <:item
+                    :if={reachable?}
                     phx-click="remove"
                     phx-value-user-id={member.user_id}
                     data-confirm={confirm_remove}
@@ -272,7 +361,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         on_cancel={JS.push("cancel")}
       >
         <:title>{gettext("Change roles")}</:title>
-        <p class="mb-4 text-sm text-ink-muted">{@editing_member.user.email}</p>
+        <p class="mb-4 text-sm text-ink-muted">{User.label(@editing_member.user)}</p>
         <form id="roles_form" phx-submit="save_roles" class="space-y-3">
           <input type="hidden" name="user_id" value={@editing_member.user_id} />
           <label :for={role <- @roles} class="flex cursor-pointer items-center gap-2.5 text-sm">
@@ -303,7 +392,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         on_cancel={JS.push("cancel_manager")}
       >
         <:title>{gettext("Change manager")}</:title>
-        <p class="mb-4 text-sm text-ink-muted">{@managing_member.user.email}</p>
+        <p class="mb-4 text-sm text-ink-muted">{User.label(@managing_member.user)}</p>
         <form id="manager_form" phx-submit="save_manager" class="space-y-4">
           <input type="hidden" name="user_id" value={@managing_member.user_id} />
           <div>
@@ -315,13 +404,83 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
                 value={m.user_id}
                 selected={m.id == @manager_ids[@managing_member.id]}
               >
-                {m.user.name || m.user.email}
+                {person_name(m)}
               </option>
             </select>
           </div>
           <div class="flex gap-2 pt-2">
             <.button variant="primary">{gettext("Save manager")}</.button>
             <button type="button" phx-click="cancel_manager" class={button_class("outline")}>
+              {gettext("Cancel")}
+            </button>
+          </div>
+        </form>
+      </.drawer>
+
+      <.drawer :if={@adding?} id="add_person_drawer" show on_cancel={JS.push("cancel_add")}>
+        <:title>{gettext("Add person")}</:title>
+        <p class="mb-4 text-sm text-ink-muted">
+          {gettext(
+            "For someone who works here but does not sign in. To give someone an account of their own, invite them."
+          )}
+        </p>
+        <form id="add_person_form" phx-submit="save_person" class="space-y-4">
+          <div>
+            <label for="person_name" class={label_class()}>{gettext("Name")}</label>
+            <input id="person_name" name="person[name]" required class={control_class()} />
+          </div>
+          <div>
+            <label for="person_email" class={label_class()}>{gettext("Email (optional)")}</label>
+            <input id="person_email" type="email" name="person[email]" class={control_class()} />
+          </div>
+          <label :for={role <- @roles} class="flex cursor-pointer items-center gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              name="person[roles][]"
+              value={role.name}
+              checked={role.name == "member"}
+              disabled={not role.grantable? or role.name == "owner"}
+              class="size-[18px] rounded-[4px] accent-primary"
+            />
+            {role.name}
+          </label>
+          <div class="flex gap-2 pt-2">
+            <.button variant="primary">{gettext("Add person")}</.button>
+            <button type="button" phx-click="cancel_add" class={button_class("outline")}>
+              {gettext("Cancel")}
+            </button>
+          </div>
+        </form>
+      </.drawer>
+
+      <.drawer
+        :if={@inviting_member}
+        id="sign_in_drawer"
+        show
+        on_cancel={JS.push("cancel_sign_in")}
+      >
+        <:title>{gettext("Turn on sign-in")}</:title>
+        <p class="mb-4 text-sm text-ink-muted">
+          {gettext("We email %{name} a link. The address becomes their sign-in when they use it.",
+            name: person_name(@inviting_member)
+          )}
+        </p>
+        <form id="sign_in_form" phx-submit="send_sign_in" class="space-y-4">
+          <input type="hidden" name="user_id" value={@inviting_member.user_id} />
+          <div>
+            <label for="sign_in_email" class={label_class()}>{gettext("Email")}</label>
+            <input
+              id="sign_in_email"
+              type="email"
+              name="email"
+              required
+              value={@inviting_member.user.contact_email}
+              class={control_class()}
+            />
+          </div>
+          <div class="flex gap-2 pt-2">
+            <.button variant="primary">{gettext("Send link")}</.button>
+            <button type="button" phx-click="cancel_sign_in" class={button_class("outline")}>
               {gettext("Cancel")}
             </button>
           </div>
@@ -383,6 +542,8 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
      |> assign(
        editing: nil,
        managing: nil,
+       adding?: false,
+       inviting: nil,
        filters: %{q: "", roles: [], departments: [], page: 1}
      )
      |> load()}
@@ -474,6 +635,62 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     end
   end
 
+  def handle_event("add_person", _params, socket),
+    do: {:noreply, assign(socket, adding?: true)}
+
+  def handle_event("cancel_add", _params, socket),
+    do: {:noreply, assign(socket, adding?: false)}
+
+  def handle_event("save_person", %{"person" => person}, socket) do
+    attrs = Map.put_new(person, "roles", [])
+
+    case Members.create_person(socket.assigns.current_scope, attrs) do
+      {:ok, _member} ->
+        {:noreply,
+         socket |> put_flash(:info, gettext("Person added.")) |> assign(adding?: false) |> load()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, message(reason))}
+    end
+  end
+
+  def handle_event("edit_sign_in", %{"user-id" => user_id}, socket),
+    do: {:noreply, socket |> assign(inviting: user_id) |> assign_inviting()}
+
+  def handle_event("cancel_sign_in", _params, socket),
+    do: {:noreply, socket |> assign(inviting: nil) |> assign_inviting()}
+
+  def handle_event("send_sign_in", %{"user_id" => user_id, "email" => email}, socket) do
+    link = &url(~p"/users/enable-sign-in/#{&1}")
+
+    case Members.invite_to_sign_in(socket.assigns.current_scope, user_id, email, link) do
+      {:ok, _user} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Link sent to %{email}.", email: email))
+         |> assign(inviting: nil)
+         |> load()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, message(reason))}
+    end
+  end
+
+  def handle_event(event, %{"user-id" => user_id}, socket)
+      when event in ["disable_access", "enable_access"] do
+    scope = socket.assigns.current_scope
+
+    {result, done} =
+      if event == "disable_access",
+        do: {Members.disable_access(scope, user_id), gettext("Access switched off.")},
+        else: {Members.enable_access(scope, user_id), gettext("Access switched on.")}
+
+    case result do
+      {:ok, _member} -> {:noreply, socket |> put_flash(:info, done) |> load()}
+      {:error, reason} -> {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
+    end
+  end
+
   def handle_event("save_roles", %{"user_id" => user_id} = params, socket) do
     case Members.change_roles(socket.assigns.current_scope, user_id, params["roles"] || []) do
       {:ok, _member} ->
@@ -531,11 +748,23 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
         %{name: name, grantable?: grantable?}
       end
 
-    is_owner = scope.membership != nil and "owner" in scope.membership.roles
+    is_owner = Scope.has_role?(scope, "owner")
     members = Members.list(scope)
+
+    # The members whose roles the actor may change: those holding no permission
+    # the actor lacks (RP-05). The rest would only be refused.
+    reachable =
+      for member <- members,
+          Permissions.subset?(
+            Permissions.for_roles(Dwarpal.Workspaces.Membership.all_roles(member), custom),
+            scope.permissions
+          ),
+          into: MapSet.new(),
+          do: member.user_id
 
     socket
     |> assign(
+      reachable: reachable,
       members: members,
       unenrolled: unenrolled(scope, members),
       by_id: Map.new(members, &{&1.id, &1}),
@@ -547,7 +776,31 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     |> paginate()
     |> assign_editing()
     |> assign_managing()
+    |> assign_inviting()
   end
+
+  defp assign_inviting(socket) do
+    %{inviting: inviting, members: members} = socket.assigns
+
+    assign(socket,
+      inviting_member:
+        inviting &&
+          Enum.find(members, &(&1.user_id == inviting and not User.can_sign_in?(&1.user)))
+    )
+  end
+
+  defp person_name(member), do: member.user.name || User.label(member.user)
+
+  # An owner has to be able to sign in.
+  defp may_own?(member),
+    do:
+      "owner" not in member.roles and User.can_sign_in?(member.user) and
+        is_nil(member.login_disabled_at)
+
+  defp may_switch_off?(member),
+    do:
+      "owner" not in member.roles and User.can_sign_in?(member.user) and
+        is_nil(member.login_disabled_at)
 
   # SE-11, only while the workspace asks for two-factor.
   defp unenrolled(%{workspace: %{two_factor_roles: []}}, _members), do: MapSet.new()
@@ -624,10 +877,11 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
       Enum.filter(socket.assigns.members, fn m ->
         found? =
           needle == "" or
-            String.contains?(String.downcase(m.user.email), needle) or
+            String.contains?(String.downcase(User.label(m.user)), needle) or
             String.contains?(String.downcase(m.user.name || ""), needle)
 
-        found? and (roles == [] or Enum.any?(m.roles, &(&1 in roles))) and
+        found? and
+          (roles == [] or Enum.any?(Dwarpal.Workspaces.Membership.all_roles(m), &(&1 in roles))) and
           (departments == [] or
              Enum.any?(
                Map.get(socket.assigns.department_ids, m.user_id, []),
@@ -673,6 +927,16 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Members do
     (Permissions.role_names() -- ["owner"])
     |> Enum.max_by(fn name -> MapSet.size(Permissions.for_roles([name])) end, fn -> "member" end)
   end
+
+  defp message(%Ecto.Changeset{}), do: gettext("Check the name and email address.")
+
+  defp message(:email_taken),
+    do: gettext("That email already has an account. Invite them instead.")
+
+  defp message(:already_can_sign_in), do: gettext("They can already sign in.")
+  defp message(:cannot_sign_in), do: gettext("An owner has to be able to sign in.")
+
+  defp message(:seat_limit), do: gettext("There are no seats left.")
 
   defp message(:last_owner), do: gettext("A workspace needs at least one owner.")
   defp message(:forbidden), do: gettext("You cannot do that.")
