@@ -28,6 +28,24 @@ config :dwarpal,
 Put `access_key_id` and `secret_access_key` in `config/runtime.exs`. Dwarpal
 signs requests itself (SigV4), so there is no AWS client dependency.
 
+## Direct uploads and large files
+
+`Dwarpal.Files` passes a file through your app. For big ones, use the adapter
+directly:
+
+```elixir
+storage = Dwarpal.Storage.adapter()
+
+{:ok, url} = storage.signed_upload_url(key, expires_in: 3600)  # the browser PUTs here
+:ok        = storage.download(key, path, max_bytes: 25_000_000)
+{:ok, url} = storage.signed_url(key, filename: "photo.jpg")
+```
+
+These calls check no scope, quota or type: build keys under the workspace
+yourself, and treat what was uploaded as untrusted until you have checked it.
+The bucket's CORS rules must allow `PUT` from your site. The local adapter
+cannot make links.
+
 ## Isolation
 
 - Every call needs a scope with a workspace and raises

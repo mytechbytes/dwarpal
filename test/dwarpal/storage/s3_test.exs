@@ -129,6 +129,85 @@ defmodule Dwarpal.Storage.S3Test do
     assert URI.decode_query(URI.parse(default).query)["X-Amz-Expires"] == "300"
   end
 
+  test "signed_upload_url/2 makes a temporary link for one PUT" do
+    assert {:ok, url} = S3.signed_upload_url("q/abc", expires_in: 900)
+    uri = URI.parse(url)
+    assert uri.path == "/files/q/abc"
+    assert URI.decode_query(uri.query)["X-Amz-Expires"] == "900"
+
+    # The method is signed, so the link for reading is a different one.
+    {:ok, get} = S3.signed_url("q/abc", expires_in: 900)
+
+    assert URI.decode_query(URI.parse(get).query)["X-Amz-Signature"] !=
+             URI.decode_query(uri.query)["X-Amz-Signature"]
+  end
+
+  test "signed_url/2 names the download, keeping quotes out of the header" do
+    {:ok, url} = S3.signed_url("k", filename: ~s(café "1".jpg))
+    disposition = URI.decode_query(URI.parse(url).query)["response-content-disposition"]
+
+    assert disposition ==
+             ~s(attachment; filename="caf_ _1_.jpg"; filename*=UTF-8''caf%C3%A9%20%221%22.jpg)
+  end
+
+  test ":bucket picks another bucket" do
+    {:ok, url} = S3.signed_url("k", bucket: "restore")
+    assert URI.parse(url).path == "/restore/k"
+
+    test = self()
+
+    Req.Test.stub(@stub, fn conn ->
+      send(test, {:path, conn.request_path})
+      Plug.Conn.send_resp(conn, 200, "x")
+    end)
+
+    {:ok, _} = S3.read("k", bucket: "restore")
+    assert_receive {:path, "/restore/k"}
+  end
+
+  test "size/2 asks without reading" do
+    Req.Test.stub(@stub, fn conn ->
+      assert conn.method == "HEAD"
+      conn |> Plug.Conn.put_resp_header("content-length", "42") |> Plug.Conn.send_resp(200, "")
+    end)
+
+    assert {:ok, 42} = S3.size("k")
+
+    Req.Test.stub(@stub, &Plug.Conn.send_resp(&1, 404, ""))
+    assert {:error, :not_found} = S3.size("k")
+  end
+
+  @tag :tmp_dir
+  test "download/3 saves to a file, within the limit", %{tmp_dir: dir} do
+    Req.Test.stub(@stub, fn conn ->
+      conn
+      |> Plug.Conn.put_resp_header("content-length", "4")
+      |> Plug.Conn.send_resp(200, if(conn.method == "HEAD", do: "", else: "data"))
+    end)
+
+    path = Path.join(dir, "out")
+    assert {:error, :too_large} = S3.download("k", path, max_bytes: 3)
+    refute File.exists?(path)
+
+    assert :ok = S3.download("k", path, max_bytes: 4)
+    assert File.read!(path) == "data"
+    refute File.exists?(path <> ".part")
+  end
+
+  @tag :tmp_dir
+  test "download/3 leaves no file when the transfer fails", %{tmp_dir: dir} do
+    Req.Test.stub(@stub, fn conn ->
+      if conn.method == "HEAD" do
+        conn |> Plug.Conn.put_resp_header("content-length", "4") |> Plug.Conn.send_resp(200, "")
+      else
+        Plug.Conn.send_resp(conn, 500, "oops")
+      end
+    end)
+
+    assert {:error, {:http_status, 500}} = S3.download("k", Path.join(dir, "out"))
+    assert File.ls!(dir) == []
+  end
+
   test "config: the S3 adapter needs a bucket and keys" do
     assert_raise ArgumentError, ~r/:storage\[:s3\] needs :bucket, :access_key_id/, fn ->
       put_config([])

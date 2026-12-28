@@ -51,4 +51,17 @@ defmodule Dwarpal.Storage.LocalTest do
   test "it cannot make signed links" do
     assert {:error, :unsupported} = Local.signed_url("a/b", [])
   end
+
+  @tag :tmp_dir
+  test "size and download work from disk; upload links do not", %{tmp_dir: dir} do
+    :ok = Local.put("a/b", "data", "text/plain")
+    target = Path.join(dir, "out")
+
+    assert {:ok, 4} = Local.size("a/b")
+    assert {:error, :not_found} = Local.size("a/none")
+    assert {:error, :too_large} = Local.download("a/b", target, max_bytes: 3)
+    assert :ok = Local.download("a/b", target)
+    assert File.read!(target) == "data"
+    assert {:error, :unsupported} = Local.signed_upload_url("a/b", [])
+  end
 end
