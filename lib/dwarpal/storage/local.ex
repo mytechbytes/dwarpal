@@ -38,6 +38,33 @@ defmodule Dwarpal.Storage.Local do
   @impl true
   def signed_url(_key, _opts), do: {:error, :unsupported}
 
+  @impl true
+  def signed_upload_url(_key, _opts), do: {:error, :unsupported}
+
+  @impl true
+  def size(key, _opts \\ []) do
+    with {:ok, path} <- path(key) do
+      case File.stat(path) do
+        {:ok, %{type: :regular, size: size}} -> {:ok, size}
+        {:error, :enoent} -> {:error, :not_found}
+        {:ok, _} -> {:error, :not_found}
+        other -> other
+      end
+    end
+  end
+
+  @impl true
+  def download(key, target, opts \\ []) do
+    with {:ok, size} <- size(key),
+         :ok <- within(size, opts[:max_bytes]),
+         {:ok, source} <- path(key) do
+      File.cp(source, target)
+    end
+  end
+
+  defp within(size, max) when is_nil(max) or size <= max, do: :ok
+  defp within(_size, _max), do: {:error, :too_large}
+
   # A key never leaves the root: no absolute paths, no "..", no empty parts.
   defp path(key) when is_binary(key) do
     parts = String.split(key, "/")

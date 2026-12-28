@@ -4,6 +4,17 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- Storage adapters can hand a browser a link to upload to
+  (`signed_upload_url/2`), give an object's size without reading it (`size/2`)
+  and save one to a file without holding it in memory (`download/3`). Custom
+  adapters need not implement them.
+- `signed_url/2` takes `:filename`, the name the download is saved under.
+- The S3 adapter takes `:bucket` to use another bucket.
+
 ## 3.0.1 (2026-12-27)
 
 ### Fixed
