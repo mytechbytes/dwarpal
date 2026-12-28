@@ -17,7 +17,7 @@ defmodule Dwarpal.AccountsTest do
       assert is_nil(user.password)
       assert is_nil(user.confirmed_at)
       assert user.locale == "en-IN"
-      assert user.time_zone == "Etc/UTC"
+      assert user.time_zone == nil
       refute Accounts.confirmed?(user)
     end
 
@@ -590,11 +590,10 @@ defmodule Dwarpal.AccountsTest do
                errors_on(changeset)
     end
 
-    test "locale and time zone cannot be blank" do
-      assert %{locale: ["can't be blank"], time_zone: ["can't be blank"]} =
-               errors_on(
-                 Accounts.change_user_profile(user_fixture(), %{locale: "", time_zone: ""})
-               )
+    test "locale cannot be blank, and a blank time zone follows the workspace" do
+      changeset = Accounts.change_user_profile(user_fixture(), %{locale: "", time_zone: ""})
+
+      assert errors_on(changeset) == %{locale: ["can't be blank"]}
     end
   end
 
@@ -628,6 +627,18 @@ defmodule Dwarpal.AccountsTest do
         token
     after
       0 -> flunk("no change-email message was delivered")
+    end
+  end
+
+  describe "a time zone on the profile" do
+    test "must be one that exists" do
+      user = Dwarpal.TestHelpers.user_fixture()
+
+      assert {:error, changeset} =
+               Dwarpal.Accounts.update_user_profile(user, %{time_zone: "Mars/Olympus"})
+
+      assert %{time_zone: ["is not a known time zone"]} = errors_on(changeset)
+      assert {:ok, _} = Dwarpal.Accounts.update_user_profile(user, %{time_zone: "Asia/Kolkata"})
     end
   end
 end

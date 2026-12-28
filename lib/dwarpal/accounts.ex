@@ -607,6 +607,73 @@ defmodule Dwarpal.Accounts do
     UserNotifier.deliver_magic_link_instructions(user, url_fun.(token))
   end
 
+  @doc "Whom a sign-in invitation is for, without using it up. `nil` if it is no good."
+  @spec get_sign_in_invitation(String.t()) :: {User.t(), String.t()} | nil
+  def get_sign_in_invitation(token) do
+    with {:ok, query} <- UserToken.verify_enable_login_token_query(token),
+         {user, %{sent_to: email}} <- repo().one(query) do
+      {user, email}
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Gives a person added by an admin the address their invitation was sent to
+  (`Dwarpal.Members.invite_to_sign_in/4`), verified since they could read it.
+  Works once. `{:error, :email_taken}` if an account took the address since.
+  """
+  @spec enable_sign_in(String.t()) :: {:ok, User.t()} | {:error, :not_found | :email_taken}
+  def enable_sign_in(token) do
+    with {user, email} <- get_sign_in_invitation(token),
+         false <- suspended?(user) do
+      claim_address(user, email)
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp claim_address(user, email) do
+    changeset =
+      user
+      |> Ecto.Changeset.change(
+        email: email,
+        contact_email: nil,
+        confirmed_at: DateTime.utc_now(:second)
+      )
+      |> Ecto.Changeset.unique_constraint(:email)
+
+    opts = if repo().in_transaction?(), do: [mode: :savepoint], else: []
+
+    case repo().update(changeset, opts) do
+      {:ok, user} ->
+        repo().delete_all(UserToken.by_user_and_contexts_query(user, ["enable_login"]))
+        Dwarpal.Audit.log("user.sign_in_enabled", actor: user)
+        {:ok, user}
+
+      {:error, _taken} ->
+        {:error, :email_taken}
+    end
+  end
+
+  # People an admin recorded who now belong to no workspace: nothing can reach
+  # them and they can reach nothing.
+  @doc false
+  def delete_if_orphaned(user_ids \\ nil) do
+    query =
+      from u in User,
+        as: :user,
+        where: is_nil(u.email),
+        where:
+          not exists(
+            from m in Dwarpal.Workspaces.Membership,
+              where: m.user_id == parent_as(:user).id
+          )
+
+    query = if user_ids, do: where(query, [u], u.id in ^user_ids), else: query
+    Dwarpal.Tenant.system(fn -> repo().delete_all(query) end)
+  end
+
   @doc "Gets the user a magic-link token belongs to, without using it up."
   def get_user_by_magic_link_token(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "magic_link"),

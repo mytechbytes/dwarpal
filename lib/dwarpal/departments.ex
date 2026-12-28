@@ -29,7 +29,7 @@ defmodule Dwarpal.Departments do
   import Ecto.Query, warn: false
 
   alias Dwarpal.{Audit, Query, Scope, Tenant}
-  alias Dwarpal.Departments.Department
+  alias Dwarpal.Departments.{Department, Grants}
 
   @type error ::
           :forbidden
@@ -281,9 +281,10 @@ defmodule Dwarpal.Departments do
           with %Department{} = department <- fetch(scope, id) || {:error, :not_found},
                {:ok, parent} <- fetch_parent(scope, new_parent_id),
                :ok <- check_no_cycle(scope, department, new_parent_id),
-               :ok <- check_depth_for_move(scope, department, parent) do
+               :ok <- check_depth_for_move(scope, department, parent),
+               :ok <- allow_move(scope, department, new_parent_id) do
             if department.parent_id == new_parent_id do
-              {:ok, {department, department.parent_id}}
+              {:ok, {department, department.parent_id, []}}
             else
               changeset =
                 department
@@ -291,7 +292,7 @@ defmodule Dwarpal.Departments do
                 |> check_taken(workspace_id, new_parent_id, department.id)
 
               case insert_or_update(changeset) do
-                {:ok, moved} -> {:ok, {moved, department.parent_id}}
+                {:ok, moved} -> {:ok, {moved, department.parent_id, Grants.recompute(scope)}}
                 error -> error
               end
             end
@@ -299,7 +300,9 @@ defmodule Dwarpal.Departments do
         end)
 
       case result do
-        {:ok, {department, was}} ->
+        {:ok, {department, was, changed}} ->
+          Grants.announce(scope, changed)
+
           if was != department.parent_id do
             log("department.moved", scope, department, %{from: was, to: department.parent_id})
           end
@@ -328,14 +331,16 @@ defmodule Dwarpal.Departments do
         with %Department{} = department <- fetch(scope, id) || {:error, :not_found} do
           cond do
             Department.archived?(department) ->
-              {:ok, {department, false}}
+              {:ok, {department, false, []}}
 
             active_children?(scope, department) ->
               {:error, :has_children}
 
             true ->
-              {:ok, updated} = set_archived(department, DateTime.utc_now(:second))
-              {:ok, {updated, true}}
+              with :ok <- Grants.allow(scope, Grants.roles_of(scope, department.id)) do
+                {:ok, updated} = set_archived(department, DateTime.utc_now(:second))
+                {:ok, {updated, true, Grants.recompute(scope)}}
+              end
           end
         end
       end)
@@ -358,10 +363,12 @@ defmodule Dwarpal.Departments do
         with %Department{} = department <- fetch(scope, id) || {:error, :not_found},
              {:ok, _parent} <- fetch_parent(scope, department.parent_id) do
           if Department.archived?(department) do
-            {:ok, updated} = set_archived(department, nil)
-            {:ok, {updated, true}}
+            with :ok <- Grants.allow(scope, Grants.roles_of(scope, department.id)) do
+              {:ok, updated} = set_archived(department, nil)
+              {:ok, {updated, true, Grants.recompute(scope)}}
+            end
           else
-            {:ok, {department, false}}
+            {:ok, {department, false, []}}
           end
         end
       end)
@@ -369,14 +376,75 @@ defmodule Dwarpal.Departments do
     end
   end
 
-  defp finish_archive({:ok, {department, changed?}}, action, scope) do
+  defp finish_archive({:ok, {department, changed?, user_ids}}, action, scope) do
+    Grants.announce(scope, user_ids)
     if changed?, do: log(action, scope, department)
     {:ok, department}
   end
 
   defp finish_archive({:error, reason}, _action, _scope), do: {:error, reason}
 
+  @doc """
+  Links a department to workspace roles. Everyone in it, and in the departments
+  under it, holds them while they belong; `[]` removes the link. `"owner"`
+  cannot be linked.
+
+  Needs `departments:manage` and `members:manage`, and the roles, old and new,
+  must be within the acting user's reach. The same reach is asked of anyone who
+  adds or removes people, or moves, archives or restores a department that
+  gives roles.
+  """
+  @spec set_roles(Scope.t(), Ecto.UUID.t(), [String.t()]) ::
+          {:ok, Department.t()} | {:error, error() | :unknown_role}
+  def set_roles(%Scope{} = scope, id, roles) when is_list(roles) do
+    roles = roles |> Enum.uniq() |> Enum.sort()
+
+    with :ok <- require_manage(scope),
+         :ok <- Dwarpal.Members.check_permission(scope, "members:manage"),
+         :ok <- grantable(scope, roles) do
+      result =
+        transact(scope, fn ->
+          lock_tree(Query.workspace_id!(scope))
+
+          with %Department{} = department <- fetch(scope, id) || {:error, :not_found},
+               :ok <- Grants.allow(scope, Enum.uniq(department.granted_roles ++ roles)) do
+            updated =
+              department |> Ecto.Changeset.change(granted_roles: roles) |> repo().update!()
+
+            {:ok, {updated, department.granted_roles, Grants.recompute(scope)}}
+          end
+        end)
+
+      with {:ok, {department, was, changed}} <- result do
+        Grants.announce(scope, changed)
+
+        if was != department.granted_roles,
+          do: log("department.roles_linked", scope, department, %{from: was, to: roles})
+
+        {:ok, department}
+      end
+    end
+  end
+
+  defp grantable(_scope, []), do: :ok
+
+  defp grantable(scope, roles) do
+    cond do
+      "owner" in roles -> {:error, :forbidden}
+      match?({:ok, _}, Dwarpal.Members.validate_roles(scope, roles)) -> :ok
+      true -> {:error, :unknown_role}
+    end
+  end
+
   ## Shared by the department modules
+
+  # Moving changes which roles flow down, so both sides must be within reach.
+  defp allow_move(_scope, %Department{parent_id: parent_id}, parent_id), do: :ok
+
+  defp allow_move(scope, department, new_parent_id) do
+    roles = Grants.roles_of(scope, department.id) ++ Grants.roles_of(scope, new_parent_id)
+    Grants.allow(scope, Enum.uniq(roles))
+  end
 
   @doc false
   def require_manage(scope) do

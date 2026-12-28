@@ -23,7 +23,10 @@ defmodule Dwarpal.Accounts.User do
     field :name, :string
     field :avatar_url, :string
     field :locale, :string
+    # `nil` follows the workspace (see `Dwarpal.TimeZones.for_scope/1`).
     field :time_zone, :string
+    # Where to reach someone who has no sign-in address of their own.
+    field :contact_email, :string
     field :last_workspace_id, :binary_id
     field :platform_roles, {:array, :string}, default: []
     field :failed_attempts, :integer, default: 0
@@ -75,11 +78,8 @@ defmodule Dwarpal.Accounts.User do
     |> validate_length(:name, max: 100)
   end
 
-  defp put_defaults(changeset, profile) do
-    changeset
-    |> put_default(:locale, profile[:default_locale])
-    |> put_default(:time_zone, profile[:default_time_zone])
-  end
+  defp put_defaults(changeset, profile),
+    do: put_default(changeset, :locale, profile[:default_locale])
 
   defp put_default(changeset, field, value) do
     if get_field(changeset, field), do: changeset, else: put_change(changeset, field, value)
@@ -159,6 +159,34 @@ defmodule Dwarpal.Accounts.User do
     |> validate_password(opts)
   end
 
+  @doc """
+  True when the account has an address to sign in with. A person added by an
+  admin (`Dwarpal.Members.create_person/2`) has none until they accept the
+  invitation to sign in.
+  """
+  @spec can_sign_in?(%__MODULE__{}) :: boolean()
+  def can_sign_in?(%__MODULE__{email: email}), do: is_binary(email)
+
+  @doc "How to refer to someone: their address, else their contact address or name."
+  @spec label(%__MODULE__{}) :: String.t()
+  def label(%__MODULE__{email: email, contact_email: contact, name: name}),
+    do: email || contact || name || ""
+
+  @doc false
+  # Someone recorded by an admin: a name, and perhaps where to reach them.
+  def person_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:name, :contact_email])
+    |> update_change(:name, &String.trim/1)
+    |> validate_required([:name])
+    |> validate_length(:name, max: 100)
+    |> validate_format(:contact_email, ~r/^[^@,;\s]+@[^@,;\s]+$/,
+      message: "must have the @ sign and no spaces"
+    )
+    |> validate_length(:contact_email, max: 160)
+    |> put_defaults(Dwarpal.Config.get(:profile))
+  end
+
   @doc "Changeset for the profile: name, avatar, locale and time zone (ID-15)."
   def profile_changeset(user, attrs) do
     user
@@ -166,7 +194,7 @@ defmodule Dwarpal.Accounts.User do
     |> validate_length(:name, max: 100)
     |> validate_length(:avatar_url, max: 2048)
     |> validate_format(:avatar_url, ~r{^https?://}, message: "must be an http or https URL")
-    |> validate_required([:locale, :time_zone])
+    |> validate_required([:locale])
     |> validate_locale_and_time_zone()
   end
 
@@ -175,11 +203,7 @@ defmodule Dwarpal.Accounts.User do
 
     changeset
     |> validate_inclusion(:locale, locales)
-    |> validate_change(:time_zone, fn :time_zone, zone ->
-      if Dwarpal.Config.Schema.valid_time_zone?(zone),
-        do: [],
-        else: [time_zone: "must look like Area/City"]
-    end)
+    |> Dwarpal.TimeZones.validate_time_zone()
   end
 
   @doc """

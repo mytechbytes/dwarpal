@@ -8,7 +8,12 @@ defmodule Dwarpal.Web.AuditController do
   # params. `export_csv/2` checks the `audit:read` permission.
   def export(conn, params) do
     scope = conn.assigns.current_scope
-    csv = Audit.export_csv(scope, Dwarpal.Web.WorkspaceLive.Audit.filters(params))
+
+    csv =
+      Audit.export_csv(
+        scope,
+        Dwarpal.Web.WorkspaceLive.Audit.filters(params, Dwarpal.TimeZones.for_scope(scope))
+      )
 
     conn
     |> put_resp_content_type("text/csv")

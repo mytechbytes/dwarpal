@@ -242,8 +242,11 @@ defmodule Dwarpal.Passkeys do
     row
     |> Ecto.Changeset.change()
     |> Ecto.Changeset.unique_constraint(:token, name: :dwarpal_user_tokens_context_token_index)
-    |> repo().insert(mode: :savepoint)
+    |> repo().insert(insert_opts())
   end
+
+  # A request is normally not in a transaction, and a savepoint needs one.
+  defp insert_opts, do: if(repo().in_transaction?(), do: [mode: :savepoint], else: [])
 
   ## Internals
 

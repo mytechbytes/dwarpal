@@ -35,6 +35,7 @@ defmodule Dwarpal.UI do
     dwarpal_router.ex
     live/user_live/confirmation.ex
     live/user_live/confirmation_instructions.ex
+    live/user_live/enable_sign_in.ex
     live/user_live/forgot_password.ex
     live/user_live/login.ex
     live/user_live/magic_link.ex
@@ -128,6 +129,7 @@ defmodule Dwarpal.UI do
   @department_lib ~w(
     departments.ex
     departments/department.ex
+    departments/grants.ex
     departments/member.ex
     departments/members.ex
     departments/person.ex

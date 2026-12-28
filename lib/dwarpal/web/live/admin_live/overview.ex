@@ -37,7 +37,12 @@ defmodule Dwarpal.Web.AdminLive.Overview do
           <li :for={event <- @events} class="flex flex-wrap justify-between gap-2 py-2">
             <span class="font-mono text-xs">{event.action}</span>
             <span class="text-ink-muted">
-              {Calendar.strftime(event.inserted_at, "%d %b %Y, %H:%M UTC")}
+              <.local_time
+                id={"event_time_#{event.id}"}
+                at={event.inserted_at}
+                zone={@zone}
+                locale={@current_scope.user.locale}
+              />
             </span>
           </li>
         </ul>
@@ -49,6 +54,7 @@ defmodule Dwarpal.Web.AdminLive.Overview do
   @impl true
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
+    socket = assign(socket, zone: Dwarpal.TimeZones.for_scope(scope))
 
     events =
       if Dwarpal.platform_can?(scope, "platform_audit:read"),

@@ -3,6 +3,7 @@ defmodule HostAppWeb.WorkspaceLive.AuditTest do
 
   import Phoenix.LiveViewTest
   import Dwarpal.TestHelpers
+  import Ecto.Query, only: [where: 2]
 
   alias Dwarpal.Audit
 
@@ -100,5 +101,32 @@ defmodule HostAppWeb.WorkspaceLive.AuditTest do
     conn = log_in_user(build_conn(), member)
 
     assert_error_sent(403, fn -> get(conn, ~p"/w/audit-host/audit") end)
+  end
+
+  test "shows and filters times in the viewer's saved time zone",
+       %{conn: conn, workspace: workspace, owner: owner} do
+    {:ok, _} = Dwarpal.Accounts.update_user_profile(owner, %{time_zone: "Asia/Kolkata"})
+    :ok = Audit.log("zoned.event", workspace: workspace, actor: owner)
+    event = HostApp.Repo.one!(where(Dwarpal.Audit.Event, action: "zoned.event"))
+
+    # 01:30 on 1 April in Kolkata, still 31 March in UTC.
+    HostApp.Repo.update_all(where(Dwarpal.Audit.Event, id: ^event.id),
+      set: [inserted_at: ~U[2026-03-31 20:00:00Z]]
+    )
+
+    {:ok, lv, _} =
+      live(conn, ~p"/w/audit-host/audit?action=zoned.event&since=2026-04-01&until=2026-04-01")
+
+    assert has_element?(
+             lv,
+             ~s(time#event_time_#{event.id}[data-zone="Asia/Kolkata"][datetime="2026-03-31T20:00:00Z"])
+           )
+
+    csv =
+      conn
+      |> get(~p"/w/audit-host/audit/export.csv?since=2026-04-01&until=2026-04-01")
+      |> response(200)
+
+    assert csv =~ "zoned.event"
   end
 end

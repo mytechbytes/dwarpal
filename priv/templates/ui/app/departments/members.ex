@@ -21,7 +21,7 @@ defmodule @@APP_MODULE@@.Departments.Members do
 
   alias Dwarpal.{Audit, Query, Scope, Tenant}
   alias @@APP_MODULE@@.Departments
-  alias @@APP_MODULE@@.Departments.{Department, Member, Role, Roles}
+  alias @@APP_MODULE@@.Departments.{Department, Member, Role, Roles, Grants}
   alias Dwarpal.Workspaces.Membership
 
   @type error ::
@@ -157,23 +157,28 @@ defmodule @@APP_MODULE@@.Departments.Members do
                  Departments.fetch(scope, department_id) || {:error, :not_found},
                :ok <- role_in(role, department),
                :ok <- active(department, role),
+               :ok <- Grants.allow(scope, Grants.roles_of(scope, department.id)),
                {:ok, membership} <- membership(scope, user_id),
                :ok <- not_in(department, membership),
                :ok <- room_in(role) do
             primary? = opts[:primary] == true or not has_primary?(membership)
             if primary?, do: clear_primary(membership)
 
-            repo().insert(%Member{
-              workspace_id: workspace_id,
-              department_id: department.id,
-              department_role_id: role.id,
-              membership_id: membership.id,
-              is_primary: primary?
-            })
+            with {:ok, member} <-
+                   repo().insert(%Member{
+                     workspace_id: workspace_id,
+                     department_id: department.id,
+                     department_role_id: role.id,
+                     membership_id: membership.id,
+                     is_primary: primary?
+                   }) do
+              {:ok, {member, Grants.recompute(scope)}}
+            end
           end
         end)
 
-      with {:ok, member} <- result do
+      with {:ok, {member, changed}} <- result do
+        Grants.announce(scope, changed)
         log("department_member.added", scope, member, user_id, %{primary: member.is_primary})
         {:ok, member}
       end
@@ -273,12 +278,16 @@ defmodule @@APP_MODULE@@.Departments.Members do
     with :ok <- Departments.require_manage(scope) do
       result =
         Departments.transact(scope, fn ->
-          with %Member{} = member <- find(scope, department_id, user_id) do
-            {:ok, repo().delete!(member)}
+          with %Member{} = member <- find(scope, department_id, user_id),
+               :ok <- Grants.allow(scope, Grants.roles_of(scope, department_id)) do
+            member = repo().delete!(member)
+            {:ok, {member, Grants.recompute(scope)}}
           end
         end)
 
-      with {:ok, member} <- result do
+      with {:ok, {member, changed}} <- result do
+        Grants.announce(scope, changed)
+
         log("department_member.removed", scope, member, user_id, %{was_primary: member.is_primary})
 
         {:ok, member}

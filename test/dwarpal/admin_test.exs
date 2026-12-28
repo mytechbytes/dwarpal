@@ -129,6 +129,13 @@ defmodule Dwarpal.AdminTest do
       assert Admin.suspend_user(support_scope(), user.id) == {:error, :forbidden}
     end
 
+    test "an operator may not suspend their own account" do
+      scope = admin_scope()
+
+      assert Admin.suspend_user(scope, scope.user.id) == {:error, :forbidden}
+      refute Accounts.suspended?(Accounts.get_user!(scope.user.id))
+    end
+
     test "unknown id is not found" do
       assert Admin.suspend_user(admin_scope(), Ecto.UUID.generate()) == {:error, :not_found}
     end

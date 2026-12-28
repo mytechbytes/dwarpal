@@ -16,6 +16,9 @@ defmodule @@APP_MODULE@@.Departments.Department do
     field :name, :string
     field :code, :string
     field :archived_at, :utc_datetime
+    # Workspace roles everyone in it, and below it, holds. See
+    # `@@APP_MODULE@@.Departments.set_roles/3`.
+    field :granted_roles, {:array, :string}, default: []
 
     belongs_to :workspace, Workspace, type: :binary_id
     belongs_to :parent, __MODULE__, type: :binary_id

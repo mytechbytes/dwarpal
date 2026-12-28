@@ -69,7 +69,7 @@ defmodule Dwarpal.Web.UserSessionController do
     if Auth.pending_two_factor_user(conn) do
       render(conn, :two_factor)
     else
-      redirect(conn, to: ~p"/users/log-in")
+      restart_sign_in(conn)
     end
   end
 
@@ -77,7 +77,7 @@ defmodule Dwarpal.Web.UserSessionController do
   def verify_two_factor(conn, %{"two_factor" => %{"code" => code} = params}) do
     case Auth.pending_two_factor_user(conn) do
       nil ->
-        redirect(conn, to: ~p"/users/log-in")
+        restart_sign_in(conn)
 
       user ->
         case Dwarpal.TwoFactor.verify(user, code) do
@@ -88,11 +88,33 @@ defmodule Dwarpal.Web.UserSessionController do
             |> Auth.complete_two_factor()
 
           :error ->
-            conn
-            |> put_flash(:error, gettext("That code is not valid. Try again."))
-            |> render(:two_factor)
+            if Auth.two_factor_locked?(conn) do
+              restart_sign_in(conn)
+            else
+              conn
+              |> put_flash(:error, gettext("That code is not valid. Try again."))
+              |> render(:two_factor)
+            end
         end
     end
+  end
+
+  # Nothing is pending, or it has expired, or too many wrong codes locked it.
+  defp restart_sign_in(conn) do
+    conn =
+      if Auth.two_factor_locked?(conn) do
+        put_flash(
+          conn,
+          :error,
+          gettext("Too many wrong codes. Wait %{minutes} minutes, then sign in again.",
+            minutes: Dwarpal.Settings.get("lockout.duration_minutes")
+          )
+        )
+      else
+        conn
+      end
+
+    redirect(conn, to: ~p"/users/log-in")
   end
 
   defp maybe_trust_device(conn, user, %{"remember_device" => "true"}),

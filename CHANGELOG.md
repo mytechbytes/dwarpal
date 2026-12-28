@@ -14,6 +14,51 @@ is under **Upgrade notes**.
   adapters need not implement them.
 - `signed_url/2` takes `:filename`, the name the download is saved under.
 - The S3 adapter takes `:bucket` to use another bucket.
+- Screens show times in the person's saved time zone (`local_time/1`), or the
+  workspace's when they have not chosen their own.
+- `role_switching: true` lets someone with several roles work in one at a time,
+  picked in the top bar.
+- A department can be linked to workspace roles, which everyone in it and under
+  it holds while they belong (`Dwarpal.Departments.set_roles/3`).
+- People who do not sign in: add them by name, turn sign-in on later by email,
+  and switch a member's access to one workspace off and on.
+
+### Fixed
+
+- Signing in with a passkey crashed with a server error.
+- With row-level security on, each sign-in after joining a workspace by email
+  domain logged an error and dropped a database connection.
+- Signing back in did not cancel a pending account deletion.
+- A platform operator could suspend their own account.
+- The bulk invitation panel closed on sending, hiding which rows failed.
+- An error message stayed on screen after a later action succeeded.
+- Time zones that do not exist, such as `Mars/Olympus`, were accepted.
+- Someone locked out of two-factor was returned to sign in with no reason given.
+- Admins were offered actions on an owner's row that were always refused.
+
+### Upgrade notes
+
+- **Run the new migrations**: `mix dwarpal.gen.migrations` (add `--departments`
+  if you use departments), then `mix ecto.migrate`.
+- **`user.email` can now be `nil`**, for people added without an account to sign
+  in to. Code of yours that shows or mails members should use
+  `Dwarpal.Accounts.User.label/1` or check `User.can_sign_in?/1`.
+- A time zone left at the app's default is cleared, so those people now see
+  their workspace's time zone. `user.time_zone` can be `nil`; use
+  `Dwarpal.TimeZones.for_scope/1`.
+- `membership.roles` holds a member's own roles only. Use
+  `Membership.all_roles/1` to include those from departments, and
+  `Dwarpal.Scope.has_role?/2` rather than reading the membership.
+- Saving a time zone now needs a name Postgres knows. Values already stored are
+  left alone and read as UTC if unknown.
+- The times need the package's LiveView hooks in `app.js`
+  (`phoenix-colocated/dwarpal`); without them they stay in UTC.
+- If you copied screens, take the new ones for these fixes
+  (`mix dwarpal.gen.ui` shows the difference). Copy `ui_components.ex` too: the
+  screens use `local_time/1`. A copied screen does not clear an old error by
+  itself; call `clear_flash(socket, :error)` where an action succeeds.
+- `Dwarpal.Web.WorkspaceLive.Audit.filters/1` is now `filters/2` and takes the
+  viewer's time zone.
 
 ## 3.0.1 (2026-12-27)
 

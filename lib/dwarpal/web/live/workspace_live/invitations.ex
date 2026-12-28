@@ -176,7 +176,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
           </.button>
         </form>
 
-        <details class="mt-8 border-t border-line pt-4">
+        <%!-- A patch closes <details>, which would hide the report. --%>
+        <details
+          id="bulk_invite"
+          open={@bulk_report != nil}
+          class="mt-8 border-t border-line pt-4"
+        >
           <summary class="cursor-pointer font-semibold">{gettext("Invite many from CSV")}</summary>
           <form id="bulk_invite_form" phx-submit="bulk_invite" class="mt-3 space-y-3">
             <p class="text-sm text-ink-muted">

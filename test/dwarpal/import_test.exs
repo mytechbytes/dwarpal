@@ -59,7 +59,7 @@ defmodule Dwarpal.ImportTest do
       user = Accounts.get_user_by_email(r.email)
       assert user.inserted_at == ~U[2024-01-02 03:04:05Z]
       assert user.locale in Dwarpal.Config.get([:profile, :locales])
-      assert user.time_zone == Dwarpal.Config.get([:profile, :default_time_zone])
+      assert user.time_zone == nil
     end
 
     test "keeps a valid locale and time zone" do

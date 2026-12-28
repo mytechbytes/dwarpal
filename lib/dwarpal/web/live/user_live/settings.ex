@@ -286,7 +286,19 @@ defmodule Dwarpal.Web.UserLive.Settings do
             label={gettext("Language")}
             options={@locales}
           />
-          <.input field={@profile_form[:time_zone]} type="text" label={gettext("Time zone")} />
+          <.input
+            name="user[use_workspace_time_zone]"
+            id="profile_form_use_workspace_time_zone"
+            type="checkbox"
+            checked={@workspace_time_zone?}
+            label={gettext("Use the workspace time zone")}
+          />
+          <.input
+            :if={not @workspace_time_zone?}
+            field={@profile_form[:time_zone]}
+            type="text"
+            label={gettext("Time zone")}
+          />
           <.drawer_buttons label={gettext("Save profile")} />
         </.form>
       </.drawer>
@@ -403,7 +415,9 @@ defmodule Dwarpal.Web.UserLive.Settings do
           <dl>
             <.detail label={gettext("Name")}>{@user.name || "—"}</.detail>
             <.detail label={gettext("Language")}>{locale_label(@locales, @user.locale)}</.detail>
-            <.detail label={gettext("Time zone")}>{@user.time_zone || "—"}</.detail>
+            <.detail label={gettext("Time zone")}>
+              {@user.time_zone || gettext("Workspace time zone")}
+            </.detail>
           </dl>
         </.section_card>
 
@@ -773,6 +787,7 @@ defmodule Dwarpal.Web.UserLive.Settings do
         identities: Dwarpal.Identities.list_identities(user),
         deletion_scheduled_at: user.deletion_scheduled_at
       )
+      |> assign(workspace_time_zone?: is_nil(user.time_zone))
       |> assign_profile_form(Accounts.change_user_profile(user))
       |> assign_avatar_form(user)
       |> assign_email_form(Accounts.change_user_email(user))
@@ -863,11 +878,18 @@ defmodule Dwarpal.Web.UserLive.Settings do
   ## Profile
 
   def handle_event("validate_profile", %{"user" => params}, socket) do
+    {follow?, params} = time_zone_choice(params)
     changeset = Accounts.change_user_profile(socket.assigns.user, params)
-    {:noreply, assign_profile_form(socket, Map.put(changeset, :action, :validate))}
+
+    {:noreply,
+     socket
+     |> assign(workspace_time_zone?: follow?)
+     |> assign_profile_form(Map.put(changeset, :action, :validate))}
   end
 
   def handle_event("update_profile", %{"user" => params}, socket) do
+    {_follow?, params} = time_zone_choice(params)
+
     case Accounts.update_user_profile(socket.assigns.user, params) do
       {:ok, user} ->
         # Switch the page to the chosen language before the message is built.
@@ -876,6 +898,7 @@ defmodule Dwarpal.Web.UserLive.Settings do
         {:noreply,
          socket
          |> assign(user: user, locale: user.locale, drawer: nil)
+         |> assign(workspace_time_zone?: is_nil(user.time_zone))
          |> put_flash(:info, gettext("Profile updated."))
          |> assign_profile_form(Accounts.change_user_profile(user))}
 
@@ -992,6 +1015,14 @@ defmodule Dwarpal.Web.UserLive.Settings do
   defp avatar_error(:type_not_allowed), do: gettext("Use a PNG, JPEG or WebP picture.")
   defp avatar_error(:empty), do: gettext("That picture is empty.")
   defp avatar_error(_), do: gettext("The picture could not be saved. Try again.")
+
+  # A ticked box means "no zone of my own".
+  defp time_zone_choice(params) do
+    case Map.pop(params, "use_workspace_time_zone") do
+      {"true", params} -> {true, Map.put(params, "time_zone", nil)}
+      {_, params} -> {false, params}
+    end
+  end
 
   defp assign_profile_form(socket, changeset),
     do: assign(socket, profile_form: to_form(changeset, as: "user", id: "profile_form"))

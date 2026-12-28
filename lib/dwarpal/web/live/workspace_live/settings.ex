@@ -239,7 +239,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Settings do
   # WS-16: only an owner may export, and only while the feature is on.
   defp can_export?(scope) do
     Settings.enabled?("workspace.export_enabled") and
-      scope.membership != nil and "owner" in scope.membership.roles
+      Dwarpal.Scope.has_role?(scope, "owner")
   end
 
   def handle_event("edit", %{"section" => "details"}, socket),

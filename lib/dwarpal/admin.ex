@@ -158,19 +158,25 @@ defmodule Dwarpal.Admin do
   Suspends a user (AD-02): blocks sign-in and ends their sessions. Needs
   `platform_users:manage`. Returns `{:ok, user}`, `{:error, :forbidden}` or
   `{:error, :not_found}`.
+  Suspending your own account is `{:error, :forbidden}`.
   """
   @spec suspend_user(Scope.t(), Ecto.UUID.t()) ::
           {:ok, User.t()} | {:error, :forbidden | :not_found}
   def suspend_user(%Scope{} = scope, id) do
-    with_user(scope, id, fn user ->
-      transact(fn ->
-        updated = update_user(user, suspended_at: now())
-        tokens = Accounts.delete_all_user_session_tokens(updated)
-        ApiTokens.revoke_all_for_user(updated)
-        audit(scope, "user.suspended", user)
-        {updated, tokens}
-      end)
-      |> disconnect()
+    with_user(scope, id, fn
+      # An operator who locked themselves out could not lift it again.
+      %User{id: own} when own == scope.user.id ->
+        {:error, :forbidden}
+
+      user ->
+        transact(fn ->
+          updated = update_user(user, suspended_at: now())
+          tokens = Accounts.delete_all_user_session_tokens(updated)
+          ApiTokens.revoke_all_for_user(updated)
+          audit(scope, "user.suspended", user)
+          {updated, tokens}
+        end)
+        |> disconnect()
     end)
   end
 
@@ -314,7 +320,8 @@ defmodule Dwarpal.Admin do
   them if they are not a member. Needs `platform_workspaces:manage`.
   """
   @spec add_owner(Scope.t(), String.t(), String.t()) ::
-          :ok | {:error, :forbidden | :not_found | :user_not_found | :unconfirmed}
+          :ok
+          | {:error, :forbidden | :not_found | :user_not_found | :unconfirmed | :cannot_sign_in}
   def add_owner(%Scope{} = scope, workspace_id, email) do
     with :ok <- ensure(scope, "platform_workspaces:manage"),
          {:ok, id} <- Ecto.UUID.cast(workspace_id),
@@ -322,6 +329,9 @@ defmodule Dwarpal.Admin do
          {:ok, user} <- confirmed(email) do
       Tenant.system(fn ->
         case repo().get_by(Membership, workspace_id: id, user_id: user.id) do
+          %Membership{login_disabled_at: %DateTime{}} ->
+            {:error, :cannot_sign_in}
+
           nil ->
             repo().insert!(%Membership{workspace_id: id, user_id: user.id, roles: ["owner"]})
 
@@ -331,20 +341,26 @@ defmodule Dwarpal.Admin do
             |> repo().update!()
         end
       end)
-
-      Events.membership_changed(id, user.id, :roles)
-
-      Audit.log("workspace.owner_added",
-        actor: scope.user,
-        workspace: id,
-        metadata: %{"target_id" => user.id}
-      )
-
-      :ok
+      |> case do
+        {:error, reason} -> {:error, reason}
+        _member -> announce_owner(scope, id, user)
+      end
     else
       {:error, reason} -> {:error, reason}
       _ -> {:error, :not_found}
     end
+  end
+
+  defp announce_owner(scope, workspace_id, user) do
+    Events.membership_changed(workspace_id, user.id, :roles)
+
+    Audit.log("workspace.owner_added",
+      actor: scope.user,
+      workspace: workspace_id,
+      metadata: %{"target_id" => user.id}
+    )
+
+    :ok
   end
 
   @doc """

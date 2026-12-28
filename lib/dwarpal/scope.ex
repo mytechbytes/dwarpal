@@ -23,6 +23,7 @@ defmodule Dwarpal.Scope do
           service: term() | nil,
           workspace: term() | nil,
           membership: term() | nil,
+          acting_role: String.t() | nil,
           impersonator: term() | nil,
           permissions: MapSet.t(String.t()) | :all,
           platform_permissions: MapSet.t(String.t()) | :all,
@@ -33,6 +34,7 @@ defmodule Dwarpal.Scope do
             service: nil,
             workspace: nil,
             membership: nil,
+            acting_role: nil,
             impersonator: nil,
             permissions: MapSet.new(),
             platform_permissions: MapSet.new(),
@@ -56,6 +58,7 @@ defmodule Dwarpal.Scope do
       service: Map.get(attrs, :service),
       workspace: Map.get(attrs, :workspace),
       membership: Map.get(attrs, :membership),
+      acting_role: Map.get(attrs, :acting_role),
       permissions: attrs |> Map.get(:permissions, []) |> to_permissions(),
       apps: attrs |> Map.get_lazy(:apps, &Dwarpal.Apps.default_ids/0) |> to_apps(),
       platform_permissions:
@@ -84,17 +87,60 @@ defmodule Dwarpal.Scope do
   union of the membership's roles (see `Dwarpal.Permissions`). `custom` is the
   workspace's custom roles as `%{name => [permission]}` (RP-08); pass it so a
   member holding a custom role gets its permissions.
+
+  With `role_switching: true`, a member with several roles acts in one of them:
+  the one they last chose, else the one with the most permissions. `all_roles:
+  true` turns that off, as for a request made with an API token.
   """
-  @spec for_membership(term(), term(), %{roles: [String.t()]}, %{String.t() => [String.t()]}) ::
-          t()
-  def for_membership(user, workspace, %{roles: roles} = membership, custom \\ %{}) do
+  @spec for_membership(
+          term(),
+          term(),
+          %{required(:roles) => [String.t()], optional(any()) => any()},
+          %{String.t() => [String.t()]},
+          keyword()
+        ) :: t()
+  def for_membership(user, workspace, membership, custom \\ %{}, opts \\ []) do
+    held = Dwarpal.Workspaces.Membership.all_roles(membership)
+    acting = unless opts[:all_roles], do: acting_role(membership, held, custom)
+
     new(
       user: user,
       workspace: workspace,
       membership: membership,
-      permissions: Dwarpal.Permissions.for_roles(roles, custom)
+      acting_role: acting,
+      permissions: Dwarpal.Permissions.for_roles(List.wrap(acting || held), custom)
     )
   end
+
+  defp acting_role(membership, [_, _ | _] = held, custom) do
+    if Dwarpal.Config.get(:role_switching) do
+      chosen = Map.get(membership, :active_role)
+      if chosen in held, do: chosen, else: Enum.max_by(held, &reach(&1, custom))
+    end
+  end
+
+  defp acting_role(_membership, _held, _custom), do: nil
+
+  # A list sorts after a number, so `:all` comes out on top.
+  defp reach(role, custom) do
+    case Dwarpal.Permissions.for_roles([role], custom) do
+      :all -> []
+      permissions -> MapSet.size(permissions)
+    end
+  end
+
+  @doc "The roles in force: the one being acted in, else every role held."
+  @spec roles(t()) :: [String.t()]
+  def roles(%__MODULE__{acting_role: role}) when is_binary(role), do: [role]
+
+  def roles(%__MODULE__{membership: %{} = membership}),
+    do: Dwarpal.Workspaces.Membership.all_roles(membership)
+
+  def roles(%__MODULE__{}), do: []
+
+  @doc "True when `role` is among the roles in force."
+  @spec has_role?(t(), String.t()) :: boolean()
+  def has_role?(%__MODULE__{} = scope, role), do: role in roles(scope)
 
   @doc "Builds the scope for a user. `nil` gives an anonymous scope."
   @spec for_user(term() | nil) :: t()

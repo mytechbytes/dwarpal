@@ -136,11 +136,22 @@ defmodule Dwarpal.Components do
       role="alert"
       class="flex items-center justify-center gap-3 bg-warning px-4 py-2 text-sm font-medium text-warning-content"
     >
-      <span>You are viewing the app as {@current_scope.user.email}.</span>
+      <span>You are viewing the app as {Dwarpal.Accounts.User.label(@current_scope.user)}.</span>
       <.link href={@stop_path} method="delete" class="btn btn-xs btn-neutral">
         Stop impersonating
       </.link>
     </div>
     """
   end
+
+  @doc """
+  Lets a member with several roles choose the one they are acting in
+  (`role_switching: true`). Renders nothing for anyone with a single role, or
+  with switching off. It posts to the route `dwarpal_routes()` adds.
+
+      <Dwarpal.Components.role_switcher current_scope={@current_scope} />
+  """
+  attr(:current_scope, :any, required: true)
+
+  def role_switcher(assigns), do: Dwarpal.Web.RoleSwitcher.role_switcher(assigns)
 end

@@ -832,6 +832,63 @@ defmodule @@WEB_MODULE@@.UIComponents do
     |> JS.pop_focus()
   end
 
+  ## Times
+
+  @doc """
+  A moment shown in the viewer's time zone (`Dwarpal.TimeZones.for_scope/1`). The browser does the
+  conversion, so the page reads in UTC until the hook has run.
+
+      <.local_time
+        id={"created_\#{@order.id}"}
+        at={@order.inserted_at}
+        zone={Dwarpal.TimeZones.for_scope(@current_scope)}
+        locale={@current_scope.user.locale}
+      />
+  """
+  attr(:id, :string, required: true)
+  attr(:at, DateTime, required: true)
+  attr(:zone, :string, required: true, doc: "A zone name such as `Asia/Kolkata`.")
+  attr(:locale, :string, required: true)
+  attr(:precision, :atom, default: :minute, values: [:minute, :second])
+
+  def local_time(assigns) do
+    ~H"""
+    <time
+      id={@id}
+      phx-hook=".LocalTime"
+      datetime={DateTime.to_iso8601(@at)}
+      data-zone={@zone}
+      data-locale={@locale}
+      data-precision={@precision}
+    >{utc_text(@at, @precision)}</time>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".LocalTime">
+      export default {
+        mounted() { this.show() },
+        updated() { this.show() },
+        show() {
+          const {zone, locale, precision} = this.el.dataset
+          const options = {
+            day: "2-digit", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+            timeZone: zone, timeZoneName: "short"
+          }
+          if (precision === "second") options.second = "2-digit"
+
+          try {
+            const at = new Date(this.el.getAttribute("datetime"))
+            this.el.textContent = new Intl.DateTimeFormat(locale, options).format(at)
+          } catch (_error) {
+            // A zone or locale the browser does not know: the UTC text stays.
+          }
+        }
+      }
+    </script>
+    """
+  end
+
+  defp utc_text(at, :second), do: Calendar.strftime(at, "%d %b %Y, %H:%M:%S UTC")
+  defp utc_text(at, :minute), do: Calendar.strftime(at, "%d %b %Y, %H:%M UTC")
+
   ## Lists: filters and pages
 
   @doc """

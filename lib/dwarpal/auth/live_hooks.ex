@@ -395,6 +395,10 @@ defmodule Dwarpal.Auth.LiveHooks do
     away(socket, "You are no longer a member of this workspace.")
   end
 
+  defp refresh_membership(socket, _scope, :disabled) do
+    away(socket, "Your access to this workspace was switched off.")
+  end
+
   defp refresh_membership(socket, %{user: user, workspace: workspace}, :roles),
     do: reload_scope(socket, user, workspace, "You no longer have access to that page.")
 

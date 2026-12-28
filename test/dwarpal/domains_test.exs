@@ -132,6 +132,25 @@ defmodule Dwarpal.Workspaces.DomainsTest do
     end
   end
 
+  describe "join_by_domain/1 with row-level security" do
+    setup do
+      put_config(domains: [enabled: true], rls: [enabled: true])
+      owner = confirmed_user_fixture()
+      workspace = workspace_fixture(owner, %{slug: "rls-join"})
+      verified_domain(workspace, "rls.test")
+      %{workspace: workspace}
+    end
+
+    test "a later sign-in by a member is a quiet no-op", %{workspace: workspace} do
+      user = confirmed_user_fixture(%{email: "again@rls.test"})
+
+      assert [%Membership{}] = Domains.join_by_domain(user)
+      assert Domains.join_by_domain(user) == []
+      assert Domains.join_by_domain(user) == []
+      assert member?(workspace, user)
+    end
+  end
+
   describe "join_by_domain/1" do
     setup do
       put_config(domains: [enabled: true])

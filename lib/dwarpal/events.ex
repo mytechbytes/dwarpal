@@ -11,7 +11,7 @@ defmodule Dwarpal.Events do
   where `change` is `:roles`, `:removed` or `:left`.
   """
 
-  @type change :: :roles | :removed | :left
+  @type change :: :roles | :removed | :left | :disabled
 
   @doc "The topic for a workspace's membership events."
   @spec topic(Ecto.UUID.t()) :: String.t()

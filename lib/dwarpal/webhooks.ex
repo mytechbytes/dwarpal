@@ -451,9 +451,11 @@ defmodule Dwarpal.Webhooks do
       repo().all(
         from m in Membership,
           join: u in assoc(m, :user),
-          where: m.workspace_id == ^workspace.id,
-          select: {u, m.roles}
+          where: m.workspace_id == ^workspace.id and is_nil(m.login_disabled_at),
+          where: not is_nil(u.email),
+          select: {u, m}
       )
+      |> Enum.map(fn {user, member} -> {user, Membership.all_roles(member)} end)
       |> Enum.filter(fn {_user, roles} ->
         permissions = Dwarpal.Permissions.for_roles(roles, custom)
         permissions == :all or MapSet.member?(permissions, @manage)

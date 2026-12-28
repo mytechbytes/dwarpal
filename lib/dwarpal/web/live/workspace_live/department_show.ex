@@ -163,12 +163,12 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
               <div class="flex items-center gap-3">
                 <.avatar
                   name={person.membership.user.name}
-                  email={person.membership.user.email}
+                  email={Dwarpal.Accounts.User.label(person.membership.user)}
                   size="sm"
                 />
                 <div class="min-w-0">
                   <p class="truncate font-semibold">{person_name(person.membership)}</p>
-                  <p class="truncate text-xs text-ink-muted">{person.membership.user.email}</p>
+                  <p class="truncate text-xs text-ink-muted">{person.membership.user.email || person.membership.user.contact_email}</p>
                   <p :if={@descendants} class="text-xs text-ink-muted">{person.department.name}</p>
                 </div>
               </div>
@@ -240,6 +240,31 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
         </div>
 
         <div :if={@live_action == :roles} class="space-y-5">
+          <.card id="workspace_roles_card">
+            <form id="workspace_roles_form" phx-submit="save_workspace_roles" class="space-y-3">
+              <h2 class="text-base font-semibold">{gettext("Workspace roles")}</h2>
+              <p class="text-sm text-ink-muted">
+                {gettext(
+                  "Everyone in this department, and in the departments under it, holds these roles while they belong."
+                )}
+              </p>
+              <div>
+                <label :for={name <- @linkable_roles} class="mr-4 inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name="roles[]"
+                    value={name}
+                    checked={name in @department.granted_roles}
+                    disabled={not @can_link}
+                    class="size-[18px] rounded-[4px] accent-primary"
+                  />
+                  {name}
+                </label>
+              </div>
+              <.button :if={@can_link} variant="primary">{gettext("Save roles")}</.button>
+            </form>
+          </.card>
+
           <.card :if={@can_manage and not @archived} id="role_card">
             <form id="role_form" phx-submit="save_role" class="space-y-4">
               <h2 class="text-base font-semibold">
@@ -349,6 +374,8 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
          assign(socket,
            department: department,
            can_manage: Dwarpal.can?(scope, "departments:manage"),
+           can_link:
+             Dwarpal.can?(scope, "departments:manage") and Dwarpal.can?(scope, "members:manage"),
            descendants: false,
            editing: nil
          )
@@ -389,6 +416,18 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, message(reason))}
+    end
+  end
+
+  def handle_event("save_workspace_roles", params, socket) do
+    %{current_scope: scope, department: department} = socket.assigns
+
+    case Departments.set_roles(scope, department.id, params["roles"] || []) do
+      {:ok, _} ->
+        {:noreply, socket |> put_flash(:info, gettext("Roles saved.")) |> load()}
+
+      {:error, reason} ->
+        {:noreply, socket |> put_flash(:error, message(reason)) |> load()}
     end
   end
 
@@ -501,6 +540,9 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
 
     assign(socket,
       department: department,
+      linkable_roles:
+        (Dwarpal.Permissions.role_names() ++
+           Map.keys(Dwarpal.Roles.permission_table(scope.workspace.id))) -- ["owner"],
       archived: Department.archived?(department),
       ancestors: Departments.ancestors(scope, department.id),
       people: people,
@@ -546,7 +588,7 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
     end
   end
 
-  defp person_name(member), do: member.user.name || member.user.email
+  defp person_name(member), do: member.user.name || Dwarpal.Accounts.User.label(member.user)
 
   defp show_path(scope, department, suffix),
     do: Workspaces.path(scope.workspace, "/departments/#{department.id}#{suffix}")
@@ -561,7 +603,8 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
     end
   end
 
-  defp message(:forbidden), do: gettext("You cannot manage departments.")
+  # Also the answer when the department's workspace roles are beyond the actor's.
+  defp message(:forbidden), do: gettext("You cannot do that.")
   defp message(:disabled), do: gettext("Departments are turned off.")
   defp message(:not_found), do: gettext("That no longer exists.")
   defp message(:archived), do: gettext("That department or role is archived.")

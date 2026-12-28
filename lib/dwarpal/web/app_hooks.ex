@@ -1,8 +1,17 @@
 defmodule Dwarpal.Web.AppHooks do
   @moduledoc false
-  # Runs the app's own `on_mount` hooks on every screen of the package, after
-  # the session's: `config :dwarpal, web: [on_mount: [MyAppWeb.FeatureGate]]`.
+  # What every screen of the package does on mount.
 
+  alias Phoenix.LiveView
+
+  # An error is about the last attempt, so the next action clears it.
+  def on_mount(:clear_stale_errors, _params, _session, socket) do
+    clear = fn _event, _params, socket -> {:cont, LiveView.clear_flash(socket, :error)} end
+    {:cont, LiveView.attach_hook(socket, :dwarpal_stale_error, :handle_event, clear)}
+  end
+
+  # Runs the app's own `on_mount` hooks, after the session's:
+  # `config :dwarpal, web: [on_mount: [MyAppWeb.FeatureGate]]`.
   def on_mount(:default, params, session, socket) do
     hooks = Dwarpal.Config.get([:web, :on_mount]) || []
 

@@ -138,7 +138,7 @@ defmodule Dwarpal.TwoFactorPolicy do
   end
 
   defp required_by?(%Workspace{two_factor_roles: [_ | _] = roles}, %Membership{} = membership),
-    do: roles == [@everyone] or Enum.any?(membership.roles, &(&1 in roles))
+    do: roles == [@everyone] or Enum.any?(Membership.all_roles(membership), &(&1 in roles))
 
   defp required_by?(_workspace, _membership), do: false
 
@@ -161,7 +161,7 @@ defmodule Dwarpal.TwoFactorPolicy do
       repo().all(
         from m in Membership,
           join: w in assoc(m, :workspace),
-          where: m.user_id == ^user.id and is_nil(w.deleted_at),
+          where: m.user_id == ^user.id and is_nil(w.deleted_at) and is_nil(m.login_disabled_at),
           select: {w, m}
       )
     end)

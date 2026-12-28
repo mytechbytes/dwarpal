@@ -49,7 +49,7 @@ defmodule Dwarpal.AccountsConfigTest do
     )
 
     {:ok, user} = Accounts.register_user(valid_user_attributes())
-    assert {user.locale, user.time_zone} == {"hi-IN", "Asia/Kolkata"}
+    assert {user.locale, user.time_zone} == {"hi-IN", nil}
   end
 
   test "an explicit locale at registration is kept" do

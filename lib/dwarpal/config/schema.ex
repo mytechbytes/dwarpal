@@ -1087,6 +1087,13 @@ defmodule Dwarpal.Config.Schema do
             "A role named `:owner` is required.",
         keys: [*: [type: {:custom, __MODULE__, :validate_role_permissions, []}]]
       ],
+      role_switching: [
+        type: :boolean,
+        default: false,
+        doc:
+          "A member with several roles acts in one at a time, chosen from the top bar. " <>
+            "Off, the permissions of all their roles apply at once."
+      ],
       custom_roles: [
         type: :keyword_list,
         default: [],

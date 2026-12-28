@@ -16,7 +16,7 @@ defmodule Dwarpal.WorkspacesTest do
       assert workspace.name == "Acme Traders"
       assert workspace.slug == "acme-traders"
       assert workspace.locale == user.locale
-      assert workspace.time_zone == user.time_zone
+      assert workspace.time_zone == "Etc/UTC"
       assert is_nil(workspace.personal_user_id)
 
       membership = Workspaces.get_membership(user, workspace)

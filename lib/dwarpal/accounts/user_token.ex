@@ -114,6 +114,30 @@ defmodule Dwarpal.Accounts.UserToken do
   end
 
   @doc """
+  Query for a token inviting someone with no sign-in address to take one. The
+  address is where it was sent.
+  """
+  def verify_enable_login_token_query(token) when is_binary(token) do
+    case Base.url_decode64(token, padding: false) do
+      {:ok, raw} ->
+        query =
+          from t in by_token_and_context_query(hash(raw), "enable_login"),
+            join: u in assoc(t, :user),
+            where: t.inserted_at > ago(^enable_login_days(), "day"),
+            where: is_nil(u.email),
+            select: {u, t}
+
+        {:ok, query}
+
+      :error ->
+        :error
+    end
+  end
+
+  @doc "How many days an invitation to sign in works."
+  def enable_login_days, do: 7
+
+  @doc """
   Query for a change-email token. It is valid when it was issued for
   `"change:<new email>"` and has not expired.
   """

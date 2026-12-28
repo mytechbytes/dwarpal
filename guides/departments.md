@@ -135,6 +135,28 @@ Members.for_user(scope, user.id)       # primary first
   someone already in the department (`:already_member`).
 - Removing someone from the workspace removes them from every department.
 
+## Workspace roles from a department
+
+Link a department to workspace roles and everyone in it, and in the departments
+under it, holds them while they belong. Leaving, moving the department
+elsewhere or archiving it takes them away again. On screen: the **Roles** tab
+of a department.
+
+```elixir
+{:ok, _} = Dwarpal.Departments.set_roles(scope, sales.id, ["manager"])
+{:ok, _} = Dwarpal.Departments.set_roles(scope, sales.id, [])   # unlink
+```
+
+These are [workspace roles](roles-and-members.html), not the job titles inside a
+department. They are kept apart from a member's own roles
+(`membership.inherited_roles`; `Dwarpal.Workspaces.Membership.all_roles/1` gives
+both) and cannot be removed on the Members screen.
+
+Linking needs `departments:manage` and `members:manage`, and the roles must be
+within your reach; `owner` cannot be linked. The same reach is needed to add or
+remove people, or to move, archive or restore a department, where that changes
+who holds a role. Audit: `department.roles_linked`.
+
 ## Who reports to whom
 
 Each member has at most one manager, another member of the same workspace. This

@@ -3721,3 +3721,123 @@ msgstr "आपको यह पेज देखने की अनुमति 
 msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
 msgstr "आपका खाता बन गया है, पर पुष्टि का ईमेल नहीं भेजा जा सका। कुछ मिनट बाद इसे दोबारा मँगाएँ।"
 
+#, elixir-autogen, elixir-format
+msgid "Too many wrong codes. Wait %{minutes} minutes, then sign in again."
+msgstr "बहुत बार गलत कोड डाला गया। %{minutes} मिनट रुकें, फिर दोबारा साइन इन करें।"
+
+#, elixir-autogen, elixir-format
+msgid "Welcome back! Your account deletion was cancelled."
+msgstr "वापसी पर स्वागत है! आपका खाता हटाने का अनुरोध रद्द कर दिया गया है।"
+
+#, elixir-autogen, elixir-format
+msgid "Access off"
+msgstr "एक्सेस बंद"
+
+#, elixir-autogen, elixir-format
+msgid "Access switched off."
+msgstr "एक्सेस बंद कर दिया गया।"
+
+#, elixir-autogen, elixir-format
+msgid "Access switched on."
+msgstr "एक्सेस चालू कर दिया गया।"
+
+#, elixir-autogen, elixir-format
+msgid "Add person"
+msgstr "व्यक्ति जोड़ें"
+
+#, elixir-autogen, elixir-format
+msgid "An owner has to be able to sign in."
+msgstr "मालिक का साइन इन कर पाना ज़रूरी है।"
+
+#, elixir-autogen, elixir-format
+msgid "Check the name and email address."
+msgstr "नाम और ईमेल पता जाँचें।"
+
+#, elixir-autogen, elixir-format
+msgid "Email (optional)"
+msgstr "ईमेल (वैकल्पिक)"
+
+#, elixir-autogen, elixir-format
+msgid "Everyone in this department, and in the departments under it, holds these roles while they belong."
+msgstr "इस विभाग और इसके अधीन विभागों के सभी लोगों के पास सदस्य रहने तक ये भूमिकाएँ रहती हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "For someone who works here but does not sign in. To give someone an account of their own, invite them."
+msgstr "उनके लिए जो यहाँ काम करते हैं पर साइन इन नहीं करते। किसी को अपना खाता देना हो तो उन्हें आमंत्रित करें।"
+
+#, elixir-autogen, elixir-format
+msgid "From a department"
+msgstr "विभाग से मिली"
+
+#, elixir-autogen, elixir-format
+msgid "Link sent to %{email}."
+msgstr "लिंक %{email} पर भेज दिया गया।"
+
+#, elixir-autogen, elixir-format
+msgid "No sign-in"
+msgstr "साइन इन नहीं"
+
+#, elixir-autogen, elixir-format
+msgid "Send link"
+msgstr "लिंक भेजें"
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in is on. Set a password so you can come back."
+msgstr "साइन इन चालू है। दोबारा आने के लिए पासवर्ड बनाएँ।"
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in is on. Use your organisation's single sign-on."
+msgstr "साइन इन चालू है। अपने संगठन का सिंगल साइन-ऑन इस्तेमाल करें।"
+
+#, elixir-autogen, elixir-format
+msgid "Switch off access"
+msgstr "एक्सेस बंद करें"
+
+#, elixir-autogen, elixir-format
+msgid "Switch off access for %{name}? Their other workspaces are not affected."
+msgstr "%{name} का एक्सेस बंद करें? उनके दूसरे वर्कस्पेस पर असर नहीं होगा।"
+
+#, elixir-autogen, elixir-format
+msgid "Switch on access"
+msgstr "एक्सेस चालू करें"
+
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Ask for an invitation instead."
+msgstr "उस ईमेल का खाता पहले से है। इसके बदले आमंत्रण माँगें।"
+
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Invite them instead."
+msgstr "उस ईमेल का खाता पहले से है। उन्हें आमंत्रित करें।"
+
+#, elixir-autogen, elixir-format
+msgid "There are no seats left."
+msgstr "कोई सीट खाली नहीं है।"
+
+#, elixir-autogen, elixir-format
+msgid "They can already sign in."
+msgstr "वे पहले से साइन इन कर सकते हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "Turn on sign-in"
+msgstr "साइन इन चालू करें"
+
+#, elixir-autogen, elixir-format
+msgid "Use the workspace time zone"
+msgstr "वर्कस्पेस का समय क्षेत्र इस्तेमाल करें"
+
+#, elixir-autogen, elixir-format
+msgid "We email %{name} a link. The address becomes their sign-in when they use it."
+msgstr "हम %{name} को एक लिंक ईमेल करेंगे। लिंक इस्तेमाल करने पर वही पता उनका साइन इन बन जाएगा।"
+
+#, elixir-autogen, elixir-format
+msgid "Workspace time zone"
+msgstr "वर्कस्पेस का समय क्षेत्र"
+
+#, elixir-autogen, elixir-format
+msgid "You are now working as %{role}."
+msgstr "अब आप %{role} के रूप में काम कर रहे हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "You will sign in with %{email}. Set a password after this step."
+msgstr "आप %{email} से साइन इन करेंगे। इस चरण के बाद पासवर्ड बनाएँ।"
+

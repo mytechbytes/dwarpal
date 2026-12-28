@@ -342,13 +342,13 @@ defmodule Dwarpal.Notifications do
     members =
       Tenant.system(fn ->
         Membership
-        |> where([m], m.workspace_id == ^workspace.id)
+        |> where([m], m.workspace_id == ^workspace.id and is_nil(m.login_disabled_at))
         |> preload(:user)
         |> repo().all()
       end)
 
-    for %{roles: roles, user: user} <- members,
-        permits?(Permissions.for_roles(roles, custom), permission),
+    for %{user: user} = member <- members,
+        permits?(Permissions.for_roles(Membership.all_roles(member), custom), permission),
         do: user
   end
 

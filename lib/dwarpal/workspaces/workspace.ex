@@ -108,11 +108,7 @@ defmodule Dwarpal.Workspaces.Workspace do
     |> validate_length(:logo_url, max: 2048)
     |> validate_format(:logo_url, ~r{^https?://}, message: "must be an http or https URL")
     |> validate_inclusion(:locale, locales)
-    |> validate_change(:time_zone, fn :time_zone, zone ->
-      if Dwarpal.Config.Schema.valid_time_zone?(zone),
-        do: [],
-        else: [time_zone: "must look like Area/City"]
-    end)
+    |> Dwarpal.TimeZones.validate_time_zone()
     |> maybe_validate_unique_slug(opts)
   end
 

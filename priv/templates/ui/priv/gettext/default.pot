@@ -3721,3 +3721,123 @@ msgstr ""
 msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
 msgstr ""
 
+#, elixir-autogen, elixir-format
+msgid "Too many wrong codes. Wait %{minutes} minutes, then sign in again."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Welcome back! Your account deletion was cancelled."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Access off"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Access switched off."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Access switched on."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add person"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "An owner has to be able to sign in."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Check the name and email address."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email (optional)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Everyone in this department, and in the departments under it, holds these roles while they belong."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "For someone who works here but does not sign in. To give someone an account of their own, invite them."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "From a department"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Link sent to %{email}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No sign-in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Send link"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in is on. Set a password so you can come back."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign-in is on. Use your organisation's single sign-on."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Switch off access"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Switch off access for %{name}? Their other workspaces are not affected."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Switch on access"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Ask for an invitation instead."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That email already has an account. Invite them instead."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "There are no seats left."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "They can already sign in."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Turn on sign-in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Use the workspace time zone"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "We email %{name} a link. The address becomes their sign-in when they use it."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Workspace time zone"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You are now working as %{role}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You will sign in with %{email}. Set a password after this step."
+msgstr ""
+
