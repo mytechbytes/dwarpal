@@ -82,51 +82,62 @@ if confirm "1. Merge develop into main?"; then merge=yes; fi
 tag=no
 if confirm "2. Create a tag?"; then
   tag=yes
-  grep -q '^## Unreleased$' CHANGELOG.md || die "CHANGELOG.md has no '## Unreleased' section"
+  # A version that is set and written up but never tagged: a release that
+  # stopped part way. Tag it as it is.
+  resume=no
+  if ! git rev-parse -q --verify "refs/tags/v$current" >/dev/null &&
+    grep -q "^## ${current//./\\.} (" CHANGELOG.md && ! grep -q '^## Unreleased$' CHANGELOG.md; then
+    resume=yes
+    version=$current
+    echo "   $current is already set in mix.exs and has no tag yet."
+    confirm "   Tag it as v$current?" || die "nothing to tag: CHANGELOG.md has no '## Unreleased' section"
+  else
+    grep -q '^## Unreleased$' CHANGELOG.md || die "CHANGELOG.md has no '## Unreleased' section"
 
-  next_major="$((major + 1)).0.0"
-  next_minor="$major.$((minor + 1)).0"
-  next_patch="$major.$minor.$((patch + 1))"
+    next_major="$((major + 1)).0.0"
+    next_minor="$major.$((minor + 1)).0"
+    next_patch="$major.$minor.$((patch + 1))"
 
-  resolve() {
-    case "$1" in
-      patch) echo "$next_patch" ;;
-      minor) echo "$next_minor" ;;
-      major) echo "$next_major" ;;
-      *) echo "${1#v}" ;;
-    esac
-  }
+    resolve() {
+      case "$1" in
+        patch) echo "$next_patch" ;;
+        minor) echo "$next_minor" ;;
+        major) echo "$next_major" ;;
+        *) echo "${1#v}" ;;
+      esac
+    }
 
-  offered=$(resolve "${1:-patch}")
-  echo "   Current version: $current (patch $next_patch, minor $next_minor, major $next_major)"
-  read -r -p "   New version [$offered]: " choice
-  version=$(resolve "${choice:-$offered}")
+    offered=$(resolve "${1:-patch}")
+    echo "   Current version: $current (patch $next_patch, minor $next_minor, major $next_major)"
+    read -r -p "   New version [$offered]: " choice
+    version=$(resolve "${choice:-$offered}")
 
-  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "'$version' is not a version like 1.2.3"
-  [[ "$version" != "$current" &&
-    "$(printf '%s\n%s\n' "$current" "$version" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" == "$version" ]] ||
-    die "$version is not newer than $current"
-  if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then die "tag v$version already exists"; fi
-  if [[ "${version%%.*}" != "$major" ]] && ! grep -q "to ${version%.*}" guides/upgrading.md; then
-    echo "   Note: guides/upgrading.md has no section for upgrading to ${version%.*}."
+    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "'$version' is not a version like 1.2.3"
+    [[ "$version" != "$current" &&
+      "$(printf '%s\n%s\n' "$current" "$version" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" == "$version" ]] ||
+      die "$version is not newer than $current"
+    if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then die "tag v$version already exists"; fi
+    if [[ "${version%%.*}" != "$major" ]] && ! grep -q "to ${version%.*}" guides/upgrading.md; then
+      echo "   Note: guides/upgrading.md has no section for upgrading to ${version%.*}."
+    fi
+
+    ## Set the version
+
+    files=(mix.exs CHANGELOG.md README.md guides/getting-started.md)
+    restore() {
+      git checkout --quiet -- "${files[@]}"
+      echo "Nothing was released; the version edits were undone." >&2
+    }
+    trap restore EXIT
+
+    step="set the version"
+    VERSION="$version" perl -pi -e 's/^  \@version ".*"$/  \@version "$ENV{VERSION}"/' mix.exs
+    VERSION="$version" DATE="$(date +%F)" \
+      perl -pi -e 's/^## Unreleased$/## $ENV{VERSION} ($ENV{DATE})/' CHANGELOG.md
+    # The install line, {:dwarpal, "~> X.Y"}, follows a new minor or major.
+    SERIES="${version%.*}" \
+      perl -pi -e 's/(\{:dwarpal, "~> )\d+\.\d+(")/$1$ENV{SERIES}$2/g' README.md guides/getting-started.md
   fi
-
-  ## Set the version
-
-  files=(mix.exs CHANGELOG.md README.md guides/getting-started.md)
-  restore() {
-    git checkout --quiet -- "${files[@]}"
-    echo "Nothing was released; the version edits were undone." >&2
-  }
-  trap restore EXIT
-
-  step="set the version"
-  VERSION="$version" perl -pi -e 's/^  \@version ".*"$/  \@version "$ENV{VERSION}"/' mix.exs
-  VERSION="$version" DATE="$(date +%F)" \
-    perl -pi -e 's/^## Unreleased$/## $ENV{VERSION} ($ENV{DATE})/' CHANGELOG.md
-  # The install line, {:dwarpal, "~> X.Y"}, follows a new minor or major.
-  SERIES="${version%.*}" \
-    perl -pi -e 's/(\{:dwarpal, "~> )\d+\.\d+(")/$1$ENV{SERIES}$2/g' README.md guides/getting-started.md
 
   if [[ "${SKIP_CHECKS:-}" != "1" ]]; then
     step="checks"
@@ -136,9 +147,11 @@ if confirm "2. Create a tag?"; then
     run_mix test </dev/null
   fi
 
-  step="commit the version"
-  git commit --quiet -m "chore: release $version" -- "${files[@]}"
-  trap - EXIT
+  if [[ $resume == no ]]; then
+    step="commit the version"
+    git commit --quiet -m "chore: release $version" -- "${files[@]}"
+    trap - EXIT
+  fi
 fi
 
 if [[ $merge == yes ]]; then merge_into_main; fi
