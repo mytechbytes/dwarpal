@@ -31,4 +31,8 @@ Dwarpal.TestStorage.init()
 
 Ecto.Adapters.SQL.Sandbox.mode(TestRepo, :manual)
 
+# `mix dwarpal.install` asks its questions at a terminal. No test may depend on
+# whether the suite was started from one, so behave as CI does everywhere.
+System.put_env("CI", "true")
+
 ExUnit.start()
