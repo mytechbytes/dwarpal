@@ -143,8 +143,7 @@ if confirm "2. Create a tag?"; then
     step="checks"
     run_mix format --check-formatted
     MIX_ENV=test run_mix compile --force --warnings-as-errors
-    # No keyboard: the installer tests would otherwise stop to ask their questions.
-    run_mix test </dev/null
+    run_mix test
   fi
 
   if [[ $resume == no ]]; then
