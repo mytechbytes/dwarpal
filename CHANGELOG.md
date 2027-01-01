@@ -17,6 +17,10 @@ is under **Upgrade notes**.
 
 - Screens copied by `mix dwarpal.gen.ui` from 4.1.0 called a private module of
   the package's screens. Copy them again.
+- The router copied by `mix dwarpal.gen.ui` named `EnableSignInController` and
+  `RoleSwitchController`, which were not copied.
+- A copied two-factor screen kept the last attempt's error after a code was
+  accepted.
 
 ### Changed
 

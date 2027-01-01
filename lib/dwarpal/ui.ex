@@ -54,6 +54,7 @@ defmodule Dwarpal.UI do
     controllers/user_session_html/two_factor.html.heex
     controllers/user_settings_controller.ex
     controllers/avatar_controller.ex
+    controllers/enable_sign_in_controller.ex
     controllers/user_api_token_controller.ex
     controllers/impersonation_controller.ex
     live/admin_live/users.ex
@@ -93,6 +94,7 @@ defmodule Dwarpal.UI do
     controllers/invitation_html.ex
     controllers/invitation_html/show.html.heex
     controllers/workspace_controller.ex
+    controllers/role_switch_controller.ex
     controllers/audit_controller.ex
     controllers/sso_controller.ex
   )

@@ -82,6 +82,45 @@ defmodule Dwarpal.Workspaces.SubdomainModeTest do
     end
   end
 
+  test "the workspace routes are mounted at the root of the host" do
+    paths = compile_router(Subdomain, "/dashboard", ~s|workspace_path: "/"|) |> route_paths()
+
+    assert "/dashboard" in paths
+    assert "/members" in paths
+    refute Enum.any?(paths, &String.starts_with?(&1, "/w/:slug"))
+  end
+
+  test "routes at the root do not compile with the slug resolver" do
+    assert_raise ArgumentError, ~r/:slug/, fn ->
+      compile_router(Resolver.Slug, "/", ~s|workspace_path: "/"|)
+    end
+  end
+
+  test "a former name redirects to the workspace's new host" do
+    owner = confirmed_user_fixture()
+    workspace = workspace_fixture(owner, %{slug: "old-name"})
+    scope = workspace_scope(owner, workspace)
+    {:ok, _} = Workspaces.update_workspace(scope, %{slug: "new-name"})
+
+    conn =
+      :get
+      |> Plug.Test.conn("/members")
+      |> Map.put(:host, "old-name.example.com")
+      |> assign(:current_scope, Scope.for_user(owner))
+      |> Plugs.fetch_current_workspace([])
+
+    assert conn.halted
+    assert get_resp_header(conn, "location") == ["https://new-name.example.com/members"]
+  end
+
+  test "signing in lands on the last workspace's host" do
+    user = confirmed_user_fixture()
+    workspace = workspace_fixture(user, %{slug: "landing"})
+    user = Workspaces.touch_last_used(user, workspace)
+
+    assert Workspaces.landing_path(user) == "https://landing.example.com/dashboard"
+  end
+
   test "routes that disagree with the resolver do not compile" do
     original = Application.get_env(:dwarpal, :workspace)
     on_exit(fn -> restore(original) end)
@@ -97,6 +136,44 @@ defmodule Dwarpal.Workspaces.SubdomainModeTest do
       """)
     end
   end
+
+  # Compiles a router the way a host's would be, under the given configuration.
+  defp compile_router(resolver, dashboard_path, options) do
+    original = Application.get_env(:dwarpal, :workspace)
+    on_exit(fn -> restore(original) end)
+
+    Application.put_env(:dwarpal, :workspace,
+      resolver: resolver,
+      dashboard_path: dashboard_path
+    )
+
+    name = "Dwarpal.CompiledRouter#{System.unique_integer([:positive])}"
+
+    Code.compile_string("""
+    defmodule #{name} do
+      use Phoenix.Router
+      import Phoenix.LiveView.Router
+      import Dwarpal.Auth
+      import Dwarpal.Workspaces.Plugs
+      import Dwarpal.Web.Router
+
+      pipeline :browser do
+      end
+
+      pipeline :api do
+      end
+
+      pipeline :api_authenticated do
+      end
+
+      dwarpal_routes(#{options})
+    end
+    """)
+
+    Module.concat([name])
+  end
+
+  defp route_paths(router), do: Enum.map(router.__routes__(), & &1.path)
 
   defp restore(nil), do: Application.delete_env(:dwarpal, :workspace)
   defp restore(value), do: Application.put_env(:dwarpal, :workspace, value)

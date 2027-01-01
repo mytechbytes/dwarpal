@@ -30,6 +30,25 @@ defmodule Dwarpal.UITest do
   end
 
   describe "templates" do
+    test "include every controller the router names" do
+      router = File.read!(Path.join(UI.template_root(), "web/dwarpal_router.ex"))
+      listed = Enum.map(UI.entries(UI.all_groups()), & &1.template)
+
+      for [_, name] <- Regex.scan(~r/@@WEB_MODULE@@\.(\w+)Controller\b/, router) do
+        file = "web/controllers/#{Macro.underscore(name)}_controller.ex"
+        assert file in listed, "the copied router names #{name}Controller, which is not copied"
+      end
+    end
+
+    test "name no module of the package's screens" do
+      for entry <- UI.entries(UI.all_groups()), Path.extname(entry.template) == ".ex" do
+        text = File.read!(Path.join(UI.template_root(), entry.template))
+
+        refute text =~ ~r/Dwarpal\.Web\.(?!Brand\.style|Translate\b)[A-Z{]/,
+               "#{entry.template} leans on a module of the package's screens"
+      end
+    end
+
     test "match the files they are made from" do
       for entry <- UI.entries(UI.all_groups()) do
         template = Path.join(UI.template_root(), entry.template)

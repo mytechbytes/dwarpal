@@ -42,11 +42,11 @@ defmodule Dwarpal.MixProject do
     ]
   end
 
-  # Run `mix precommit` before committing: it mirrors the CI quality gates so a
-  # formatting slip (or a warning) is caught here instead of on CI.
+  # Run `mix precommit` before committing: it runs what CI runs, so a failure is
+  # found here instead of there. `mix test` alone is the quick check.
   defp aliases do
     [
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: ["cmd scripts/precommit.sh"]
     ]
   end
 
