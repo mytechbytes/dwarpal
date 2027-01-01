@@ -56,6 +56,36 @@ defmodule Dwarpal.Workspaces.ResolverTest do
     end
   end
 
+  # A workspace on a host of its own.
+  defmodule OwnHostResolver do
+    @behaviour Dwarpal.Workspaces.Resolver
+
+    @impl true
+    def resolve(_request, _user), do: :none
+
+    @impl true
+    def path(_workspace, rest), do: rest
+
+    @impl true
+    def origin(%{slug: slug}), do: origin(slug)
+    def origin(slug), do: "https://#{slug}.example.com"
+  end
+
+  describe "url/2 and link/2" do
+    test "without an origin, are on the endpoint's host and stay a path" do
+      assert Workspaces.url("acme", "/members") == "https://app.example.com/w/acme/members"
+      assert Workspaces.link("acme", "/members") == "/w/acme/members"
+    end
+
+    test "with an origin, are on the workspace's host" do
+      put_config(workspace: [resolver: OwnHostResolver])
+
+      assert Workspaces.url(%{slug: "acme"}, "/members") == "https://acme.example.com/members"
+      assert Workspaces.link("acme", "/members") == "https://acme.example.com/members"
+      assert Workspaces.path("acme", "/members") == "/members"
+    end
+  end
+
   describe "Personal" do
     test "finds the user's own workspace, making it the first time" do
       user = confirmed_user_fixture()

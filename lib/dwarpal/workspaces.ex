@@ -482,6 +482,41 @@ defmodule Dwarpal.Workspaces do
   end
 
   @doc """
+  The full address of a workspace's page, for an email or anywhere else read
+  away from the app:
+
+      Dwarpal.Workspaces.url("acme", "/invoices") #=> "https://myapp.com/w/acme/invoices"
+
+  The host is the resolver's `origin/1` when it has one, else the endpoint's
+  `url/0`.
+  """
+  @spec url(Workspace.t() | String.t(), String.t()) :: String.t()
+  def url(workspace_or_slug, rest \\ "") do
+    origin =
+      Dwarpal.Workspaces.Resolver.origin(
+        Dwarpal.Workspaces.Resolver.current(),
+        workspace_or_slug
+      ) || String.trim_trailing(Dwarpal.Config.get(:endpoint).url(), "/")
+
+    origin <> path(workspace_or_slug, rest)
+  end
+
+  @doc """
+  Where to link to a workspace's page from a page that may be on another host,
+  such as the list of workspaces. It is `path/2`, unless the resolver has an
+  `origin/1`, when it is the full address.
+
+  `<.link navigate={...}>` takes either. `push_navigate/2` and `redirect/2` with
+  `:to` take only a path: give a full address as `:external`.
+  """
+  @spec link(Workspace.t() | String.t(), String.t()) :: String.t()
+  def link(workspace_or_slug, rest \\ "") do
+    resolver = Dwarpal.Workspaces.Resolver.current()
+    origin = Dwarpal.Workspaces.Resolver.origin(resolver, workspace_or_slug)
+    (origin || "") <> path(workspace_or_slug, rest)
+  end
+
+  @doc """
   The slug of the one workspace this deployment serves in dedicated-instance
   mode (WS-15), or `nil` in shared, many-workspace mode. Set with
   `config :dwarpal, workspace: [dedicated: "acme"]`.

@@ -20,6 +20,19 @@ defmodule Dwarpal.Web.Paths do
   # The full address, as `url/1` of verified routes gives.
   def url(path), do: Dwarpal.Config.get(:endpoint).url() <> path
 
+  # To a link that is a path here or a full address on another host
+  # (`Dwarpal.Workspaces.link/2`).
+  def destination("/" <> _ = path), do: [to: path]
+  def destination(url), do: [external: url]
+
+  # As `push_navigate/2`, loading the page afresh when it is on another host.
+  def navigate(socket, link) do
+    case destination(link) do
+      [to: path] -> Phoenix.LiveView.push_navigate(socket, to: path)
+      external -> Phoenix.LiveView.redirect(socket, external)
+    end
+  end
+
   def build(parts) do
     path = Enum.reduce(parts, "", &append/2)
     Dwarpal.Config.get(:endpoint).path(path)

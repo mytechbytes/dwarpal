@@ -46,7 +46,7 @@ defmodule Dwarpal.Notifications do
   alias Dwarpal.Accounts.User
   alias Dwarpal.Notifications.{Delivery, Notification, Preference}
   alias Dwarpal.{Permissions, Roles, Tenant}
-  alias Dwarpal.Workspaces.{Membership, Workspace}
+  alias Dwarpal.Workspaces.{Membership, Resolver, Workspace}
 
   @type recipients ::
           User.t()
@@ -92,6 +92,31 @@ defmodule Dwarpal.Notifications do
     if rows != [], do: Delivery.deliver(rows, unsent, in_transaction?)
 
     {:ok, Enum.map(rows, &struct(Notification, &1))}
+  end
+
+  # `path/1`, on the workspace's own host when the resolver gives it one, for an
+  # email or the account's own list of notifications.
+  @doc false
+  def link(%Notification{} = note) do
+    case path(note) do
+      "/" <> rest = path ->
+        # "//host" is already an address, and is left as it is.
+        if String.starts_with?(rest, "/"), do: path, else: origin(note.workspace_id) <> path
+
+      other ->
+        other
+    end
+  end
+
+  defp origin(nil), do: ""
+
+  defp origin(workspace_id) do
+    resolver = Resolver.current()
+
+    case Tenant.system(fn -> repo().get(Workspace, workspace_id) end) do
+      nil -> ""
+      workspace -> Resolver.origin(resolver, workspace) || ""
+    end
   end
 
   @doc "Where a notification leads: its kind's builder, else the path kept with it."

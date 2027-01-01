@@ -4,6 +4,17 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 4.1.0 (2027-01-01)
+
+### Added
+
+- `Dwarpal.Workspaces.url/2` gives the full address of a workspace's page, and
+  `Dwarpal.Workspaces.link/2` a link that works from another host.
+- A resolver can define `origin/1` to serve each workspace on its own host.
+  Dwarpal's workspace list, new-workspace and settings screens, invitations,
+  renamed-slug redirects and notification links then go to that host. Without
+  it nothing changes.
+
 ## 4.0.0 (2026-12-28)
 
 ### Added

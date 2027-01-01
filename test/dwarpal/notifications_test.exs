@@ -23,6 +23,34 @@ defmodule Dwarpal.NotificationsTest do
     %{owner: owner, workspace: workspace, user: confirmed_user_fixture()}
   end
 
+  defmodule OwnHostResolver do
+    @behaviour Dwarpal.Workspaces.Resolver
+
+    @impl true
+    def resolve(_request, _user), do: :none
+
+    @impl true
+    def origin(%{slug: slug}), do: "https://#{slug}.example.com"
+  end
+
+  test "a workspace's link goes to its own host when it has one", context do
+    %{user: user, workspace: workspace} = context
+    put_config(workspace: [resolver: OwnHostResolver])
+
+    assert {:ok, [note]} =
+             Notifications.notify(user, :sla, %{
+               title: "Overdue",
+               path: "/tickets/1",
+               workspace: workspace
+             })
+
+    assert note.path == "/tickets/1"
+    assert Notifications.link(note) == "https://notes-co.example.com/tickets/1"
+
+    assert_receive {:email, %{subject: "Overdue", text_body: body}}, 2_000
+    assert body =~ "https://notes-co.example.com/tickets/1"
+  end
+
   test "writes a row per recipient and emails it", %{user: user} do
     assert {:ok, [%{title: "Overdue", kind: "sla"}]} =
              Notifications.notify(user, :sla, %{title: "Overdue", path: "/tickets/1"})
