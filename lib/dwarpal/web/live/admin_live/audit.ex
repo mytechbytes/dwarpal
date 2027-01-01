@@ -27,8 +27,10 @@ defmodule Dwarpal.Web.AdminLive.Audit do
         id="audit_events"
         rows={@info.rows}
         row_id={&"event_#{&1.id}"}
+        sort={@sort}
+        sort_path={&audit_path(1, &1)}
       >
-        <:col :let={event} label={gettext("When")}>
+        <:col :let={event} label={gettext("When")} sort="inserted_at">
           <.local_time
             id={"event_time_#{event.id}"}
             at={event.inserted_at}
@@ -36,14 +38,14 @@ defmodule Dwarpal.Web.AdminLive.Audit do
             locale={@current_scope.user.locale}
           />
         </:col>
-        <:col :let={event} label={gettext("Event")}>
+        <:col :let={event} label={gettext("Event")} sort="action">
           <span class="font-mono text-xs">{event.action}</span>
         </:col>
         <:col :let={event} label={gettext("Who")}>{@actors[event.actor_id] || "–"}</:col>
         <:col :let={event} label={gettext("IP address")}>{event.ip || "–"}</:col>
       </.table>
 
-      <.list_footer info={@info} path={&audit_path/1} />
+      <.list_footer info={@info} path={&audit_path(&1, @sort)} />
     </AppShell.admin>
     """
   end
@@ -58,11 +60,16 @@ defmodule Dwarpal.Web.AdminLive.Audit do
   @impl true
   def handle_params(params, _uri, socket) do
     scope = socket.assigns.current_scope
-    page = ListParams.parse(params, %{}).page
+    %{page: page, sort: sort} = ListParams.parse(params, %{})
     info = ListParams.window(Audit.count_platform(scope), page, @per_page)
-    events = Audit.list_platform(scope, limit: @per_page, offset: info.offset)
+    events = Audit.list_platform(scope, sort: sort, limit: @per_page, offset: info.offset)
 
-    {:noreply, assign(socket, info: Map.put(info, :rows, events), actors: actors(scope, events))}
+    {:noreply,
+     assign(socket,
+       sort: sort,
+       info: Map.put(info, :rows, events),
+       actors: actors(scope, events)
+     )}
   end
 
   # Who did it, for those who may look people up.
@@ -79,5 +86,6 @@ defmodule Dwarpal.Web.AdminLive.Audit do
     end
   end
 
-  defp audit_path(page), do: ListParams.path(Admin.path("/audit"), %{"page" => page})
+  defp audit_path(page, sort),
+    do: ListParams.path(Admin.path("/audit"), %{"page" => page, "sort" => sort})
 end

@@ -60,31 +60,30 @@ defmodule Dwarpal.Web.AdminLive.Users do
           {gettext("No users match.")}
         </div>
 
-        <ul
+        <.table
           :if={@users != []}
-          class="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card"
           id="user_list"
+          rows={@users}
+          row_id={&"user_#{&1.id}"}
+          sort={@sort}
+          sort_path={&users_path(%{"q" => @q, "status" => @statuses, "sort" => &1})}
         >
-          <li :for={user <- @users} id={"user_#{user.id}"} class="py-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <p class="font-medium">{Dwarpal.Accounts.User.label(user)}</p>
-                <p :if={user.name} class="text-xs text-ink-faint">{user.name}</p>
-              </div>
-              <div class="flex gap-1">
-                <.badge
-                  :if={Accounts.suspended?(user)}
-                  variant="error"
-                  id={"suspended_#{user.id}"}
-                >
-                  {gettext("Suspended")}
-                </.badge>
-                <.badge :if={Accounts.locked?(user)} variant="warning">
-                  {gettext("Locked")}
-                </.badge>
-              </div>
-            </div>
-
+          <:col :let={user} label={gettext("Email")} sort="email">
+            <p class="font-medium">{Dwarpal.Accounts.User.label(user)}</p>
+          </:col>
+          <:col :let={user} label={gettext("Name")} sort="name" class="max-sm:hidden">
+            {user.name}
+          </:col>
+          <:col :let={user} label={gettext("Joined")} sort="inserted_at" class="max-sm:hidden">
+            {Calendar.strftime(user.inserted_at, "%d %b %Y")}
+          </:col>
+          <:col :let={user} label={gettext("Status")}>
+            <.badge :if={Accounts.suspended?(user)} variant="error" id={"suspended_#{user.id}"}>
+              {gettext("Suspended")}
+            </.badge>
+            <.badge :if={Accounts.locked?(user)} variant="warning">{gettext("Locked")}</.badge>
+          </:col>
+          <:col :let={user} label={gettext("Actions")}>
             <div :if={@can_manage} class="flex flex-wrap gap-2">
               <.button
                 :if={user.id != @current_scope.user.id and not Accounts.suspended?(user)}
@@ -129,8 +128,8 @@ defmodule Dwarpal.Web.AdminLive.Users do
                 </.button>
               </.form>
             </div>
-          </li>
-        </ul>
+          </:col>
+        </.table>
 
         <.list_footer
           info={@info}
@@ -201,6 +200,7 @@ defmodule Dwarpal.Web.AdminLive.Users do
      |> assign(
        q: q,
        statuses: statuses,
+       sort: ListParams.sort(params),
        form: to_form(%{"q" => q}),
        page: ListParams.page(params)
      )
@@ -210,13 +210,25 @@ defmodule Dwarpal.Web.AdminLive.Users do
   def handle_event("search", %{"q" => q}, socket),
     do:
       {:noreply,
-       push_patch(socket, to: users_path(%{"q" => q, "status" => socket.assigns.statuses}))}
+       push_patch(socket,
+         to:
+           users_path(%{
+             "q" => q,
+             "status" => socket.assigns.statuses,
+             "sort" => socket.assigns.sort
+           })
+       )}
 
   def handle_event("apply_filters", params, socket),
     do:
       {:noreply,
        push_patch(socket,
-         to: users_path(%{"q" => socket.assigns.q, "status" => params["status"]})
+         to:
+           users_path(%{
+             "q" => socket.assigns.q,
+             "status" => params["status"],
+             "sort" => socket.assigns.sort
+           })
        )}
 
   def handle_event(event, %{"field" => "status"} = params, socket)
@@ -231,7 +243,14 @@ defmodule Dwarpal.Web.AdminLive.Users do
       end
 
     {:noreply,
-     push_patch(socket, to: users_path(%{"q" => socket.assigns.q, "status" => statuses}))}
+     push_patch(socket,
+       to:
+         users_path(%{
+           "q" => socket.assigns.q,
+           "status" => statuses,
+           "sort" => socket.assigns.sort
+         })
+     )}
   end
 
   def handle_event("suspend", %{"id" => id}, socket),
@@ -257,12 +276,19 @@ defmodule Dwarpal.Web.AdminLive.Users do
   end
 
   defp load(socket) do
-    %{q: q, statuses: statuses, page: page, current_scope: scope} = socket.assigns
+    %{q: q, statuses: statuses, page: page, sort: sort, current_scope: scope} =
+      socket.assigns
+
     total = Admin.count_users(scope, q, status: statuses)
     info = ListParams.window(total, page, @per_page)
 
     users =
-      Admin.search_users(scope, q, status: statuses, limit: @per_page, offset: info.offset)
+      Admin.search_users(scope, q,
+        status: statuses,
+        sort: sort,
+        limit: @per_page,
+        offset: info.offset
+      )
 
     assign(socket, users: users, info: Map.put(info, :rows, users))
   end

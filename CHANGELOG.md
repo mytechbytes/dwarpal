@@ -4,6 +4,15 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## 4.4.0 (2027-01-02)
+
+### Added
+
+- Lists on the team and platform screens can be sorted by their column headings.
+- API keys, webhooks, users, workspaces and platform staff are shown as tables,
+  and API keys, webhooks and platform staff can be searched.
+- `ListParams.sort_rows/3`, and `sort` and `sort_path` on the table component.
+
 ## 4.3.0 (2027-01-01)
 
 ### Fixed

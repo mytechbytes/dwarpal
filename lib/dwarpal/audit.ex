@@ -96,7 +96,7 @@ defmodule Dwarpal.Audit do
         Event
         |> Query.scoped(scope)
         |> filter(opts)
-        |> order_by([e], desc: e.inserted_at, desc: e.id)
+        |> order_by(^Query.order(opts[:sort], ~w(action inserted_at)))
         |> limit(^limit)
         |> offset(^offset)
         |> preload(:actor)
@@ -176,7 +176,7 @@ defmodule Dwarpal.Audit do
     Tenant.system(fn ->
       Event
       |> filter(opts)
-      |> order_by([e], desc: e.inserted_at, desc: e.id)
+      |> order_by(^Query.order(opts[:sort], ~w(action inserted_at)))
       |> limit(^limit)
       |> offset(^offset)
       |> repo().all()

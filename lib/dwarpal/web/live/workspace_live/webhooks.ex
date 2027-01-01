@@ -3,7 +3,9 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "webhooks:manage"}})
 
+  alias Dwarpal.Web.ListParams
   alias Dwarpal.Webhooks
+  alias Dwarpal.Workspaces
 
   def render(assigns) do
     ~H"""
@@ -48,86 +50,111 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
           </.form>
         </section>
 
+        <.list_toolbar
+          :if={@total > 0}
+          id="webhook_search"
+          q={@state.q}
+          label={gettext("Search webhooks")}
+          placeholder={gettext("Search by address or event")}
+        >
+          {ngettext("%{count} endpoint", "%{count} endpoints", length(@endpoints))}
+        </.list_toolbar>
+
         <p :if={@endpoints == []} id="no_endpoints" class="text-sm text-ink-faint">
-          {gettext("No endpoints yet.")}
+          {if @total == 0, do: gettext("No endpoints yet."), else: gettext("No endpoints match.")}
         </p>
 
-        <section
-          :for={{endpoint, deliveries} <- @endpoints}
-          id={"endpoint_#{endpoint.id}"}
-          class="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card"
+        <.table
+          :if={@endpoints != []}
+          id="endpoints"
+          rows={@endpoints}
+          row_id={&"endpoint_#{&1.id}"}
+          sort={@state.sort}
+          sort_path={&hooks_path(@current_scope, ListParams.query(%{@state | sort: &1}))}
         >
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="break-all font-medium">{endpoint.url}</p>
-              <p class="text-xs text-ink-faint">{Enum.join(endpoint.events, ", ")}</p>
-            </div>
+          <:col :let={endpoint} label={gettext("Address")} sort="url">
+            <p class="break-all font-medium">{endpoint.url}</p>
             <.badge :if={!endpoint.enabled} variant="warning">{gettext("Switched off")}</.badge>
-          </div>
+          </:col>
+          <:col :let={endpoint} label={gettext("Events")} class="max-sm:hidden">
+            <span class="text-xs text-ink-muted">{Enum.join(endpoint.events, ", ")}</span>
+          </:col>
+          <:col :let={endpoint} label={gettext("Actions")}>
+            <div class="flex flex-wrap gap-2">
+              <.button
+                size="sm"
+                phx-click="test"
+                phx-value-id={endpoint.id}
+                id={"test_#{endpoint.id}"}
+              >
+                {gettext("Send a test")}
+              </.button>
+              <.button
+                size="sm"
+                phx-click="toggle"
+                phx-value-id={endpoint.id}
+                id={"toggle_#{endpoint.id}"}
+              >
+                {if endpoint.enabled, do: gettext("Switch off"), else: gettext("Switch on")}
+              </.button>
+              <.button
+                size="sm"
+                phx-click="rotate"
+                phx-value-id={endpoint.id}
+                id={"rotate_#{endpoint.id}"}
+                data-confirm={gettext("Make a new signing secret?")}
+              >
+                {gettext("New secret")}
+              </.button>
+              <.button
+                size="sm"
+                variant="danger-soft"
+                phx-click="delete"
+                phx-value-id={endpoint.id}
+                id={"delete_#{endpoint.id}"}
+                data-confirm={gettext("Delete this endpoint?")}
+              >
+                {gettext("Delete")}
+              </.button>
+            </div>
+          </:col>
+        </.table>
 
-          <div class="flex flex-wrap gap-2">
-            <.button size="sm" phx-click="test" phx-value-id={endpoint.id} id={"test_#{endpoint.id}"}>
-              {gettext("Send a test")}
-            </.button>
-            <.button
-              size="sm"
-              phx-click="toggle"
-              phx-value-id={endpoint.id}
-              id={"toggle_#{endpoint.id}"}
-            >
-              {if endpoint.enabled, do: gettext("Switch off"), else: gettext("Switch on")}
-            </.button>
-            <.button
-              size="sm"
-              phx-click="rotate"
-              phx-value-id={endpoint.id}
-              id={"rotate_#{endpoint.id}"}
-              data-confirm={gettext("Make a new signing secret?")}
-            >
-              {gettext("New secret")}
-            </.button>
-            <.button
-              size="sm"
-              variant="danger-soft"
-              phx-click="delete"
-              phx-value-id={endpoint.id}
-              id={"delete_#{endpoint.id}"}
-              data-confirm={gettext("Delete this endpoint?")}
-            >
-              {gettext("Delete")}
-            </.button>
-          </div>
-
-          <ul :if={deliveries != []} class="divide-y divide-line text-sm">
-            <li
-              :for={delivery <- deliveries}
-              id={"delivery_#{delivery.id}"}
-              class="flex flex-wrap items-center justify-between gap-2 py-2"
-            >
-              <span class="min-w-0">
-                <span class="font-medium">{delivery.event}</span>
-                <span class="text-ink-muted">
-                  <.local_time
-                    id={"delivery_time_#{delivery.id}"}
-                    at={delivery.inserted_at}
-                    zone={Dwarpal.TimeZones.for_scope(@current_scope)}
-                    locale={@current_scope.user.locale}
-                  />
-                </span>
-              </span>
-              <span class="flex items-center gap-2">
-                <.badge variant={variant(delivery.status)}>{status(delivery)}</.badge>
-                <.button
-                  size="sm"
-                  phx-click="resend"
-                  phx-value-id={delivery.id}
-                  id={"resend_#{delivery.id}"}
-                >
-                  {gettext("Resend")}
-                </.button>
-              </span>
-            </li>
-          </ul>
+        <section :if={@deliveries != []} class="space-y-3">
+          <h2 class="font-semibold text-ink">{gettext("Recent deliveries")}</h2>
+          <.table
+            id="deliveries"
+            rows={@deliveries}
+            row_id={&"delivery_#{&1.delivery.id}"}
+            sort={@state.sort}
+            sort_path={&hooks_path(@current_scope, ListParams.query(%{@state | sort: &1}))}
+          >
+            <:col :let={row} label={gettext("Event")} sort="event">
+              <span class="font-medium">{row.delivery.event}</span>
+              <p class="break-all text-xs text-ink-faint">{row.url}</p>
+            </:col>
+            <:col :let={row} label={gettext("Time")} sort="time">
+              <.local_time
+                id={"delivery_time_#{row.delivery.id}"}
+                at={row.delivery.inserted_at}
+                zone={Dwarpal.TimeZones.for_scope(@current_scope)}
+                locale={@current_scope.user.locale}
+              />
+            </:col>
+            <:col :let={row} label={gettext("Status")} sort="status">
+              <.badge variant={variant(row.delivery.status)}>{status(row.delivery)}</.badge>
+            </:col>
+            <:col :let={row} label={gettext("Actions")}>
+              <.button
+                size="sm"
+                phx-click="resend"
+                phx-value-id={row.delivery.id}
+                id={"resend_#{row.delivery.id}"}
+              >
+                {gettext("Resend")}
+              </.button>
+            </:col>
+          </.table>
         </section>
       </div>
     </Layouts.app>
@@ -142,8 +169,16 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
        events: Webhooks.events(),
        secret: nil,
        form: blank()
-     )
-     |> load()}
+     )}
+  end
+
+  def handle_params(params, _uri, socket) do
+    {:noreply, socket |> assign(state: ListParams.parse(params, %{})) |> load()}
+  end
+
+  def handle_event("search", params, socket) do
+    query = ListParams.next_query(socket.assigns.state, :search, params)
+    {:noreply, push_patch(socket, to: hooks_path(socket.assigns.current_scope, query))}
   end
 
   def handle_event("create", %{"endpoint" => params}, socket) do
@@ -165,7 +200,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
     do: {:noreply, after_change(socket, Webhooks.send_test(scope(socket), id))}
 
   def handle_event("toggle", %{"id" => id}, socket) do
-    enabled? = Enum.any?(socket.assigns.endpoints, fn {e, _} -> e.id == id and e.enabled end)
+    enabled? = Enum.any?(socket.assigns.endpoints, &(&1.id == id and &1.enabled))
     result = Webhooks.update_endpoint(scope(socket), id, %{"enabled" => !enabled?})
     {:noreply, after_change(socket, result)}
   end
@@ -195,13 +230,38 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
 
   defp load(socket) do
     scope = scope(socket)
+    state = socket.assigns.state
+    all = Webhooks.list_endpoints(scope)
+    needle = String.downcase(state.q)
 
     endpoints =
-      for endpoint <- Webhooks.list_endpoints(scope),
-          do: {endpoint, Webhooks.list_deliveries(scope, endpoint.id, 10)}
+      all
+      |> Enum.filter(fn endpoint ->
+        text = "#{endpoint.url} #{Enum.join(endpoint.events, " ")}"
+        String.contains?(String.downcase(text), needle)
+      end)
+      |> ListParams.sort_rows(state.sort, %{"url" => & &1.url})
 
-    assign(socket, endpoints: endpoints)
+    deliveries =
+      for endpoint <- endpoints,
+          delivery <- Webhooks.list_deliveries(scope, endpoint.id, 10),
+          do: %{delivery: delivery, url: endpoint.url}
+
+    # Newest first across every endpoint, unless a column says otherwise.
+    deliveries =
+      deliveries
+      |> Enum.sort_by(& &1.delivery.inserted_at, {:desc, DateTime})
+      |> ListParams.sort_rows(state.sort, %{
+        "event" => & &1.delivery.event,
+        "time" => & &1.delivery.inserted_at,
+        "status" => & &1.delivery.status
+      })
+
+    assign(socket, endpoints: endpoints, deliveries: deliveries, total: length(all))
   end
+
+  defp hooks_path(scope, query),
+    do: ListParams.path(Workspaces.path(scope.workspace, "/webhooks"), query)
 
   defp blank, do: to_form(%{"url" => ""}, as: "endpoint")
   defp scope(socket), do: socket.assigns.current_scope

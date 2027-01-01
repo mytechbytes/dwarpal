@@ -8,6 +8,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Roles do
 
   alias Dwarpal.{Admin, Permissions, Roles}
   alias @@WEB_MODULE@@.AppShell
+  alias @@WEB_MODULE@@.ListParams
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_platform_permission, "platform_roles:manage"}})
 
@@ -26,13 +27,26 @@ defmodule @@WEB_MODULE@@.AdminLive.Roles do
 
       <.card id="platform_staff">
         <:title>{gettext("Platform staff")}</:title>
-        <ul class="divide-y divide-line">
-          <li
-            :for={user <- @staff}
-            id={"staff_#{user.id}"}
-            class="flex flex-wrap items-center justify-between gap-3 py-2.5"
-          >
-            <span class="text-sm font-medium">{user.email}</span>
+        <.list_toolbar
+          id="staff_search"
+          q={@state.q}
+          label={gettext("Search staff")}
+          placeholder={gettext("Search by email or role")}
+        >
+          {ngettext("%{count} person", "%{count} people", length(@staff))}
+        </.list_toolbar>
+
+        <.table
+          id="staff"
+          rows={@staff}
+          row_id={&"staff_#{&1.id}"}
+          sort={@state.sort}
+          sort_path={&roles_path(ListParams.query(%{@state | sort: &1}))}
+        >
+          <:col :let={user} label={gettext("Email")} sort="email">
+            <span class="font-medium">{user.email}</span>
+          </:col>
+          <:col :let={user} label={gettext("Roles")}>
             <span class="flex flex-wrap items-center gap-2">
               <span :for={role <- user.platform_roles} class="inline-flex items-center gap-1">
                 <.badge variant="primary">{role}</.badge>
@@ -50,8 +64,8 @@ defmodule @@WEB_MODULE@@.AdminLive.Roles do
                 </button>
               </span>
             </span>
-          </li>
-        </ul>
+          </:col>
+        </.table>
 
         <form id="grant_role_form" phx-submit="grant" class="flex flex-wrap items-end gap-3">
           <div class="w-72">
@@ -143,11 +157,20 @@ defmodule @@WEB_MODULE@@.AdminLive.Roles do
 
     {:ok,
      socket
-     |> assign(page_title: gettext("Roles and permissions"), workspaces?: workspaces?)
-     |> load()}
+     |> assign(page_title: gettext("Roles and permissions"), workspaces?: workspaces?)}
   end
 
   @impl true
+  def handle_params(params, _uri, socket) do
+    {:noreply, socket |> assign(state: ListParams.parse(params, %{})) |> load()}
+  end
+
+  @impl true
+  def handle_event("search", params, socket) do
+    query = ListParams.next_query(socket.assigns.state, :search, params)
+    {:noreply, push_patch(socket, to: roles_path(query))}
+  end
+
   def handle_event("grant", %{"email" => email, "role" => role}, socket) do
     result = Admin.grant_role(socket.assigns.current_scope, email, role)
     {:noreply, socket |> answer(result, gettext("Role given.")) |> load()}
@@ -173,9 +196,20 @@ defmodule @@WEB_MODULE@@.AdminLive.Roles do
   defp error(_), do: gettext("You are not allowed to do that.")
 
   defp load(socket) do
-    assign(socket,
-      staff: Admin.list_staff(socket.assigns.current_scope),
-      custom_roles?: Roles.allow_custom?()
-    )
+    %{current_scope: scope, state: state} = socket.assigns
+    needle = String.downcase(state.q)
+
+    staff =
+      scope
+      |> Admin.list_staff()
+      |> Enum.filter(fn user ->
+        text = "#{user.email} #{Enum.join(user.platform_roles, " ")}"
+        String.contains?(String.downcase(text), needle)
+      end)
+      |> ListParams.sort_rows(state.sort, %{"email" => & &1.email})
+
+    assign(socket, staff: staff, custom_roles?: Roles.allow_custom?())
   end
+
+  defp roles_path(query), do: ListParams.path(Dwarpal.Admin.path("/roles"), query)
 end

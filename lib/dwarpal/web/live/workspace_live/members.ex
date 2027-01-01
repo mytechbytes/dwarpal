@@ -124,8 +124,10 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
         {gettext("Try a different search, or clear the filters.")}
       </.empty_state>
 
-      <.table :if={@visible != []} id="members" rows={@visible} row_id={&"member_#{&1.user_id}"}>
-        <:col :let={member} label={gettext("Member")}>
+      <.table :if={@visible != []} id="members"
+          sort={@filters.sort}
+          sort_path={&members_path(@current_scope, %{@filters | sort: &1, page: 1})} rows={@visible} row_id={&"member_#{&1.user_id}"}>
+        <:col :let={member} label={gettext("Member")} sort="name">
           <div class="flex items-center gap-3">
             <.avatar name={member.user.name} email={User.label(member.user)} size="sm" />
             <div class="min-w-0">
@@ -544,7 +546,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
        managing: nil,
        adding?: false,
        inviting: nil,
-       filters: %{q: "", roles: [], departments: [], page: 1}
+       filters: %{q: "", roles: [], departments: [], page: 1, sort: nil}
      )
      |> load()}
   end
@@ -556,6 +558,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
       q: String.trim(params["q"] || ""),
       roles: params["role"] |> List.wrap() |> Enum.reject(&(&1 == "")),
       departments: params["department"] |> List.wrap() |> Enum.reject(&(&1 == "")),
+      sort: ListParams.sort(params),
       page: max(String.to_integer(to_string(params["page"] || "1")), 1)
     }
 
@@ -869,6 +872,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
   end
 
   # The members that match the filters, and the page of them to show.
+  defp sort_keys do
+    %{
+      "name" => &(&1.user.name || User.label(&1.user))
+    }
+  end
+
   defp paginate(socket) do
     %{q: q, roles: roles, departments: departments, page: page} = socket.assigns.filters
     needle = String.downcase(q)
@@ -889,7 +898,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
              ))
       end)
 
-    info = ListParams.paginate(matches, page, @per_page)
+    info =
+      ListParams.paginate(
+        ListParams.sort_rows(matches, socket.assigns.filters.sort, sort_keys()),
+        page,
+        @per_page
+      )
 
     assign(socket,
       visible: info.rows,
@@ -905,6 +919,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
   defp members_path(scope, filters) do
     ListParams.path(Workspaces.path(scope.workspace, "/members"), %{
       q: filters[:q],
+      sort: filters[:sort],
       role: filters[:roles],
       department: filters[:departments],
       page: filters[:page]

@@ -52,11 +52,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
             {gettext("Try a different search, or clear the filters.")}
           </.empty_state>
 
-          <.table :if={@info.rows != []} id="apps" rows={@info.rows} row_id={&"app_#{&1.id}"}>
-            <:col :let={app} label={gettext("App")}>
+          <.table :if={@info.rows != []} id="apps"
+          sort={@state.sort}
+          sort_path={&apps_path(@current_scope, ListParams.query(%{@state | sort: &1}))} rows={@info.rows} row_id={&"app_#{&1.id}"}>
+            <:col :let={app} label={gettext("App")} sort="name">
               <span class="font-semibold">{app.name}</span>
             </:col>
-            <:col :let={app} label={gettext("Status")}>
+            <:col :let={app} label={gettext("Status")} sort="status">
               <.badge variant={if app.enabled?, do: "success", else: "neutral"}>
                 {if app.enabled?, do: gettext("On"), else: gettext("Off")}
               </.badge>
@@ -151,6 +153,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
     )
   end
 
+  defp sort_keys do
+    %{
+      "name" => & &1.name,
+      "status" => & &1.enabled?
+    }
+  end
+
   defp load(socket) do
     %{state: state, current_scope: scope} = socket.assigns
 
@@ -163,7 +172,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Apps do
              if(app.enabled?, do: "on", else: "off") in state.filters["status"])
       end)
 
-    assign(socket, info: ListParams.paginate(rows, state.page, @per_page))
+    assign(socket,
+      info:
+        ListParams.paginate(
+          ListParams.sort_rows(rows, state.sort, sort_keys()),
+          state.page,
+          @per_page
+        )
+    )
   end
 
   defp status_label("on"), do: gettext("On")

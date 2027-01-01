@@ -1,7 +1,7 @@
 defmodule Dwarpal.MixProject do
   use Mix.Project
 
-  @version "4.3.0"
+  @version "4.4.0"
   @source_url "https://github.com/mytechbytes/dwarpal"
 
   def project do

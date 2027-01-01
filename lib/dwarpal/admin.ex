@@ -52,7 +52,7 @@ defmodule Dwarpal.Admin do
     Tenant.system(fn ->
       query
       |> users_query(opts)
-      |> order_by([u], desc: u.inserted_at, desc: u.id)
+      |> order_by(^Dwarpal.Query.order(opts[:sort], ~w(email name inserted_at)))
       |> limit(^limit)
       |> offset(^offset)
       |> repo().all()
@@ -107,7 +107,7 @@ defmodule Dwarpal.Admin do
     Tenant.system(fn ->
       query
       |> workspaces_query(opts)
-      |> order_by([w], desc: w.inserted_at, desc: w.id)
+      |> order_by(^Dwarpal.Query.order(opts[:sort], ~w(name slug status inserted_at)))
       |> limit(^limit)
       |> offset(^offset)
       |> repo().all()

@@ -61,8 +61,10 @@ defmodule Dwarpal.Web.WorkspaceLive.Roles do
           {gettext("Try a different search, or clear the filters.")}
         </.empty_state>
 
-        <.table :if={@info.rows != []} id="roles" rows={@info.rows} row_id={&row_id/1}>
-          <:col :let={role} label={gettext("Role")}>
+        <.table :if={@info.rows != []} id="roles"
+          sort={@state.sort}
+          sort_path={&roles_path(@current_scope, ListParams.query(%{@state | sort: &1}))} rows={@info.rows} row_id={&row_id/1}>
+          <:col :let={role} label={gettext("Role")} sort="name">
             <span class="font-semibold">{role.name}</span>
             <.badge :if={role.name in @mine} variant="primary" class="ml-1">{gettext("You")}</.badge>
             <%!-- The Type column is hidden on a phone, so the type sits under the name there. --%>
@@ -72,7 +74,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Roles do
               </.badge>
             </p>
           </:col>
-          <:col :let={role} label={gettext("Type")} class="max-sm:hidden">
+          <:col :let={role} label={gettext("Type")} sort="type" class="max-sm:hidden">
             <.badge variant={if role.custom, do: "info", else: "neutral"}>
               {if role.custom, do: gettext("Custom"), else: gettext("Built-in")}
             </.badge>
@@ -198,6 +200,13 @@ defmodule Dwarpal.Web.WorkspaceLive.Roles do
     )
   end
 
+  defp sort_keys do
+    %{
+      "name" => & &1.name,
+      "type" => & &1.custom
+    }
+  end
+
   defp load(socket) do
     %{state: state, current_scope: scope, show_custom: show_custom} = socket.assigns
 
@@ -214,7 +223,14 @@ defmodule Dwarpal.Web.WorkspaceLive.Roles do
       (Enum.map(Permissions.describe(), &Map.put(&1, :id, nil)) ++ custom)
       |> Enum.filter(&matches?(&1, state))
 
-    assign(socket, info: ListParams.paginate(rows, state.page, @per_page))
+    assign(socket,
+      info:
+        ListParams.paginate(
+          ListParams.sort_rows(rows, state.sort, sort_keys()),
+          state.page,
+          @per_page
+        )
+    )
   end
 
   defp matches?(role, %{q: q, filters: filters}) do

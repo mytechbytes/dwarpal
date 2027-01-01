@@ -57,10 +57,12 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
         <.table
           :if={@info.rows != []}
           id="sessions"
+          sort={@state.sort}
+          sort_path={&sessions_path(ListParams.query(%{@state | sort: &1}))}
           rows={@info.rows}
           row_id={&"session_#{&1.id}"}
         >
-          <:col :let={session} label={gettext("Device")}>
+          <:col :let={session} label={gettext("Device")} sort="device">
             <span class="font-semibold">{session.device || gettext("Unknown device")}</span>
             <.badge :if={session.current?} variant="success" class="ml-2">
               {gettext("This device")}
@@ -164,6 +166,12 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
     )
   end
 
+  defp sort_keys do
+    %{
+      "device" => & &1.device
+    }
+  end
+
   defp load(socket) do
     %{state: state} = socket.assigns
 
@@ -178,7 +186,15 @@ defmodule @@WEB_MODULE@@.UserLive.Sessions do
              if(session.current?, do: "this", else: "other") in state.filters["device"])
       end)
 
-    assign(socket, all: all, info: ListParams.paginate(rows, state.page, @per_page))
+    assign(socket,
+      all: all,
+      info:
+        ListParams.paginate(
+          ListParams.sort_rows(rows, state.sort, sort_keys()),
+          state.page,
+          @per_page
+        )
+    )
   end
 
   defp device_label("this"), do: gettext("This device")

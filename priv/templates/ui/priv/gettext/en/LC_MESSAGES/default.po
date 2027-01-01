@@ -3646,10 +3646,6 @@ msgid "expired"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "expires %{date}"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "last used %{date}"
 msgstr ""
 
@@ -3839,5 +3835,57 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "You will sign in with %{email}. Set a password after this step."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} endpoint"
+msgid_plural "%{count} endpoints"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} key"
+msgid_plural "%{count} keys"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No endpoints match."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No keys match."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Recent deliveries"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search by address or event"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search by email or role"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search by name or permission"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search keys"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search staff"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search webhooks"
 msgstr ""
 
