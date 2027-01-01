@@ -358,9 +358,10 @@ defmodule @@WEB_MODULE@@.DwarpalRouter do
     slug? = String.contains?(path, ":slug")
 
     cond do
-      resolver == Dwarpal.Workspaces.Resolver.Subdomain and slug? ->
+      resolver in [Dwarpal.Workspaces.Resolver.Subdomain, Dwarpal.Workspaces.Resolver.Hosts] and
+          slug? ->
         raise ArgumentError,
-              "Resolver.Subdomain needs dwarpal_routes(workspace_path: \"/\"), got #{inspect(path)}"
+              "#{inspect(resolver)} needs dwarpal_routes(workspace_path: \"/\"), got #{inspect(path)}"
 
       resolver in [nil, Dwarpal.Workspaces.Resolver.Slug] and not slug? ->
         raise ArgumentError,

@@ -4,6 +4,23 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Fixed
+
+- With workspaces on subdomains, signing in through Google, Microsoft, single
+  sign-on or an emailed link from one ended on the main host, and so on the
+  workspace list. It now returns to the subdomain.
+
+### Added
+
+- `Dwarpal.Workspaces.Resolver.Hosts`: workspaces on subdomains and on their own
+  verified domains, with links that use the domain.
+- `Dwarpal.Workspaces.CustomDomains.allowed_origin?/1` for the endpoint's
+  `check_origin`, `primary_host/1` and `mark_live/1`.
+- A `live_at` column on custom domains. **Run `mix dwarpal.gen.migrations`**,
+  then migrate.
+
 ## 4.2.0 (2027-01-01)
 
 ### Added

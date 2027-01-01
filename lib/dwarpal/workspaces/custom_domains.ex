@@ -196,6 +196,86 @@ defmodule Dwarpal.Workspaces.CustomDomains do
 
   def resolve_host(_), do: :none
 
+  @doc """
+  The domain links to the workspace should use: the first verified one that has
+  served a request (`mark_live/1`), or `nil` when there is none or the feature is
+  off.
+  """
+  @spec primary_host(Workspace.t() | String.t()) :: String.t() | nil
+  def primary_host(%{slug: slug}), do: primary_host(slug)
+
+  def primary_host(slug) when is_binary(slug) do
+    if enabled?() do
+      Tenant.system(fn ->
+        repo().one(
+          from c in CustomDomain,
+            join: w in Workspace,
+            on: w.id == c.workspace_id,
+            where:
+              w.slug == ^slug and not is_nil(c.verified_at) and not is_nil(c.live_at) and
+                is_nil(w.deleted_at),
+            order_by: [asc: c.verified_at, asc: c.host],
+            limit: 1,
+            select: c.host
+        )
+      end)
+    end
+  end
+
+  @doc """
+  Records that a verified `host` serves the app, so links may use it. Call it for
+  a request that arrived on the host over the scheme links are written with: such
+  a request shows that DNS, the proxy and the certificate are in place.
+
+  A no-op for a host that is not verified or is already live.
+  """
+  @spec mark_live(String.t()) :: :ok
+  def mark_live(host) when is_binary(host) do
+    with true <- enabled?(),
+         false <- own_host?(host),
+         {:ok, host} <- normalize(host) do
+      Tenant.system(fn ->
+        repo().update_all(
+          from(c in CustomDomain,
+            where: c.host == ^host and not is_nil(c.verified_at) and is_nil(c.live_at)
+          ),
+          set: [live_at: now()]
+        )
+      end)
+    end
+
+    :ok
+  end
+
+  # Whether `host` is the app's base domain or under it, and so never a
+  # workspace's own domain.
+  @doc false
+  def own_host?(host) when is_binary(host) do
+    case Dwarpal.Config.get([:workspace, :subdomain, :base]) do
+      base when base in [nil, ""] ->
+        false
+
+      base ->
+        host = String.downcase(host)
+        base = String.downcase(base)
+        host == base or String.ends_with?(host, "." <> base)
+    end
+  end
+
+  @doc """
+  Whether a LiveView connection may come from `uri`: the base domain, anything
+  under it, or a verified custom domain. For the endpoint, in place of a list
+  that cannot name the domains workspaces add while the app runs:
+
+      config :my_app, MyAppWeb.Endpoint,
+        check_origin: {Dwarpal.Workspaces.CustomDomains, :allowed_origin?, []}
+  """
+  @spec allowed_origin?(URI.t()) :: boolean()
+  def allowed_origin?(%URI{host: host}) when is_binary(host),
+    do: own_host?(host) or match?({:ok, _}, resolve_host(host))
+
+  def allowed_origin?(_uri), do: false
+
   ## Internals
 
   defp ensure_enabled, do: if(enabled?(), do: :ok, else: {:error, :disabled})
