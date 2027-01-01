@@ -4,6 +4,36 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- Workspaces can be served on subdomains without `/w/:slug`:
+  `dwarpal_routes(workspace_path: "/")`, `workspace: [dashboard_path: ...]`, and
+  `Resolver.Subdomain` now has an `origin/1`.
+- `Dwarpal.Workspaces.LegacyPaths` redirects the old `/w/:slug` addresses.
+
+### Fixed
+
+- Screens copied by `mix dwarpal.gen.ui` from 4.1.0 called a private module of
+  the package's screens. Copy them again.
+- The router copied by `mix dwarpal.gen.ui` named `EnableSignInController` and
+  `RoleSwitchController`, which were not copied.
+- A copied two-factor screen kept the last attempt's error after a code was
+  accepted.
+
+### Changed
+
+- Reserved subdomains cannot be used as a workspace's URL name.
+- `Workspaces.landing_path/1` gives a full address when workspaces have hosts of
+  their own.
+
+### Upgrade notes
+
+- An app already on `Resolver.Subdomain` with `dwarpal_routes()` no longer
+  compiles: its workspace pages were under `/w/:slug` while its links were not.
+  Pass `workspace_path: "/"`.
+
 ## 4.1.0 (2027-01-01)
 
 ### Added

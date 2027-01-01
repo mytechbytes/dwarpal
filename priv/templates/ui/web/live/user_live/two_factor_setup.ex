@@ -113,7 +113,7 @@ defmodule @@WEB_MODULE@@.UserLive.TwoFactorSetup do
   def handle_event("confirm", %{"totp" => %{"code" => code}}, socket) do
     case TwoFactor.confirm_enrollment(user(socket), code) do
       {:ok, codes} ->
-        {:noreply, assign(socket, step: :codes, codes: codes)}
+        {:noreply, socket |> clear_flash(:error) |> assign(step: :codes, codes: codes)}
 
       :error ->
         {:noreply, put_flash(socket, :error, gettext("That code is not valid. Try again."))}

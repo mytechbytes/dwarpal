@@ -35,7 +35,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.New do
         <.input field={@form[:slug]} type="text" label={gettext("URL name")} required />
         <p class="mb-4 text-sm text-ink-muted">
           {gettext("Your workspace will live at %{path}",
-            path: Workspaces.path(@form[:slug].value || "your-name")
+            path: Workspaces.link(@form[:slug].value || "your-name")
           )}
         </p>
         <.button phx-disable-with={gettext("Creating...")} variant="primary">
@@ -81,7 +81,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.New do
         {:noreply,
          socket
          |> put_flash(:info, gettext("Workspace created."))
-         |> Dwarpal.Web.Paths.navigate(Workspaces.link(workspace))}
+         |> Dwarpal.Workspaces.Destination.navigate(Workspaces.link(workspace))}
 
       {:error, :unconfirmed} ->
         {:noreply, put_flash(socket, :error, gettext("Confirm your email address first."))}

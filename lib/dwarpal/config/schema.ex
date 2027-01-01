@@ -128,6 +128,13 @@ defmodule Dwarpal.Config.Schema do
             type: {:custom, __MODULE__, :validate_path_prefix, []},
             default: "/w"
           ],
+          dashboard_path: [
+            type: {:custom, __MODULE__, :validate_local_path, []},
+            default: "/",
+            doc:
+              "The dashboard's path within a workspace. Change it when workspaces are served " <>
+                "on subdomains and the app's home page is at `/`."
+          ],
           subdomain: [
             type: :keyword_list,
             default: [],

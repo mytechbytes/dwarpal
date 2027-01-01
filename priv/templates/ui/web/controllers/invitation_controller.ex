@@ -20,7 +20,7 @@ defmodule @@WEB_MODULE@@.InvitationController do
 
             conn
             |> put_flash(:info, gettext("You joined %{workspace}.", workspace: workspace.name))
-            |> redirect(Dwarpal.Web.Paths.destination(Workspaces.link(workspace)))
+            |> redirect(Dwarpal.Workspaces.Destination.to(Workspaces.link(workspace)))
 
           {:error, reason} ->
             conn |> put_flash(:error, message(reason)) |> redirect(to: ~p"/invitations/#{token}")
@@ -40,7 +40,7 @@ defmodule @@WEB_MODULE@@.InvitationController do
         conn
         |> Auth.create_session(user)
         |> put_flash(:info, gettext("Welcome to %{workspace}.", workspace: workspace.name))
-        |> redirect(Dwarpal.Web.Paths.destination(Workspaces.link(workspace)))
+        |> redirect(Dwarpal.Workspaces.Destination.to(Workspaces.link(workspace)))
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render_show(conn, token, %{changeset | action: :insert})

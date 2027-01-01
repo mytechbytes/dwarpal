@@ -136,6 +136,32 @@ Dwarpal's own screens, notification emails and redirects use the origin. Keep
 the paths you give `Dwarpal.Notifications.notify/3` as they are; the host is
 added when the notification is sent or opened.
 
+## Each workspace on its own subdomain
+
+An app that sets nothing keeps `/w/:slug`. To serve `acme.myapp.com/members`
+instead:
+
+```elixir
+# config/config.exs
+config :dwarpal,
+  workspace: [
+    resolver: Dwarpal.Workspaces.Resolver.Subdomain,
+    dashboard_path: "/dashboard",
+    subdomain: [base: "myapp.com", reserved: ["www"]]
+  ]
+
+# router.ex
+dwarpal_routes(workspace_path: "/")
+
+# endpoint.ex, before the router
+plug Dwarpal.Workspaces.LegacyPaths
+```
+
+Move your own `/w/:slug` routes to `/` as well. You also need DNS and a
+certificate for `*.myapp.com`, session cookies shared across the subdomains, and
+`check_origin` that allows them. A workspace page asked for on the main domain
+goes to `/workspaces`.
+
 ## Creating and managing workspaces
 
 ```elixir

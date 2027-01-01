@@ -27,6 +27,25 @@ defmodule Dwarpal.Web.Router do
 
   With `:none` or `:personal` (see `Dwarpal.Tenancy`) the workspace, member and
   invitation routes are left out. `screens:` replaces screens with your own.
+
+  ## A workspace on its own subdomain
+
+  `workspace_path: "/"` mounts the workspace routes at the root instead of under
+  `/w/:slug`, for `Dwarpal.Workspaces.Resolver.Subdomain`:
+
+      # config/config.exs
+      config :dwarpal,
+        workspace: [
+          resolver: Dwarpal.Workspaces.Resolver.Subdomain,
+          dashboard_path: "/dashboard"
+        ]
+
+      # router.ex
+      dwarpal_routes(workspace_path: "/")
+
+  The resolver and the routes must agree, and a mismatch stops the compile. Set
+  the resolver and `dashboard_path` in `config/config.exs`, as both are read
+  when the router is compiled.
   """
   defmacro dwarpal_routes(tenancy \\ :workspaces, opts \\ []) do
     {tenancy, opts} = if is_list(tenancy), do: {:workspaces, tenancy}, else: {tenancy, opts}
@@ -45,6 +64,11 @@ defmodule Dwarpal.Web.Router do
     end
 
     workspaces? = Dwarpal.Tenancy.workspace_screens?(tenancy)
+
+    workspace_path = Keyword.get(opts, :workspace_path, "/w/:slug")
+    config = Application.get_env(:dwarpal, :workspace, [])
+    dashboard_path = Keyword.get(config, :dashboard_path, "/")
+    if workspaces?, do: check_workspace_path!(config[:resolver], workspace_path)
 
     # `config :dwarpal, admin: [path: "/ops"]` moves the admin screens, and
     # `path: false` leaves them out.
@@ -101,9 +125,13 @@ defmodule Dwarpal.Web.Router do
     workspace_scope =
       if workspaces? do
         quote do
-          ## Inside a workspace: everything lives under /w/:slug
+          ## Inside a workspace
 
-          scope "/w/:slug" do
+          # So a change to either recompiles the router.
+          _ = Application.compile_env(:dwarpal, [:workspace, :resolver])
+          _ = Application.compile_env(:dwarpal, [:workspace, :dashboard_path])
+
+          scope unquote(workspace_path) do
             pipe_through([:browser, :require_authenticated_user, :fetch_current_workspace])
 
             live_session :workspace,
@@ -112,7 +140,7 @@ defmodule Dwarpal.Web.Router do
                 {Dwarpal.Auth.LiveHooks, :require_workspace},
                 {Dwarpal.Auth.LiveHooks, :set_locale}
               ] do
-              live("/", unquote(screen.(WorkspaceLive.Dashboard)), :show)
+              live(unquote(dashboard_path), unquote(screen.(WorkspaceLive.Dashboard)), :show)
               live("/notifications", unquote(screen.(UserLive.Notifications)), :workspace)
               live("/settings", unquote(screen.(WorkspaceLive.Settings)), :general)
               live("/settings/overrides", unquote(screen.(WorkspaceLive.Settings)), :overrides)
@@ -321,6 +349,26 @@ defmodule Dwarpal.Web.Router do
 
         get("/me", unquote(screen.(UserApiTokenController)), :me, private: %{dwarpal_scope: :any})
       end
+    end
+  end
+
+  # A host-based resolver builds paths with no slug, and the slug resolver can
+  # only read one from the path, so the other pairing answers every page with 404.
+  defp check_workspace_path!(resolver, path) do
+    slug? = String.contains?(path, ":slug")
+
+    cond do
+      resolver == Dwarpal.Workspaces.Resolver.Subdomain and slug? ->
+        raise ArgumentError,
+              "Resolver.Subdomain needs dwarpal_routes(workspace_path: \"/\"), got #{inspect(path)}"
+
+      resolver in [nil, Dwarpal.Workspaces.Resolver.Slug] and not slug? ->
+        raise ArgumentError,
+              "dwarpal_routes(workspace_path: #{inspect(path)}) has no :slug. Set " <>
+                "`workspace: [resolver: ...]` in config/config.exs to a resolver that reads the host"
+
+      true ->
+        :ok
     end
   end
 
