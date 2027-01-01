@@ -438,7 +438,7 @@ defmodule Dwarpal.Workspaces do
   end
 
   @doc """
-  The path to send a signed-in user to: their last used workspace, if they still
+  Where to send a signed-in user: their last used workspace (`link/2`), if they still
   belong to it. `nil` when there is none, so the app can show the picker.
   A single sign-on session is sent to its own workspace.
   """
@@ -458,7 +458,7 @@ defmodule Dwarpal.Workspaces do
 
     case sys(fn -> repo().one(query) end) do
       nil -> nil
-      slug -> path(slug)
+      slug -> link(slug)
     end
   end
 

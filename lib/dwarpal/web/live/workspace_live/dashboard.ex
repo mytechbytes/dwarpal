@@ -90,7 +90,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Dashboard do
 
       <p class="text-sm text-ink-muted">
         {gettext("This is where the workspace's apps go. Everything under")}
-        <code>{Workspaces.path(@current_scope.workspace)}</code>
+        <code>{Workspaces.link(@current_scope.workspace)}</code>
         {gettext("belongs to this workspace.")}
       </p>
     </Layouts.app>

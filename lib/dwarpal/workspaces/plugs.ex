@@ -97,10 +97,23 @@ defmodule Dwarpal.Workspaces.Plugs do
 
       case Resolver.resolve(Resolver.current(opts), request, scope.user) do
         {:ok, slug} -> load(conn, scope.user, slug)
-        :none -> raise NotFoundError
+        :none -> no_workspace(conn, Resolver.current(opts))
       end
     else
       Auth.require_authenticated_user(conn, opts)
+    end
+  end
+
+  # Where workspaces have hosts of their own, a page asked for on the main host
+  # names no workspace, so the person picks one.
+  defp no_workspace(conn, resolver) do
+    if conn.method in ["GET", "HEAD"] and function_exported?(resolver, :origin, 1) do
+      conn
+      |> put_resp_header("location", "/workspaces")
+      |> send_resp(302, "")
+      |> halt()
+    else
+      raise NotFoundError
     end
   end
 
@@ -139,11 +152,20 @@ defmodule Dwarpal.Workspaces.Plugs do
   end
 
   defp redirect_to_current_slug(conn, old_slug, new_slug) do
-    prefix = Dwarpal.Config.get([:workspace, :path_prefix])
-    from = prefix <> "/" <> old_slug
-    to = prefix <> "/" <> new_slug
+    resolver = Resolver.current()
 
-    path = String.replace_prefix(conn.request_path, from, to)
+    path =
+      case Resolver.origin(resolver, new_slug) do
+        # The slug is in the host, so the same path there.
+        origin when is_binary(origin) ->
+          origin <> conn.request_path
+
+        nil ->
+          prefix = Dwarpal.Config.get([:workspace, :path_prefix])
+          from = prefix <> "/" <> old_slug
+          String.replace_prefix(conn.request_path, from, prefix <> "/" <> new_slug)
+      end
+
     location = if conn.query_string == "", do: path, else: path <> "?" <> conn.query_string
 
     # 301 for reads; 308 keeps the method and body of anything else.

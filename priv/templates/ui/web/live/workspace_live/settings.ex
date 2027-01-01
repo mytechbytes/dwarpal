@@ -263,7 +263,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Settings do
         {:noreply,
          socket
          |> put_flash(:info, gettext("Settings saved."))
-         |> Dwarpal.Web.Paths.navigate(Workspaces.link(workspace, "/settings"))}
+         |> Dwarpal.Workspaces.Destination.navigate(Workspaces.link(workspace, "/settings"))}
 
       {:error, :forbidden} ->
         {:noreply,

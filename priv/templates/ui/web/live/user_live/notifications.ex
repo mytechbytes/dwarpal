@@ -148,7 +148,7 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
     case Notifications.get(user(socket), id) do
       %{path: "/" <> _} = note ->
         _ = Notifications.mark_read(user(socket), id)
-        destination = Dwarpal.Web.Paths.destination(Notifications.link(note))
+        destination = Dwarpal.Workspaces.Destination.to(Notifications.link(note))
         {:noreply, redirect(socket, destination)}
 
       _ ->

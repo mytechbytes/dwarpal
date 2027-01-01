@@ -60,7 +60,10 @@ defmodule Dwarpal.Workspaces.Workspace do
   @doc "Words that cannot be a slug."
   def reserved_slugs do
     prefix = Dwarpal.Config.get([:workspace, :path_prefix]) |> String.trim_leading("/")
-    [prefix | @reserved]
+    # A subdomain that is never a workspace cannot be a workspace's name either.
+    subdomains = Dwarpal.Config.get([:workspace, :subdomain, :reserved]) || []
+
+    Enum.uniq([prefix | @reserved] ++ subdomains)
   end
 
   @doc "True when `slug` has a valid shape and is not reserved."

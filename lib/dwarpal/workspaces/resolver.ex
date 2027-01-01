@@ -229,9 +229,11 @@ defmodule Dwarpal.Workspaces.Resolver.Subdomain do
 
   The workspace is served at the root of its subdomain, so links are
   host-relative: `Dwarpal.Workspaces.path(workspace, "/members")` is
-  `"/members"`. To link to a *different* workspace, build that subdomain's host
-  yourself. Membership is still checked when the scope loads, so mapping a host
-  to a workspace never grants access on its own.
+  `"/members"`, and the dashboard is `workspace: [dashboard_path: ...]`. To link
+  to a *different* workspace use `Dwarpal.Workspaces.link/2`, which has its host,
+  taking the scheme and port from the endpoint's `url/0`. Membership is still
+  checked when the scope loads, so mapping a host to a workspace never grants
+  access on its own.
   """
   @behaviour Dwarpal.Workspaces.Resolver
 
@@ -243,8 +245,16 @@ defmodule Dwarpal.Workspaces.Resolver.Subdomain do
   def resolve(_request, _user), do: :none
 
   @impl true
-  def path(_workspace, ""), do: "/"
+  def path(_workspace, ""), do: Dwarpal.Config.get([:workspace, :dashboard_path])
   def path(_workspace, rest), do: rest
+
+  @impl true
+  def origin(%{slug: slug}), do: origin(slug)
+
+  def origin(slug) when is_binary(slug) do
+    uri = URI.parse(Dwarpal.Config.get(:endpoint).url())
+    URI.to_string(%URI{scheme: uri.scheme, host: slug <> "." <> base(), port: uri.port})
+  end
 
   defp base, do: Dwarpal.Config.get([:workspace, :subdomain, :base])
   defp reserved, do: Dwarpal.Config.get([:workspace, :subdomain, :reserved]) || []
