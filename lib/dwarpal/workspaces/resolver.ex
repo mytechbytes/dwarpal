@@ -251,9 +251,13 @@ defmodule Dwarpal.Workspaces.Resolver.Subdomain do
   @impl true
   def origin(%{slug: slug}), do: origin(slug)
 
-  def origin(slug) when is_binary(slug) do
+  def origin(slug) when is_binary(slug), do: origin_for(slug <> "." <> base())
+
+  # A host's address, with the scheme and port the app is served on.
+  @doc false
+  def origin_for(host) do
     uri = URI.parse(Dwarpal.Config.get(:endpoint).url())
-    URI.to_string(%URI{scheme: uri.scheme, host: slug <> "." <> base(), port: uri.port})
+    URI.to_string(%URI{scheme: uri.scheme, host: host, port: uri.port})
   end
 
   defp base, do: Dwarpal.Config.get([:workspace, :subdomain, :base])
@@ -272,6 +276,53 @@ defmodule Dwarpal.Workspaces.Resolver.Subdomain do
       {:ok, prefix}
     else
       _ -> :none
+    end
+  end
+end
+
+defmodule Dwarpal.Workspaces.Resolver.Hosts do
+  @moduledoc """
+  `Dwarpal.Workspaces.Resolver.Subdomain`, plus each workspace's own verified
+  domain (`Dwarpal.Workspaces.CustomDomains`):
+
+      config :dwarpal,
+        workspace: [
+          resolver: Dwarpal.Workspaces.Resolver.Hosts,
+          dashboard_path: "/dashboard",
+          subdomain: [base: "app.com", reserved: ["www"]]
+        ]
+
+  A host at or under the base domain is read as a subdomain only, so a claimed
+  domain can never take over one of the app's own hosts. Any other host is looked
+  up among the verified custom domains. Links to a workspace use its domain when
+  one is live (`Dwarpal.Workspaces.CustomDomains.mark_live/1`; the first verified,
+  if several), and its subdomain otherwise.
+
+  Sessions are not shared between domains: a person signed in on the base domain
+  is not signed in on a workspace's own domain.
+  """
+  @behaviour Dwarpal.Workspaces.Resolver
+
+  alias Dwarpal.Workspaces.CustomDomains
+  alias Dwarpal.Workspaces.Resolver.Subdomain
+
+  @impl true
+  def resolve(%{host: host} = request, user) when is_binary(host) do
+    if CustomDomains.own_host?(host),
+      do: Subdomain.resolve(request, user),
+      else: CustomDomains.resolve_host(host)
+  end
+
+  def resolve(_request, _user), do: :none
+
+  @impl true
+  def path(workspace, rest), do: Subdomain.path(workspace, rest)
+
+  @impl true
+  def origin(workspace_or_slug) do
+    case CustomDomains.primary_host(workspace_or_slug) do
+      nil -> Subdomain.origin(workspace_or_slug)
+      host -> Subdomain.origin_for(host)
     end
   end
 end

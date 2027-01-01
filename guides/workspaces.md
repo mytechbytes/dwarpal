@@ -338,3 +338,20 @@ MyApp.Jobs.CloseInvoices
 
 A job acts for the workspace, not for whoever queued it. A job with no
 workspace, or for a workspace that no longer exists, is cancelled.
+
+## A workspace on its own domain
+
+`Dwarpal.Workspaces.Resolver.Hosts` is the subdomain resolver plus each
+workspace's verified domain. Use it as you would `Resolver.Subdomain`, with
+`dwarpal_routes(workspace_path: "/")`, switch `custom_domains.enabled` on, and
+let LiveView accept the domains:
+
+    config :my_app, MyAppWeb.Endpoint,
+      check_origin: {Dwarpal.Workspaces.CustomDomains, :allowed_origin?, []}
+
+A verified domain routes at once, but links use it only after
+`Dwarpal.Workspaces.CustomDomains.mark_live/1` has been called for it. Call that
+from a plug for requests that arrive over HTTPS, so that a domain with no
+certificate yet is never linked to. Two things are yours to arrange: a TLS
+certificate for each domain, and signing in there, since a session cookie is not
+shared between domains.

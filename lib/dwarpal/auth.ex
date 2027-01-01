@@ -29,22 +29,29 @@ defmodule Dwarpal.Auth do
 
   alias Dwarpal.{Accounts, Scope}
   alias Dwarpal.Accounts.UserToken
+  alias Dwarpal.Workspaces.CustomDomains
+  alias Dwarpal.Workspaces.Resolver.Subdomain
 
   @doc """
   Signs the user in: creates a session token, rotates the session and redirects.
 
   `params` may hold `"remember_me" => "true"`. The user is sent back to the
   page they were trying to reach, or to `auth.signed_in_path`.
+
+  With workspaces on subdomains, sign-in started on one ends on it, although a
+  provider and an emailed link always come back to the main host. Share the
+  session cookie between the hosts for this.
   """
   def log_in_user(conn, user, params \\ %{}) do
-    return_to = get_session(conn, :user_return_to)
+    destination = destination(conn)
 
     conn
     |> create_session(user, remember_me?(params))
-    |> redirect(to: safe_path(return_to) || Dwarpal.Config.get([:auth, :signed_in_path]))
+    |> redirect(destination)
   end
 
   @pending_two_factor_key :pending_two_factor
+  @sign_in_host_key :dwarpal_sign_in_host
 
   @doc """
   True when `user` must pass a second factor before being signed in (ID-12):
@@ -169,7 +176,7 @@ defmodule Dwarpal.Auth do
   @spec complete_two_factor(Plug.Conn.t()) :: Plug.Conn.t()
   def complete_two_factor(conn) do
     pending = get_session(conn, @pending_two_factor_key) || %{}
-    return_to = get_session(conn, :user_return_to)
+    destination = destination(conn)
     conn = delete_session(conn, @pending_two_factor_key)
 
     case Accounts.get_user(pending["user_id"]) do
@@ -177,7 +184,7 @@ defmodule Dwarpal.Auth do
         conn
         |> put_session(:dwarpal_sso_workspace, pending["sso_workspace_id"])
         |> create_session(user, pending["remember_me"] == true)
-        |> redirect(to: safe_path(return_to) || Dwarpal.Config.get([:auth, :signed_in_path]))
+        |> redirect(destination)
 
       _ ->
         redirect(conn, to: Dwarpal.Config.get([:auth, :sign_in_path]))
@@ -349,6 +356,7 @@ defmodule Dwarpal.Auth do
     {token, conn} = ensure_user_token(conn)
     user = token && Accounts.get_user_by_session_token(token)
     scope = Dwarpal.Impersonation.apply(Scope.for_user(user), get_session(conn))
+    conn = if user, do: conn, else: remember_sign_in_page_host(conn)
     assign(conn, :current_scope, scope)
   end
 
@@ -618,10 +626,52 @@ defmodule Dwarpal.Auth do
     |> clear_session()
   end
 
-  defp maybe_store_return_to(%{method: "GET"} = conn),
-    do: put_session(conn, :user_return_to, current_path(conn))
+  defp maybe_store_return_to(%{method: "GET"} = conn) do
+    conn
+    |> put_session(:user_return_to, current_path(conn))
+    |> remember_sign_in_host()
+  end
 
   defp maybe_store_return_to(conn), do: conn
+
+  # The host sign-in starts on, kept while it is a workspace's subdomain. The
+  # provider buttons and the emailed link are reached from these pages.
+  defp remember_sign_in_page_host(%{method: "GET"} = conn) do
+    if conn.request_path in [Dwarpal.Config.get([:auth, :sign_in_path]), "/users/register"],
+      do: remember_sign_in_host(conn),
+      else: conn
+  end
+
+  defp remember_sign_in_page_host(conn), do: conn
+
+  defp remember_sign_in_host(conn) do
+    host = String.downcase(conn.host)
+    base = Dwarpal.Config.get([:workspace, :subdomain, :base])
+
+    cond do
+      CustomDomains.own_host?(host) and host != String.downcase(base) ->
+        put_session(conn, @sign_in_host_key, host)
+
+      get_session(conn, @sign_in_host_key) ->
+        delete_session(conn, @sign_in_host_key)
+
+      true ->
+        conn
+    end
+  end
+
+  # Where a finished sign-in goes, as options for `redirect/2`.
+  defp destination(conn) do
+    path = safe_path(get_session(conn, :user_return_to))
+    host = get_session(conn, @sign_in_host_key)
+
+    if host && host != String.downcase(conn.host) do
+      path = path || Dwarpal.Config.get([:workspace, :dashboard_path])
+      [external: Subdomain.origin_for(host) <> path]
+    else
+      [to: path || Dwarpal.Config.get([:auth, :signed_in_path])]
+    end
+  end
 
   defp remember_me?(%{"remember_me" => value}), do: value in ["true", "on", true]
   defp remember_me?(_), do: false

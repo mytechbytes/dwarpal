@@ -17,6 +17,7 @@ defmodule Dwarpal.Workspaces.CustomDomain do
     field :host, :string
     field :verification_token, :string
     field :verified_at, :utc_datetime
+    field :live_at, :utc_datetime
 
     belongs_to :workspace, Dwarpal.Workspaces.Workspace, type: :binary_id
 
