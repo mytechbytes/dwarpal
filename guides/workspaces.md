@@ -114,6 +114,28 @@ issue TLS certificates — point the host at your app and let your proxy or CDN
 terminate TLS. Membership is still checked when the scope loads, so mapping a
 host to a workspace never grants access on its own.
 
+## Links to a workspace on another host
+
+`Dwarpal.Workspaces.path/2` gives a path, which works on the host the page is
+on. A resolver that serves each workspace on its own host also defines
+`origin/1`:
+
+```elixir
+@impl true
+def origin(%{slug: slug}), do: origin(slug)
+def origin(slug), do: "https://#{slug}.myapp.com"
+```
+
+Then use:
+
+- `Dwarpal.Workspaces.url/2` for a full address, as in an email.
+- `Dwarpal.Workspaces.link/2` on a page that may be on another host, such as a
+  list of workspaces.
+
+Dwarpal's own screens, notification emails and redirects use the origin. Keep
+the paths you give `Dwarpal.Notifications.notify/3` as they are; the host is
+added when the notification is sent or opened.
+
 ## Creating and managing workspaces
 
 ```elixir

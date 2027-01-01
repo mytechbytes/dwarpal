@@ -57,7 +57,24 @@ defmodule Dwarpal.Workspaces.Resolver do
   """
   @callback path(workspace_or_slug :: struct() | String.t(), rest :: String.t()) :: String.t()
 
-  @optional_callbacks path: 2
+  @doc """
+  The scheme and host a workspace is served on, such as
+  `"https://acme.myapp.com"`, with no trailing slash. Define it when a
+  workspace's pages live on a host of their own, so that links from elsewhere
+  reach it. Without it every workspace is on the endpoint's `url/0`.
+  """
+  @callback origin(workspace_or_slug :: struct() | String.t()) :: String.t()
+
+  @optional_callbacks path: 2, origin: 1
+
+  @doc "The resolver's `origin/1` for the workspace, or `nil` when it has none."
+  @spec origin(module(), struct() | String.t()) :: String.t() | nil
+  def origin(resolver, workspace_or_slug) do
+    Code.ensure_loaded(resolver)
+
+    if function_exported?(resolver, :origin, 1),
+      do: resolver.origin(workspace_or_slug)
+  end
 
   @doc """
   The resolver in use: the `:resolver` option if given, else

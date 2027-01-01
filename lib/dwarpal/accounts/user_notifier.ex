@@ -61,7 +61,7 @@ defmodule Dwarpal.Accounts.UserNotifier do
 
   @doc "Emails one in-app notification (NT-05)."
   def deliver_notification(user, notification) do
-    url = absolute_url(Dwarpal.Notifications.path(notification))
+    url = absolute_url(Dwarpal.Notifications.link(notification))
 
     deliver(user.email, :notification, user, %{
       title: notification.title,

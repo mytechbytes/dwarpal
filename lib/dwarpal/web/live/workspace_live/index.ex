@@ -27,7 +27,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Index do
           class="flex items-center justify-between rounded-card border border-line p-4"
         >
           <div>
-            <.link navigate={Workspaces.path(workspace)} class="font-semibold hover:underline">
+            <.link navigate={Workspaces.link(workspace)} class="font-semibold hover:underline">
               {workspace.name}
             </.link>
             <p class="text-sm text-ink-muted">
@@ -37,7 +37,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Index do
               </.badge>
             </p>
           </div>
-          <.link navigate={Workspaces.path(workspace)} class={button_class(nil, "sm")}>
+          <.link navigate={Workspaces.link(workspace)} class={button_class(nil, "sm")}>
             {gettext("Open")}
           </.link>
         </li>

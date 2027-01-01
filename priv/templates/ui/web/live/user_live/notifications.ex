@@ -146,9 +146,10 @@ defmodule @@WEB_MODULE@@.UserLive.Notifications do
 
   def handle_event("open", %{"id" => id}, socket) do
     case Notifications.get(user(socket), id) do
-      %{path: "/" <> _ = path} ->
+      %{path: "/" <> _} = note ->
         _ = Notifications.mark_read(user(socket), id)
-        {:noreply, redirect(socket, to: path)}
+        destination = Dwarpal.Web.Paths.destination(Notifications.link(note))
+        {:noreply, redirect(socket, destination)}
 
       _ ->
         {:noreply, load(socket)}

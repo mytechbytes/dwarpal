@@ -459,7 +459,7 @@ defmodule Dwarpal.Auth.LiveHooks do
         require_second_factor(assign(socket, :current_scope, scope))
 
       {:redirect, new_slug} ->
-        {:halt, redirect(socket, to: Workspaces.path(new_slug))}
+        {:halt, redirect(socket, Dwarpal.Web.Paths.destination(Workspaces.link(new_slug)))}
 
       :error ->
         if Workspaces.sso_restricted?(user, slug),

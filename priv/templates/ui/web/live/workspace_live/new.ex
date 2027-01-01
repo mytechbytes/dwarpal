@@ -81,7 +81,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.New do
         {:noreply,
          socket
          |> put_flash(:info, gettext("Workspace created."))
-         |> push_navigate(to: Workspaces.path(workspace))}
+         |> Dwarpal.Web.Paths.navigate(Workspaces.link(workspace))}
 
       {:error, :unconfirmed} ->
         {:noreply, put_flash(socket, :error, gettext("Confirm your email address first."))}
