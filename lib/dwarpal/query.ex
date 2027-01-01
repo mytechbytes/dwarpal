@@ -125,4 +125,21 @@ defmodule Dwarpal.Query do
       do: attrs |> Map.delete(:workspace_id) |> Map.put("workspace_id", id),
       else: attrs |> Map.delete("workspace_id") |> Map.put(:workspace_id, id)
   end
+
+  @doc """
+  The `order_by` for a sort read from a list's address: `"name"`, or `"-name"`
+  for the other way round, when `name` is one of `allowed`. Anything else is
+  newest first.
+  """
+  def order(sort, allowed) do
+    {direction, name} =
+      case sort do
+        "-" <> name -> {:desc, name}
+        name -> {:asc, name}
+      end
+
+    if name in allowed,
+      do: [{direction, String.to_existing_atom(name)}, desc: :id],
+      else: [desc: :inserted_at, desc: :id]
+  end
 end

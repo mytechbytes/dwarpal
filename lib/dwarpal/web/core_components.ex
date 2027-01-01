@@ -440,9 +440,17 @@ defmodule Dwarpal.Web.CoreComponents do
     doc: "the function for mapping each row before calling the :col and :action slots"
   )
 
+  attr(:sort, :string, default: nil, doc: "the order in force, see `ListParams.sort/1`")
+
+  attr(:sort_path, :any,
+    default: nil,
+    doc: "a function from an order to the address that shows it"
+  )
+
   slot :col, required: true do
     attr(:label, :string)
     attr(:class, :string, doc: "extra classes for the header and the cells, e.g. `max-sm:hidden`")
+    attr(:sort, :string, doc: "the column's sort key; its heading then orders the list")
   end
 
   slot(:action, doc: "the slot for showing user actions in the last table column")
@@ -458,8 +466,23 @@ defmodule Dwarpal.Web.CoreComponents do
       <table class="w-full border-collapse text-sm">
         <thead>
           <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-ink-faint">
-            <th :for={col <- @col} class={["px-4 py-3 font-semibold", col[:class]]}>
-              {col[:label]}
+            <th
+              :for={col <- @col}
+              class={["px-4 py-3 font-semibold", col[:class]]}
+              aria-sort={aria_sort(@sort, col[:sort])}
+            >
+              <.link
+                :if={col[:sort] && @sort_path}
+                id={"#{@id}-sort-#{col[:sort]}"}
+                patch={@sort_path.(Dwarpal.Web.ListParams.next_sort(@sort, col[:sort]))}
+                class="inline-flex items-center gap-1 uppercase hover:text-ink"
+              >
+                {col[:label]}
+                <span :if={aria_sort(@sort, col[:sort])} aria-hidden="true">
+                  {if @sort == col[:sort], do: "↑", else: "↓"}
+                </span>
+              </.link>
+              <span :if={!(col[:sort] && @sort_path)}>{col[:label]}</span>
             </th>
             <th :if={@action != []} class="px-4 py-2.5">
               <span class="sr-only">{t("Actions")}</span>
@@ -492,6 +515,11 @@ defmodule Dwarpal.Web.CoreComponents do
     </div>
     """
   end
+
+  defp aria_sort(_sort, nil), do: nil
+  defp aria_sort(key, key), do: "ascending"
+  defp aria_sort("-" <> key, key), do: "descending"
+  defp aria_sort(_sort, _key), do: nil
 
   @doc """
   Renders a data list.

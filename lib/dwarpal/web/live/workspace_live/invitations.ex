@@ -107,10 +107,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
       <.table
         :if={@visible != []}
         id="invitations"
+          sort={@filters.sort}
+          sort_path={&invitations_path(@current_scope, %{@filters | sort: &1, page: 1})}
         rows={@visible}
         row_id={&"invitation_#{&1.id}"}
       >
-        <:col :let={invitation} label={gettext("Email")}>
+        <:col :let={invitation} label={gettext("Email")} sort="email">
           <span class="font-semibold">{invitation.email}</span>
           <%!-- The Status column is hidden on a phone, so the status sits under the email there. --%>
           <p class="mt-1 sm:hidden">
@@ -122,7 +124,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
         <:col :let={invitation} label={gettext("Roles")}>
           <.badge :for={role <- invitation.roles} class="mr-1">{role}</.badge>
         </:col>
-        <:col :let={invitation} label={gettext("Status")} class="max-sm:hidden">
+        <:col :let={invitation} label={gettext("Status")} sort="status" class="max-sm:hidden">
           <.badge variant={if status(invitation) == :expired, do: "warning", else: "neutral"}>
             {status_label(status(invitation))}
           </.badge>
@@ -268,7 +270,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
        roles: roles,
        email: "",
        bulk_report: nil,
-       filters: %{q: "", statuses: [], roles: [], page: 1}
+       filters: %{q: "", statuses: [], roles: [], page: 1, sort: nil}
      )
      |> load()}
   end
@@ -279,6 +281,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
       q: String.trim(params["q"] || ""),
       statuses: ListParams.list(params["status"]),
       roles: ListParams.list(params["role"]),
+      sort: ListParams.sort(params),
       page: ListParams.page(params)
     }
 
@@ -392,6 +395,13 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
      )}
   end
 
+  defp sort_keys do
+    %{
+      "email" => & &1.email,
+      "status" => &to_string(status(&1))
+    }
+  end
+
   defp paginate(socket) do
     %{q: q, statuses: statuses, roles: roles, page: page} = socket.assigns.filters
     needle = String.downcase(q)
@@ -403,7 +413,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
           (roles == [] or Enum.any?(i.roles, &(&1 in roles)))
       end)
 
-    info = ListParams.paginate(matches, page, @per_page)
+    info =
+      ListParams.paginate(
+        ListParams.sort_rows(matches, socket.assigns.filters.sort, sort_keys()),
+        page,
+        @per_page
+      )
 
     assign(socket,
       visible: info.rows,
@@ -418,6 +433,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Invitations do
   defp invitations_path(scope, filters) do
     ListParams.path(Workspaces.path(scope.workspace, "/invitations"), %{
       q: filters[:q],
+      sort: filters[:sort],
       status: filters[:statuses],
       role: filters[:roles],
       page: filters[:page]

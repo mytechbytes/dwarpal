@@ -68,8 +68,10 @@ defmodule @@WEB_MODULE@@.UserLive.Passkeys do
           </.empty_state>
 
           <div :if={@info.rows != []} id="passkey_list">
-            <.table id="passkeys" rows={@info.rows} row_id={&"passkey_#{&1.id}"}>
-              <:col :let={passkey} label={gettext("Name")}>
+            <.table id="passkeys"
+          sort={@state.sort}
+          sort_path={&passkeys_path(ListParams.query(%{@state | sort: &1}))} rows={@info.rows} row_id={&"passkey_#{&1.id}"}>
+              <:col :let={passkey} label={gettext("Name")} sort="name">
                 <span class="font-semibold">{passkey.label}</span>
                 <p class="mt-0.5 text-xs text-ink-muted">
                   {gettext("Added %{date}", date: date(passkey.inserted_at))}
@@ -245,6 +247,12 @@ defmodule @@WEB_MODULE@@.UserLive.Passkeys do
     )
   end
 
+  defp sort_keys do
+    %{
+      "name" => & &1.label
+    }
+  end
+
   defp load(socket) do
     if Passkeys.enabled?() do
       %{state: state} = socket.assigns
@@ -261,7 +269,12 @@ defmodule @@WEB_MODULE@@.UserLive.Passkeys do
       assign(socket,
         step: :ready,
         total: length(all),
-        info: ListParams.paginate(rows, state.page, @per_page)
+        info:
+          ListParams.paginate(
+            ListParams.sort_rows(rows, state.sort, sort_keys()),
+            state.page,
+            @per_page
+          )
       )
     else
       assign(socket, step: :unavailable, total: 0, info: ListParams.paginate([], 1, @per_page))

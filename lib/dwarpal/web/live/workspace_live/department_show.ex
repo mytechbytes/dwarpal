@@ -4,6 +4,7 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
 
   on_mount({Dwarpal.Departments, :require_enabled})
 
+  alias Dwarpal.Web.ListParams
   alias Dwarpal.Workspaces
   alias Dwarpal.Departments
   alias Dwarpal.Departments.{Department, Reporting, Role, Roles}
@@ -158,8 +159,15 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
             {gettext("People you add show up here, with their role.")}
           </.empty_state>
 
-          <.table :if={@people != []} id="people" rows={@people} row_id={&"person_#{&1.id}"}>
-            <:col :let={person} label={gettext("Person")}>
+          <.table
+            :if={@people != []}
+            id="people"
+            rows={@people}
+            row_id={&"person_#{&1.id}"}
+            sort={@sort}
+            sort_path={&sorted_path(@current_scope, @department, @descendants, &1, @role_sort)}
+          >
+            <:col :let={person} label={gettext("Person")} sort="name">
               <div class="flex items-center gap-3">
                 <.avatar
                   name={person.membership.user.name}
@@ -319,14 +327,21 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
             {gettext("Roles say what people do here, and how many can hold each one.")}
           </.empty_state>
 
-          <.table :if={@all_roles != []} id="roles" rows={@all_roles} row_id={&"role_#{&1.id}"}>
-            <:col :let={role} label={gettext("Role")}>
+          <.table
+            :if={@all_roles != []}
+            id="roles"
+            rows={ListParams.sort_rows(@all_roles, @role_sort, role_sort_keys())}
+            row_id={&"role_#{&1.id}"}
+            sort={@role_sort}
+            sort_path={&sorted_path(@current_scope, @department, @descendants, @sort, &1)}
+          >
+            <:col :let={role} label={gettext("Role")} sort="role">
               <span class="font-semibold">{role.name}</span>
               <.badge :if={role_archived?(role)} variant="warning" class="ml-1">
                 {gettext("Archived")}
               </.badge>
             </:col>
-            <:col :let={role} label={gettext("People")}>
+            <:col :let={role} label={gettext("People")} sort="holders">
               <span :if={role.max_members}>{role.holders} / {role.max_members}</span>
               <span :if={is_nil(role.max_members)}>
                 {role.holders} <span class="text-ink-muted">{gettext("(no limit)")}</span>
@@ -390,7 +405,14 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
   end
 
   def handle_params(params, _uri, socket) do
-    {:noreply, socket |> assign(descendants: params["sub"] == "1") |> load()}
+    {:noreply,
+     socket
+     |> assign(
+       descendants: params["sub"] == "1",
+       sort: ListParams.sort(params),
+       role_sort: params["roles_sort"]
+     )
+     |> load()}
   end
 
   ## The department
@@ -545,7 +567,10 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
            Map.keys(Dwarpal.Roles.permission_table(scope.workspace.id))) -- ["owner"],
       archived: Department.archived?(department),
       ancestors: Departments.ancestors(scope, department.id),
-      people: people,
+      people:
+        ListParams.sort_rows(people, socket.assigns[:sort], %{
+          "name" => &person_name(&1.membership)
+        }),
       all_roles: all_roles,
       roles: Enum.reject(all_roles, &role_archived?/1),
       by_id: Map.new(workspace_members, &{&1.id, &1}),
@@ -592,6 +617,14 @@ defmodule Dwarpal.Web.WorkspaceLive.DepartmentShow do
 
   defp show_path(scope, department, suffix),
     do: Workspaces.path(scope.workspace, "/departments/#{department.id}#{suffix}")
+
+  defp sorted_path(scope, department, descendants, sort, role_sort) do
+    query = %{"sub" => descendants && "1", "sort" => sort, "roles_sort" => role_sort}
+    base = show_path(scope, department, "")
+    ListParams.path(base, Map.reject(query, fn {_key, value} -> value == false end))
+  end
+
+  defp role_sort_keys, do: %{"role" => & &1.name, "holders" => & &1.holders}
 
   defp departments_path(scope), do: Workspaces.path(scope.workspace, "/departments")
 

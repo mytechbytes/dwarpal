@@ -6,6 +6,8 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
   on_mount({Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(create), builtin: true}})
 
   alias Dwarpal.ApiKeys
+  alias @@WEB_MODULE@@.ListParams
+  alias Dwarpal.Workspaces
 
   def render(assigns) do
     ~H"""
@@ -62,35 +64,46 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
           </.form>
         </section>
 
+        <.list_toolbar
+          :if={@total > 0}
+          id="api_key_search"
+          q={@state.q}
+          label={gettext("Search keys")}
+          placeholder={gettext("Search by name or permission")}
+        >
+          {ngettext("%{count} key", "%{count} keys", length(@keys))}
+        </.list_toolbar>
+
         <p :if={@keys == []} id="no_api_keys" class="text-sm text-ink-faint">
-          {gettext("No keys yet.")}
+          {if @total == 0, do: gettext("No keys yet."), else: gettext("No keys match.")}
         </p>
 
-        <ul
+        <.table
           :if={@keys != []}
           id="api_key_list"
-          class="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card"
+          rows={@keys}
+          row_id={&"key_#{&1.id}"}
+          sort={@state.sort}
+          sort_path={&keys_path(@current_scope, ListParams.query(%{@state | sort: &1}))}
         >
-          <li
-            :for={key <- @keys}
-            id={"key_#{key.id}"}
-            class="flex flex-wrap items-center justify-between gap-2 py-3"
-          >
-            <div class="min-w-0">
-              <p class="font-medium">
-                {key.name}
-                <.badge :if={!key.enabled} variant="warning">{gettext("Switched off")}</.badge>
-              </p>
-              <p class="break-all font-mono text-xs text-ink-muted">
-                {key.key_id} · …{key.secret_hint}
-              </p>
-              <p class="text-xs text-ink-faint">
-                {Enum.join(key.scopes, ", ")} · {used(key)}
-                <span :if={key.expires_at}>
-                  · {gettext("expires %{date}", date: date(key.expires_at))}
-                </span>
-              </p>
-            </div>
+          <:col :let={key} label={gettext("Name")} sort="name">
+            <p class="font-medium">
+              {key.name}
+              <.badge :if={!key.enabled} variant="warning">{gettext("Switched off")}</.badge>
+            </p>
+            <p class="break-all font-mono text-xs text-ink-muted">
+              {key.key_id} · …{key.secret_hint}
+            </p>
+          </:col>
+          <:col :let={key} label={gettext("Permissions")} class="max-sm:hidden">
+            {Enum.join(key.scopes, ", ")}
+          </:col>
+          <:col :let={key} label={gettext("Last used")} sort="used">{used(key)}</:col>
+          <:col :let={key} label={gettext("Expires")} sort="expires" class="max-sm:hidden">
+            <span :if={key.expires_at}>{date(key.expires_at)}</span>
+            <span :if={!key.expires_at} class="text-ink-faint">{gettext("Never")}</span>
+          </:col>
+          <:col :let={key} label={gettext("Actions")}>
             <div class="flex gap-2">
               <.button size="sm" phx-click="toggle" phx-value-id={key.id} id={"toggle_#{key.id}"}>
                 {if key.enabled, do: gettext("Switch off"), else: gettext("Switch on")}
@@ -106,8 +119,8 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
                 {gettext("Delete")}
               </.button>
             </div>
-          </li>
-        </ul>
+          </:col>
+        </.table>
       </div>
     </Layouts.app>
     """
@@ -124,8 +137,16 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
        scopes: ApiKeys.grantable_scopes(scope),
        secret: nil,
        form: blank()
-     )
-     |> load()}
+     )}
+  end
+
+  def handle_params(params, _uri, socket) do
+    {:noreply, socket |> assign(state: ListParams.parse(params, %{})) |> load()}
+  end
+
+  def handle_event("search", params, socket) do
+    query = ListParams.next_query(socket.assigns.state, :search, params)
+    {:noreply, push_patch(socket, to: keys_path(socket.assigns.current_scope, query))}
   end
 
   def handle_event("create", %{"key" => params}, socket) do
@@ -157,7 +178,28 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
 
   defp after_change(socket, _ok), do: socket |> put_flash(:info, gettext("Done.")) |> load()
 
-  defp load(socket), do: assign(socket, keys: ApiKeys.list(socket.assigns.current_scope))
+  defp load(socket) do
+    %{current_scope: scope, state: state} = socket.assigns
+    all = ApiKeys.list(scope)
+    needle = String.downcase(state.q)
+
+    keys =
+      all
+      |> Enum.filter(fn key ->
+        String.contains?(String.downcase("#{key.name} #{Enum.join(key.scopes, " ")}"), needle)
+      end)
+      |> ListParams.sort_rows(state.sort, sort_keys())
+
+    assign(socket, keys: keys, total: length(all))
+  end
+
+  defp sort_keys do
+    %{"name" => & &1.name, "used" => & &1.last_used_at, "expires" => & &1.expires_at}
+  end
+
+  defp keys_path(scope, query),
+    do: ListParams.path(Workspaces.path(scope.workspace, "/api-keys"), query)
+
   defp blank, do: to_form(%{"name" => ""}, as: "key")
 
   defp mode_label(:bearer), do: gettext("Bearer token")

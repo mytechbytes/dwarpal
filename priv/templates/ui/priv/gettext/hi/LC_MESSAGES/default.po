@@ -3646,10 +3646,6 @@ msgid "expired"
 msgstr "समाप्त"
 
 #, elixir-autogen, elixir-format
-msgid "expires %{date}"
-msgstr "%{date} को समाप्त"
-
-#, elixir-autogen, elixir-format
 msgid "last used %{date}"
 msgstr "आखिरी बार इस्तेमाल: %{date}"
 
@@ -3840,4 +3836,56 @@ msgstr "अब आप %{role} के रूप में काम कर रह
 #, elixir-autogen, elixir-format
 msgid "You will sign in with %{email}. Set a password after this step."
 msgstr "आप %{email} से साइन इन करेंगे। इस चरण के बाद पासवर्ड बनाएँ।"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} endpoint"
+msgid_plural "%{count} endpoints"
+msgstr[0] "%{count} एंडपॉइंट"
+msgstr[1] "%{count} एंडपॉइंट"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} key"
+msgid_plural "%{count} keys"
+msgstr[0] "%{count} कुंजी"
+msgstr[1] "%{count} कुंजियाँ"
+
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr "बनाया गया"
+
+#, elixir-autogen, elixir-format
+msgid "No endpoints match."
+msgstr "कोई एंडपॉइंट मेल नहीं खाता।"
+
+#, elixir-autogen, elixir-format
+msgid "No keys match."
+msgstr "कोई कुंजी मेल नहीं खाती।"
+
+#, elixir-autogen, elixir-format
+msgid "Recent deliveries"
+msgstr "हाल की डिलीवरी"
+
+#, elixir-autogen, elixir-format
+msgid "Search by address or event"
+msgstr "पते या घटना से खोजें"
+
+#, elixir-autogen, elixir-format
+msgid "Search by email or role"
+msgstr "ईमेल या भूमिका से खोजें"
+
+#, elixir-autogen, elixir-format
+msgid "Search by name or permission"
+msgstr "नाम या अनुमति से खोजें"
+
+#, elixir-autogen, elixir-format
+msgid "Search keys"
+msgstr "कुंजियाँ खोजें"
+
+#, elixir-autogen, elixir-format
+msgid "Search staff"
+msgstr "स्टाफ़ खोजें"
+
+#, elixir-autogen, elixir-format
+msgid "Search webhooks"
+msgstr "वेबहुक खोजें"
 

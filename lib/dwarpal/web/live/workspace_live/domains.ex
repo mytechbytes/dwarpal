@@ -72,8 +72,10 @@ defmodule Dwarpal.Web.WorkspaceLive.Domains do
             {gettext("Try a different search, or clear the filters.")}
           </.empty_state>
 
-          <.table :if={@info.rows != []} id="domains" rows={@info.rows} row_id={&"domain_#{&1.id}"}>
-            <:col :let={domain} label={gettext("Domain")}>
+          <.table :if={@info.rows != []} id="domains"
+          sort={@state.sort}
+          sort_path={&domains_path(@current_scope, ListParams.query(%{@state | sort: &1}))} rows={@info.rows} row_id={&"domain_#{&1.id}"}>
+            <:col :let={domain} label={gettext("Domain")} sort="domain">
               <p class="font-semibold">{domain.domain}</p>
               <div :if={not Domain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
                 {gettext("Add this DNS TXT record, then verify:")}
@@ -82,7 +84,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Domains do
                 </code>
               </div>
             </:col>
-            <:col :let={domain} label={gettext("Status")}>
+            <:col :let={domain} label={gettext("Status")} sort="status">
               <.badge :if={Domain.verified?(domain)} variant="success">{gettext("Verified")}</.badge>
               <.badge :if={not Domain.verified?(domain)} variant="neutral">
                 {gettext("Pending")}
@@ -326,6 +328,13 @@ defmodule Dwarpal.Web.WorkspaceLive.Domains do
     )
   end
 
+  defp sort_keys do
+    %{
+      "domain" => & &1.domain,
+      "status" => &Domain.verified?/1
+    }
+  end
+
   defp load(socket) do
     %{state: state} = socket.assigns
 
@@ -347,7 +356,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Domains do
     assign(socket,
       all: all,
       total: length(all),
-      info: ListParams.paginate(rows, state.page, @per_page)
+      info:
+        ListParams.paginate(
+          ListParams.sort_rows(rows, state.sort, sort_keys()),
+          state.page,
+          @per_page
+        )
     )
   end
 

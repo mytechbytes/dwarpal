@@ -51,8 +51,17 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
           <span id="no_events">{gettext("Try a different filter, or clear them.")}</span>
         </.empty_state>
 
-        <.table :if={@events != []} id="audit_events" rows={@events} row_id={&"event_#{&1.id}"}>
-          <:col :let={event} label={gettext("Time")}>
+        <.table
+          :if={@events != []}
+          id="audit_events"
+          rows={@events}
+          row_id={&"event_#{&1.id}"}
+          sort={@params["sort"]}
+          sort_path={
+            &audit_path(@current_scope, @params |> Map.delete("page") |> Map.put("sort", &1))
+          }
+        >
+          <:col :let={event} label={gettext("Time")} sort="inserted_at">
             <span class="whitespace-nowrap">
               <.local_time
                 id={"event_time_#{event.id}"}
@@ -63,7 +72,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
               />
             </span>
           </:col>
-          <:col :let={event} label={gettext("Action")}>
+          <:col :let={event} label={gettext("Action")} sort="action">
             <span class="font-mono text-sm">{event.action}</span>
           </:col>
           <:col :let={event} label={gettext("Actor")}>{actor_email(event)}</:col>
@@ -152,11 +161,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
   # The filters and the page are in the address.
   def handle_params(params, _uri, socket) do
     scope = socket.assigns.current_scope
-    params = params |> Map.take(@keys ++ ["page"]) |> Map.reject(fn {_k, v} -> v == "" end)
+
+    params =
+      params |> Map.take(@keys ++ ["page", "sort"]) |> Map.reject(fn {_k, v} -> v == "" end)
 
     filters = filters(params, Dwarpal.TimeZones.for_scope(socket.assigns.current_scope))
     info = ListParams.window(Audit.count(scope, filters), ListParams.page(params), @per_page)
-    events = Audit.list(scope, [limit: @per_page, offset: info.offset] ++ filters)
+    order = [sort: params["sort"], limit: @per_page, offset: info.offset]
+    events = Audit.list(scope, order ++ filters)
     info = Map.put(info, :rows, events)
 
     {:noreply,
@@ -167,6 +179,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
   end
 
   def handle_event("apply_filters", params, socket) do
+    params = Map.merge(Map.take(socket.assigns.params, ["sort"]), params)
     {:noreply, push_patch(socket, to: audit_path(socket.assigns.current_scope, params))}
   end
 
@@ -192,7 +205,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
   defp audit_path(scope, params) do
     ListParams.path(
       Workspaces.path(scope.workspace, "/audit"),
-      Map.take(params, @keys ++ ["page"])
+      Map.take(params, @keys ++ ["page", "sort"])
     )
   end
 

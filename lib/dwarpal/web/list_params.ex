@@ -71,13 +71,56 @@ defmodule Dwarpal.Web.ListParams do
         Map.new(defs, fn {key, allowed} ->
           {key, params[key] |> list() |> Enum.filter(&(&1 in allowed))}
         end),
-      page: page(params)
+      page: page(params),
+      sort: sort(params)
     }
   end
 
+  @doc """
+  The column a list is sorted by, read from the address: `"name"`, `"-name"`
+  for the other way round, or `nil` for the list's own order.
+  """
+  def sort(%{"sort" => sort}) when is_binary(sort) and sort != "", do: sort
+  def sort(_params), do: nil
+
+  @doc "The order a click on the `key` heading leads to."
+  def next_sort(key, key), do: "-" <> key
+  def next_sort(_current, key), do: key
+
+  @doc """
+  `rows` in the order `sort` names, with `keys` giving each sortable column's
+  value, `%{"name" => & &1.name}`. Rows without a value come last either way.
+  An order that names no column leaves the rows as they are.
+  """
+  def sort_rows(rows, sort, keys) do
+    {direction, key} =
+      case sort do
+        "-" <> key -> {:desc, key}
+        key -> {:asc, key}
+      end
+
+    case Map.fetch(keys, key) do
+      {:ok, value} ->
+        {with_value, blank} = Enum.split_with(rows, &(value.(&1) not in [nil, ""]))
+        Enum.sort_by(with_value, &comparable(value.(&1)), direction) ++ blank
+
+      :error ->
+        rows
+    end
+  end
+
+  defp comparable(%Decimal{} = value), do: Decimal.to_float(value)
+  defp comparable(%DateTime{} = value), do: DateTime.to_unix(value, :microsecond)
+  defp comparable(%NaiveDateTime{} = value), do: NaiveDateTime.to_iso8601(value)
+  defp comparable(%Date{} = value), do: Date.to_iso8601(value)
+  defp comparable(value) when is_binary(value), do: String.downcase(value)
+  defp comparable(value), do: value
+
   @doc "The query for the address of `state` (from `parse/2`), on `page`."
-  def query(%{q: q, filters: filters}, page \\ 1),
-    do: Map.merge(filters, %{"q" => q, "page" => page})
+  def query(%{q: q, filters: filters} = state, page \\ 1) do
+    query = Map.merge(filters, %{"q" => q, "page" => page})
+    if state[:sort], do: Map.put(query, "sort", state.sort), else: query
+  end
 
   @doc "How many filter values are in force, not counting the search."
   def count(%{filters: filters}), do: filters |> Map.values() |> List.flatten() |> length()

@@ -75,10 +75,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.CustomDomains do
           <.table
             :if={@info.rows != []}
             id="custom_domains"
+          sort={@state.sort}
+          sort_path={&hosts_path(@current_scope, ListParams.query(%{@state | sort: &1}))}
             rows={@info.rows}
             row_id={&"custom_domain_#{&1.id}"}
           >
-            <:col :let={domain} label={gettext("Hostname")}>
+            <:col :let={domain} label={gettext("Hostname")} sort="host">
               <p class="font-semibold">{domain.host}</p>
               <div :if={not CustomDomain.verified?(domain)} class="mt-1 text-xs text-ink-muted">
                 {gettext("Add this DNS TXT record on the host, then verify:")}
@@ -87,7 +89,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.CustomDomains do
                 </code>
               </div>
             </:col>
-            <:col :let={domain} label={gettext("Status")}>
+            <:col :let={domain} label={gettext("Status")} sort="status">
               <.badge :if={CustomDomain.verified?(domain)} variant="success">
                 {gettext("Verified")}
               </.badge>
@@ -225,6 +227,13 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.CustomDomains do
     )
   end
 
+  defp sort_keys do
+    %{
+      "host" => & &1.host,
+      "status" => &CustomDomain.verified?/1
+    }
+  end
+
   defp load(socket) do
     %{state: state} = socket.assigns
 
@@ -243,7 +252,15 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.CustomDomains do
              ])
       end)
 
-    assign(socket, total: length(all), info: ListParams.paginate(rows, state.page, @per_page))
+    assign(socket,
+      total: length(all),
+      info:
+        ListParams.paginate(
+          ListParams.sort_rows(rows, state.sort, sort_keys()),
+          state.page,
+          @per_page
+        )
+    )
   end
 
   defp status_label("verified"), do: gettext("Verified")

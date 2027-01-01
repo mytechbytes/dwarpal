@@ -83,8 +83,10 @@ defmodule Dwarpal.Web.UserLive.ApiTokens do
               {gettext("Try a different search, or clear the filters.")}
             </.empty_state>
 
-            <.table :if={@info.rows != []} id="tokens" rows={@info.rows} row_id={&"token-#{&1.id}"}>
-              <:col :let={token} label={gettext("Name")}>
+            <.table :if={@info.rows != []} id="tokens"
+          sort={@state.sort}
+          sort_path={&tokens_path(ListParams.query(%{@state | sort: &1}))} rows={@info.rows} row_id={&"token-#{&1.id}"}>
+              <:col :let={token} label={gettext("Name")} sort="name">
                 <span class="font-semibold">{token.name || gettext("(unnamed)")}</span>
                 <div :if={token.scopes != []} class="mt-1 flex flex-wrap gap-1">
                   <.badge :for={scope <- token.scopes}>{scope}</.badge>
@@ -93,14 +95,14 @@ defmodule Dwarpal.Web.UserLive.ApiTokens do
                   {gettext("Added %{date}", date: date(token.inserted_at))}
                 </p>
               </:col>
-              <:col :let={token} label={gettext("Expires")}>
+              <:col :let={token} label={gettext("Expires")} sort="expires">
                 <span :if={is_nil(token.expires_at)} class="text-ink-faint">{gettext("Never")}</span>
                 <span :if={token.expires_at}>{date(token.expires_at)}</span>
                 <.badge :if={expired?(token)} variant="warning" class="ml-1">
                   {gettext("Expired")}
                 </.badge>
               </:col>
-              <:col :let={token} label={gettext("Last used")}>
+              <:col :let={token} label={gettext("Last used")} sort="used">
                 <span :if={is_nil(token.last_used_at)} class="text-ink-faint">
                   {gettext("Never")}
                 </span>
@@ -236,6 +238,14 @@ defmodule Dwarpal.Web.UserLive.ApiTokens do
     )
   end
 
+  defp sort_keys do
+    %{
+      "name" => & &1.name,
+      "expires" => & &1.expires_at,
+      "used" => & &1.last_used_at
+    }
+  end
+
   defp assign_tokens(socket) do
     %{state: state} = socket.assigns
 
@@ -253,7 +263,15 @@ defmodule Dwarpal.Web.UserLive.ApiTokens do
              if(expired?(token), do: "expired", else: "active") in state.filters["status"])
       end)
 
-    assign(socket, total: length(all), info: ListParams.paginate(rows, state.page, @per_page))
+    assign(socket,
+      total: length(all),
+      info:
+        ListParams.paginate(
+          ListParams.sort_rows(rows, state.sort, sort_keys()),
+          state.page,
+          @per_page
+        )
+    )
   end
 
   defp assign_form(socket) do

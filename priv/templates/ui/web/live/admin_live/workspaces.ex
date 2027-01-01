@@ -71,23 +71,30 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
           {gettext("No workspaces match.")}
         </div>
 
-        <ul
+        <.table
           :if={@workspaces != []}
-          class="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card"
           id="workspace_list"
+          rows={@workspaces}
+          row_id={&"workspace_#{&1.id}"}
+          sort={@sort}
+          sort_path={&workspaces_path(%{"q" => @q, "status" => @statuses, "sort" => &1})}
         >
-          <li :for={workspace <- @workspaces} id={"workspace_#{workspace.id}"} class="py-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <.link
-                  navigate={Dwarpal.Admin.path("/workspaces/#{workspace.id}")}
-                  id={"show_#{workspace.id}"}
-                  class="font-medium hover:underline"
-                >
-                  {workspace.name}
-                </.link>
-                <p class="text-xs text-ink-faint">/{workspace.slug}</p>
-              </div>
+          <:col :let={workspace} label={gettext("Name")} sort="name">
+            <.link
+              navigate={Dwarpal.Admin.path("/workspaces/#{workspace.id}")}
+              id={"show_#{workspace.id}"}
+              class="font-medium hover:underline"
+            >
+              {workspace.name}
+            </.link>
+          </:col>
+          <:col :let={workspace} label={gettext("Address")} sort="slug" class="max-sm:hidden">
+            /{workspace.slug}
+          </:col>
+          <:col :let={workspace} label={gettext("Created")} sort="inserted_at" class="max-sm:hidden">
+            {Calendar.strftime(workspace.inserted_at, "%d %b %Y")}
+          </:col>
+          <:col :let={workspace} label={gettext("Status")} sort="status">
               <div class="flex gap-1">
                 <.badge
                   :if={workspace.status == "suspended"}
@@ -107,7 +114,8 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
                   {plan_label(@plans[workspace.id])}
                 </.badge>
               </div>
-            </div>
+          </:col>
+          <:col :let={workspace} label={gettext("Actions")}>
 
             <div
               :if={@can_manage_plans and is_nil(workspace.deleted_at)}
@@ -169,8 +177,8 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
                 {gettext("Lift suspension")}
               </.button>
             </div>
-          </li>
-        </ul>
+          </:col>
+        </.table>
 
         <.list_footer
           info={@info}
@@ -237,6 +245,7 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
      |> assign(
        q: q,
        statuses: statuses,
+       sort: ListParams.sort(params),
        form: to_form(%{"q" => q}),
        page: ListParams.page(params)
      )
@@ -246,13 +255,25 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
   def handle_event("search", %{"q" => q}, socket),
     do:
       {:noreply,
-       push_patch(socket, to: workspaces_path(%{"q" => q, "status" => socket.assigns.statuses}))}
+       push_patch(socket,
+         to:
+           workspaces_path(%{
+             "q" => q,
+             "status" => socket.assigns.statuses,
+             "sort" => socket.assigns.sort
+           })
+       )}
 
   def handle_event("apply_filters", params, socket),
     do:
       {:noreply,
        push_patch(socket,
-         to: workspaces_path(%{"q" => socket.assigns.q, "status" => params["status"]})
+         to:
+           workspaces_path(%{
+             "q" => socket.assigns.q,
+             "status" => params["status"],
+             "sort" => socket.assigns.sort
+           })
        )}
 
   def handle_event(event, %{"field" => "status"} = params, socket)
@@ -267,7 +288,14 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
       end
 
     {:noreply,
-     push_patch(socket, to: workspaces_path(%{"q" => socket.assigns.q, "status" => statuses}))}
+     push_patch(socket,
+       to:
+         workspaces_path(%{
+           "q" => socket.assigns.q,
+           "status" => statuses,
+           "sort" => socket.assigns.sort
+         })
+     )}
   end
 
   def handle_event("suspend", %{"id" => id}, socket),
@@ -313,12 +341,19 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
   end
 
   defp load(socket) do
-    %{q: q, statuses: statuses, page: page, current_scope: scope} = socket.assigns
+    %{q: q, statuses: statuses, page: page, sort: sort, current_scope: scope} =
+      socket.assigns
+
     total = Admin.count_workspaces(scope, q, status: statuses)
     info = ListParams.window(total, page, @per_page)
 
     workspaces =
-      Admin.search_workspaces(scope, q, status: statuses, limit: @per_page, offset: info.offset)
+      Admin.search_workspaces(scope, q,
+        status: statuses,
+        sort: sort,
+        limit: @per_page,
+        offset: info.offset
+      )
 
     assign(socket,
       workspaces: workspaces,
