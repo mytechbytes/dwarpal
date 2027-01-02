@@ -38,10 +38,17 @@ defmodule Dwarpal.Accounts.UserNotifier do
     deliver(email, :invitation, inviter, %{
       url: url,
       workspace: workspace.name,
+      social_links: social_links(workspace),
       inviter: inviter && greeting(inviter),
       expires_at: expires_at
     })
   end
+
+  # A caller may name the workspace with a plain map, which has no links.
+  defp social_links(%Dwarpal.Workspaces.Workspace{} = workspace),
+    do: Dwarpal.SocialLinks.get(workspace)
+
+  defp social_links(_workspace), do: Dwarpal.SocialLinks.get()
 
   @doc "Tells the user their password sign-in is paused after repeated failures (SE-02)."
   def deliver_lockout_notice(user, minutes),

@@ -25,7 +25,7 @@ defmodule Dwarpal.Email.HTML do
     <tr><td style="background:#ffffff;border:1px solid #e2e7e5;border-top:4px solid #{color};border-radius:12px;padding:28px">
     #{paragraphs(text, url, color)}
     </td></tr>
-    #{footer()}
+    #{footer()}#{social(assigns[:social_links] || Dwarpal.SocialLinks.get())}
     </table>
     </body>
     </html>
@@ -53,6 +53,17 @@ defmodule Dwarpal.Email.HTML do
         ~s(<tr><td style="padding:16px 4px 0;font-size:13px;color:#46534f">) <>
           ~s(<a href="mailto:#{escape(email)}" style="color:#46534f">#{escape(email)}</a></td></tr>)
     end
+  end
+
+  defp social([]), do: ""
+
+  defp social(links) do
+    anchors =
+      Enum.map_join(links, " &middot; ", fn link ->
+        ~s(<a href="#{escape(link.url)}" style="color:#46534f">#{escape(link.label)}</a>)
+      end)
+
+    ~s(<tr><td style="padding:12px 4px 0;font-size:13px;color:#46534f">#{anchors}</td></tr>)
   end
 
   defp name do

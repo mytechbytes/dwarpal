@@ -70,6 +70,8 @@ defmodule @@WEB_MODULE@@.AppShell do
             {render_slot(@inner_block)}
           </div>
         </main>
+
+        <.social_footer workspace={@current_scope && @current_scope.workspace} />
       </div>
     </div>
 
@@ -241,13 +243,45 @@ defmodule @@WEB_MODULE@@.AppShell do
   @doc "The name shown in the menu and on public pages."
   def app_name, do: Dwarpal.Site.get().name || "@@APP_MODULE@@"
 
-  @doc "The support and legal links, when any are set (`Dwarpal.Site`)."
-  def site_links(assigns) do
-    assigns = assign(assigns, :site, Dwarpal.Site.get())
+  @doc "The social media links, when any are set (`Dwarpal.SocialLinks`)."
+  attr(:workspace, :any, default: nil)
+
+  def social_footer(assigns) do
+    assigns = assign(assigns, :links, Dwarpal.SocialLinks.get(assigns.workspace))
 
     ~H"""
     <footer
-      :if={@site.support_email || @site.terms_url || @site.privacy_url}
+      :if={@links != []}
+      id="social_footer"
+      class="flex flex-wrap justify-center gap-4 px-4 py-6 text-sm text-ink-muted"
+    >
+      <.social_link :for={link <- @links} link={link} />
+    </footer>
+    """
+  end
+
+  defp social_link(assigns) do
+    ~H"""
+    <a
+      id={"social_#{@link.network}"}
+      href={@link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hover:underline"
+    >
+      {@link.label}
+    </a>
+    """
+  end
+
+  @doc "The support, legal and social links, when any are set."
+  def site_links(assigns) do
+    assigns =
+      assign(assigns, site: Dwarpal.Site.get(), links: Dwarpal.SocialLinks.get())
+
+    ~H"""
+    <footer
+      :if={@site.support_email || @site.terms_url || @site.privacy_url || @links != []}
       id="site_footer"
       class="flex flex-wrap justify-center gap-4 px-4 py-6 text-sm text-ink-muted"
     >
@@ -258,6 +292,7 @@ defmodule @@WEB_MODULE@@.AppShell do
       <a :if={@site.privacy_url} href={@site.privacy_url} class="hover:underline">
         {gettext("Privacy")}
       </a>
+      <.social_link :for={link <- @links} link={link} />
     </footer>
     """
   end
