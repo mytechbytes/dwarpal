@@ -46,6 +46,19 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
           >
             {gettext("Departments")}
           </.link>
+          <Dwarpal.Web.DataTools.export_menu
+            scope={@current_scope}
+            list="members"
+            path={Workspaces.path(@current_scope.workspace, "/export/members")}
+            query={%{q: @filters.q, sort: @filters.sort, role: @filters.roles, department: @filters.departments}}
+          />
+          <.live_component
+            module={Dwarpal.Web.ImportDrawer}
+            id="import_members"
+            list="members"
+            scope={@current_scope}
+            path={Workspaces.path(@current_scope.workspace, "/export/members")}
+          />
           <button
             id="leave_workspace"
             phx-click="leave"
@@ -741,6 +754,9 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
     end
   end
 
+  def handle_info({:data_imported, _list}, socket), do: {:noreply, load(socket)}
+  def handle_info(_message, socket), do: {:noreply, socket}
+
   defp load(socket) do
     scope = socket.assigns.current_scope
     custom = Dwarpal.Roles.permission_table(scope.workspace.id)
@@ -871,37 +887,41 @@ defmodule Dwarpal.Web.WorkspaceLive.Members do
     end
   end
 
-  # The members that match the filters, and the page of them to show.
   defp sort_keys do
     %{
       "name" => &(&1.user.name || User.label(&1.user))
     }
   end
 
-  defp paginate(socket) do
-    %{q: q, roles: roles, departments: departments, page: page} = socket.assigns.filters
+  @doc false
+  # The members that match the filters, in order. The export filters the same way.
+  def matching(members, filters, department_ids) do
+    %{q: q, roles: roles, departments: departments, sort: sort} = filters
     needle = String.downcase(q)
 
-    matches =
-      Enum.filter(socket.assigns.members, fn m ->
-        found? =
-          needle == "" or
-            String.contains?(String.downcase(User.label(m.user)), needle) or
-            String.contains?(String.downcase(m.user.name || ""), needle)
+    members
+    |> Enum.filter(fn m ->
+      found? =
+        needle == "" or
+          String.contains?(String.downcase(User.label(m.user)), needle) or
+          String.contains?(String.downcase(m.user.name || ""), needle)
 
-        found? and
-          (roles == [] or Enum.any?(Dwarpal.Workspaces.Membership.all_roles(m), &(&1 in roles))) and
-          (departments == [] or
-             Enum.any?(
-               Map.get(socket.assigns.department_ids, m.user_id, []),
-               &(&1 in departments)
-             ))
-      end)
+      found? and
+        (roles == [] or Enum.any?(Dwarpal.Workspaces.Membership.all_roles(m), &(&1 in roles))) and
+        (departments == [] or
+           Enum.any?(Map.get(department_ids, m.user_id, []), &(&1 in departments)))
+    end)
+    |> ListParams.sort_rows(sort, sort_keys())
+  end
+
+  # The page of the matching members to show.
+  defp paginate(socket) do
+    %{filters: filters, members: members, department_ids: department_ids} = socket.assigns
 
     info =
       ListParams.paginate(
-        ListParams.sort_rows(matches, socket.assigns.filters.sort, sort_keys()),
-        page,
+        matching(members, filters, department_ids),
+        filters.page,
         @per_page
       )
 

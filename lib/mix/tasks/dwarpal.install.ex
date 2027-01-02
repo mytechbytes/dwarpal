@@ -26,6 +26,9 @@ if Code.ensure_loaded?(Igniter) do
 
     What it does:
 
+      * adds the `typst` package, which makes the PDF downloads of the lists
+        (not with `--no-ui`). A server that prints Hindi also needs a Devanagari
+        font, see `Dwarpal.Tabular`;
       * sets `config :dwarpal` in `config/config.exs` (`repo`, `endpoint`,
         `mailer`, `pubsub`, `email`), keeping any value you already set. An app
         that had no `repo` set yet also gets `reauth: [enabled: true]`;
@@ -144,6 +147,7 @@ if Code.ensure_loaded?(Igniter) do
 
       igniter
       |> add_igniter_dep()
+      |> add_typst_dep()
       |> check_not_going_down(tenancy)
       |> configure(app_module, web_module, repo)
       |> configure_tenancy(tenancy)
@@ -274,6 +278,15 @@ if Code.ensure_loaded?(Igniter) do
           on_exists: :skip,
           yes?: true
         )
+      end
+    end
+
+    # The screens offer PDF downloads only with the optional `typst` package.
+    defp add_typst_dep(igniter) do
+      if igniter.args.options[:ui] and not Igniter.Project.Deps.has_dep?(igniter, :typst) do
+        Igniter.Project.Deps.add_dep(igniter, {:typst, "~> 0.6"}, on_exists: :skip, yes?: true)
+      else
+        igniter
       end
     end
 

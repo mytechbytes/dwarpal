@@ -15,6 +15,12 @@ defmodule @@WEB_MODULE@@.AdminLive.Workspaces do
           {gettext("Workspaces")}
           <:subtitle>{gettext("Search workspaces across the platform.")}</:subtitle>
           <:actions>
+            <@@WEB_MODULE@@.DataTools.export_menu
+              scope={@current_scope}
+              list="platform_workspaces"
+              path={Dwarpal.Admin.path("/export/workspaces")}
+              query={%{q: @q, status: @statuses, sort: @sort}}
+            />
             <.link
               :if={@can_create}
               navigate={Dwarpal.Admin.path("/workspaces/new")}

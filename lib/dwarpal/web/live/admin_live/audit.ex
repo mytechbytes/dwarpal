@@ -16,6 +16,14 @@ defmodule Dwarpal.Web.AdminLive.Audit do
       <.header>
         {gettext("Audit log")}
         <:subtitle>{gettext("Everything recorded across the platform.")}</:subtitle>
+        <:actions>
+          <Dwarpal.Web.DataTools.export_menu
+            scope={@current_scope}
+            list="platform_audit"
+            path={Dwarpal.Admin.path("/export/audit")}
+            query={%{sort: @sort}}
+          />
+        </:actions>
       </.header>
 
       <.empty_state :if={@info.rows == []} title={gettext("No events")}>

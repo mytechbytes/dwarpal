@@ -22,6 +22,19 @@ defmodule Dwarpal.Web.WorkspaceLive.Departments do
             )}
           </:subtitle>
           <:actions>
+            <Dwarpal.Web.DataTools.export_menu
+              scope={@current_scope}
+              list="departments"
+              path={Workspaces.path(@current_scope.workspace, "/export/departments")}
+              query={%{q: @q, status: @status}}
+            />
+            <.live_component
+              module={Dwarpal.Web.ImportDrawer}
+              id="import_departments"
+              list="departments"
+              scope={@current_scope}
+              path={Workspaces.path(@current_scope.workspace, "/export/departments")}
+            />
             <.link
               :if={@can_manage}
               navigate={Workspaces.path(@current_scope.workspace, "/departments/new")}
@@ -363,6 +376,9 @@ defmodule Dwarpal.Web.WorkspaceLive.Departments do
     result = Departments.restore(socket.assigns.current_scope, id)
     {:noreply, socket |> flash(result, gettext("Department restored.")) |> load()}
   end
+
+  def handle_info({:data_imported, _list}, socket), do: {:noreply, load(socket)}
+  def handle_info(_message, socket), do: {:noreply, socket}
 
   defp flash(socket, {:ok, _}, message), do: put_flash(socket, :info, message)
   defp flash(socket, {:error, reason}, _message), do: put_flash(socket, :error, message(reason))

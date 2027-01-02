@@ -28,6 +28,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Domains do
               >
                 {gettext("Members")}
               </.link>
+              <Dwarpal.Web.DataTools.export_menu
+                scope={@current_scope}
+                list="domains"
+                path={Workspaces.path(@current_scope.workspace, "/export/domains")}
+                query={ListParams.query(@state)}
+              />
               <button
                 type="button"
                 phx-click="open_claim"
@@ -344,25 +350,25 @@ defmodule Dwarpal.Web.WorkspaceLive.Domains do
         {:error, _} -> []
       end
 
-    rows =
-      Enum.filter(all, fn domain ->
-        (state.q == "" or String.contains?(domain.domain, String.downcase(state.q))) and
-          (state.filters["status"] == [] or
-             if(Domain.verified?(domain), do: "verified", else: "pending") in state.filters[
-               "status"
-             ])
-      end)
-
     assign(socket,
       all: all,
       total: length(all),
-      info:
-        ListParams.paginate(
-          ListParams.sort_rows(rows, state.sort, sort_keys()),
-          state.page,
-          @per_page
-        )
+      info: ListParams.paginate(matching(all, state), state.page, @per_page)
     )
+  end
+
+  @doc false
+  # The domains that match the search and filters, in order.
+  def matching(domains, state) do
+    domains
+    |> Enum.filter(fn domain ->
+      (state.q == "" or String.contains?(domain.domain, String.downcase(state.q))) and
+        (state.filters["status"] == [] or
+           if(Domain.verified?(domain), do: "verified", else: "pending") in state.filters[
+             "status"
+           ])
+    end)
+    |> ListParams.sort_rows(state.sort, sort_keys())
   end
 
   defp status_label("verified"), do: gettext("Verified")

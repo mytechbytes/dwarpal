@@ -1150,10 +1150,6 @@ msgid "Done."
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Download CSV"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
 msgstr ""
 
@@ -3887,5 +3883,143 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "Search webhooks"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} row added."
+msgid_plural "%{count} rows added."
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "CSV (.csv)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choose a .csv or .xlsx file."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choose a file first."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choose one file."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, name, roles, sign_in. A row with an email is invited. A row without one, or with sign_in set to no, is added as someone who does not sign in."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, role, primary. The people must already be members, and the roles must exist in this department."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, roles. Each row is invited by email."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Columns: name, code, parent. Put a parent above the departments under it."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Columns: name, permissions. Separate permissions with a semicolon."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Excel (.xlsx)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "File to import"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Import"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Import file"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Importing..."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "It grants permissions you do not hold."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "It is already there."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Key ID"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Line %{line}: %{label}: %{reason}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "PDF (.pdf)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Start from an empty file:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Text (.txt)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That file could not be uploaded."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That is switched off."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That name belongs to a built-in role."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The file could not be made."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The file could not be read."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The file has too many rows."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The file is too large."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The file needs these columns: %{columns}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The parent department was not found."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This row is for another department."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Yes"
 msgstr ""
 

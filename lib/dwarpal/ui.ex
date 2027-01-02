@@ -66,6 +66,8 @@ defmodule Dwarpal.UI do
     live/admin_live/security.ex
     live/admin_live/email.ex
     live/admin_live/audit.ex
+    controllers/export_controller.ex
+    controllers/export_file.ex
   )
 
   @workspace_screens ~w(
@@ -96,6 +98,8 @@ defmodule Dwarpal.UI do
     controllers/workspace_controller.ex
     controllers/role_switch_controller.ex
     controllers/audit_controller.ex
+    controllers/workspace_export_controller.ex
+    components/import_drawer.ex
     controllers/sso_controller.ex
   )
 
@@ -105,6 +109,7 @@ defmodule Dwarpal.UI do
     components/auth_components.ex
     components/app_shell.ex
     components/list_params.ex
+    components/data_tools.ex
   )
 
   @screen_gettext ~w(

@@ -17,10 +17,12 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
           {gettext("Audit log")}
           <:subtitle>{gettext("Security events in this workspace.")}</:subtitle>
           <:actions>
-            <.link href={@export_url} class={button_class("outline")} id="audit_export_link">
-              <.icon name="hero-arrow-down-tray" class="size-4" />
-              {gettext("Download CSV")}
-            </.link>
+            <@@WEB_MODULE@@.DataTools.export_menu
+              scope={@current_scope}
+              list="audit"
+              path={Workspaces.path(@current_scope.workspace, "/export/audit")}
+              query={Map.take(@params, ~w(action actor since until sort))}
+            />
           </:actions>
         </.header>
 
@@ -174,8 +176,7 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
     {:noreply,
      socket
      |> assign(params: params, events: info.rows, info: info)
-     |> assign(applied: applied(params, socket.assigns.emails))
-     |> assign(export_url: export_url(scope, params))}
+     |> assign(applied: applied(params, socket.assigns.emails))}
   end
 
   def handle_event("apply_filters", params, socket) do
@@ -222,17 +223,6 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Audit do
       since: date_bound(params["since"], ~T[00:00:00], zone),
       until: date_bound(params["until"], ~T[23:59:59.999999], zone)
     ]
-  end
-
-  defp export_url(scope, params) do
-    query =
-      params
-      |> Map.take(@keys)
-      |> Enum.reject(fn {_k, v} -> v in [nil, ""] end)
-      |> URI.encode_query()
-
-    path = Workspaces.path(scope.workspace, "/audit/export.csv")
-    if query == "", do: path, else: path <> "?" <> query
   end
 
   defp actor_email(%{actor: %Dwarpal.Accounts.User{email: email}}), do: email

@@ -10,26 +10,30 @@ defmodule Dwarpal.PermissionsTest do
 
   test "a role has the permissions listed for it in config" do
     assert Permissions.for_roles(["admin"]) ==
-             MapSet.new([
-               "api_keys:manage",
-               "members:manage",
-               "apps:manage",
-               "settings:edit",
-               "roles:manage",
-               "webhooks:manage"
-             ])
+             MapSet.new(
+               [
+                 "api_keys:manage",
+                 "members:manage",
+                 "apps:manage",
+                 "settings:edit",
+                 "roles:manage",
+                 "webhooks:manage"
+               ] ++ Dwarpal.DataTransfer.permissions()
+             )
   end
 
   test "several roles give the union of their permissions" do
     assert Permissions.for_roles(["admin", "viewer", "manager"]) ==
-             MapSet.new([
-               "api_keys:manage",
-               "members:manage",
-               "apps:manage",
-               "settings:edit",
-               "roles:manage",
-               "webhooks:manage"
-             ])
+             MapSet.new(
+               [
+                 "api_keys:manage",
+                 "members:manage",
+                 "apps:manage",
+                 "settings:edit",
+                 "roles:manage",
+                 "webhooks:manage"
+               ] ++ Dwarpal.DataTransfer.permissions()
+             )
   end
 
   test "custom roles merge in and config role names still win" do

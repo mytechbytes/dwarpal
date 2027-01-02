@@ -130,10 +130,12 @@ defmodule Dwarpal.Audit do
   A CSV (RFC 4180) of the workspace's audit events matching the same options as
   `list/2`, newest first. The `:limit` option defaults to #{@export_cap} here (a
   safety cap) rather than 50. Columns: time, action, actor, IP, metadata. Needs
-  the `audit:read` permission.
+  the `audit:read` and `audit:export` permissions.
   """
   @spec export_csv(Scope.t(), keyword()) :: binary()
   def export_csv(%Scope{} = scope, opts \\ []) do
+    Dwarpal.authorize!(scope, "audit:export")
+
     scope
     |> list(Keyword.put_new(opts, :limit, @export_cap))
     |> to_csv()

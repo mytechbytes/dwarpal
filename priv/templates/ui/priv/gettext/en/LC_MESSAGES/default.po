@@ -133,637 +133,637 @@ msgstr "Sign-in, accounts and access control are already set up. You are signed 
 
 #, elixir-autogen, elixir-format
 msgid "%{label} filter"
-msgstr ""
+msgstr "%{label} filter"
 
 #, elixir-autogen, elixir-format
 msgid "API tokens"
-msgstr ""
+msgstr "API tokens"
 
 #, elixir-autogen, elixir-format
 msgid "Access"
-msgstr ""
+msgstr "Access"
 
 #, elixir-autogen, elixir-format
 msgid "Actions"
-msgstr ""
+msgstr "Actions"
 
 #, elixir-autogen, elixir-format
 msgid "Apply filters"
-msgstr ""
+msgstr "Apply filters"
 
 #, elixir-autogen, elixir-format
 msgid "Apps"
-msgstr ""
+msgstr "Apps"
 
 #, elixir-autogen, elixir-format
 msgid "At least %{count} characters."
-msgstr ""
+msgstr "At least %{count} characters."
 
 #, elixir-autogen, elixir-format
 msgid "Cancel"
-msgstr ""
+msgstr "Cancel"
 
 #, elixir-autogen, elixir-format
 msgid "Clear all"
-msgstr ""
+msgstr "Clear all"
 
 #, elixir-autogen, elixir-format
 msgid "Close"
-msgstr ""
+msgstr "Close"
 
 #, elixir-autogen, elixir-format
 msgid "Close menu"
-msgstr ""
+msgstr "Close menu"
 
 #, elixir-autogen, elixir-format
 msgid "Collapse sidebar"
-msgstr ""
+msgstr "Collapse sidebar"
 
 #, elixir-autogen, elixir-format
 msgid "Custom domains"
-msgstr ""
+msgstr "Custom domains"
 
 #, elixir-autogen, elixir-format
 msgid "Data"
-msgstr ""
+msgstr "Data"
 
 #, elixir-autogen, elixir-format
 msgid "Data & privacy"
-msgstr ""
+msgstr "Data & privacy"
 
 #, elixir-autogen, elixir-format
 msgid "Delete workspace"
-msgstr ""
+msgstr "Delete workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Domains"
-msgstr ""
+msgstr "Domains"
 
 #, elixir-autogen, elixir-format
 msgid "Edit"
-msgstr ""
+msgstr "Edit"
 
 #, elixir-autogen, elixir-format
 msgid "Edit %{section}"
-msgstr ""
+msgstr "Edit %{section}"
 
 #, elixir-autogen, elixir-format
 msgid "Expand sidebar"
-msgstr ""
+msgstr "Expand sidebar"
 
 #, elixir-autogen, elixir-format
 msgid "Export"
-msgstr ""
+msgstr "Export"
 
 #, elixir-autogen, elixir-format
 msgid "Filters"
-msgstr ""
+msgstr "Filters"
 
 #, elixir-autogen, elixir-format
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #, elixir-autogen, elixir-format
 msgid "Integrations"
-msgstr ""
+msgstr "Integrations"
 
 #, elixir-autogen, elixir-format
 msgid "Next page"
-msgstr ""
+msgstr "Next page"
 
 #, elixir-autogen, elixir-format
 msgid "Next ›"
-msgstr ""
+msgstr "Next ›"
 
 #, elixir-autogen, elixir-format
 msgid "No match"
-msgstr ""
+msgstr "No match"
 
 #, elixir-autogen, elixir-format
 msgid "Overrides"
-msgstr ""
+msgstr "Overrides"
 
 #, elixir-autogen, elixir-format
 msgid "Overview"
-msgstr ""
+msgstr "Overview"
 
 #, elixir-autogen, elixir-format
 msgid "Page %{n}"
-msgstr ""
+msgstr "Page %{n}"
 
 #, elixir-autogen, elixir-format
 msgid "Pagination"
-msgstr ""
+msgstr "Pagination"
 
 #, elixir-autogen, elixir-format
 msgid "Previous page"
-msgstr ""
+msgstr "Previous page"
 
 #, elixir-autogen, elixir-format
 msgid "Remove %{label} %{value}"
-msgstr ""
+msgstr "Remove %{label} %{value}"
 
 #, elixir-autogen, elixir-format
 msgid "Remove all %{label} filters"
-msgstr ""
+msgstr "Remove all %{label} filters"
 
 #, elixir-autogen, elixir-format
 msgid "Reset all"
-msgstr ""
+msgstr "Reset all"
 
 #, elixir-autogen, elixir-format
 msgid "Search and pick one"
-msgstr ""
+msgstr "Search and pick one"
 
 #, elixir-autogen, elixir-format
 msgid "Search and pick several"
-msgstr ""
+msgstr "Search and pick several"
 
 #, elixir-autogen, elixir-format
 msgid "Search…"
-msgstr ""
+msgstr "Search…"
 
 #, elixir-autogen, elixir-format
 msgid "Security"
-msgstr ""
+msgstr "Security"
 
 #, elixir-autogen, elixir-format
 msgid "Sessions & devices"
-msgstr ""
+msgstr "Sessions & devices"
 
 #, elixir-autogen, elixir-format
 msgid "Settings"
-msgstr ""
+msgstr "Settings"
 
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} of %{total}"
-msgstr ""
+msgstr "Showing %{from} to %{to} of %{total}"
 
 #, elixir-autogen, elixir-format
 msgid "Single sign-on"
-msgstr ""
+msgstr "Single sign-on"
 
 #, elixir-autogen, elixir-format
 msgid "Workspace"
-msgstr ""
+msgstr "Workspace"
 
 #, elixir-autogen, elixir-format
 msgid "close"
-msgstr ""
+msgstr "close"
 
 #, elixir-autogen, elixir-format
 msgid "‹ Previous"
-msgstr ""
+msgstr "‹ Previous"
 
 #, elixir-autogen, elixir-format
 msgid "%{app} is now off."
-msgstr ""
+msgstr "%{app} is now off."
 
 #, elixir-autogen, elixir-format
 msgid "%{app} is now on."
-msgstr ""
+msgstr "%{app} is now on."
 
 #, elixir-autogen, elixir-format
 msgid "%{count} app"
 msgid_plural "%{count} apps"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} app"
+msgstr[1] "%{count} apps"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} day left on your trial."
 msgid_plural "%{count} days left on your trial."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} day left on your trial."
+msgstr[1] "%{count} days left on your trial."
 
 #, elixir-autogen, elixir-format
 msgid "%{count} department"
 msgid_plural "%{count} departments"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} department"
+msgstr[1] "%{count} departments"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} domain"
 msgid_plural "%{count} domains"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} domain"
+msgstr[1] "%{count} domains"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} event"
 msgid_plural "%{count} events"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} event"
+msgstr[1] "%{count} events"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} host"
 msgid_plural "%{count} hosts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} host"
+msgstr[1] "%{count} hosts"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} invitation"
 msgid_plural "%{count} invitations"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} invitation"
+msgstr[1] "%{count} invitations"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} linked"
 msgid_plural "%{count} linked"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} linked"
+msgstr[1] "%{count} linked"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} member"
 msgid_plural "%{count} members"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} member"
+msgstr[1] "%{count} members"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} passkey"
 msgid_plural "%{count} passkeys"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} passkey"
+msgstr[1] "%{count} passkeys"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
 msgid_plural "%{count} people"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} person"
+msgstr[1] "%{count} people"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} report"
 msgid_plural "%{count} reports"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} report"
+msgstr[1] "%{count} reports"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} role"
 msgid_plural "%{count} roles"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} role"
+msgstr[1] "%{count} roles"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} session"
 msgid_plural "%{count} sessions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} session"
+msgstr[1] "%{count} sessions"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} token"
 msgid_plural "%{count} tokens"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} token"
+msgstr[1] "%{count} tokens"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} user"
 msgid_plural "%{count} users"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} user"
+msgstr[1] "%{count} users"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} workspace"
 msgid_plural "%{count} workspaces"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} workspace"
+msgstr[1] "%{count} workspaces"
 
 #, elixir-autogen, elixir-format
 msgid "%{name} (full, %{count} of %{max})"
-msgstr ""
+msgstr "%{name} (full, %{count} of %{max})"
 
 #, elixir-autogen, elixir-format
 msgid "%{name} restored."
-msgstr ""
+msgstr "%{name} restored."
 
 #, elixir-autogen, elixir-format
 msgid "%{provider} account unlinked."
-msgstr ""
+msgstr "%{provider} account unlinked."
 
 #, elixir-autogen, elixir-format
 msgid "%{used} / %{limit} seats"
-msgstr ""
+msgstr "%{used} / %{limit} seats"
 
 #, elixir-autogen, elixir-format
 msgid "%{used} seats used"
-msgstr ""
+msgstr "%{used} seats used"
 
 #, elixir-autogen, elixir-format
 msgid "(no limit)"
-msgstr ""
+msgstr "(no limit)"
 
 #, elixir-autogen, elixir-format
 msgid "(unnamed)"
-msgstr ""
+msgstr "(unnamed)"
 
 #, elixir-autogen, elixir-format
 msgid "+%{count}"
-msgstr ""
+msgstr "+%{count}"
 
 #, elixir-autogen, elixir-format
 msgid "+%{count} more"
-msgstr ""
+msgstr "+%{count} more"
 
 #, elixir-autogen, elixir-format
 msgid "A department cannot go inside itself or one of its own."
-msgstr ""
+msgstr "A department cannot go inside itself or one of its own."
 
 #, elixir-autogen, elixir-format
 msgid "A duplicate of an earlier row."
-msgstr ""
+msgstr "A duplicate of an earlier row."
 
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
-msgstr ""
+msgstr "A link to confirm your email change has been sent to the new address."
 
 #, elixir-autogen, elixir-format
 msgid "A personal workspace cannot be deleted."
-msgstr ""
+msgstr "A personal workspace cannot be deleted."
 
 #, elixir-autogen, elixir-format
 msgid "A preview of every message, with made-up details."
-msgstr ""
+msgstr "A preview of every message, with made-up details."
 
 #, elixir-autogen, elixir-format
 msgid "A role can grant only permissions you hold."
-msgstr ""
+msgstr "A role can grant only permissions you hold."
 
 #, elixir-autogen, elixir-format
 msgid "A role can only grant permissions you hold."
-msgstr ""
+msgstr "A role can only grant permissions you hold."
 
 #, elixir-autogen, elixir-format
 msgid "A second step is on for every sign-in."
-msgstr ""
+msgstr "A second step is on for every sign-in."
 
 #, elixir-autogen, elixir-format
 msgid "A second step keeps your account yours."
-msgstr ""
+msgstr "A second step keeps your account yours."
 
 #, elixir-autogen, elixir-format
 msgid "A workspace holds your data and your team."
-msgstr ""
+msgstr "A workspace holds your data and your team."
 
 #, elixir-autogen, elixir-format
 msgid "A workspace needs at least one owner."
-msgstr ""
+msgstr "A workspace needs at least one owner."
 
 #, elixir-autogen, elixir-format
 msgid "API keys"
-msgstr ""
+msgstr "API keys"
 
 #, elixir-autogen, elixir-format
 msgid "API keys are not available right now."
-msgstr ""
+msgstr "API keys are not available right now."
 
 #, elixir-autogen, elixir-format
 msgid "API tokens are not available."
-msgstr ""
+msgstr "API tokens are not available."
 
 #, elixir-autogen, elixir-format
 msgid "About"
-msgstr ""
+msgstr "About"
 
 #, elixir-autogen, elixir-format
 msgid "Accept invitation"
-msgstr ""
+msgstr "Accept invitation"
 
 #, elixir-autogen, elixir-format
 msgid "Account deletion is not available."
-msgstr ""
+msgstr "Account deletion is not available."
 
 #, elixir-autogen, elixir-format
 msgid "Account settings"
-msgstr ""
+msgstr "Account settings"
 
 #, elixir-autogen, elixir-format
 msgid "Action"
-msgstr ""
+msgstr "Action"
 
 #, elixir-autogen, elixir-format
 msgid "Actions for %{domain}"
-msgstr ""
+msgstr "Actions for %{domain}"
 
 #, elixir-autogen, elixir-format
 msgid "Actions for %{email}"
-msgstr ""
+msgstr "Actions for %{email}"
 
 #, elixir-autogen, elixir-format
 msgid "Actions for %{host}"
-msgstr ""
+msgstr "Actions for %{host}"
 
 #, elixir-autogen, elixir-format
 msgid "Actions for %{name}"
-msgstr ""
+msgstr "Actions for %{name}"
 
 #, elixir-autogen, elixir-format
 msgid "Activate plan"
-msgstr ""
+msgstr "Activate plan"
 
 #, elixir-autogen, elixir-format
 msgid "Active"
-msgstr ""
+msgstr "Active"
 
 #, elixir-autogen, elixir-format
 msgid "Actor"
-msgstr ""
+msgstr "Actor"
 
 #, elixir-autogen, elixir-format
 msgid "Add"
-msgstr ""
+msgstr "Add"
 
 #, elixir-autogen, elixir-format
 msgid "Add 14 trial days"
-msgstr ""
+msgstr "Add 14 trial days"
 
 #, elixir-autogen, elixir-format
 msgid "Add a passkey"
-msgstr ""
+msgstr "Add a passkey"
 
 #, elixir-autogen, elixir-format
 msgid "Add a person"
-msgstr ""
+msgstr "Add a person"
 
 #, elixir-autogen, elixir-format
 msgid "Add a role under Roles first."
-msgstr ""
+msgstr "Add a role under Roles first."
 
 #, elixir-autogen, elixir-format
 msgid "Add a second step to every sign-in."
-msgstr ""
+msgstr "Add a second step to every sign-in."
 
 #, elixir-autogen, elixir-format
 msgid "Add an endpoint"
-msgstr ""
+msgstr "Add an endpoint"
 
 #, elixir-autogen, elixir-format
 msgid "Add an owner by email"
-msgstr ""
+msgstr "Add an owner by email"
 
 #, elixir-autogen, elixir-format
 msgid "Add at least one row."
-msgstr ""
+msgstr "Add at least one row."
 
 #, elixir-autogen, elixir-format
 msgid "Add endpoint"
-msgstr ""
+msgstr "Add endpoint"
 
 #, elixir-autogen, elixir-format
 msgid "Add owner"
-msgstr ""
+msgstr "Add owner"
 
 #, elixir-autogen, elixir-format
 msgid "Add this DNS TXT record on the host, then verify:"
-msgstr ""
+msgstr "Add this DNS TXT record on the host, then verify:"
 
 #, elixir-autogen, elixir-format
 msgid "Add this DNS TXT record, then verify:"
-msgstr ""
+msgstr "Add this DNS TXT record, then verify:"
 
 #, elixir-autogen, elixir-format
 msgid "Added %{date}"
-msgstr ""
+msgstr "Added %{date}"
 
 #, elixir-autogen, elixir-format
 msgid "Address"
-msgstr ""
+msgstr "Address"
 
 #, elixir-autogen, elixir-format
 msgid "Address (https)"
-msgstr ""
+msgstr "Address (https)"
 
 #, elixir-autogen, elixir-format
 msgid "Admin"
-msgstr ""
+msgstr "Admin"
 
 #, elixir-autogen, elixir-format
 msgid "Admin area"
-msgstr ""
+msgstr "Admin area"
 
 #, elixir-autogen, elixir-format
 msgid "All"
-msgstr ""
+msgstr "All"
 
 #, elixir-autogen, elixir-format
 msgid "All members"
-msgstr ""
+msgstr "All members"
 
 #, elixir-autogen, elixir-format
 msgid "All workspaces"
-msgstr ""
+msgstr "All workspaces"
 
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
-msgstr ""
+msgstr "Already registered?"
 
 #, elixir-autogen, elixir-format
 msgid "Always sent"
-msgstr ""
+msgstr "Always sent"
 
 #, elixir-autogen, elixir-format
 msgid "An account for %{email} already exists. Log in to it and your account will be linked."
-msgstr ""
+msgstr "An account for %{email} already exists. Log in to it and your account will be linked."
 
 #, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please follow the link in it to confirm your account."
-msgstr ""
+msgstr "An email was sent to %{email}, please follow the link in it to confirm your account."
 
 #, elixir-autogen, elixir-format
 msgid "Announcement"
-msgstr ""
+msgstr "Announcement"
 
 #, elixir-autogen, elixir-format
 msgid "Another workspace has already verified that domain."
-msgstr ""
+msgstr "Another workspace has already verified that domain."
 
 #, elixir-autogen, elixir-format
 msgid "Another workspace has already verified that host."
-msgstr ""
+msgstr "Another workspace has already verified that host."
 
 #, elixir-autogen, elixir-format
 msgid "Any actor"
-msgstr ""
+msgstr "Any actor"
 
 #, elixir-autogen, elixir-format
 msgid "App"
-msgstr ""
+msgstr "App"
 
 #, elixir-autogen, elixir-format
 msgid "App settings"
-msgstr ""
+msgstr "App settings"
 
 #, elixir-autogen, elixir-format
 msgid "Apps on"
-msgstr ""
+msgstr "Apps on"
 
 #, elixir-autogen, elixir-format
 msgid "Archive"
-msgstr ""
+msgstr "Archive"
 
 #, elixir-autogen, elixir-format
 msgid "Archive %{name}? Its people stay in it, and it takes no new ones."
-msgstr ""
+msgstr "Archive %{name}? Its people stay in it, and it takes no new ones."
 
 #, elixir-autogen, elixir-format
 msgid "Archive %{name}? People keep it, and no one new can be given it."
-msgstr ""
+msgstr "Archive %{name}? People keep it, and no one new can be given it."
 
 #, elixir-autogen, elixir-format
 msgid "Archive or move its departments first."
-msgstr ""
+msgstr "Archive or move its departments first."
 
 #, elixir-autogen, elixir-format
 msgid "Archived"
-msgstr ""
+msgstr "Archived"
 
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
-msgstr ""
+msgstr "Attempting to reconnect"
 
 #, elixir-autogen, elixir-format
 msgid "Audit log"
-msgstr ""
+msgstr "Audit log"
 
 #, elixir-autogen, elixir-format
 msgid "Auto-join"
-msgstr ""
+msgstr "Auto-join"
 
 #, elixir-autogen, elixir-format
 msgid "Auto-join as %{role}"
-msgstr ""
+msgstr "Auto-join as %{role}"
 
 #, elixir-autogen, elixir-format
 msgid "Back"
-msgstr ""
+msgstr "Back"
 
 #, elixir-autogen, elixir-format
 msgid "Back to app"
-msgstr ""
+msgstr "Back to app"
 
 #, elixir-autogen, elixir-format
 msgid "Back to departments"
-msgstr ""
+msgstr "Back to departments"
 
 #, elixir-autogen, elixir-format
 msgid "Back to log in"
-msgstr ""
+msgstr "Back to log in"
 
 #, elixir-autogen, elixir-format
 msgid "Back to roles"
-msgstr ""
+msgstr "Back to roles"
 
 #, elixir-autogen, elixir-format
 msgid "Bearer token"
-msgstr ""
+msgstr "Bearer token"
 
 #, elixir-autogen, elixir-format
 msgid "Built-in"
-msgstr ""
+msgstr "Built-in"
 
 #, elixir-autogen, elixir-format
 msgid "Cancel deletion"
-msgstr ""
+msgstr "Cancel deletion"
 
 #, elixir-autogen, elixir-format
 msgid "Cancel the invitation for %{email}?"
-msgstr ""
+msgstr "Cancel the invitation for %{email}?"
 
 #, elixir-autogen, elixir-format
 msgid "Change"
@@ -771,15 +771,15 @@ msgstr "Change"
 
 #, elixir-autogen, elixir-format
 msgid "Change email"
-msgstr ""
+msgstr "Change email"
 
 #, elixir-autogen, elixir-format
 msgid "Change manager"
-msgstr ""
+msgstr "Change manager"
 
 #, elixir-autogen, elixir-format
 msgid "Change password"
-msgstr ""
+msgstr "Change password"
 
 #, elixir-autogen, elixir-format
 msgid "Change profile photo"
@@ -787,19 +787,19 @@ msgstr "Change profile photo"
 
 #, elixir-autogen, elixir-format
 msgid "Change roles"
-msgstr ""
+msgstr "Change roles"
 
 #, elixir-autogen, elixir-format
 msgid "Changing the URL name keeps the old address working."
-msgstr ""
+msgstr "Changing the URL name keeps the old address working."
 
 #, elixir-autogen, elixir-format
 msgid "Check your email for the link."
-msgstr ""
+msgstr "Check your email for the link."
 
 #, elixir-autogen, elixir-format
 msgid "Choose a password"
-msgstr ""
+msgstr "Choose a password"
 
 #, elixir-autogen, elixir-format
 msgid "Choose a picture, then drag it and zoom until your face sits inside the circle."
@@ -811,175 +811,175 @@ msgstr "Choose picture"
 
 #, elixir-autogen, elixir-format
 msgid "Claim a hostname, then verify it with a DNS record."
-msgstr ""
+msgstr "Claim a hostname, then verify it with a DNS record."
 
 #, elixir-autogen, elixir-format
 msgid "Claim domain"
-msgstr ""
+msgstr "Claim domain"
 
 #, elixir-autogen, elixir-format
 msgid "Claim host"
-msgstr ""
+msgstr "Claim host"
 
 #, elixir-autogen, elixir-format
 msgid "Claim your domain, then verify it with a DNS record."
-msgstr ""
+msgstr "Claim your domain, then verify it with a DNS record."
 
 #, elixir-autogen, elixir-format
 msgid "Claiming..."
-msgstr ""
+msgstr "Claiming..."
 
 #, elixir-autogen, elixir-format
 msgid "Client ID"
-msgstr ""
+msgstr "Client ID"
 
 #, elixir-autogen, elixir-format
 msgid "Client secret"
-msgstr ""
+msgstr "Client secret"
 
 #, elixir-autogen, elixir-format
 msgid "Code"
-msgstr ""
+msgstr "Code"
 
 #, elixir-autogen, elixir-format
 msgid "Code from your app"
-msgstr ""
+msgstr "Code from your app"
 
 #, elixir-autogen, elixir-format
 msgid "Collapse %{name}"
-msgstr ""
+msgstr "Collapse %{name}"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm"
-msgstr ""
+msgstr "Confirm"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm email"
-msgstr ""
+msgstr "Confirm email"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm it is you"
-msgstr ""
+msgstr "Confirm it is you"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm my account"
-msgstr ""
+msgstr "Confirm my account"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
-msgstr ""
+msgstr "Confirm new password"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm with a code"
-msgstr ""
+msgstr "Confirm with a code"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm with a passkey"
-msgstr ""
+msgstr "Confirm with a passkey"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm your account"
-msgstr ""
+msgstr "Confirm your account"
 
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address before creating a workspace."
-msgstr ""
+msgstr "Confirm your email address before creating a workspace."
 
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address first."
-msgstr ""
+msgstr "Confirm your email address first."
 
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address, then come back to this link."
-msgstr ""
+msgstr "Confirm your email address, then come back to this link."
 
 #, elixir-autogen, elixir-format
 msgid "Confirmed"
-msgstr ""
+msgstr "Confirmed"
 
 #, elixir-autogen, elixir-format
 msgid "Contact support"
-msgstr ""
+msgstr "Contact support"
 
 #, elixir-autogen, elixir-format
 msgid "Continue with single sign-on"
-msgstr ""
+msgstr "Continue with single sign-on"
 
 #, elixir-autogen, elixir-format
 msgid "Copy the secret now. It is not shown again."
-msgstr ""
+msgstr "Copy the secret now. It is not shown again."
 
 #, elixir-autogen, elixir-format
 msgid "Copy the signing secret now. It is not shown again."
-msgstr ""
+msgstr "Copy the signing secret now. It is not shown again."
 
 #, elixir-autogen, elixir-format
 msgid "Copy your token now — you will not see it again."
-msgstr ""
+msgstr "Copy your token now — you will not see it again."
 
 #, elixir-autogen, elixir-format
 msgid "Could not create the token."
-msgstr ""
+msgstr "Could not create the token."
 
 #, elixir-autogen, elixir-format
 msgid "Could not reset that setting."
-msgstr ""
+msgstr "Could not reset that setting."
 
 #, elixir-autogen, elixir-format
 msgid "Could not update the password: %{error}"
-msgstr ""
+msgstr "Could not update the password: %{error}"
 
 #, elixir-autogen, elixir-format
 msgid "Covers:"
-msgstr ""
+msgstr "Covers:"
 
 #, elixir-autogen, elixir-format
 msgid "Create"
-msgstr ""
+msgstr "Create"
 
 #, elixir-autogen, elixir-format
 msgid "Create a key"
-msgstr ""
+msgstr "Create a key"
 
 #, elixir-autogen, elixir-format
 msgid "Create a workspace"
-msgstr ""
+msgstr "Create a workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Create account and join"
-msgstr ""
+msgstr "Create account and join"
 
 #, elixir-autogen, elixir-format
 msgid "Create an account"
-msgstr ""
+msgstr "Create an account"
 
 #, elixir-autogen, elixir-format
 msgid "Create key"
-msgstr ""
+msgstr "Create key"
 
 #, elixir-autogen, elixir-format
 msgid "Create role"
-msgstr ""
+msgstr "Create role"
 
 #, elixir-autogen, elixir-format
 msgid "Create token"
-msgstr ""
+msgstr "Create token"
 
 #, elixir-autogen, elixir-format
 msgid "Create workspace"
-msgstr ""
+msgstr "Create workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Create your account."
-msgstr ""
+msgstr "Create your account."
 
 #, elixir-autogen, elixir-format
 msgid "Creating account..."
-msgstr ""
+msgstr "Creating account..."
 
 #, elixir-autogen, elixir-format
 msgid "Creating..."
-msgstr ""
+msgstr "Creating..."
 
 #, elixir-autogen, elixir-format
 msgid "Crop area. Use the arrow keys to move the picture."
@@ -987,863 +987,859 @@ msgstr "Crop area. Use the arrow keys to move the picture."
 
 #, elixir-autogen, elixir-format
 msgid "Current password"
-msgstr ""
+msgstr "Current password"
 
 #, elixir-autogen, elixir-format
 msgid "Custom"
-msgstr ""
+msgstr "Custom"
 
 #, elixir-autogen, elixir-format
 msgid "Custom domains are switched off for this site."
-msgstr ""
+msgstr "Custom domains are switched off for this site."
 
 #, elixir-autogen, elixir-format
 msgid "Custom for this workspace."
-msgstr ""
+msgstr "Custom for this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "Custom roles are turned off."
-msgstr ""
+msgstr "Custom roles are turned off."
 
 #, elixir-autogen, elixir-format
 msgid "Custom workspace roles"
-msgstr ""
+msgstr "Custom workspace roles"
 
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
-msgstr ""
+msgstr "Dashboard"
 
 #, elixir-autogen, elixir-format
 msgid "Data export is not available."
-msgstr ""
+msgstr "Data export is not available."
 
 #, elixir-autogen, elixir-format
 msgid "Days a deleted workspace is kept"
-msgstr ""
+msgstr "Days a deleted workspace is kept"
 
 #, elixir-autogen, elixir-format
 msgid "Days a refresh token lasts"
-msgstr ""
+msgstr "Days a refresh token lasts"
 
 #, elixir-autogen, elixir-format
 msgid "Days before a deleted account is purged"
-msgstr ""
+msgstr "Days before a deleted account is purged"
 
 #, elixir-autogen, elixir-format
 msgid "Days people have to set it up"
-msgstr ""
+msgstr "Days people have to set it up"
 
 #, elixir-autogen, elixir-format
 msgid "Default"
-msgstr ""
+msgstr "Default"
 
 #, elixir-autogen, elixir-format
 msgid "Delete"
-msgstr ""
+msgstr "Delete"
 
 #, elixir-autogen, elixir-format
 msgid "Delete %{name}?"
-msgstr ""
+msgstr "Delete %{name}?"
 
 #, elixir-autogen, elixir-format
 msgid "Delete account"
-msgstr ""
+msgstr "Delete account"
 
 #, elixir-autogen, elixir-format
 msgid "Delete the %{name} role? Members keep their other roles."
-msgstr ""
+msgstr "Delete the %{name} role? Members keep their other roles."
 
 #, elixir-autogen, elixir-format
 msgid "Delete this endpoint?"
-msgstr ""
+msgstr "Delete this endpoint?"
 
 #, elixir-autogen, elixir-format
 msgid "Delete this key? Anything using it stops working."
-msgstr ""
+msgstr "Delete this key? Anything using it stops working."
 
 #, elixir-autogen, elixir-format
 msgid "Delete your account? Sign back in during the grace window to cancel."
-msgstr ""
+msgstr "Delete your account? Sign back in during the grace window to cancel."
 
 #, elixir-autogen, elixir-format
 msgid "Deleted"
-msgstr ""
+msgstr "Deleted"
 
 #, elixir-autogen, elixir-format
 msgid "Delivered"
-msgstr ""
+msgstr "Delivered"
 
 #, elixir-autogen, elixir-format
 msgid "Department"
-msgstr ""
+msgstr "Department"
 
 #, elixir-autogen, elixir-format
 msgid "Department archived."
-msgstr ""
+msgstr "Department archived."
 
 #, elixir-autogen, elixir-format
 msgid "Department created."
-msgstr ""
+msgstr "Department created."
 
 #, elixir-autogen, elixir-format
 msgid "Department restored."
-msgstr ""
+msgstr "Department restored."
 
 #, elixir-autogen, elixir-format
 msgid "Department saved."
-msgstr ""
+msgstr "Department saved."
 
 #, elixir-autogen, elixir-format
 msgid "Departments"
-msgstr ""
+msgstr "Departments"
 
 #, elixir-autogen, elixir-format
 msgid "Departments are optional. Add one to group people by team, with their own roles."
-msgstr ""
+msgstr "Departments are optional. Add one to group people by team, with their own roles."
 
 #, elixir-autogen, elixir-format
 msgid "Departments are turned off."
-msgstr ""
+msgstr "Departments are turned off."
 
 #, elixir-autogen, elixir-format
 msgid "Departments can sit inside other departments, up to %{levels} levels deep."
-msgstr ""
+msgstr "Departments can sit inside other departments, up to %{levels} levels deep."
 
 #, elixir-autogen, elixir-format
 msgid "Details"
-msgstr ""
+msgstr "Details"
 
 #, elixir-autogen, elixir-format
 msgid "Device"
-msgstr ""
+msgstr "Device"
 
 #, elixir-autogen, elixir-format
 msgid "Device signed out."
-msgstr ""
+msgstr "Device signed out."
 
 #, elixir-autogen, elixir-format
 msgid "Domain"
-msgstr ""
+msgstr "Domain"
 
 #, elixir-autogen, elixir-format
 msgid "Domain claimed."
-msgstr ""
+msgstr "Domain claimed."
 
 #, elixir-autogen, elixir-format
 msgid "Domain joiners cannot be made owners."
-msgstr ""
+msgstr "Domain joiners cannot be made owners."
 
 #, elixir-autogen, elixir-format
 msgid "Domain removed."
-msgstr ""
+msgstr "Domain removed."
 
 #, elixir-autogen, elixir-format
 msgid "Domain verified."
-msgstr ""
+msgstr "Domain verified."
 
 #, elixir-autogen, elixir-format
 msgid "Don't have an account?"
-msgstr ""
+msgstr "Don't have an account?"
 
 #, elixir-autogen, elixir-format
 msgid "Done."
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "Download CSV"
-msgstr ""
+msgstr "Done."
 
 #, elixir-autogen, elixir-format
 msgid "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
-msgstr ""
+msgstr "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
 
 #, elixir-autogen, elixir-format
 msgid "Download a copy of everything we hold about you."
-msgstr ""
+msgstr "Download a copy of everything we hold about you."
 
 #, elixir-autogen, elixir-format
 msgid "Download a copy of your data"
-msgstr ""
+msgstr "Download a copy of your data"
 
 #, elixir-autogen, elixir-format
 msgid "Download workspace data"
-msgstr ""
+msgstr "Download workspace data"
 
 #, elixir-autogen, elixir-format
 msgid "Each replaces the site default for this workspace only."
-msgstr ""
+msgstr "Each replaces the site default for this workspace only."
 
 #, elixir-autogen, elixir-format
 msgid "Edit department"
-msgstr ""
+msgstr "Edit department"
 
 #, elixir-autogen, elixir-format
 msgid "Edit profile"
-msgstr ""
+msgstr "Edit profile"
 
 #, elixir-autogen, elixir-format
 msgid "Edit role"
-msgstr ""
+msgstr "Edit role"
 
 #, elixir-autogen, elixir-format
 msgid "Edit workspace details"
-msgstr ""
+msgstr "Edit workspace details"
 
 #, elixir-autogen, elixir-format
 msgid "Email"
-msgstr ""
+msgstr "Email"
 
 #, elixir-autogen, elixir-format
 msgid "Email address"
-msgstr ""
+msgstr "Email address"
 
 #, elixir-autogen, elixir-format
 msgid "Email change notice"
-msgstr ""
+msgstr "Email change notice"
 
 #, elixir-autogen, elixir-format
 msgid "Email changed successfully."
-msgstr ""
+msgstr "Email changed successfully."
 
 #, elixir-autogen, elixir-format
 msgid "Email me a link"
-msgstr ""
+msgstr "Email me a link"
 
 #, elixir-autogen, elixir-format
 msgid "Email me a link instead"
-msgstr ""
+msgstr "Email me a link instead"
 
 #, elixir-autogen, elixir-format
 msgid "Email me a login link"
-msgstr ""
+msgstr "Email me a login link"
 
 #, elixir-autogen, elixir-format
 msgid "Email on a new device"
-msgstr ""
+msgstr "Email on a new device"
 
 #, elixir-autogen, elixir-format
 msgid "Email on a password change"
-msgstr ""
+msgstr "Email on a password change"
 
 #, elixir-autogen, elixir-format
 msgid "Email preferences"
-msgstr ""
+msgstr "Email preferences"
 
 #, elixir-autogen, elixir-format
 msgid "Email templates"
-msgstr ""
+msgstr "Email templates"
 
 #, elixir-autogen, elixir-format
 msgid "Enable SSO sign-in"
-msgstr ""
+msgstr "Enable SSO sign-in"
 
 #, elixir-autogen, elixir-format
 msgid "End plan"
-msgstr ""
+msgstr "End plan"
 
 #, elixir-autogen, elixir-format
 msgid "End this workspace's plan now?"
-msgstr ""
+msgstr "End this workspace's plan now?"
 
 #, elixir-autogen, elixir-format
 msgid "Enter a valid domain, like example.com."
-msgstr ""
+msgstr "Enter a valid domain, like example.com."
 
 #, elixir-autogen, elixir-format
 msgid "Enter a valid email address."
-msgstr ""
+msgstr "Enter a valid email address."
 
 #, elixir-autogen, elixir-format
 msgid "Enter a valid hostname, like app.example.com."
-msgstr ""
+msgstr "Enter a valid hostname, like app.example.com."
 
 #, elixir-autogen, elixir-format
 msgid "Enter a whole number greater than zero."
-msgstr ""
+msgstr "Enter a whole number greater than zero."
 
 #, elixir-autogen, elixir-format
 msgid "Enter the code from your authenticator app, or one of your recovery codes."
-msgstr ""
+msgstr "Enter the code from your authenticator app, or one of your recovery codes."
 
 #, elixir-autogen, elixir-format
 msgid "Enter whole numbers in range."
-msgstr ""
+msgstr "Enter whole numbers in range."
 
 #, elixir-autogen, elixir-format
 msgid "Event"
-msgstr ""
+msgstr "Event"
 
 #, elixir-autogen, elixir-format
 msgid "Events"
-msgstr ""
+msgstr "Events"
 
 #, elixir-autogen, elixir-format
 msgid "Every member"
-msgstr ""
+msgstr "Every member"
 
 #, elixir-autogen, elixir-format
 msgid "Everyone"
-msgstr ""
+msgstr "Everyone"
 
 #, elixir-autogen, elixir-format
 msgid "Everyone above you, up to the top, and everyone below you."
-msgstr ""
+msgstr "Everyone above you, up to the top, and everyone below you."
 
 #, elixir-autogen, elixir-format
 msgid "Everyone in the workspace is already here."
-msgstr ""
+msgstr "Everyone in the workspace is already here."
 
 #, elixir-autogen, elixir-format
 msgid "Everything"
-msgstr ""
+msgstr "Everything"
 
 #, elixir-autogen, elixir-format
 msgid "Everything recorded across the platform."
-msgstr ""
+msgstr "Everything recorded across the platform."
 
 #, elixir-autogen, elixir-format
 msgid "Everything, including permissions added later."
-msgstr ""
+msgstr "Everything, including permissions added later."
 
 #, elixir-autogen, elixir-format
 msgid "Expand %{name}"
-msgstr ""
+msgstr "Expand %{name}"
 
 #, elixir-autogen, elixir-format
 msgid "Expired"
-msgstr ""
+msgstr "Expired"
 
 #, elixir-autogen, elixir-format
 msgid "Expires"
-msgstr ""
+msgstr "Expires"
 
 #, elixir-autogen, elixir-format
 msgid "Expires after (days, optional)"
-msgstr ""
+msgstr "Expires after (days, optional)"
 
 #, elixir-autogen, elixir-format
 msgid "Expires in days (optional)"
-msgstr ""
+msgstr "Expires in days (optional)"
 
 #, elixir-autogen, elixir-format
 msgid "Export or delete your data any time"
-msgstr ""
+msgstr "Export or delete your data any time"
 
 #, elixir-autogen, elixir-format
 msgid "Export workspace data"
-msgstr ""
+msgstr "Export workspace data"
 
 #, elixir-autogen, elixir-format
 msgid "Failed"
-msgstr ""
+msgstr "Failed"
 
 #, elixir-autogen, elixir-format
 msgid "Features"
-msgstr ""
+msgstr "Features"
 
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
-msgstr ""
+msgstr "Forgot your password?"
 
 #, elixir-autogen, elixir-format
 msgid "From"
-msgstr ""
+msgstr "From"
 
 #, elixir-autogen, elixir-format
 msgid "Full"
-msgstr ""
+msgstr "Full"
 
 #, elixir-autogen, elixir-format
 msgid "Generate new recovery codes"
-msgstr ""
+msgstr "Generate new recovery codes"
 
 #, elixir-autogen, elixir-format
 msgid "Give role"
-msgstr ""
+msgstr "Give role"
 
 #, elixir-autogen, elixir-format
 msgid "Hide the reports of %{name}"
-msgstr ""
+msgstr "Hide the reports of %{name}"
 
 #, elixir-autogen, elixir-format
 msgid "Home"
-msgstr ""
+msgstr "Home"
 
 #, elixir-autogen, elixir-format
 msgid "Host claimed."
-msgstr ""
+msgstr "Host claimed."
 
 #, elixir-autogen, elixir-format
 msgid "Host removed."
-msgstr ""
+msgstr "Host removed."
 
 #, elixir-autogen, elixir-format
 msgid "Host verified."
-msgstr ""
+msgstr "Host verified."
 
 #, elixir-autogen, elixir-format
 msgid "Hostname"
-msgstr ""
+msgstr "Hostname"
 
 #, elixir-autogen, elixir-format
 msgid "How %{workspace} is organised, and who reports to whom."
-msgstr ""
+msgstr "How %{workspace} is organised, and who reports to whom."
 
 #, elixir-autogen, elixir-format
 msgid "I have saved these"
-msgstr ""
+msgstr "I have saved these"
 
 #, elixir-autogen, elixir-format
 msgid "IP address"
-msgstr ""
+msgstr "IP address"
 
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system and not yet confirmed, you will receive instructions shortly."
-msgstr ""
+msgstr "If your email is in our system and not yet confirmed, you will receive instructions shortly."
 
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions for logging in shortly."
-msgstr ""
+msgstr "If your email is in our system, you will receive instructions for logging in shortly."
 
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions to reset your password shortly."
-msgstr ""
+msgstr "If your email is in our system, you will receive instructions to reset your password shortly."
 
 #, elixir-autogen, elixir-format
 msgid "Impersonate"
-msgstr ""
+msgstr "Impersonate"
 
 #, elixir-autogen, elixir-format
 msgid "Inbox"
-msgstr ""
+msgstr "Inbox"
 
 #, elixir-autogen, elixir-format
 msgid "Include sub-departments"
-msgstr ""
+msgstr "Include sub-departments"
 
 #, elixir-autogen, elixir-format
 msgid "Include subdomains"
-msgstr ""
+msgstr "Include subdomains"
 
 #, elixir-autogen, elixir-format
 msgid "Inside"
-msgstr ""
+msgstr "Inside"
 
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password"
-msgstr ""
+msgstr "Invalid email or password"
 
 #, elixir-autogen, elixir-format
 msgid "Invitation"
-msgstr ""
+msgstr "Invitation"
 
 #, elixir-autogen, elixir-format
 msgid "Invitation cancelled."
-msgstr ""
+msgstr "Invitation cancelled."
 
 #, elixir-autogen, elixir-format
 msgid "Invitation for"
-msgstr ""
+msgstr "Invitation for"
 
 #, elixir-autogen, elixir-format
 msgid "Invitation not found"
-msgstr ""
+msgstr "Invitation not found"
 
 #, elixir-autogen, elixir-format
 msgid "Invitation sent again to %{email}."
-msgstr ""
+msgstr "Invitation sent again to %{email}."
 
 #, elixir-autogen, elixir-format
 msgid "Invitation sent to %{email}."
-msgstr ""
+msgstr "Invitation sent to %{email}."
 
 #, elixir-autogen, elixir-format
 msgid "Invitations"
-msgstr ""
+msgstr "Invitations"
 
 #, elixir-autogen, elixir-format
 msgid "Invite many from CSV"
-msgstr ""
+msgstr "Invite many from CSV"
 
 #, elixir-autogen, elixir-format
 msgid "Invite people"
-msgstr ""
+msgstr "Invite people"
 
 #, elixir-autogen, elixir-format
 msgid "Invite people by email. The link works for 7 days."
-msgstr ""
+msgstr "Invite people by email. The link works for 7 days."
 
 #, elixir-autogen, elixir-format
 msgid "Invite someone, or change the filters."
-msgstr ""
+msgstr "Invite someone, or change the filters."
 
 #, elixir-autogen, elixir-format
 msgid "Issuer / discovery URL"
-msgstr ""
+msgstr "Issuer / discovery URL"
 
 #, elixir-autogen, elixir-format
 msgid "It has already been used."
-msgstr ""
+msgstr "It has already been used."
 
 #, elixir-autogen, elixir-format
 msgid "It has expired. Ask the person who invited you to send a new one."
-msgstr ""
+msgstr "It has expired. Ask the person who invited you to send a new one."
 
 #, elixir-autogen, elixir-format
 msgid "It was cancelled by the workspace."
-msgstr ""
+msgstr "It was cancelled by the workspace."
 
 #, elixir-autogen, elixir-format
 msgid "Its parent department is archived. Restore that first."
-msgstr ""
+msgstr "Its parent department is archived. Restore that first."
 
 #, elixir-autogen, elixir-format
 msgid "Join %{workspace}"
-msgstr ""
+msgstr "Join %{workspace}"
 
 #, elixir-autogen, elixir-format
 msgid "Join-by-domain is switched off for this site."
-msgstr ""
+msgstr "Join-by-domain is switched off for this site."
 
 #, elixir-autogen, elixir-format
 msgid "Joined"
-msgstr ""
+msgstr "Joined"
 
 #, elixir-autogen, elixir-format
 msgid "Joining"
-msgstr ""
+msgstr "Joining"
 
 #, elixir-autogen, elixir-format
 msgid "Keep IP addresses"
-msgstr ""
+msgstr "Keep IP addresses"
 
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
-msgstr ""
+msgstr "Keep me logged in"
 
 #, elixir-autogen, elixir-format
 msgid "Keys your own servers use to call this workspace."
-msgstr ""
+msgstr "Keys your own servers use to call this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "Kind"
-msgstr ""
+msgstr "Kind"
 
 #, elixir-autogen, elixir-format
 msgid "Language"
-msgstr ""
+msgstr "Language"
 
 #, elixir-autogen, elixir-format
 msgid "Last active %{time}"
-msgstr ""
+msgstr "Last active %{time}"
 
 #, elixir-autogen, elixir-format
 msgid "Last used"
-msgstr ""
+msgstr "Last used"
 
 #, elixir-autogen, elixir-format
 msgid "Leave blank to keep the current secret"
-msgstr ""
+msgstr "Leave blank to keep the current secret"
 
 #, elixir-autogen, elixir-format
 msgid "Leave this workspace?"
-msgstr ""
+msgstr "Leave this workspace?"
 
 #, elixir-autogen, elixir-format
 msgid "Leave workspace"
-msgstr ""
+msgstr "Leave workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Let people with a verified email at your domain join automatically."
-msgstr ""
+msgstr "Let people with a verified email at your domain join automatically."
 
 #, elixir-autogen, elixir-format
 msgid "Let your team sign in through your identity provider (OIDC)."
-msgstr ""
+msgstr "Let your team sign in through your identity provider (OIDC)."
 
 #, elixir-autogen, elixir-format
 msgid "Lets people who manage roles in a workspace make their own, from permissions they hold."
-msgstr ""
+msgstr "Lets people who manage roles in a workspace make their own, from permissions they hold."
 
 #, elixir-autogen, elixir-format
 msgid "Lift suspension"
-msgstr ""
+msgstr "Lift suspension"
 
 #, elixir-autogen, elixir-format
 msgid "Limits"
-msgstr ""
+msgstr "Limits"
 
 #, elixir-autogen, elixir-format
 msgid "Line %{line}: %{email} — %{reason}"
-msgstr ""
+msgstr "Line %{line}: %{email} — %{reason}"
 
 #, elixir-autogen, elixir-format
 msgid "Link"
-msgstr ""
+msgstr "Link"
 
 #, elixir-autogen, elixir-format
 msgid "Linked accounts"
-msgstr ""
+msgstr "Linked accounts"
 
 #, elixir-autogen, elixir-format
 msgid "Locked"
-msgstr ""
+msgstr "Locked"
 
 #, elixir-autogen, elixir-format
 msgid "Lockout"
-msgstr ""
+msgstr "Lockout"
 
 #, elixir-autogen, elixir-format
 msgid "Log in first to link an account."
-msgstr ""
+msgstr "Log in first to link an account."
 
 #, elixir-autogen, elixir-format
 msgid "Log out"
-msgstr ""
+msgstr "Log out"
 
 #, elixir-autogen, elixir-format
 msgid "Log out of all devices"
-msgstr ""
+msgstr "Log out of all devices"
 
 #, elixir-autogen, elixir-format
 msgid "Log out of this device"
-msgstr ""
+msgstr "Log out of this device"
 
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
-msgstr ""
+msgstr "Logged out successfully."
 
 #, elixir-autogen, elixir-format
 msgid "Logo URL"
-msgstr ""
+msgstr "Logo URL"
 
 #, elixir-autogen, elixir-format
 msgid "Main"
-msgstr ""
+msgstr "Main"
 
 #, elixir-autogen, elixir-format
 msgid "Make %{email} an owner and step down? You keep your other roles."
-msgstr ""
+msgstr "Make %{email} an owner and step down? You keep your other roles."
 
 #, elixir-autogen, elixir-format
 msgid "Make a new signing secret?"
-msgstr ""
+msgstr "Make a new signing secret?"
 
 #, elixir-autogen, elixir-format
 msgid "Make owner"
-msgstr ""
+msgstr "Make owner"
 
 #, elixir-autogen, elixir-format
 msgid "Make primary"
-msgstr ""
+msgstr "Make primary"
 
 #, elixir-autogen, elixir-format
 msgid "Make this their primary department"
-msgstr ""
+msgstr "Make this their primary department"
 
 #, elixir-autogen, elixir-format
 msgid "Manage"
-msgstr ""
+msgstr "Manage"
 
 #, elixir-autogen, elixir-format
 msgid "Manage your profile, email address and password"
-msgstr ""
+msgstr "Manage your profile, email address and password"
 
 #, elixir-autogen, elixir-format
 msgid "Manager"
-msgstr ""
+msgstr "Manager"
 
 #, elixir-autogen, elixir-format
 msgid "Manager saved."
-msgstr ""
+msgstr "Manager saved."
 
 #, elixir-autogen, elixir-format
 msgid "Mark all as read"
-msgstr ""
+msgstr "Mark all as read"
 
 #, elixir-autogen, elixir-format
 msgid "Mark as read"
-msgstr ""
+msgstr "Mark as read"
 
 #, elixir-autogen, elixir-format
 msgid "Member"
-msgstr ""
+msgstr "Member"
 
 #, elixir-autogen, elixir-format
 msgid "Member removed."
-msgstr ""
+msgstr "Member removed."
 
 #, elixir-autogen, elixir-format
 msgid "Members"
-msgstr ""
+msgstr "Members"
 
 #, elixir-autogen, elixir-format
 msgid "Minutes it stays locked"
-msgstr ""
+msgstr "Minutes it stays locked"
 
 #, elixir-autogen, elixir-format
 msgid "More people hold that role than the limit allows."
-msgstr ""
+msgstr "More people hold that role than the limit allows."
 
 #, elixir-autogen, elixir-format
 msgid "Most people"
-msgstr ""
+msgstr "Most people"
 
 #, elixir-autogen, elixir-format
 msgid "Most people in one bulk invite"
-msgstr ""
+msgstr "Most people in one bulk invite"
 
 #, elixir-autogen, elixir-format
 msgid "Name"
-msgstr ""
+msgstr "Name"
 
 #, elixir-autogen, elixir-format
 msgid "Name %{error}."
-msgstr ""
+msgstr "Name %{error}."
 
 #, elixir-autogen, elixir-format
 msgid "Name this passkey (e.g. \"My laptop\")"
-msgstr ""
+msgstr "Name this passkey (e.g. \"My laptop\")"
 
 #, elixir-autogen, elixir-format
 msgid "Needs configuration on the server before it works."
-msgstr ""
+msgstr "Needs configuration on the server before it works."
 
 #, elixir-autogen, elixir-format
 msgid "Never"
-msgstr ""
+msgstr "Never"
 
 #, elixir-autogen, elixir-format
 msgid "Never used"
-msgstr ""
+msgstr "Never used"
 
 #, elixir-autogen, elixir-format
 msgid "New department"
-msgstr ""
+msgstr "New department"
 
 #, elixir-autogen, elixir-format
 msgid "New device"
-msgstr ""
+msgstr "New device"
 
 #, elixir-autogen, elixir-format
 msgid "New email"
-msgstr ""
+msgstr "New email"
 
 #, elixir-autogen, elixir-format
 msgid "New password"
-msgstr ""
+msgstr "New password"
 
 #, elixir-autogen, elixir-format
 msgid "New role"
-msgstr ""
+msgstr "New role"
 
 #, elixir-autogen, elixir-format
 msgid "New secret"
-msgstr ""
+msgstr "New secret"
 
 #, elixir-autogen, elixir-format
 msgid "New this week"
-msgstr ""
+msgstr "New this week"
 
 #, elixir-autogen, elixir-format
 msgid "New workspace"
-msgstr ""
+msgstr "New workspace"
 
 #, elixir-autogen, elixir-format
 msgid "New workspaces this week"
-msgstr ""
+msgstr "New workspaces this week"
 
 #, elixir-autogen, elixir-format
 msgid "No account has that email address."
-msgstr ""
+msgstr "No account has that email address."
 
 #, elixir-autogen, elixir-format
 msgid "No apps match"
-msgstr ""
+msgstr "No apps match"
 
 #, elixir-autogen, elixir-format
 msgid "No custom domains claimed yet."
-msgstr ""
+msgstr "No custom domains claimed yet."
 
 #, elixir-autogen, elixir-format
 msgid "No departments match"
-msgstr ""
+msgstr "No departments match"
 
 #, elixir-autogen, elixir-format
 msgid "No departments yet"
-msgstr ""
+msgstr "No departments yet"
 
 #, elixir-autogen, elixir-format
 msgid "No domains claimed yet."
-msgstr ""
+msgstr "No domains claimed yet."
 
 #, elixir-autogen, elixir-format
 msgid "No domains match"
-msgstr ""
+msgstr "No domains match"
 
 #, elixir-autogen, elixir-format
 msgid "No emails to choose"
-msgstr ""
+msgstr "No emails to choose"
 
 #, elixir-autogen, elixir-format
 msgid "No endpoints yet."
-msgstr ""
+msgstr "No endpoints yet."
 
 #, elixir-autogen, elixir-format
 msgid "No events"
-msgstr ""
+msgstr "No events"
 
 #, elixir-autogen, elixir-format
 msgid "No events match"
-msgstr ""
+msgstr "No events match"
 
 #, elixir-autogen, elixir-format
 msgid "No features"
-msgstr ""
+msgstr "No features"
 
 #, elixir-autogen, elixir-format
 msgid "No hosts match"
-msgstr ""
+msgstr "No hosts match"
 
 #, elixir-autogen, elixir-format
 msgid "No keys yet."
-msgstr ""
+msgstr "No keys yet."
 
 #, elixir-autogen, elixir-format
 msgid "No limit"
-msgstr ""
+msgstr "No limit"
 
 #, elixir-autogen, elixir-format
 msgid "No manager"
-msgstr ""
+msgstr "No manager"
 
 #, elixir-autogen, elixir-format
 msgid "No members match"
-msgstr ""
+msgstr "No members match"
 
 #, elixir-autogen, elixir-format
 msgid "No notifications"
-msgstr ""
+msgstr "No notifications"
 
 #, elixir-autogen, elixir-format
 msgid "No one is here yet"
-msgstr ""
+msgstr "No one is here yet"
 
 #, elixir-autogen, elixir-format
 msgid "No one matches"
-msgstr ""
+msgstr "No one matches"
 
 #, elixir-autogen, elixir-format
 msgid "No open invitations"
-msgstr ""
+msgstr "No open invitations"
 
 #, elixir-autogen, elixir-format
 msgid "No passkey was found for that email."
-msgstr ""
+msgstr "No passkey was found for that email."
 
 #, elixir-autogen, elixir-format
 msgid "No passkeys match"
-msgstr ""
+msgstr "No passkeys match"
 
 #, elixir-autogen, elixir-format
 msgid "No picture chosen yet"
@@ -1851,139 +1847,139 @@ msgstr "No picture chosen yet"
 
 #, elixir-autogen, elixir-format
 msgid "No roles match"
-msgstr ""
+msgstr "No roles match"
 
 #, elixir-autogen, elixir-format
 msgid "No roles yet"
-msgstr ""
+msgstr "No roles yet"
 
 #, elixir-autogen, elixir-format
 msgid "No sessions match"
-msgstr ""
+msgstr "No sessions match"
 
 #, elixir-autogen, elixir-format
 msgid "No single sign-on is set up for that email address."
-msgstr ""
+msgstr "No single sign-on is set up for that email address."
 
 #, elixir-autogen, elixir-format
 msgid "No special permissions."
-msgstr ""
+msgstr "No special permissions."
 
 #, elixir-autogen, elixir-format
 msgid "No tokens match"
-msgstr ""
+msgstr "No tokens match"
 
 #, elixir-autogen, elixir-format
 msgid "No two-factor"
-msgstr ""
+msgstr "No two-factor"
 
 #, elixir-autogen, elixir-format
 msgid "No users match."
-msgstr ""
+msgstr "No users match."
 
 #, elixir-autogen, elixir-format
 msgid "No workspace has that address."
-msgstr ""
+msgstr "No workspace has that address."
 
 #, elixir-autogen, elixir-format
 msgid "No workspaces match."
-msgstr ""
+msgstr "No workspaces match."
 
 #, elixir-autogen, elixir-format
 msgid "Nobody"
-msgstr ""
+msgstr "Nobody"
 
 #, elixir-autogen, elixir-format
 msgid "Nobody can be their own manager."
-msgstr ""
+msgstr "Nobody can be their own manager."
 
 #, elixir-autogen, elixir-format
 msgid "Not confirmed"
-msgstr ""
+msgstr "Not confirmed"
 
 #, elixir-autogen, elixir-format
 msgid "Nothing has been recorded yet."
-msgstr ""
+msgstr "Nothing has been recorded yet."
 
 #, elixir-autogen, elixir-format
 msgid "Nothing here can be overridden."
-msgstr ""
+msgstr "Nothing here can be overridden."
 
 #, elixir-autogen, elixir-format
 msgid "Nothing of its own"
-msgstr ""
+msgstr "Nothing of its own"
 
 #, elixir-autogen, elixir-format
 msgid "Notification"
-msgstr ""
+msgstr "Notification"
 
 #, elixir-autogen, elixir-format
 msgid "Notifications"
-msgstr ""
+msgstr "Notifications"
 
 #, elixir-autogen, elixir-format
 msgid "Notifications here are not sent by email."
-msgstr ""
+msgstr "Notifications here are not sent by email."
 
 #, elixir-autogen, elixir-format
 msgid "Notifications, %{count} unread"
-msgstr ""
+msgstr "Notifications, %{count} unread"
 
 #, elixir-autogen, elixir-format
 msgid "Off"
-msgstr ""
+msgstr "Off"
 
 #, elixir-autogen, elixir-format
 msgid "Off unless switched on"
-msgstr ""
+msgstr "Off unless switched on"
 
 #, elixir-autogen, elixir-format
 msgid "On"
-msgstr ""
+msgstr "On"
 
 #, elixir-autogen, elixir-format
 msgid "On and off"
-msgstr ""
+msgstr "On and off"
 
 #, elixir-autogen, elixir-format
 msgid "On unless switched off"
-msgstr ""
+msgstr "On unless switched off"
 
 #, elixir-autogen, elixir-format
 msgid "One account for the whole app"
-msgstr ""
+msgstr "One account for the whole app"
 
 #, elixir-autogen, elixir-format
 msgid "One per line: email first, then roles. For example"
-msgstr ""
+msgstr "One per line: email first, then roles. For example"
 
 #, elixir-autogen, elixir-format
 msgid "One quick step to confirm your email."
-msgstr ""
+msgstr "One quick step to confirm your email."
 
 #, elixir-autogen, elixir-format
 msgid "One sign-in for every workspace you belong to."
-msgstr ""
+msgstr "One sign-in for every workspace you belong to."
 
 #, elixir-autogen, elixir-format
 msgid "Only an owner can export this workspace's data."
-msgstr ""
+msgstr "Only an owner can export this workspace's data."
 
 #, elixir-autogen, elixir-format
 msgid "Open"
-msgstr ""
+msgstr "Open"
 
 #, elixir-autogen, elixir-format
 msgid "Open invitations"
-msgstr ""
+msgstr "Open invitations"
 
 #, elixir-autogen, elixir-format
 msgid "Open menu"
-msgstr ""
+msgstr "Open menu"
 
 #, elixir-autogen, elixir-format
 msgid "Optional, such as ENG"
-msgstr ""
+msgstr "Optional, such as ENG"
 
 #, elixir-autogen, elixir-format
 msgid "Or use a picture from a web address"
@@ -1991,179 +1987,179 @@ msgstr "Or use a picture from a web address"
 
 #, elixir-autogen, elixir-format
 msgid "Other devices"
-msgstr ""
+msgstr "Other devices"
 
 #, elixir-autogen, elixir-format
 msgid "Override saved."
-msgstr ""
+msgstr "Override saved."
 
 #, elixir-autogen, elixir-format
 msgid "Overrides for this workspace"
-msgstr ""
+msgstr "Overrides for this workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Owner added."
-msgstr ""
+msgstr "Owner added."
 
 #, elixir-autogen, elixir-format
 msgid "Owner's email"
-msgstr ""
+msgstr "Owner's email"
 
 #, elixir-autogen, elixir-format
 msgid "Ownership transferred."
-msgstr ""
+msgstr "Ownership transferred."
 
 #, elixir-autogen, elixir-format
 msgid "Passkey added."
-msgstr ""
+msgstr "Passkey added."
 
 #, elixir-autogen, elixir-format
 msgid "Passkey removed."
-msgstr ""
+msgstr "Passkey removed."
 
 #, elixir-autogen, elixir-format
 msgid "Passkey sign-in was cancelled or failed."
-msgstr ""
+msgstr "Passkey sign-in was cancelled or failed."
 
 #, elixir-autogen, elixir-format
 msgid "Passkeys"
-msgstr ""
+msgstr "Passkeys"
 
 #, elixir-autogen, elixir-format
 msgid "Passkeys and two-factor available from day one"
-msgstr ""
+msgstr "Passkeys and two-factor available from day one"
 
 #, elixir-autogen, elixir-format
 msgid "Passkeys are not available right now."
-msgstr ""
+msgstr "Passkeys are not available right now."
 
 #, elixir-autogen, elixir-format
 msgid "Passkeys, two-factor and single sign-on built in"
-msgstr ""
+msgstr "Passkeys, two-factor and single sign-on built in"
 
 #, elixir-autogen, elixir-format
 msgid "Password"
-msgstr ""
+msgstr "Password"
 
 #, elixir-autogen, elixir-format
 msgid "Password changed"
-msgstr ""
+msgstr "Password changed"
 
 #, elixir-autogen, elixir-format
 msgid "Password reset successfully."
-msgstr ""
+msgstr "Password reset successfully."
 
 #, elixir-autogen, elixir-format
 msgid "Password updated successfully."
-msgstr ""
+msgstr "Password updated successfully."
 
 #, elixir-autogen, elixir-format
 msgid "Pending"
-msgstr ""
+msgstr "Pending"
 
 #, elixir-autogen, elixir-format
 msgid "People"
-msgstr ""
+msgstr "People"
 
 #, elixir-autogen, elixir-format
 msgid "People in any of these"
-msgstr ""
+msgstr "People in any of these"
 
 #, elixir-autogen, elixir-format
 msgid "People may delete their account"
-msgstr ""
+msgstr "People may delete their account"
 
 #, elixir-autogen, elixir-format
 msgid "People may export their data"
-msgstr ""
+msgstr "People may export their data"
 
 #, elixir-autogen, elixir-format
 msgid "People you add show up here, with their role."
-msgstr ""
+msgstr "People you add show up here, with their role."
 
 #, elixir-autogen, elixir-format
 msgid "Permission"
-msgstr ""
+msgstr "Permission"
 
 #, elixir-autogen, elixir-format
 msgid "Permissions"
-msgstr ""
+msgstr "Permissions"
 
 #, elixir-autogen, elixir-format
 msgid "Person"
-msgstr ""
+msgstr "Person"
 
 #, elixir-autogen, elixir-format
 msgid "Person added."
-msgstr ""
+msgstr "Person added."
 
 #, elixir-autogen, elixir-format
 msgid "Person removed."
-msgstr ""
+msgstr "Person removed."
 
 #, elixir-autogen, elixir-format
 msgid "Personal API tokens"
-msgstr ""
+msgstr "Personal API tokens"
 
 #, elixir-autogen, elixir-format
 msgid "Pick a workspace to work in, or create a new one."
-msgstr ""
+msgstr "Pick a workspace to work in, or create a new one."
 
 #, elixir-autogen, elixir-format
 msgid "Pick at least one role."
-msgstr ""
+msgstr "Pick at least one role."
 
 #, elixir-autogen, elixir-format
 msgid "Plan ended"
-msgstr ""
+msgstr "Plan ended"
 
 #, elixir-autogen, elixir-format
 msgid "Platform admin"
-msgstr ""
+msgstr "Platform admin"
 
 #, elixir-autogen, elixir-format
 msgid "Platform roles"
-msgstr ""
+msgstr "Platform roles"
 
 #, elixir-autogen, elixir-format
 msgid "Platform staff"
-msgstr ""
+msgstr "Platform staff"
 
 #, elixir-autogen, elixir-format
 msgid "Platform staff, and what each role may do."
-msgstr ""
+msgstr "Platform staff, and what each role may do."
 
 #, elixir-autogen, elixir-format
 msgid "Please complete the check and try again."
-msgstr ""
+msgstr "Please complete the check and try again."
 
 #, elixir-autogen, elixir-format
 msgid "Prefer a social account? Sign in with one that uses %{email}."
-msgstr ""
+msgstr "Prefer a social account? Sign in with one that uses %{email}."
 
 #, elixir-autogen, elixir-format
 msgid "Preferences saved."
-msgstr ""
+msgstr "Preferences saved."
 
 #, elixir-autogen, elixir-format
 msgid "Preview"
-msgstr ""
+msgstr "Preview"
 
 #, elixir-autogen, elixir-format
 msgid "Primary"
-msgstr ""
+msgstr "Primary"
 
 #, elixir-autogen, elixir-format
 msgid "Primary department changed."
-msgstr ""
+msgstr "Primary department changed."
 
 #, elixir-autogen, elixir-format
 msgid "Privacy"
-msgstr ""
+msgstr "Privacy"
 
 #, elixir-autogen, elixir-format
 msgid "Privacy policy address"
-msgstr ""
+msgstr "Privacy policy address"
 
 #, elixir-autogen, elixir-format
 msgid "Profile photo"
@@ -2179,67 +2175,67 @@ msgstr "Profile photo updated."
 
 #, elixir-autogen, elixir-format
 msgid "Profile updated."
-msgstr ""
+msgstr "Profile updated."
 
 #, elixir-autogen, elixir-format
 msgid "Protect your account with a code from an authenticator app."
-msgstr ""
+msgstr "Protect your account with a code from an authenticator app."
 
 #, elixir-autogen, elixir-format
 msgid "Public email providers cannot be claimed."
-msgstr ""
+msgstr "Public email providers cannot be claimed."
 
 #, elixir-autogen, elixir-format
 msgid "Recent events"
-msgstr ""
+msgstr "Recent events"
 
 #, elixir-autogen, elixir-format
 msgid "Recently deleted"
-msgstr ""
+msgstr "Recently deleted"
 
 #, elixir-autogen, elixir-format
 msgid "Records"
-msgstr ""
+msgstr "Records"
 
 #, elixir-autogen, elixir-format
 msgid "Recovery codes left: %{count}"
-msgstr ""
+msgstr "Recovery codes left: %{count}"
 
 #, elixir-autogen, elixir-format
 msgid "Redirect address:"
-msgstr ""
+msgstr "Redirect address:"
 
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
-msgstr ""
+msgstr "Register for an account"
 
 #, elixir-autogen, elixir-format
 msgid "Remember this device"
-msgstr ""
+msgstr "Remember this device"
 
 #, elixir-autogen, elixir-format
 msgid "Remembered"
-msgstr ""
+msgstr "Remembered"
 
 #, elixir-autogen, elixir-format
 msgid "Remove"
-msgstr ""
+msgstr "Remove"
 
 #, elixir-autogen, elixir-format
 msgid "Remove %{domain}?"
-msgstr ""
+msgstr "Remove %{domain}?"
 
 #, elixir-autogen, elixir-format
 msgid "Remove %{email}?"
-msgstr ""
+msgstr "Remove %{email}?"
 
 #, elixir-autogen, elixir-format
 msgid "Remove %{host}?"
-msgstr ""
+msgstr "Remove %{host}?"
 
 #, elixir-autogen, elixir-format
 msgid "Remove SSO"
-msgstr ""
+msgstr "Remove SSO"
 
 #, elixir-autogen, elixir-format
 msgid "Remove photo"
@@ -2247,647 +2243,647 @@ msgstr "Remove photo"
 
 #, elixir-autogen, elixir-format
 msgid "Remove this SSO connection?"
-msgstr ""
+msgstr "Remove this SSO connection?"
 
 #, elixir-autogen, elixir-format
 msgid "Remove this passkey?"
-msgstr ""
+msgstr "Remove this passkey?"
 
 #, elixir-autogen, elixir-format
 msgid "Reporting"
-msgstr ""
+msgstr "Reporting"
 
 #, elixir-autogen, elixir-format
 msgid "Reports to"
-msgstr ""
+msgstr "Reports to"
 
 #, elixir-autogen, elixir-format
 msgid "Require SSO (block password, magic link and social sign-in)"
-msgstr ""
+msgstr "Require SSO (block password, magic link and social sign-in)"
 
 #, elixir-autogen, elixir-format
 msgid "Require two-factor authentication"
-msgstr ""
+msgstr "Require two-factor authentication"
 
 #, elixir-autogen, elixir-format
 msgid "Required of"
-msgstr ""
+msgstr "Required of"
 
 #, elixir-autogen, elixir-format
 msgid "Resend"
-msgstr ""
+msgstr "Resend"
 
 #, elixir-autogen, elixir-format
 msgid "Resend confirmation instructions"
-msgstr ""
+msgstr "Resend confirmation instructions"
 
 #, elixir-autogen, elixir-format
 msgid "Resend the confirmation email"
-msgstr ""
+msgstr "Resend the confirmation email"
 
 #, elixir-autogen, elixir-format
 msgid "Reset it and get back in."
-msgstr ""
+msgstr "Reset it and get back in."
 
 #, elixir-autogen, elixir-format
 msgid "Reset password"
-msgstr ""
+msgstr "Reset password"
 
 #, elixir-autogen, elixir-format
 msgid "Reset password link is invalid or it has expired."
-msgstr ""
+msgstr "Reset password link is invalid or it has expired."
 
 #, elixir-autogen, elixir-format
 msgid "Reset sign-in"
-msgstr ""
+msgstr "Reset sign-in"
 
 #, elixir-autogen, elixir-format
 msgid "Resetting..."
-msgstr ""
+msgstr "Resetting..."
 
 #, elixir-autogen, elixir-format
 msgid "Restore"
-msgstr ""
+msgstr "Restore"
 
 #, elixir-autogen, elixir-format
 msgid "Restore a workspace before it is permanently removed."
-msgstr ""
+msgstr "Restore a workspace before it is permanently removed."
 
 #, elixir-autogen, elixir-format
 msgid "Reverted to the site default."
-msgstr ""
+msgstr "Reverted to the site default."
 
 #, elixir-autogen, elixir-format
 msgid "Revoke"
-msgstr ""
+msgstr "Revoke"
 
 #, elixir-autogen, elixir-format
 msgid "Revoke this token? Anything using it stops working."
-msgstr ""
+msgstr "Revoke this token? Anything using it stops working."
 
 #, elixir-autogen, elixir-format
 msgid "Role"
-msgstr ""
+msgstr "Role"
 
 #, elixir-autogen, elixir-format
 msgid "Role archived."
-msgstr ""
+msgstr "Role archived."
 
 #, elixir-autogen, elixir-format
 msgid "Role changed."
-msgstr ""
+msgstr "Role changed."
 
 #, elixir-autogen, elixir-format
 msgid "Role created."
-msgstr ""
+msgstr "Role created."
 
 #, elixir-autogen, elixir-format
 msgid "Role deleted."
-msgstr ""
+msgstr "Role deleted."
 
 #, elixir-autogen, elixir-format
 msgid "Role given."
-msgstr ""
+msgstr "Role given."
 
 #, elixir-autogen, elixir-format
 msgid "Role of %{name}"
-msgstr ""
+msgstr "Role of %{name}"
 
 #, elixir-autogen, elixir-format
 msgid "Role removed."
-msgstr ""
+msgstr "Role removed."
 
 #, elixir-autogen, elixir-format
 msgid "Role restored."
-msgstr ""
+msgstr "Role restored."
 
 #, elixir-autogen, elixir-format
 msgid "Role saved."
-msgstr ""
+msgstr "Role saved."
 
 #, elixir-autogen, elixir-format
 msgid "Roles"
-msgstr ""
+msgstr "Roles"
 
 #, elixir-autogen, elixir-format
 msgid "Roles and an audit trail from day one"
-msgstr ""
+msgstr "Roles and an audit trail from day one"
 
 #, elixir-autogen, elixir-format
 msgid "Roles and permissions"
-msgstr ""
+msgstr "Roles and permissions"
 
 #, elixir-autogen, elixir-format
 msgid "Roles saved."
-msgstr ""
+msgstr "Roles saved."
 
 #, elixir-autogen, elixir-format
 msgid "Roles say what people do here, and how many can hold each one."
-msgstr ""
+msgstr "Roles say what people do here, and how many can hold each one."
 
 #, elixir-autogen, elixir-format
 msgid "Roles that grant any of these"
-msgstr ""
+msgstr "Roles that grant any of these"
 
 #, elixir-autogen, elixir-format
 msgid "SSO"
-msgstr ""
+msgstr "SSO"
 
 #, elixir-autogen, elixir-format
 msgid "SSO is not switched on for this application."
-msgstr ""
+msgstr "SSO is not switched on for this application."
 
 #, elixir-autogen, elixir-format
 msgid "SSO removed."
-msgstr ""
+msgstr "SSO removed."
 
 #, elixir-autogen, elixir-format
 msgid "SSO saved."
-msgstr ""
+msgstr "SSO saved."
 
 #, elixir-autogen, elixir-format
 msgid "Save"
-msgstr ""
+msgstr "Save"
 
 #, elixir-autogen, elixir-format
 msgid "Save it empty to take it down."
-msgstr ""
+msgstr "Save it empty to take it down."
 
 #, elixir-autogen, elixir-format
 msgid "Save manager"
-msgstr ""
+msgstr "Save manager"
 
 #, elixir-autogen, elixir-format
 msgid "Save password"
-msgstr ""
+msgstr "Save password"
 
 #, elixir-autogen, elixir-format
 msgid "Save profile"
-msgstr ""
+msgstr "Save profile"
 
 #, elixir-autogen, elixir-format
 msgid "Save roles"
-msgstr ""
+msgstr "Save roles"
 
 #, elixir-autogen, elixir-format
 msgid "Save settings"
-msgstr ""
+msgstr "Save settings"
 
 #, elixir-autogen, elixir-format
 msgid "Saved."
-msgstr ""
+msgstr "Saved."
 
 #, elixir-autogen, elixir-format
 msgid "Scan this with your authenticator app, or enter the key by hand, then type the code it shows."
-msgstr ""
+msgstr "Scan this with your authenticator app, or enter the key by hand, then type the code it shows."
 
 #, elixir-autogen, elixir-format
 msgid "Scopes (space-separated, optional)"
-msgstr ""
+msgstr "Scopes (space-separated, optional)"
 
 #, elixir-autogen, elixir-format
 msgid "Search"
-msgstr ""
+msgstr "Search"
 
 #, elixir-autogen, elixir-format
 msgid "Search accounts across the platform."
-msgstr ""
+msgstr "Search accounts across the platform."
 
 #, elixir-autogen, elixir-format
 msgid "Search apps"
-msgstr ""
+msgstr "Search apps"
 
 #, elixir-autogen, elixir-format
 msgid "Search by device or address"
-msgstr ""
+msgstr "Search by device or address"
 
 #, elixir-autogen, elixir-format
 msgid "Search by domain"
-msgstr ""
+msgstr "Search by domain"
 
 #, elixir-autogen, elixir-format
 msgid "Search by email"
-msgstr ""
+msgstr "Search by email"
 
 #, elixir-autogen, elixir-format
 msgid "Search by email or name"
-msgstr ""
+msgstr "Search by email or name"
 
 #, elixir-autogen, elixir-format
 msgid "Search by hostname"
-msgstr ""
+msgstr "Search by hostname"
 
 #, elixir-autogen, elixir-format
 msgid "Search by name"
-msgstr ""
+msgstr "Search by name"
 
 #, elixir-autogen, elixir-format
 msgid "Search by name or code"
-msgstr ""
+msgstr "Search by name or code"
 
 #, elixir-autogen, elixir-format
 msgid "Search by name or email"
-msgstr ""
+msgstr "Search by name or email"
 
 #, elixir-autogen, elixir-format
 msgid "Search by name or scope"
-msgstr ""
+msgstr "Search by name or scope"
 
 #, elixir-autogen, elixir-format
 msgid "Search by name or slug"
-msgstr ""
+msgstr "Search by name or slug"
 
 #, elixir-autogen, elixir-format
 msgid "Search departments"
-msgstr ""
+msgstr "Search departments"
 
 #, elixir-autogen, elixir-format
 msgid "Search domains"
-msgstr ""
+msgstr "Search domains"
 
 #, elixir-autogen, elixir-format
 msgid "Search hosts"
-msgstr ""
+msgstr "Search hosts"
 
 #, elixir-autogen, elixir-format
 msgid "Search invitations"
-msgstr ""
+msgstr "Search invitations"
 
 #, elixir-autogen, elixir-format
 msgid "Search members"
-msgstr ""
+msgstr "Search members"
 
 #, elixir-autogen, elixir-format
 msgid "Search passkeys"
-msgstr ""
+msgstr "Search passkeys"
 
 #, elixir-autogen, elixir-format
 msgid "Search people"
-msgstr ""
+msgstr "Search people"
 
 #, elixir-autogen, elixir-format
 msgid "Search roles"
-msgstr ""
+msgstr "Search roles"
 
 #, elixir-autogen, elixir-format
 msgid "Search sessions"
-msgstr ""
+msgstr "Search sessions"
 
 #, elixir-autogen, elixir-format
 msgid "Search tokens"
-msgstr ""
+msgstr "Search tokens"
 
 #, elixir-autogen, elixir-format
 msgid "Search users"
-msgstr ""
+msgstr "Search users"
 
 #, elixir-autogen, elixir-format
 msgid "Search workspaces"
-msgstr ""
+msgstr "Search workspaces"
 
 #, elixir-autogen, elixir-format
 msgid "Search workspaces across the platform."
-msgstr ""
+msgstr "Search workspaces across the platform."
 
 #, elixir-autogen, elixir-format
 msgid "Secured by Dwarpal"
-msgstr ""
+msgstr "Secured by Dwarpal"
 
 #, elixir-autogen, elixir-format
 msgid "Security events in this workspace."
-msgstr ""
+msgstr "Security events in this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "Select one or more"
-msgstr ""
+msgstr "Select one or more"
 
 #, elixir-autogen, elixir-format
 msgid "Send a test"
-msgstr ""
+msgstr "Send a test"
 
 #, elixir-autogen, elixir-format
 msgid "Send bulk invitations"
-msgstr ""
+msgstr "Send bulk invitations"
 
 #, elixir-autogen, elixir-format
 msgid "Send events in this workspace to your own servers."
-msgstr ""
+msgstr "Send events in this workspace to your own servers."
 
 #, elixir-autogen, elixir-format
 msgid "Send invitation"
-msgstr ""
+msgstr "Send invitation"
 
 #, elixir-autogen, elixir-format
 msgid "Send password reset instructions"
-msgstr ""
+msgstr "Send password reset instructions"
 
 #, elixir-autogen, elixir-format
 msgid "Send this to %{email}"
-msgstr ""
+msgstr "Send this to %{email}"
 
 #, elixir-autogen, elixir-format
 msgid "Sending..."
-msgstr ""
+msgstr "Sending..."
 
 #, elixir-autogen, elixir-format
 msgid "Sent %{n} invitation(s)."
-msgstr ""
+msgstr "Sent %{n} invitation(s)."
 
 #, elixir-autogen, elixir-format
 msgid "Serve this workspace on your own hostname once you've verified it."
-msgstr ""
+msgstr "Serve this workspace on your own hostname once you've verified it."
 
 #, elixir-autogen, elixir-format
 msgid "Service tokens"
-msgstr ""
+msgstr "Service tokens"
 
 #, elixir-autogen, elixir-format
 msgid "Sessions"
-msgstr ""
+msgstr "Sessions"
 
 #, elixir-autogen, elixir-format
 msgid "Set an encryption key before configuring SSO."
-msgstr ""
+msgstr "Set an encryption key before configuring SSO."
 
 #, elixir-autogen, elixir-format
 msgid "Set for workspace"
-msgstr ""
+msgstr "Set for workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Set its client id and secret on the server, then restart."
-msgstr ""
+msgstr "Set its client id and secret on the server, then restart."
 
 #, elixir-autogen, elixir-format
 msgid "Set up two-factor authentication"
-msgstr ""
+msgstr "Set up two-factor authentication"
 
 #, elixir-autogen, elixir-format
 msgid "Set up two-factor authentication on your own account first."
-msgstr ""
+msgstr "Set up two-factor authentication on your own account first."
 
 #, elixir-autogen, elixir-format
 msgid "Setting"
-msgstr ""
+msgstr "Setting"
 
 #, elixir-autogen, elixir-format
 msgid "Settings saved."
-msgstr ""
+msgstr "Settings saved."
 
 #, elixir-autogen, elixir-format
 msgid "Setup key"
-msgstr ""
+msgstr "Setup key"
 
 #, elixir-autogen, elixir-format
 msgid "Shortcuts"
-msgstr ""
+msgstr "Shortcuts"
 
 #, elixir-autogen, elixir-format
 msgid "Show"
-msgstr ""
+msgstr "Show"
 
 #, elixir-autogen, elixir-format
 msgid "Show the reports of %{name}"
-msgstr ""
+msgstr "Show the reports of %{name}"
 
 #, elixir-autogen, elixir-format
 msgid "Shown to everyone who is signed in"
-msgstr ""
+msgstr "Shown to everyone who is signed in"
 
 #, elixir-autogen, elixir-format
 msgid "Shown to the people of this workspace"
-msgstr ""
+msgstr "Shown to the people of this workspace"
 
 #, elixir-autogen, elixir-format
 msgid "Sign back in during the grace window to cancel."
-msgstr ""
+msgstr "Sign back in during the grace window to cancel."
 
 #, elixir-autogen, elixir-format
 msgid "Sign in with a passkey"
-msgstr ""
+msgstr "Sign in with a passkey"
 
 #, elixir-autogen, elixir-format
 msgid "Sign in with your fingerprint, face or device PIN."
-msgstr ""
+msgstr "Sign in with your fingerprint, face or device PIN."
 
 #, elixir-autogen, elixir-format
 msgid "Sign in without a password using your device, fingerprint or a security key."
-msgstr ""
+msgstr "Sign in without a password using your device, fingerprint or a security key."
 
 #, elixir-autogen, elixir-format
 msgid "Sign out"
-msgstr ""
+msgstr "Sign out"
 
 #, elixir-autogen, elixir-format
 msgid "Sign out all other devices"
-msgstr ""
+msgstr "Sign out all other devices"
 
 #, elixir-autogen, elixir-format
 msgid "Sign out of all other devices?"
-msgstr ""
+msgstr "Sign out of all other devices?"
 
 #, elixir-autogen, elixir-format
 msgid "Sign out of this device, or everywhere you are signed in."
-msgstr ""
+msgstr "Sign out of this device, or everywhere you are signed in."
 
 #, elixir-autogen, elixir-format
 msgid "Sign out this device?"
-msgstr ""
+msgstr "Sign out this device?"
 
 #, elixir-autogen, elixir-format
 msgid "Sign this user out everywhere and clear any lockout?"
-msgstr ""
+msgstr "Sign this user out everywhere and clear any lockout?"
 
 #, elixir-autogen, elixir-format
 msgid "Sign up"
-msgstr ""
+msgstr "Sign up"
 
 #, elixir-autogen, elixir-format
 msgid "Sign-in & security"
-msgstr ""
+msgstr "Sign-in & security"
 
 #, elixir-autogen, elixir-format
 msgid "Sign-in link"
-msgstr ""
+msgstr "Sign-in link"
 
 #, elixir-autogen, elixir-format
 msgid "Sign-in methods"
-msgstr ""
+msgstr "Sign-in methods"
 
 #, elixir-autogen, elixir-format
 msgid "Sign-in with another account."
-msgstr ""
+msgstr "Sign-in with another account."
 
 #, elixir-autogen, elixir-format
 msgid "Signed out of your other devices."
-msgstr ""
+msgstr "Signed out of your other devices."
 
 #, elixir-autogen, elixir-format
 msgid "Signed requests"
-msgstr ""
+msgstr "Signed requests"
 
 #, elixir-autogen, elixir-format
 msgid "Single sign-on did not complete. Please try again."
-msgstr ""
+msgstr "Single sign-on did not complete. Please try again."
 
 #, elixir-autogen, elixir-format
 msgid "Site"
-msgstr ""
+msgstr "Site"
 
 #, elixir-autogen, elixir-format
 msgid "Skip to content"
-msgstr ""
+msgstr "Skip to content"
 
 #, elixir-autogen, elixir-format
 msgid "Social"
-msgstr ""
+msgstr "Social"
 
 #, elixir-autogen, elixir-format
 msgid "Social sign-in"
-msgstr ""
+msgstr "Social sign-in"
 
 #, elixir-autogen, elixir-format
 msgid "Some of that could not be saved. Check the values."
-msgstr ""
+msgstr "Some of that could not be saved. Check the values."
 
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
-msgstr ""
+msgstr "Something went wrong!"
 
 #, elixir-autogen, elixir-format
 msgid "Something went wrong."
-msgstr ""
+msgstr "Something went wrong."
 
 #, elixir-autogen, elixir-format
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 #, elixir-autogen, elixir-format
 msgid "Stop recording security events? What happens while off is lost."
-msgstr ""
+msgstr "Stop recording security events? What happens while off is lost."
 
 #, elixir-autogen, elixir-format
 msgid "Subject:"
-msgstr ""
+msgstr "Subject:"
 
 #, elixir-autogen, elixir-format
 msgid "Support email"
-msgstr ""
+msgstr "Support email"
 
 #, elixir-autogen, elixir-format
 msgid "Suspend"
-msgstr ""
+msgstr "Suspend"
 
 #, elixir-autogen, elixir-format
 msgid "Suspend this account? They will be signed out and cannot sign in."
-msgstr ""
+msgstr "Suspend this account? They will be signed out and cannot sign in."
 
 #, elixir-autogen, elixir-format
 msgid "Suspend this workspace? Members will lose access until it is lifted."
-msgstr ""
+msgstr "Suspend this workspace? Members will lose access until it is lifted."
 
 #, elixir-autogen, elixir-format
 msgid "Suspended"
-msgstr ""
+msgstr "Suspended"
 
 #, elixir-autogen, elixir-format
 msgid "Suspended users"
-msgstr ""
+msgstr "Suspended users"
 
 #, elixir-autogen, elixir-format
 msgid "Suspended workspaces"
-msgstr ""
+msgstr "Suspended workspaces"
 
 #, elixir-autogen, elixir-format
 msgid "Switch apps on or off for %{workspace}. Switching one off keeps its data."
-msgstr ""
+msgstr "Switch apps on or off for %{workspace}. Switching one off keeps its data."
 
 #, elixir-autogen, elixir-format
 msgid "Switch between workspaces without signing in again"
-msgstr ""
+msgstr "Switch between workspaces without signing in again"
 
 #, elixir-autogen, elixir-format
 msgid "Switch off"
-msgstr ""
+msgstr "Switch off"
 
 #, elixir-autogen, elixir-format
 msgid "Switch on"
-msgstr ""
+msgstr "Switch on"
 
 #, elixir-autogen, elixir-format
 msgid "Switched off"
-msgstr ""
+msgstr "Switched off"
 
 #, elixir-autogen, elixir-format
 msgid "Switched off for everyone beats any workspace's own setting."
-msgstr ""
+msgstr "Switched off for everyone beats any workspace's own setting."
 
 #, elixir-autogen, elixir-format
 msgid "Take %{name} out of %{department}?"
-msgstr ""
+msgstr "Take %{name} out of %{department}?"
 
 #, elixir-autogen, elixir-format
 msgid "Take this role away?"
-msgstr ""
+msgstr "Take this role away?"
 
 #, elixir-autogen, elixir-format
 msgid "Terms"
-msgstr ""
+msgstr "Terms"
 
 #, elixir-autogen, elixir-format
 msgid "Terms of service address"
-msgstr ""
+msgstr "Terms of service address"
 
 #, elixir-autogen, elixir-format
 msgid "Test email sent."
-msgstr ""
+msgstr "Test email sent."
 
 #, elixir-autogen, elixir-format
 msgid "That account is already linked to another user."
-msgstr ""
+msgstr "That account is already linked to another user."
 
 #, elixir-autogen, elixir-format
 msgid "That account is not linked."
-msgstr ""
+msgstr "That account is not linked."
 
 #, elixir-autogen, elixir-format
 msgid "That app does not exist."
-msgstr ""
+msgstr "That app does not exist."
 
 #, elixir-autogen, elixir-format
 msgid "That code is not valid. Try again."
-msgstr ""
+msgstr "That code is not valid. Try again."
 
 #, elixir-autogen, elixir-format
 msgid "That could not be changed."
-msgstr ""
+msgstr "That could not be changed."
 
 #, elixir-autogen, elixir-format
 msgid "That could not be saved."
-msgstr ""
+msgstr "That could not be saved."
 
 #, elixir-autogen, elixir-format
 msgid "That department is archived."
-msgstr ""
+msgstr "That department is archived."
 
 #, elixir-autogen, elixir-format
 msgid "That department no longer exists."
-msgstr ""
+msgstr "That department no longer exists."
 
 #, elixir-autogen, elixir-format
 msgid "That department or role is archived."
-msgstr ""
+msgstr "That department or role is archived."
 
 #, elixir-autogen, elixir-format
 msgid "That did not match. Try again."
-msgstr ""
+msgstr "That did not match. Try again."
 
 #, elixir-autogen, elixir-format
 msgid "That did not work."
-msgstr ""
+msgstr "That did not work."
 
 #, elixir-autogen, elixir-format
 msgid "That email already has an account. Log in to accept."
-msgstr ""
+msgstr "That email already has an account. Log in to accept."
 
 #, elixir-autogen, elixir-format
 msgid "That file is not a picture."
@@ -2895,63 +2891,63 @@ msgstr "That file is not a picture."
 
 #, elixir-autogen, elixir-format
 msgid "That invitation is no longer open."
-msgstr ""
+msgstr "That invitation is no longer open."
 
 #, elixir-autogen, elixir-format
 msgid "That is your only way to sign in, so it cannot be removed."
-msgstr ""
+msgstr "That is your only way to sign in, so it cannot be removed."
 
 #, elixir-autogen, elixir-format
 msgid "That member is no longer in the workspace."
-msgstr ""
+msgstr "That member is no longer in the workspace."
 
 #, elixir-autogen, elixir-format
 msgid "That name is a built-in role."
-msgstr ""
+msgstr "That name is a built-in role."
 
 #, elixir-autogen, elixir-format
 msgid "That name or address cannot be used. Try another."
-msgstr ""
+msgstr "That name or address cannot be used. Try another."
 
 #, elixir-autogen, elixir-format
 msgid "That no longer exists."
-msgstr ""
+msgstr "That no longer exists."
 
 #, elixir-autogen, elixir-format
 msgid "That passkey could not be added."
-msgstr ""
+msgstr "That passkey could not be added."
 
 #, elixir-autogen, elixir-format
 msgid "That passkey could not be verified."
-msgstr ""
+msgstr "That passkey could not be verified."
 
 #, elixir-autogen, elixir-format
 msgid "That passkey sign-in could not be completed."
-msgstr ""
+msgstr "That passkey sign-in could not be completed."
 
 #, elixir-autogen, elixir-format
 msgid "That person already reports to them."
-msgstr ""
+msgstr "That person already reports to them."
 
 #, elixir-autogen, elixir-format
 msgid "That person has not confirmed their email address."
-msgstr ""
+msgstr "That person has not confirmed their email address."
 
 #, elixir-autogen, elixir-format
 msgid "That person is already in this department."
-msgstr ""
+msgstr "That person is already in this department."
 
 #, elixir-autogen, elixir-format
 msgid "That person is already in this workspace."
-msgstr ""
+msgstr "That person is already in this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "That person is no longer in the workspace."
-msgstr ""
+msgstr "That person is no longer in the workspace."
 
 #, elixir-autogen, elixir-format
 msgid "That person is not in this workspace."
-msgstr ""
+msgstr "That person is not in this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "That picture is empty."
@@ -2963,83 +2959,83 @@ msgstr "That picture is too large."
 
 #, elixir-autogen, elixir-format
 msgid "That role belongs to another department."
-msgstr ""
+msgstr "That role belongs to another department."
 
 #, elixir-autogen, elixir-format
 msgid "That role could not be saved."
-msgstr ""
+msgstr "That role could not be saved."
 
 #, elixir-autogen, elixir-format
 msgid "That role is full."
-msgstr ""
+msgstr "That role is full."
 
 #, elixir-autogen, elixir-format
 msgid "That role no longer exists."
-msgstr ""
+msgstr "That role no longer exists."
 
 #, elixir-autogen, elixir-format
 msgid "That session is already gone."
-msgstr ""
+msgstr "That session is already gone."
 
 #, elixir-autogen, elixir-format
 msgid "That sign-in method is not available."
-msgstr ""
+msgstr "That sign-in method is not available."
 
 #, elixir-autogen, elixir-format
 msgid "That user could not be found."
-msgstr ""
+msgstr "That user could not be found."
 
 #, elixir-autogen, elixir-format
 msgid "That workspace can no longer be restored."
-msgstr ""
+msgstr "That workspace can no longer be restored."
 
 #, elixir-autogen, elixir-format
 msgid "That workspace could not be found."
-msgstr ""
+msgstr "That workspace could not be found."
 
 #, elixir-autogen, elixir-format
 msgid "That workspace could not be restored."
-msgstr ""
+msgstr "That workspace could not be restored."
 
 #, elixir-autogen, elixir-format
 msgid "That would make the tree too deep."
-msgstr ""
+msgstr "That would make the tree too deep."
 
 #, elixir-autogen, elixir-format
 msgid "The DNS TXT record was not found yet. Try again."
-msgstr ""
+msgstr "The DNS TXT record was not found yet. Try again."
 
 #, elixir-autogen, elixir-format
 msgid "The confirmation link is invalid or it has expired."
-msgstr ""
+msgstr "The confirmation link is invalid or it has expired."
 
 #, elixir-autogen, elixir-format
 msgid "The email change link is invalid or it has expired."
-msgstr ""
+msgstr "The email change link is invalid or it has expired."
 
 #, elixir-autogen, elixir-format
 msgid "The email could not be sent."
-msgstr ""
+msgstr "The email could not be sent."
 
 #, elixir-autogen, elixir-format
 msgid "The email could not be sent. Try Resend."
-msgstr ""
+msgstr "The email could not be sent. Try Resend."
 
 #, elixir-autogen, elixir-format
 msgid "The limit %{error}."
-msgstr ""
+msgstr "The limit %{error}."
 
 #, elixir-autogen, elixir-format
 msgid "The link is invalid or it has expired."
-msgstr ""
+msgstr "The link is invalid or it has expired."
 
 #, elixir-autogen, elixir-format
 msgid "The link is wrong or no longer works."
-msgstr ""
+msgstr "The link is wrong or no longer works."
 
 #, elixir-autogen, elixir-format
 msgid "The owner needs a confirmed account already."
-msgstr ""
+msgstr "The owner needs a confirmed account already."
 
 #, elixir-autogen, elixir-format
 msgid "The picture could not be prepared."
@@ -3051,225 +3047,225 @@ msgstr "The picture could not be saved. Try again."
 
 #, elixir-autogen, elixir-format
 msgid "The plan could not be changed."
-msgstr ""
+msgstr "The plan could not be changed."
 
 #, elixir-autogen, elixir-format
 msgid "The platform at a glance."
-msgstr ""
+msgstr "The platform at a glance."
 
 #, elixir-autogen, elixir-format
 msgid "The provider did not share an email address, so we cannot create an account."
-msgstr ""
+msgstr "The provider did not share an email address, so we cannot create an account."
 
 #, elixir-autogen, elixir-format
 msgid "The roles below"
-msgstr ""
+msgstr "The roles below"
 
 #, elixir-autogen, elixir-format
 msgid "The sign-in took too long or was started elsewhere. Please try again."
-msgstr ""
+msgstr "The sign-in took too long or was started elsewhere. Please try again."
 
 #, elixir-autogen, elixir-format
 msgid "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
-msgstr ""
+msgstr "The workspace is hidden at once and permanently removed after the retention period. You can restore it before then from your workspace list."
 
 #, elixir-autogen, elixir-format
 msgid "These apply to everyone, at once."
-msgstr ""
+msgstr "These apply to everyone, at once."
 
 #, elixir-autogen, elixir-format
 msgid "This app declares no feature flags."
-msgstr ""
+msgstr "This app declares no feature flags."
 
 #, elixir-autogen, elixir-format
 msgid "This app is not included in the workspace's plan."
-msgstr ""
+msgstr "This app is not included in the workspace's plan."
 
 #, elixir-autogen, elixir-format
 msgid "This device"
-msgstr ""
+msgstr "This device"
 
 #, elixir-autogen, elixir-format
 msgid "This invitation cannot be accepted."
-msgstr ""
+msgstr "This invitation cannot be accepted."
 
 #, elixir-autogen, elixir-format
 msgid "This invitation has expired. Ask for a new one."
-msgstr ""
+msgstr "This invitation has expired. Ask for a new one."
 
 #, elixir-autogen, elixir-format
 msgid "This invitation is for a different email address."
-msgstr ""
+msgstr "This invitation is for a different email address."
 
 #, elixir-autogen, elixir-format
 msgid "This invitation is no longer open"
-msgstr ""
+msgstr "This invitation is no longer open"
 
 #, elixir-autogen, elixir-format
 msgid "This invitation was already used."
-msgstr ""
+msgstr "This invitation was already used."
 
 #, elixir-autogen, elixir-format
 msgid "This invitation was cancelled."
-msgstr ""
+msgstr "This invitation was cancelled."
 
 #, elixir-autogen, elixir-format
 msgid "This is where the workspace's apps go. Everything under"
-msgstr ""
+msgstr "This is where the workspace's apps go. Everything under"
 
 #, elixir-autogen, elixir-format
 msgid "This keeps your account safe before a sensitive change."
-msgstr ""
+msgstr "This keeps your account safe before a sensitive change."
 
 #, elixir-autogen, elixir-format
 msgid "This workspace has no seats left on its plan. Remove a member or upgrade."
-msgstr ""
+msgstr "This workspace has no seats left on its plan. Remove a member or upgrade."
 
 #, elixir-autogen, elixir-format
 msgid "This workspace is read-only because its plan has ended. You can still read and export."
-msgstr ""
+msgstr "This workspace is read-only because its plan has ended. You can still read and export."
 
 #, elixir-autogen, elixir-format
 msgid "Time"
-msgstr ""
+msgstr "Time"
 
 #, elixir-autogen, elixir-format
 msgid "Time zone"
-msgstr ""
+msgstr "Time zone"
 
 #, elixir-autogen, elixir-format
 msgid "To"
-msgstr ""
+msgstr "To"
 
 #, elixir-autogen, elixir-format
 msgid "Tokens let scripts and tools act as you. Treat them like passwords."
-msgstr ""
+msgstr "Tokens let scripts and tools act as you. Treat them like passwords."
 
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Try again later."
-msgstr ""
+msgstr "Too many attempts. Try again later."
 
 #, elixir-autogen, elixir-format
 msgid "Too many messages. Please try again later."
-msgstr ""
+msgstr "Too many messages. Please try again later."
 
 #, elixir-autogen, elixir-format
 msgid "Too many requests. Try again in %{seconds} seconds."
-msgstr ""
+msgstr "Too many requests. Try again in %{seconds} seconds."
 
 #, elixir-autogen, elixir-format
 msgid "Too many rows. The most allowed is %{max}."
-msgstr ""
+msgstr "Too many rows. The most allowed is %{max}."
 
 #, elixir-autogen, elixir-format
 msgid "Top level"
-msgstr ""
+msgstr "Top level"
 
 #, elixir-autogen, elixir-format
 msgid "Trial, %{count} day left"
 msgid_plural "Trial, %{count} days left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Trial, %{count} day left"
+msgstr[1] "Trial, %{count} days left"
 
 #, elixir-autogen, elixir-format
 msgid "Trust the provider's two-factor (do not ask for a code here)"
-msgstr ""
+msgstr "Trust the provider's two-factor (do not ask for a code here)"
 
 #, elixir-autogen, elixir-format
 msgid "Try a different filter, or clear them."
-msgstr ""
+msgstr "Try a different filter, or clear them."
 
 #, elixir-autogen, elixir-format
 msgid "Try a different search, or clear the filters."
-msgstr ""
+msgstr "Try a different search, or clear the filters."
 
 #, elixir-autogen, elixir-format
 msgid "Try a different search, or show another status."
-msgstr ""
+msgstr "Try a different search, or show another status."
 
 #, elixir-autogen, elixir-format
 msgid "Try a different search."
-msgstr ""
+msgstr "Try a different search."
 
 #, elixir-autogen, elixir-format
 msgid "Turn off"
-msgstr ""
+msgstr "Turn off"
 
 #, elixir-autogen, elixir-format
 msgid "Turn off two-factor authentication?"
-msgstr ""
+msgstr "Turn off two-factor authentication?"
 
 #, elixir-autogen, elixir-format
 msgid "Turn on two-factor"
-msgstr ""
+msgstr "Turn on two-factor"
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication"
-msgstr ""
+msgstr "Two-factor authentication"
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is not available right now."
-msgstr ""
+msgstr "Two-factor authentication is not available right now."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is off for your account."
-msgstr ""
+msgstr "Two-factor authentication is off for your account."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is off."
-msgstr ""
+msgstr "Two-factor authentication is off."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is on for your account."
-msgstr ""
+msgstr "Two-factor authentication is on for your account."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is on. Save these recovery codes somewhere safe — each works once if you lose your authenticator."
-msgstr ""
+msgstr "Two-factor authentication is on. Save these recovery codes somewhere safe — each works once if you lose your authenticator."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is required for you, so it cannot be turned off."
-msgstr ""
+msgstr "Two-factor authentication is required for you, so it cannot be turned off."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor authentication is required for you, so keep a passkey."
-msgstr ""
+msgstr "Two-factor authentication is required for you, so keep a passkey."
 
 #, elixir-autogen, elixir-format
 msgid "Two-factor sign-in"
-msgstr ""
+msgstr "Two-factor sign-in"
 
 #, elixir-autogen, elixir-format
 msgid "Type"
-msgstr ""
+msgstr "Type"
 
 #, elixir-autogen, elixir-format
 msgid "URL name"
-msgstr ""
+msgstr "URL name"
 
 #, elixir-autogen, elixir-format
 msgid "Unknown device"
-msgstr ""
+msgstr "Unknown device"
 
 #, elixir-autogen, elixir-format
 msgid "Unknown role."
-msgstr ""
+msgstr "Unknown role."
 
 #, elixir-autogen, elixir-format
 msgid "Unlink"
-msgstr ""
+msgstr "Unlink"
 
 #, elixir-autogen, elixir-format
 msgid "Unread"
-msgstr ""
+msgstr "Unread"
 
 #, elixir-autogen, elixir-format
 msgid "Use"
-msgstr ""
+msgstr "Use"
 
 #, elixir-autogen, elixir-format
 msgid "Use Leave workspace to remove yourself."
-msgstr ""
+msgstr "Use Leave workspace to remove yourself."
 
 #, elixir-autogen, elixir-format
 msgid "Use a PNG, JPEG or WebP picture."
@@ -3277,19 +3273,19 @@ msgstr "Use a PNG, JPEG or WebP picture."
 
 #, elixir-autogen, elixir-format
 msgid "Use default (%{default})"
-msgstr ""
+msgstr "Use default (%{default})"
 
 #, elixir-autogen, elixir-format
 msgid "Use the dark theme"
-msgstr ""
+msgstr "Use the dark theme"
 
 #, elixir-autogen, elixir-format
 msgid "Use the light theme"
-msgstr ""
+msgstr "Use the light theme"
 
 #, elixir-autogen, elixir-format
 msgid "Use the system theme"
-msgstr ""
+msgstr "Use the system theme"
 
 #, elixir-autogen, elixir-format
 msgid "Use this address"
@@ -3301,327 +3297,327 @@ msgstr "Use this crop"
 
 #, elixir-autogen, elixir-format
 msgid "Used"
-msgstr ""
+msgstr "Used"
 
 #, elixir-autogen, elixir-format
 msgid "Users"
-msgstr ""
+msgstr "Users"
 
 #, elixir-autogen, elixir-format
 msgid "Using the site default."
-msgstr ""
+msgstr "Using the site default."
 
 #, elixir-autogen, elixir-format
 msgid "Verified"
-msgstr ""
+msgstr "Verified"
 
 #, elixir-autogen, elixir-format
 msgid "Verified email domains"
-msgstr ""
+msgstr "Verified email domains"
 
 #, elixir-autogen, elixir-format
 msgid "Verify"
-msgstr ""
+msgstr "Verify"
 
 #, elixir-autogen, elixir-format
 msgid "Verify an email domain first, under Domains, so SSO knows who to route."
-msgstr ""
+msgstr "Verify an email domain first, under Domains, so SSO knows who to route."
 
 #, elixir-autogen, elixir-format
 msgid "Viewing the app as a user"
-msgstr ""
+msgstr "Viewing the app as a user"
 
 #, elixir-autogen, elixir-format
 msgid "Waiting"
-msgstr ""
+msgstr "Waiting"
 
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
-msgstr ""
+msgstr "We can't find the internet"
 
 #, elixir-autogen, elixir-format
 msgid "We could not sign you in with that provider. Please try again."
-msgstr ""
+msgstr "We could not sign you in with that provider. Please try again."
 
 #, elixir-autogen, elixir-format
 msgid "We could not start single sign-on. Please try again."
-msgstr ""
+msgstr "We could not start single sign-on. Please try again."
 
 #, elixir-autogen, elixir-format
 msgid "We sent a sign-in link to %{email}. Follow it to finish creating your account."
-msgstr ""
+msgstr "We sent a sign-in link to %{email}. Follow it to finish creating your account."
 
 #, elixir-autogen, elixir-format
 msgid "We will email you a link that works once, for 15 minutes."
-msgstr ""
+msgstr "We will email you a link that works once, for 15 minutes."
 
 #, elixir-autogen, elixir-format
 msgid "We will email you a new link."
-msgstr ""
+msgstr "We will email you a new link."
 
 #, elixir-autogen, elixir-format
 msgid "We will send a password reset link to your inbox."
-msgstr ""
+msgstr "We will send a password reset link to your inbox."
 
 #, elixir-autogen, elixir-format
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 #, elixir-autogen, elixir-format
 msgid "Webhooks are not available right now."
-msgstr ""
+msgstr "Webhooks are not available right now."
 
 #, elixir-autogen, elixir-format
 msgid "Welcome %{email}"
-msgstr ""
+msgstr "Welcome %{email}"
 
 #, elixir-autogen, elixir-format
 msgid "Welcome back!"
-msgstr ""
+msgstr "Welcome back!"
 
 #, elixir-autogen, elixir-format
 msgid "Welcome to %{workspace}."
-msgstr ""
+msgstr "Welcome to %{workspace}."
 
 #, elixir-autogen, elixir-format
 msgid "Welcome!"
-msgstr ""
+msgstr "Welcome!"
 
 #, elixir-autogen, elixir-format
 msgid "What each role can do in %{workspace}."
-msgstr ""
+msgstr "What each role can do in %{workspace}."
 
 #, elixir-autogen, elixir-format
 msgid "What happened, and what you hear about by email."
-msgstr ""
+msgstr "What happened, and what you hear about by email."
 
 #, elixir-autogen, elixir-format
 msgid "What the platform says about itself. All optional."
-msgstr ""
+msgstr "What the platform says about itself. All optional."
 
 #, elixir-autogen, elixir-format
 msgid "When"
-msgstr ""
+msgstr "When"
 
 #, elixir-autogen, elixir-format
 msgid "Where this department sits"
-msgstr ""
+msgstr "Where this department sits"
 
 #, elixir-autogen, elixir-format
 msgid "Where you are signed in. Sign out of any you do not recognise."
-msgstr ""
+msgstr "Where you are signed in. Sign out of any you do not recognise."
 
 #, elixir-autogen, elixir-format
 msgid "Who"
-msgstr ""
+msgstr "Who"
 
 #, elixir-autogen, elixir-format
 msgid "Workspace address"
-msgstr ""
+msgstr "Workspace address"
 
 #, elixir-autogen, elixir-format
 msgid "Workspace created."
-msgstr ""
+msgstr "Workspace created."
 
 #, elixir-autogen, elixir-format
 msgid "Workspace deleted. You can restore it from your list."
-msgstr ""
+msgstr "Workspace deleted. You can restore it from your list."
 
 #, elixir-autogen, elixir-format
 msgid "Workspace export is not available."
-msgstr ""
+msgstr "Workspace export is not available."
 
 #, elixir-autogen, elixir-format
 msgid "Workspace roles"
-msgstr ""
+msgstr "Workspace roles"
 
 #, elixir-autogen, elixir-format
 msgid "Workspace settings"
-msgstr ""
+msgstr "Workspace settings"
 
 #, elixir-autogen, elixir-format
 msgid "Workspaces may export their data"
-msgstr ""
+msgstr "Workspaces may export their data"
 
 #, elixir-autogen, elixir-format
 msgid "Wrong passwords before an account is locked"
-msgstr ""
+msgstr "Wrong passwords before an account is locked"
 
 #, elixir-autogen, elixir-format
 msgid "You"
-msgstr ""
+msgstr "You"
 
 #, elixir-autogen, elixir-format
 msgid "You already have an account. Log in to accept."
-msgstr ""
+msgstr "You already have an account. Log in to accept."
 
 #, elixir-autogen, elixir-format
 msgid "You already linked an account from that provider."
-msgstr ""
+msgstr "You already linked an account from that provider."
 
 #, elixir-autogen, elixir-format
 msgid "You are %{roles} here."
-msgstr ""
+msgstr "You are %{roles} here."
 
 #, elixir-autogen, elixir-format
 msgid "You are all caught up."
-msgstr ""
+msgstr "You are all caught up."
 
 #, elixir-autogen, elixir-format
 msgid "You are already an owner."
-msgstr ""
+msgstr "You are already an owner."
 
 #, elixir-autogen, elixir-format
 msgid "You are already in this workspace."
-msgstr ""
+msgstr "You are already in this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to do that."
-msgstr ""
+msgstr "You are not allowed to do that."
 
 #, elixir-autogen, elixir-format
 msgid "You are sending invitations too fast. Try again in %{seconds} seconds."
-msgstr ""
+msgstr "You are sending invitations too fast. Try again in %{seconds} seconds."
 
 #, elixir-autogen, elixir-format
 msgid "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address."
-msgstr ""
+msgstr "You are signed in as %{current}, but this invitation is for %{invited}. Log out and sign in with that address."
 
 #, elixir-autogen, elixir-format
 msgid "You can sign in with a passkey on this device."
-msgstr ""
+msgstr "You can sign in with a passkey on this device."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot change apps."
-msgstr ""
+msgstr "You cannot change apps."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot change these settings."
-msgstr ""
+msgstr "You cannot change these settings."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot delete this workspace."
-msgstr ""
+msgstr "You cannot delete this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot do that."
-msgstr ""
+msgstr "You cannot do that."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot invite with those roles."
-msgstr ""
+msgstr "You cannot invite with those roles."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot leave your personal workspace."
-msgstr ""
+msgstr "You cannot leave your personal workspace."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot manage custom domains."
-msgstr ""
+msgstr "You cannot manage custom domains."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot manage departments."
-msgstr ""
+msgstr "You cannot manage departments."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot manage domains."
-msgstr ""
+msgstr "You cannot manage domains."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot manage roles."
-msgstr ""
+msgstr "You cannot manage roles."
 
 #, elixir-autogen, elixir-format
 msgid "You cannot remove your own role."
-msgstr ""
+msgstr "You cannot remove your own role."
 
 #, elixir-autogen, elixir-format
 msgid "You do not belong to a workspace yet."
-msgstr ""
+msgstr "You do not belong to a workspace yet."
 
 #, elixir-autogen, elixir-format
 msgid "You do not have access to change these settings."
-msgstr ""
+msgstr "You do not have access to change these settings."
 
 #, elixir-autogen, elixir-format
 msgid "You have no passkeys yet."
-msgstr ""
+msgstr "You have no passkeys yet."
 
 #, elixir-autogen, elixir-format
 msgid "You have no password yet. Set one to sign in with it."
-msgstr ""
+msgstr "You have no password yet. Set one to sign in with it."
 
 #, elixir-autogen, elixir-format
 msgid "You have no tokens yet."
-msgstr ""
+msgstr "You have no tokens yet."
 
 #, elixir-autogen, elixir-format
 msgid "You hold no permissions that a role could grant."
-msgstr ""
+msgstr "You hold no permissions that a role could grant."
 
 #, elixir-autogen, elixir-format
 msgid "You joined %{workspace}."
-msgstr ""
+msgstr "You joined %{workspace}."
 
 #, elixir-autogen, elixir-format
 msgid "You left the workspace."
-msgstr ""
+msgstr "You left the workspace."
 
 #, elixir-autogen, elixir-format
 msgid "You sign in with a password."
-msgstr ""
+msgstr "You sign in with a password."
 
 #, elixir-autogen, elixir-format
 msgid "Your account is scheduled for deletion on %{date}."
-msgstr ""
+msgstr "Your account is scheduled for deletion on %{date}."
 
 #, elixir-autogen, elixir-format
 msgid "Your account is scheduled for deletion. Sign back in to cancel."
-msgstr ""
+msgstr "Your account is scheduled for deletion. Sign back in to cancel."
 
 #, elixir-autogen, elixir-format
 msgid "Your account was confirmed."
-msgstr ""
+msgstr "Your account was confirmed."
 
 #, elixir-autogen, elixir-format
 msgid "Your account will no longer be deleted."
-msgstr ""
+msgstr "Your account will no longer be deleted."
 
 #, elixir-autogen, elixir-format
 msgid "Your data"
-msgstr ""
+msgstr "Your data"
 
 #, elixir-autogen, elixir-format
 msgid "Your device could not create a passkey."
-msgstr ""
+msgstr "Your device could not create a passkey."
 
 #, elixir-autogen, elixir-format
 msgid "Your devices and sessions"
-msgstr ""
+msgstr "Your devices and sessions"
 
 #, elixir-autogen, elixir-format
 msgid "Your email address is not confirmed yet."
-msgstr ""
+msgstr "Your email address is not confirmed yet."
 
 #, elixir-autogen, elixir-format
 msgid "Your name"
-msgstr ""
+msgstr "Your name"
 
 #, elixir-autogen, elixir-format
 msgid "Your place in %{workspace}"
-msgstr ""
+msgstr "Your place in %{workspace}"
 
 #, elixir-autogen, elixir-format
 msgid "Your reporting line"
-msgstr ""
+msgstr "Your reporting line"
 
 #, elixir-autogen, elixir-format
 msgid "Your workspace will live at %{path}"
-msgstr ""
+msgstr "Your workspace will live at %{path}"
 
 #, elixir-autogen, elixir-format
 msgid "Your workspaces"
-msgstr ""
+msgstr "Your workspaces"
 
 #, elixir-autogen, elixir-format
 msgid "Zoom"
@@ -3630,262 +3626,400 @@ msgstr "Zoom"
 #, elixir-autogen, elixir-format
 msgid "and %{count} more below"
 msgid_plural "and %{count} more below"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "and %{count} more below"
+msgstr[1] "and %{count} more below"
 
 #, elixir-autogen, elixir-format
 msgid "as %{roles}."
-msgstr ""
+msgstr "as %{roles}."
 
 #, elixir-autogen, elixir-format
 msgid "belongs to this workspace."
-msgstr ""
+msgstr "belongs to this workspace."
 
 #, elixir-autogen, elixir-format
 msgid "expired"
-msgstr ""
+msgstr "expired"
 
 #, elixir-autogen, elixir-format
 msgid "last used %{date}"
-msgstr ""
+msgstr "last used %{date}"
 
 #, elixir-autogen, elixir-format
 msgid "never used"
-msgstr ""
+msgstr "never used"
 
 #, elixir-autogen, elixir-format
 msgid "or"
-msgstr ""
+msgstr "or"
 
 #, elixir-autogen, elixir-format
 msgid "pending"
-msgstr ""
+msgstr "pending"
 
 #, elixir-autogen, elixir-format
 msgid "subdomains"
-msgstr ""
+msgstr "subdomains"
 
 #, elixir-autogen, elixir-format
 msgid "Go to the home page"
-msgstr ""
+msgstr "Go to the home page"
 
 #, elixir-autogen, elixir-format
 msgid "Not allowed"
-msgstr ""
+msgstr "Not allowed"
 
 #, elixir-autogen, elixir-format
 msgid "Page not found"
-msgstr ""
+msgstr "Page not found"
 
 #, elixir-autogen, elixir-format
 msgid "Sign in needed"
-msgstr ""
+msgstr "Sign in needed"
 
 #, elixir-autogen, elixir-format
 msgid "Sign in to see this page."
-msgstr ""
+msgstr "Sign in to see this page."
 
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
-msgstr ""
+msgstr "Something went wrong"
 
 #, elixir-autogen, elixir-format
 msgid "The address may be wrong, or the page has moved."
-msgstr ""
+msgstr "The address may be wrong, or the page has moved."
 
 #, elixir-autogen, elixir-format
 msgid "The fault is on our side. Try again in a moment."
-msgstr ""
+msgstr "The fault is on our side. Try again in a moment."
 
 #, elixir-autogen, elixir-format
 msgid "The page could not be shown."
-msgstr ""
+msgstr "The page could not be shown."
 
 #, elixir-autogen, elixir-format
 msgid "Too many requests"
-msgstr ""
+msgstr "Too many requests"
 
 #, elixir-autogen, elixir-format
 msgid "Wait a little, then try again."
-msgstr ""
+msgstr "Wait a little, then try again."
 
 #, elixir-autogen, elixir-format
 msgid "You do not have access to this page."
-msgstr ""
+msgstr "You do not have access to this page."
 
 #, elixir-autogen, elixir-format
 msgid "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
-msgstr ""
+msgstr "Your account was created, but we could not send the confirmation email. Ask for it again in a few minutes."
 
 #, elixir-autogen, elixir-format
 msgid "Too many wrong codes. Wait %{minutes} minutes, then sign in again."
-msgstr ""
+msgstr "Too many wrong codes. Wait %{minutes} minutes, then sign in again."
 
 #, elixir-autogen, elixir-format
 msgid "Welcome back! Your account deletion was cancelled."
-msgstr ""
+msgstr "Welcome back! Your account deletion was cancelled."
 
 #, elixir-autogen, elixir-format
 msgid "Access off"
-msgstr ""
+msgstr "Access off"
 
 #, elixir-autogen, elixir-format
 msgid "Access switched off."
-msgstr ""
+msgstr "Access switched off."
 
 #, elixir-autogen, elixir-format
 msgid "Access switched on."
-msgstr ""
+msgstr "Access switched on."
 
 #, elixir-autogen, elixir-format
 msgid "Add person"
-msgstr ""
+msgstr "Add person"
 
 #, elixir-autogen, elixir-format
 msgid "An owner has to be able to sign in."
-msgstr ""
+msgstr "An owner has to be able to sign in."
 
 #, elixir-autogen, elixir-format
 msgid "Check the name and email address."
-msgstr ""
+msgstr "Check the name and email address."
 
 #, elixir-autogen, elixir-format
 msgid "Email (optional)"
-msgstr ""
+msgstr "Email (optional)"
 
 #, elixir-autogen, elixir-format
 msgid "Everyone in this department, and in the departments under it, holds these roles while they belong."
-msgstr ""
+msgstr "Everyone in this department, and in the departments under it, holds these roles while they belong."
 
 #, elixir-autogen, elixir-format
 msgid "For someone who works here but does not sign in. To give someone an account of their own, invite them."
-msgstr ""
+msgstr "For someone who works here but does not sign in. To give someone an account of their own, invite them."
 
 #, elixir-autogen, elixir-format
 msgid "From a department"
-msgstr ""
+msgstr "From a department"
 
 #, elixir-autogen, elixir-format
 msgid "Link sent to %{email}."
-msgstr ""
+msgstr "Link sent to %{email}."
 
 #, elixir-autogen, elixir-format
 msgid "No sign-in"
-msgstr ""
+msgstr "No sign-in"
 
 #, elixir-autogen, elixir-format
 msgid "Send link"
-msgstr ""
+msgstr "Send link"
 
 #, elixir-autogen, elixir-format
 msgid "Sign-in is on. Set a password so you can come back."
-msgstr ""
+msgstr "Sign-in is on. Set a password so you can come back."
 
 #, elixir-autogen, elixir-format
 msgid "Sign-in is on. Use your organisation's single sign-on."
-msgstr ""
+msgstr "Sign-in is on. Use your organisation's single sign-on."
 
 #, elixir-autogen, elixir-format
 msgid "Switch off access"
-msgstr ""
+msgstr "Switch off access"
 
 #, elixir-autogen, elixir-format
 msgid "Switch off access for %{name}? Their other workspaces are not affected."
-msgstr ""
+msgstr "Switch off access for %{name}? Their other workspaces are not affected."
 
 #, elixir-autogen, elixir-format
 msgid "Switch on access"
-msgstr ""
+msgstr "Switch on access"
 
 #, elixir-autogen, elixir-format
 msgid "That email already has an account. Ask for an invitation instead."
-msgstr ""
+msgstr "That email already has an account. Ask for an invitation instead."
 
 #, elixir-autogen, elixir-format
 msgid "That email already has an account. Invite them instead."
-msgstr ""
+msgstr "That email already has an account. Invite them instead."
 
 #, elixir-autogen, elixir-format
 msgid "There are no seats left."
-msgstr ""
+msgstr "There are no seats left."
 
 #, elixir-autogen, elixir-format
 msgid "They can already sign in."
-msgstr ""
+msgstr "They can already sign in."
 
 #, elixir-autogen, elixir-format
 msgid "Turn on sign-in"
-msgstr ""
+msgstr "Turn on sign-in"
 
 #, elixir-autogen, elixir-format
 msgid "Use the workspace time zone"
-msgstr ""
+msgstr "Use the workspace time zone"
 
 #, elixir-autogen, elixir-format
 msgid "We email %{name} a link. The address becomes their sign-in when they use it."
-msgstr ""
+msgstr "We email %{name} a link. The address becomes their sign-in when they use it."
 
 #, elixir-autogen, elixir-format
 msgid "Workspace time zone"
-msgstr ""
+msgstr "Workspace time zone"
 
 #, elixir-autogen, elixir-format
 msgid "You are now working as %{role}."
-msgstr ""
+msgstr "You are now working as %{role}."
 
 #, elixir-autogen, elixir-format
 msgid "You will sign in with %{email}. Set a password after this step."
-msgstr ""
+msgstr "You will sign in with %{email}. Set a password after this step."
 
 #, elixir-autogen, elixir-format
 msgid "%{count} endpoint"
 msgid_plural "%{count} endpoints"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} endpoint"
+msgstr[1] "%{count} endpoints"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} key"
 msgid_plural "%{count} keys"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} key"
+msgstr[1] "%{count} keys"
 
 #, elixir-autogen, elixir-format
 msgid "Created"
-msgstr ""
+msgstr "Created"
 
 #, elixir-autogen, elixir-format
 msgid "No endpoints match."
-msgstr ""
+msgstr "No endpoints match."
 
 #, elixir-autogen, elixir-format
 msgid "No keys match."
-msgstr ""
+msgstr "No keys match."
 
 #, elixir-autogen, elixir-format
 msgid "Recent deliveries"
-msgstr ""
+msgstr "Recent deliveries"
 
 #, elixir-autogen, elixir-format
 msgid "Search by address or event"
-msgstr ""
+msgstr "Search by address or event"
 
 #, elixir-autogen, elixir-format
 msgid "Search by email or role"
-msgstr ""
+msgstr "Search by email or role"
 
 #, elixir-autogen, elixir-format
 msgid "Search by name or permission"
-msgstr ""
+msgstr "Search by name or permission"
 
 #, elixir-autogen, elixir-format
 msgid "Search keys"
-msgstr ""
+msgstr "Search keys"
 
 #, elixir-autogen, elixir-format
 msgid "Search staff"
-msgstr ""
+msgstr "Search staff"
 
 #, elixir-autogen, elixir-format
 msgid "Search webhooks"
-msgstr ""
+msgstr "Search webhooks"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} row added."
+msgid_plural "%{count} rows added."
+msgstr[0] "%{count} row added."
+msgstr[1] "%{count} rows added."
+
+#, elixir-autogen, elixir-format
+msgid "CSV (.csv)"
+msgstr "CSV (.csv)"
+
+#, elixir-autogen, elixir-format
+msgid "Choose a .csv or .xlsx file."
+msgstr "Choose a .csv or .xlsx file."
+
+#, elixir-autogen, elixir-format
+msgid "Choose a file first."
+msgstr "Choose a file first."
+
+#, elixir-autogen, elixir-format
+msgid "Choose one file."
+msgstr "Choose one file."
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, name, roles, sign_in. A row with an email is invited. A row without one, or with sign_in set to no, is added as someone who does not sign in."
+msgstr "Columns: email, name, roles, sign_in. A row with an email is invited. A row without one, or with sign_in set to no, is added as someone who does not sign in."
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, role, primary. The people must already be members, and the roles must exist in this department."
+msgstr "Columns: email, role, primary. The people must already be members, and the roles must exist in this department."
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, roles. Each row is invited by email."
+msgstr "Columns: email, roles. Each row is invited by email."
+
+#, elixir-autogen, elixir-format
+msgid "Columns: name, code, parent. Put a parent above the departments under it."
+msgstr "Columns: name, code, parent. Put a parent above the departments under it."
+
+#, elixir-autogen, elixir-format
+msgid "Columns: name, permissions. Separate permissions with a semicolon."
+msgstr "Columns: name, permissions. Separate permissions with a semicolon."
+
+#, elixir-autogen, elixir-format
+msgid "Excel (.xlsx)"
+msgstr "Excel (.xlsx)"
+
+#, elixir-autogen, elixir-format
+msgid "File to import"
+msgstr "File to import"
+
+#, elixir-autogen, elixir-format
+msgid "Import"
+msgstr "Import"
+
+#, elixir-autogen, elixir-format
+msgid "Import file"
+msgstr "Import file"
+
+#, elixir-autogen, elixir-format
+msgid "Importing..."
+msgstr "Importing..."
+
+#, elixir-autogen, elixir-format
+msgid "It grants permissions you do not hold."
+msgstr "It grants permissions you do not hold."
+
+#, elixir-autogen, elixir-format
+msgid "It is already there."
+msgstr "It is already there."
+
+#, elixir-autogen, elixir-format
+msgid "Key ID"
+msgstr "Key ID"
+
+#, elixir-autogen, elixir-format
+msgid "Line %{line}: %{label}: %{reason}"
+msgstr "Line %{line}: %{label}: %{reason}"
+
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr "No"
+
+#, elixir-autogen, elixir-format
+msgid "PDF (.pdf)"
+msgstr "PDF (.pdf)"
+
+#, elixir-autogen, elixir-format
+msgid "Start from an empty file:"
+msgstr "Start from an empty file:"
+
+#, elixir-autogen, elixir-format
+msgid "Text (.txt)"
+msgstr "Text (.txt)"
+
+#, elixir-autogen, elixir-format
+msgid "That file could not be uploaded."
+msgstr "That file could not be uploaded."
+
+#, elixir-autogen, elixir-format
+msgid "That is switched off."
+msgstr "That is switched off."
+
+#, elixir-autogen, elixir-format
+msgid "That name belongs to a built-in role."
+msgstr "That name belongs to a built-in role."
+
+#, elixir-autogen, elixir-format
+msgid "The file could not be made."
+msgstr "The file could not be made."
+
+#, elixir-autogen, elixir-format
+msgid "The file could not be read."
+msgstr "The file could not be read."
+
+#, elixir-autogen, elixir-format
+msgid "The file has too many rows."
+msgstr "The file has too many rows."
+
+#, elixir-autogen, elixir-format
+msgid "The file is too large."
+msgstr "The file is too large."
+
+#, elixir-autogen, elixir-format
+msgid "The file needs these columns: %{columns}."
+msgstr "The file needs these columns: %{columns}."
+
+#, elixir-autogen, elixir-format
+msgid "The parent department was not found."
+msgstr "The parent department was not found."
+
+#, elixir-autogen, elixir-format
+msgid "This row is for another department."
+msgstr "This row is for another department."
+
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr "Yes"
 

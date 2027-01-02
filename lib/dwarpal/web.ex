@@ -41,6 +41,13 @@ defmodule Dwarpal.Web do
     end
   end
 
+  defmacro __using__(:live_component) do
+    quote do
+      use Phoenix.LiveComponent
+      unquote(screen_helpers())
+    end
+  end
+
   defmacro __using__(:html) do
     quote do
       use Phoenix.Component

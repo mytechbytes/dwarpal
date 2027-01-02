@@ -37,7 +37,7 @@ defmodule Dwarpal.MixProject do
 
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :xmerl],
       mod: {Dwarpal.Application, []}
     ]
   end
@@ -66,6 +66,7 @@ defmodule Dwarpal.MixProject do
       {:assent, "~> 0.3"},
       {:jose, "~> 1.11"},
       {:req, "~> 0.5"},
+      {:typst, "~> 0.6", optional: true},
       {:telemetry, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:oban, "~> 2.19", optional: true},
@@ -111,6 +112,7 @@ defmodule Dwarpal.MixProject do
         "guides/domains.md",
         "guides/files.md",
         "guides/security-and-audit.md",
+        "guides/import-export.md",
         "guides/settings.md",
         "guides/screens-and-translations.md",
         "guides/extending.md",
@@ -227,6 +229,9 @@ defmodule Dwarpal.MixProject do
         "Security and audit": [
           Dwarpal.Audit,
           Dwarpal.Audit.Event,
+          Dwarpal.DataTransfer,
+          Dwarpal.DataImport,
+          Dwarpal.Tabular,
           Dwarpal.TwoFactor,
           Dwarpal.Accounts.UserTotp,
           Dwarpal.Crypto,

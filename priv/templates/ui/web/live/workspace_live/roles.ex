@@ -25,6 +25,19 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
             >
               {gettext("Members")}
             </.link>
+            <@@WEB_MODULE@@.DataTools.export_menu
+              scope={@current_scope}
+              list="roles"
+              path={Workspaces.path(@current_scope.workspace, "/export/roles")}
+              query={ListParams.query(@state)}
+            />
+            <.live_component
+              module={@@WEB_MODULE@@.ImportDrawer}
+              id="import_roles"
+              list="roles"
+              scope={@current_scope}
+              path={Workspaces.path(@current_scope.workspace, "/export/roles")}
+            />
             <.link
               :if={@can_manage}
               navigate={Workspaces.path(@current_scope.workspace, "/roles/new")}
@@ -200,6 +213,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
     )
   end
 
+  def handle_info({:data_imported, _list}, socket), do: {:noreply, load(socket)}
+  def handle_info(_message, socket), do: {:noreply, socket}
+
   defp sort_keys do
     %{
       "name" => & &1.name,
@@ -210,6 +226,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
   defp load(socket) do
     %{state: state, current_scope: scope, show_custom: show_custom} = socket.assigns
 
+    assign(socket,
+      info: ListParams.paginate(matching(scope, show_custom, state), state.page, @per_page)
+    )
+  end
+
+  @doc false
+  # The roles that match the search and filters, in order. The export uses it too.
+  def matching(scope, show_custom, state) do
     custom =
       if show_custom,
         do:
@@ -219,18 +243,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Roles do
           ),
         else: []
 
-    rows =
-      (Enum.map(Permissions.describe(), &Map.put(&1, :id, nil)) ++ custom)
-      |> Enum.filter(&matches?(&1, state))
-
-    assign(socket,
-      info:
-        ListParams.paginate(
-          ListParams.sort_rows(rows, state.sort, sort_keys()),
-          state.page,
-          @per_page
-        )
-    )
+    (Enum.map(Permissions.describe(), &Map.put(&1, :id, nil)) ++ custom)
+    |> Enum.filter(&matches?(&1, state))
+    |> ListParams.sort_rows(state.sort, sort_keys())
   end
 
   defp matches?(role, %{q: q, filters: filters}) do

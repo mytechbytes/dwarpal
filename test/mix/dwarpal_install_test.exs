@@ -5,6 +5,11 @@ defmodule Mix.Tasks.Dwarpal.InstallTest do
 
   defp install(igniter, args \\ []), do: Igniter.compose_task(igniter, "dwarpal.install", args)
 
+  test "adds typst for the PDF downloads, unless there are no screens" do
+    assert test_project() |> install() |> diff(only: "mix.exs") =~ "{:typst, \"~> 0.6\"}"
+    refute test_project() |> install(["--no-ui"]) |> diff(only: "mix.exs") =~ ":typst"
+  end
+
   # A project made the way `mix phx.new` makes one, with the generated test
   # repo and endpoint names.
   setup_all do

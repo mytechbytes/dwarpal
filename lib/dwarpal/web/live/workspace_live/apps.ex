@@ -22,6 +22,12 @@ defmodule Dwarpal.Web.WorkspaceLive.Apps do
               )}
             </:subtitle>
             <:actions>
+              <Dwarpal.Web.DataTools.export_menu
+                scope={@current_scope}
+                list="apps"
+                path={Workspaces.path(@current_scope.workspace, "/export/apps")}
+                query={ListParams.query(@state)}
+              />
               <.link navigate={Workspaces.path(@current_scope.workspace)} class={button_class(nil)}>
                 {gettext("Back")}
               </.link>
@@ -163,23 +169,21 @@ defmodule Dwarpal.Web.WorkspaceLive.Apps do
   defp load(socket) do
     %{state: state, current_scope: scope} = socket.assigns
 
-    rows =
-      scope
-      |> Apps.list()
-      |> Enum.filter(fn app ->
-        (state.q == "" or String.contains?(String.downcase(app.name), String.downcase(state.q))) and
-          (state.filters["status"] == [] or
-             if(app.enabled?, do: "on", else: "off") in state.filters["status"])
-      end)
-
     assign(socket,
-      info:
-        ListParams.paginate(
-          ListParams.sort_rows(rows, state.sort, sort_keys()),
-          state.page,
-          @per_page
-        )
+      info: ListParams.paginate(matching(Apps.list(scope), state), state.page, @per_page)
     )
+  end
+
+  @doc false
+  # The apps that match the search and filters, in order.
+  def matching(apps, state) do
+    apps
+    |> Enum.filter(fn app ->
+      (state.q == "" or String.contains?(String.downcase(app.name), String.downcase(state.q))) and
+        (state.filters["status"] == [] or
+           if(app.enabled?, do: "on", else: "off") in state.filters["status"])
+    end)
+    |> ListParams.sort_rows(state.sort, sort_keys())
   end
 
   defp status_label("on"), do: gettext("On")

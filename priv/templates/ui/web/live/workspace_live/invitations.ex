@@ -31,6 +31,19 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
           >
             {gettext("Members")}
           </.link>
+          <@@WEB_MODULE@@.DataTools.export_menu
+            scope={@current_scope}
+            list="invitations"
+            path={Workspaces.path(@current_scope.workspace, "/export/invitations")}
+            query={%{q: @filters.q, sort: @filters.sort, status: @filters.statuses, role: @filters.roles}}
+          />
+          <.live_component
+            module={@@WEB_MODULE@@.ImportDrawer}
+            id="import_invitations"
+            list="invitations"
+            scope={@current_scope}
+            path={Workspaces.path(@current_scope.workspace, "/export/invitations")}
+          />
           <.button type="button" variant="primary" phx-click={show_drawer("invite_drawer")}>
             <.icon name="hero-plus" class="size-4" />
             {gettext("Invite people")}
@@ -378,6 +391,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
     end
   end
 
+  def handle_info({:data_imported, _list}, socket), do: {:noreply, load(socket)}
+  def handle_info(_message, socket), do: {:noreply, socket}
+
   defp load(socket) do
     scope = socket.assigns.current_scope
     socket = assign(socket, seats: Plans.seat_usage(scope))
@@ -402,21 +418,27 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.Invitations do
     }
   end
 
-  defp paginate(socket) do
-    %{q: q, statuses: statuses, roles: roles, page: page} = socket.assigns.filters
+  @doc false
+  # The invitations that match the filters, in order. The export filters the same way.
+  def matching(invitations, %{q: q, statuses: statuses, roles: roles, sort: sort}) do
     needle = String.downcase(q)
 
-    matches =
-      Enum.filter(socket.assigns[:invitations] || [], fn i ->
-        (needle == "" or String.contains?(String.downcase(i.email), needle)) and
-          (statuses == [] or to_string(status(i)) in statuses) and
-          (roles == [] or Enum.any?(i.roles, &(&1 in roles)))
-      end)
+    invitations
+    |> Enum.filter(fn i ->
+      (needle == "" or String.contains?(String.downcase(i.email), needle)) and
+        (statuses == [] or to_string(status(i)) in statuses) and
+        (roles == [] or Enum.any?(i.roles, &(&1 in roles)))
+    end)
+    |> ListParams.sort_rows(sort, sort_keys())
+  end
+
+  defp paginate(socket) do
+    filters = socket.assigns.filters
 
     info =
       ListParams.paginate(
-        ListParams.sort_rows(matches, socket.assigns.filters.sort, sort_keys()),
-        page,
+        matching(socket.assigns[:invitations] || [], filters),
+        filters.page,
         @per_page
       )
 

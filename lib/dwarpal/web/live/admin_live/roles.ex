@@ -23,6 +23,14 @@ defmodule Dwarpal.Web.AdminLive.Roles do
       <.header>
         {gettext("Roles and permissions")}
         <:subtitle>{gettext("Platform staff, and what each role may do.")}</:subtitle>
+        <:actions>
+          <Dwarpal.Web.DataTools.export_menu
+            scope={@current_scope}
+            list="platform_roles"
+            path={Dwarpal.Admin.path("/export/roles")}
+            query={ListParams.query(@state)}
+          />
+        </:actions>
       </.header>
 
       <.card id="platform_staff">

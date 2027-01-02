@@ -117,7 +117,12 @@ defmodule Dwarpal.Invitations do
              | {:too_many_rows, pos_integer()}
              | {:rate_limited, pos_integer()}}
   def bulk_invite(%Scope{} = scope, csv, url_fun)
-      when is_binary(csv) and is_function(url_fun, 1) do
+      when is_binary(csv) and is_function(url_fun, 1),
+      do: invite_rows(scope, parse_csv(csv), url_fun)
+
+  @doc false
+  # Rows as `{line, email, roles}`, for a CSV or a file already read.
+  def invite_rows(%Scope{} = scope, rows, url_fun) when is_function(url_fun, 1) do
     workspace_id = Query.workspace_id!(scope)
     # A workspace may lower the app's limit, not raise it.
     max =
@@ -125,8 +130,6 @@ defmodule Dwarpal.Invitations do
         Dwarpal.Settings.get("invitations.max_bulk_rows", scope),
         Dwarpal.Settings.get("invitations.max_bulk_rows")
       )
-
-    rows = parse_csv(csv)
 
     cond do
       rows == [] ->

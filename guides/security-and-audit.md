@@ -230,8 +230,9 @@ platform permission `platform_audit:read`, which `platform_admin` holds.
 
 The generated UI ships a per-workspace audit viewer at `/w/:slug/audit`, guarded
 by `audit:read`. It lists the newest events, filters by action, actor and a date
-range, and exports the filtered log as CSV via `GET /w/:slug/audit/export.csv`
-(an `AuditController` download, also behind `audit:read`). The CSV comes from
+range, and with `audit:export` downloads the filtered log as Excel, CSV, PDF or
+text (see [Import and export](import-export.md)). `GET /w/:slug/audit/export.csv`
+(an `AuditController` download) still works and needs both permissions. Its CSV comes from
 `Dwarpal.Audit.export_csv/2`, which takes the same options as `list/2`:
 
 ```elixir

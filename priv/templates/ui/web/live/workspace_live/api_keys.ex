@@ -16,6 +16,14 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
         <.header>
           {gettext("API keys")}
           <:subtitle>{gettext("Keys your own servers use to call this workspace.")}</:subtitle>
+          <:actions>
+            <@@WEB_MODULE@@.DataTools.export_menu
+              scope={@current_scope}
+              list="api_keys"
+              path={Workspaces.path(@current_scope.workspace, "/export/api_keys")}
+              query={ListParams.query(@state)}
+            />
+          </:actions>
         </.header>
 
         <.alert :if={!@enabled?} kind="info" id="api_keys_off">
@@ -181,16 +189,20 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.ApiKeys do
   defp load(socket) do
     %{current_scope: scope, state: state} = socket.assigns
     all = ApiKeys.list(scope)
+
+    assign(socket, keys: matching(all, state), total: length(all))
+  end
+
+  @doc false
+  # The keys that match the search, in order.
+  def matching(keys, state) do
     needle = String.downcase(state.q)
 
-    keys =
-      all
-      |> Enum.filter(fn key ->
-        String.contains?(String.downcase("#{key.name} #{Enum.join(key.scopes, " ")}"), needle)
-      end)
-      |> ListParams.sort_rows(state.sort, sort_keys())
-
-    assign(socket, keys: keys, total: length(all))
+    keys
+    |> Enum.filter(fn key ->
+      String.contains?(String.downcase("#{key.name} #{Enum.join(key.scopes, " ")}"), needle)
+    end)
+    |> ListParams.sort_rows(state.sort, sort_keys())
   end
 
   defp sort_keys do
