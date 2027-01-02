@@ -404,10 +404,27 @@ defmodule Dwarpal.Auth do
           metadata: %{"target_id" => target_id}
         )
 
-        delete_session(conn, key)
+        conn
+        |> announce_stop(operator_id)
+        |> delete_session(key)
 
       _ ->
         conn
+    end
+  end
+
+  # Tells this session's other open pages. Sent as late as possible, so the
+  # browser is about to have the cookie without the overlay.
+  defp announce_stop(conn, operator_id) do
+    case get_session(conn, :user_token) do
+      nil ->
+        conn
+
+      token ->
+        register_before_send(conn, fn conn ->
+          Dwarpal.Events.impersonation_stopped(operator_id, live_socket_id(token))
+          conn
+        end)
     end
   end
 

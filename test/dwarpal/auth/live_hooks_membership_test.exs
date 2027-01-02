@@ -122,6 +122,30 @@ defmodule Dwarpal.Auth.LiveHooksMembershipTest do
     assert {:cont, ^socket} = deliver(socket, other_user, other, :removed)
   end
 
+  test "a reload keeps what was set on the scope at mount", %{
+    admin: admin,
+    workspace: workspace,
+    socket: socket
+  } do
+    operator = confirmed_user_fixture()
+    scope = socket.assigns.current_scope
+    scope = %{scope | impersonator: operator, features_revision: 2}
+    socket = put_in(socket.assigns.current_scope, scope)
+
+    messages = [
+      {:dwarpal, :membership_changed,
+       %{user_id: admin.id, workspace_id: workspace.id, change: :roles}},
+      {:dwarpal, :apps_changed, %{workspace_id: workspace.id}}
+    ]
+
+    for message <- messages do
+      assert {:halt, reloaded} = Lifecycle.handle_info(message, socket)
+      assert Scope.impersonating?(reloaded.assigns.current_scope)
+      assert reloaded.assigns.current_scope.impersonator == operator
+      assert reloaded.assigns.current_scope.features_revision == 2
+    end
+  end
+
   test "without pubsub the page does not listen", %{admin: admin} do
     config = Dwarpal.Config.get()
     Dwarpal.Config.load!(Keyword.delete(config, :pubsub))

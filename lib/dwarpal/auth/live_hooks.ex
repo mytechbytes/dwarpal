@@ -13,6 +13,11 @@ defmodule Dwarpal.Auth.LiveHooks do
       saved locale or the one `Dwarpal.Locale` kept in the session. Put it
       after `:mount_current_scope` or `:require_authenticated`, which assign the user.
     * `:mount_current_scope` - assigns `:current_scope`, possibly anonymous.
+      While an operator is viewing as someone else (`Dwarpal.Impersonation`),
+      an open page is reloaded to `auth.signed_in_path` when that time runs out.
+      With `config :dwarpal, pubsub: ...` set, it also is when they stop viewing
+      in another tab, lose the permission to view as others, or impersonation is
+      turned off. The other hooks that assign the scope do the same.
     * `:require_authenticated` - as above, and redirects signed-out visitors
       to the sign-in page.
     * `:redirect_if_authenticated` - redirects signed-in users to
@@ -49,6 +54,11 @@ defmodule Dwarpal.Auth.LiveHooks do
   alias Dwarpal.Workspaces.{NotFoundError, Resolver}
 
   @viewing_as "Not available while viewing as someone else."
+  @view_ran_out "Your time viewing as someone else ran out."
+  @view_stopped "You are no longer viewing as someone else."
+  @view_turned_off "Viewing as someone else was turned off."
+  # Time for the tab that stopped viewing to store its new session cookie.
+  @cookie_settle_ms 1_000
 
   def on_mount(:set_locale, _params, session, socket) do
     scope = socket.assigns[:current_scope]
@@ -405,7 +415,10 @@ defmodule Dwarpal.Auth.LiveHooks do
   defp reload_scope(socket, user, workspace, denied_message) do
     case Workspaces.load_scope(user, workspace.slug) do
       {:ok, %Scope{} = scope} ->
-        socket = socket |> assign(:current_scope, %{scope | user: user}) |> count_unread()
+        # `load_scope/2` knows nothing of what this page's scope was given at mount.
+        %{impersonator: impersonator, features_revision: revision} = socket.assigns.current_scope
+        scope = %{scope | user: user, impersonator: impersonator, features_revision: revision}
+        socket = socket |> assign(:current_scope, scope) |> count_unread()
         guards = socket.assigns[:dwarpal_guards] || []
 
         if Enum.all?(guards, &allowed?(scope, &1)) do
@@ -469,7 +482,8 @@ defmodule Dwarpal.Auth.LiveHooks do
   end
 
   defp mount_current_scope(socket, session) do
-    assign_new(socket, :current_scope, fn ->
+    socket
+    |> assign_new(:current_scope, fn ->
       user =
         with token when is_binary(token) <- session["user_token"] do
           Accounts.get_user_by_session_token(token)
@@ -479,5 +493,95 @@ defmodule Dwarpal.Auth.LiveHooks do
       # the person being viewed, just as the plug does for a controller.
       Dwarpal.Impersonation.apply(Scope.for_user(user), session)
     end)
+    |> watch_impersonation(session)
+  end
+
+  # AD-03: the session is read at mount only, so an open page has to end the
+  # view itself. A full load then gives the operator the scope they should have.
+  defp watch_impersonation(socket, session) do
+    with true <- connected?(socket) and Scope.impersonating?(socket.assigns.current_scope),
+         # A live session may mount the scope in more than one hook.
+         nil <- socket.assigns[:dwarpal_view_ends_at],
+         %{"expires_at" => ends_at} <- session[Dwarpal.Impersonation.session_key()] do
+      left = max(ends_at * 1000 - System.system_time(:millisecond), 0)
+      Process.send_after(self(), {:dwarpal, :impersonation_expired}, left)
+      operator = socket.assigns.current_scope.impersonator
+      Events.subscribe_operator(operator.id)
+      subscribe_settings()
+      token = session["user_token"]
+      session_id = token && Dwarpal.Auth.live_socket_id(token)
+
+      socket
+      |> assign(:dwarpal_view_ends_at, ends_at)
+      |> attach_hook(
+        :dwarpal_impersonation,
+        :handle_info,
+        &impersonation_message(&1, &2, session_id)
+      )
+      |> attach_hook(:dwarpal_impersonation, :handle_event, &impersonation_event/3)
+    else
+      _ -> socket
+    end
+  end
+
+  defp impersonation_message({:dwarpal, :settings_changed}, socket, _session_id) do
+    # The cache on this node may not have heard yet.
+    Dwarpal.Settings.reload()
+
+    if Dwarpal.Impersonation.enabled?(),
+      do: {:halt, socket},
+      else: {:halt, end_view(socket, :error, @view_turned_off)}
+  end
+
+  defp impersonation_message({:dwarpal, :impersonation_expired}, socket, _session_id),
+    do: {:halt, end_view(socket, :error, @view_ran_out)}
+
+  # Another session of the same operator may be viewing too, and goes on.
+  defp impersonation_message({:dwarpal, :impersonation_stopped, event}, socket, session_id) do
+    if event.session == session_id do
+      Process.send_after(self(), {:dwarpal, :impersonation_over}, @cookie_settle_ms)
+      {:halt, assign(socket, :dwarpal_view_stopped, true)}
+    else
+      {:halt, socket}
+    end
+  end
+
+  defp impersonation_message({:dwarpal, :impersonation_over}, socket, _session_id),
+    do: {:halt, end_view(socket, :info, @view_stopped)}
+
+  defp impersonation_message({:dwarpal, :platform_roles_changed, _}, socket, _session_id) do
+    operator = Accounts.get_user(socket.assigns.current_scope.impersonator.id)
+
+    if Dwarpal.platform_can?(Scope.for_user(operator), Dwarpal.Impersonation.permission()),
+      do: {:halt, socket},
+      else: {:halt, end_view(socket, :error, @view_stopped)}
+  end
+
+  defp impersonation_message(_message, socket, _session_id), do: {:cont, socket}
+
+  defp subscribe_settings do
+    if server = Dwarpal.Config.get(:pubsub),
+      do: Phoenix.PubSub.subscribe(server, Dwarpal.Settings.topic())
+  end
+
+  # Nothing runs once the view is stopped, or for an event queued ahead of the
+  # timer's message.
+  defp impersonation_event(_event, _params, socket) do
+    cond do
+      socket.assigns[:dwarpal_view_stopped] ->
+        {:halt, socket}
+
+      System.system_time(:second) < socket.assigns.dwarpal_view_ends_at ->
+        {:cont, socket}
+
+      true ->
+        {:halt, end_view(socket, :error, @view_ran_out)}
+    end
+  end
+
+  defp end_view(socket, kind, message) do
+    socket
+    |> put_flash(kind, message)
+    |> redirect(to: Dwarpal.Config.get([:auth, :signed_in_path]))
   end
 end

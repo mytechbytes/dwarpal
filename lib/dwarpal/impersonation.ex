@@ -13,7 +13,11 @@ defmodule Dwarpal.Impersonation do
   there is no server-side state to keep in step across nodes, and leaving an
   impersonation (`Dwarpal.Auth.stop_impersonating/1`) restores the operator at
   once. Each one is time-limited (`impersonation.ttl_seconds`, default 30
-  minutes); once it lapses the operator is simply themselves again.
+  minutes); once it lapses the operator is simply themselves again. A LiveView
+  page still open then is reloaded (see `Dwarpal.Auth.LiveHooks`), as it is,
+  with `pubsub` set, when the view is stopped from another tab, the operator
+  loses the permission or the feature is turned off. Turning it off ends the
+  views already running.
 
   While it is active `current_scope.user` is the person being viewed and
   `current_scope.impersonator` is the operator, so every permission check runs
@@ -113,8 +117,8 @@ defmodule Dwarpal.Impersonation do
   @doc """
   Overlays an active impersonation on `base`, the operator's own scope.
 
-  When the session holds an unexpired overlay, the operator still holds the
-  impersonation permission, and the target still exists, this returns a scope
+  When impersonation is on, the session holds an unexpired overlay, the
+  operator still holds the impersonation permission, and the target still exists, this returns a scope
   for the target with `impersonator` set to the operator. Otherwise it returns
   `base` unchanged, so a lapsed, revoked or dangling overlay falls back to the
   operator with no error.
@@ -122,6 +126,7 @@ defmodule Dwarpal.Impersonation do
   @spec apply(Scope.t(), map() | nil) :: Scope.t()
   def apply(%Scope{user: %User{} = operator} = base, session) do
     with %{"user_id" => target_id} <- active(session),
+         true <- enabled?(),
          true <- Dwarpal.platform_can?(base, @permission),
          %User{} = target <- Accounts.get_user(target_id) do
       %{Scope.for_user(%{target | credential_lock: :impersonation}) | impersonator: operator}

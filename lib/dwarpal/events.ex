@@ -9,6 +9,9 @@ defmodule Dwarpal.Events do
 
   Messages are `{:dwarpal, :membership_changed, %{workspace_id: id, user_id: id, change: change}}`
   where `change` is `:roles`, `:removed` or `:left`.
+
+  Pages where an operator is viewing as someone else also hear when that view
+  has to end (AD-03), on a topic per operator.
   """
 
   @type change :: :roles | :removed | :left | :disabled
@@ -77,6 +80,44 @@ defmodule Dwarpal.Events do
         Phoenix.PubSub.broadcast(server, topic(workspace_id), message)
     end
   end
+
+  @doc "Listens for what can end an operator's view as someone else."
+  @spec subscribe_operator(Ecto.UUID.t()) :: :ok
+  def subscribe_operator(operator_id) do
+    case pubsub() do
+      nil -> :ok
+      server -> Phoenix.PubSub.subscribe(server, operator_topic(operator_id))
+    end
+  end
+
+  @doc """
+  Announces that an operator stopped viewing as someone else in one session, as
+  `{:dwarpal, :impersonation_stopped, %{session: live_socket_id}}`. No-op
+  without `pubsub`.
+  """
+  @spec impersonation_stopped(Ecto.UUID.t(), String.t()) :: :ok
+  def impersonation_stopped(operator_id, live_socket_id),
+    do: to_operator(operator_id, :impersonation_stopped, %{session: live_socket_id})
+
+  @doc """
+  Announces that a user's platform roles changed, as
+  `{:dwarpal, :platform_roles_changed, %{user_id: id}}`. No-op without `pubsub`.
+  """
+  @spec platform_roles_changed(Ecto.UUID.t()) :: :ok
+  def platform_roles_changed(user_id),
+    do: to_operator(user_id, :platform_roles_changed, %{user_id: user_id})
+
+  defp to_operator(operator_id, name, data) do
+    case pubsub() do
+      nil ->
+        :ok
+
+      server ->
+        Phoenix.PubSub.broadcast(server, operator_topic(operator_id), {:dwarpal, name, data})
+    end
+  end
+
+  defp operator_topic(operator_id), do: "dwarpal:operator:#{operator_id}"
 
   defp pubsub, do: Dwarpal.Config.get(:pubsub)
 end
