@@ -111,4 +111,62 @@ defmodule HostAppWeb.WorkspaceLive.RolesCustomTest do
     assert html =~ "built-in role"
     assert has_element?(lv, "#role_form")
   end
+
+  describe "a page open while a custom role changes" do
+    setup %{owner: owner, workspace: workspace} do
+      scope = workspace_scope(owner, workspace)
+
+      {:ok, role} =
+        Dwarpal.Roles.create(scope, %{"name" => "billing", "permissions" => ["invoice:read"]})
+
+      member = confirmed_user_fixture()
+      membership_fixture(workspace, member, ["billing"])
+
+      %{scope: scope, role: role, member: member}
+    end
+
+    test "loses access when the role loses the permission", %{
+      conn: conn,
+      scope: scope,
+      role: role,
+      member: member
+    } do
+      {:ok, lv, _} = conn |> log_in_user(member) |> live(~p"/w/roles-custom/invoices")
+
+      {:ok, _} = Dwarpal.Roles.update(scope, role.id, %{"permissions" => []})
+
+      flash = assert_redirect(lv, "/w/roles-custom")
+      assert flash["error"] =~ "no longer have access"
+    end
+
+    test "loses access when the role is deleted", %{
+      conn: conn,
+      scope: scope,
+      role: role,
+      member: member
+    } do
+      {:ok, lv, _} = conn |> log_in_user(member) |> live(~p"/w/roles-custom/invoices")
+
+      {:ok, _} = Dwarpal.Roles.delete(scope, role.id)
+
+      flash = assert_redirect(lv, "/w/roles-custom")
+      assert flash["error"] =~ "no longer have access"
+    end
+
+    test "stays open when the role keeps the permission", %{
+      conn: conn,
+      scope: scope,
+      role: role,
+      member: member
+    } do
+      {:ok, lv, _} = conn |> log_in_user(member) |> live(~p"/w/roles-custom/invoices")
+
+      {:ok, _} =
+        Dwarpal.Roles.update(scope, role.id, %{
+          "permissions" => ["invoice:read", "invoice:write"]
+        })
+
+      assert render(lv)
+    end
+  end
 end

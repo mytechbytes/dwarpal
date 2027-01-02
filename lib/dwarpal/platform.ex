@@ -54,6 +54,8 @@ defmodule Dwarpal.Platform do
             actor: opts[:actor],
             metadata: %{"target_id" => user.id, "role" => role}
           )
+
+          Dwarpal.Events.platform_roles_changed(user.id)
         end
 
         result

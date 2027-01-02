@@ -4,6 +4,31 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- Guides for [notifications](guides/notifications.md), [emails](guides/emails.md),
+  [background jobs](guides/background-jobs.md) and
+  [events and telemetry](guides/events.md).
+
+### Fixed
+
+- A page already open now follows changes to custom roles. A member who loses a
+  permission because their custom role was changed or deleted is sent away at
+  once, not at the next page load. A LiveView no longer receives
+  `{:dwarpal, :roles_changed, _}` from a page's own workspace.
+- An operator viewing as someone else stays marked as such when an open page
+  reloads the scope, after a change to the member's roles, the workspace's apps
+  or its custom roles. Before, the page forgot, and stopped refusing what is not
+  available while viewing as someone else.
+- A page left open no longer goes on viewing as someone else after
+  `impersonation.ttl_seconds`. It is reloaded, and the operator is themselves
+  again. With `pubsub` set, the same happens when they stop viewing in another
+  tab, or lose the permission to view as others.
+- Turning `impersonation.enabled` off now ends the views already running, not
+  only stops new ones. Open pages follow when `pubsub` is set.
+
 ## 4.4.2 (2027-01-02)
 
 ### Added
