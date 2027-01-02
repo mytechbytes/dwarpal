@@ -136,6 +136,12 @@ defmodule Dwarpal.Settings do
     "site.support_email" => %{type: :string, max: 160, config: [:site, :support_email]},
     "site.terms_url" => %{type: :url, max: 500, config: [:site, :terms_url]},
     "site.privacy_url" => %{type: :url, max: 500, config: [:site, :privacy_url]},
+    "social.x" => %{type: :url, max: 500, config: [:social, :x], workspace?: true},
+    "social.linkedin" => %{type: :url, max: 500, config: [:social, :linkedin], workspace?: true},
+    "social.facebook" => %{type: :url, max: 500, config: [:social, :facebook], workspace?: true},
+    "social.instagram" => %{type: :url, max: 500, config: [:social, :instagram], workspace?: true},
+    "social.youtube" => %{type: :url, max: 500, config: [:social, :youtube], workspace?: true},
+    "social.github" => %{type: :url, max: 500, config: [:social, :github], workspace?: true},
     "custom_roles.enabled" => %{type: :boolean, config: [:custom_roles, :enabled]},
     "domains.enabled" => %{type: :boolean, config: [:domains, :enabled]},
     "custom_domains.enabled" => %{type: :boolean, config: [:custom_domains, :enabled]},
@@ -458,6 +464,18 @@ defmodule Dwarpal.Settings do
       %WorkspaceSetting{value: %{"v" => value}} -> {:ok, value}
       nil -> :error
     end
+  end
+
+  # The overrides a workspace has set among `keys`, in one query.
+  @doc false
+  def workspace_overrides(workspace_id, keys) do
+    Tenant.system(fn ->
+      repo().all(
+        from s in WorkspaceSetting,
+          where: s.workspace_id == ^workspace_id and s.key in ^keys
+      )
+    end)
+    |> Map.new(fn %WorkspaceSetting{key: key, value: %{"v" => value}} -> {key, value} end)
   end
 
   # --- validation ---

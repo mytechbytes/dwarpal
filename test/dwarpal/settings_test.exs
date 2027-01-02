@@ -169,8 +169,11 @@ defmodule Dwarpal.SettingsTest do
       %{owner: owner, workspace: workspace, scope: workspace_scope(owner, workspace)}
     end
 
-    test "only invitations.max_bulk_rows is workspace-overridable" do
-      assert Settings.workspace_keys() == ["invitations.max_bulk_rows"]
+    test "the invitation cap and the social links are workspace-overridable" do
+      assert Settings.workspace_keys() ==
+               ~w(invitations.max_bulk_rows social.facebook social.github social.instagram
+                  social.linkedin social.x social.youtube)
+
       assert Settings.workspace_overridable?("invitations.max_bulk_rows")
       refute Settings.workspace_overridable?("audit.store_ip")
     end
@@ -225,12 +228,15 @@ defmodule Dwarpal.SettingsTest do
     test "describe/1 reports the effective value and whether it is overridden", %{scope: scope} do
       global = Settings.get("invitations.max_bulk_rows")
 
-      assert [%{key: "invitations.max_bulk_rows", value: ^global, overridden?: false}] =
-               Settings.describe(scope)
+      cap = fn ->
+        Enum.find(Settings.describe(scope), &(&1.key == "invitations.max_bulk_rows"))
+      end
+
+      assert %{value: ^global, overridden?: false} = cap.()
 
       {:ok, _} = Settings.put(scope, "invitations.max_bulk_rows", 42)
 
-      assert [%{value: 42, default: ^global, overridden?: true}] = Settings.describe(scope)
+      assert %{value: 42, default: ^global, overridden?: true} = cap.()
     end
 
     test "get/2 with a workspaceless scope reads the global value" do

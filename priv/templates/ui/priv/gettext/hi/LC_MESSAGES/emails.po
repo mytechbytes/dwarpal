@@ -238,7 +238,7 @@ msgstr "%{url} बार-बार विफल हुआ, इसलिए अ�
 msgid "A webhook was switched off"
 msgstr "एक वेबहुक बंद कर दिया गया"
 
-#: lib/dwarpal/email/html.ex:85
+#: lib/dwarpal/email/html.ex:96
 #, elixir-autogen, elixir-format
 msgid "Open the link"
 msgstr "लिंक खोलें"

@@ -5,7 +5,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Settings do
   # the user's role changes.
   on_mount({Dwarpal.Auth.LiveHooks, {:require_permission, "settings:edit"}})
 
-  alias Dwarpal.{Settings, Workspaces}
+  alias Dwarpal.{Settings, SocialLinks, Workspaces}
   alias Phoenix.LiveView.JS
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_recent_auth, events: ~w(delete), builtin: true}})
@@ -71,6 +71,29 @@ defmodule Dwarpal.Web.WorkspaceLive.Settings do
         <.detail label={gettext("Time zone")}>{@current_scope.workspace.time_zone || "—"}</.detail>
       </dl>
     </.section_card>
+
+    <section
+      id="social_links"
+      class="mt-5 rounded-card border border-line bg-surface p-4 shadow-card"
+    >
+      <h2 class="font-semibold text-ink">{gettext("Social links")}</h2>
+      <p class="mt-1 text-sm text-ink-muted">
+        {gettext(
+          "Shown in this workspace and its invitation emails. Leave them all empty to show the site's links."
+        )}
+      </p>
+      <form id="social_links_form" phx-submit="save_social" class="mt-3 space-y-3">
+        <.input
+          :for={{network, label} <- SocialLinks.networks()}
+          id={"social_input_#{network}"}
+          name={"social[#{network}]"}
+          value={@social[SocialLinks.key(network)]}
+          type="url"
+          label={label}
+        />
+        <.button variant="primary" size="sm">{gettext("Save")}</.button>
+      </form>
+    </section>
 
     <section
       :if={Dwarpal.TwoFactorPolicy.available?()}
@@ -220,7 +243,8 @@ defmodule Dwarpal.Web.WorkspaceLive.Settings do
     {:ok,
      socket
      |> assign(drawer: nil, locales: locale_options())
-     |> assign(workspace_settings: Settings.describe(socket.assigns.current_scope))
+     |> refresh_overrides()
+     |> assign_social()
      |> assign(can_export: can_export?(socket.assigns.current_scope))
      |> assign_two_factor()
      |> assign_form(Workspaces.change_workspace(socket.assigns.current_scope.workspace))}
@@ -272,6 +296,29 @@ defmodule Dwarpal.Web.WorkspaceLive.Settings do
       {:error, changeset} ->
         {:noreply, assign_form(socket, changeset)}
     end
+  end
+
+  def handle_event("save_social", %{"social" => params}, socket) do
+    scope = socket.assigns.current_scope
+
+    results =
+      for {network, _label} <- SocialLinks.networks(),
+          value = params[to_string(network)],
+          value != nil do
+        key = SocialLinks.key(network)
+
+        case String.trim(value) do
+          "" -> Settings.delete(scope, key)
+          url -> Settings.put(scope, key, url)
+        end
+      end
+
+    flash =
+      if Enum.all?(results, &match?({:ok, _}, &1)),
+        do: {:info, gettext("Settings saved.")},
+        else: {:error, gettext("Some of that could not be saved. Check the values.")}
+
+    {:noreply, socket |> put_flash(elem(flash, 0), elem(flash, 1)) |> assign_social()}
   end
 
   def handle_event("save_two_factor", params, socket) do
@@ -353,8 +400,18 @@ defmodule Dwarpal.Web.WorkspaceLive.Settings do
     end
   end
 
-  defp refresh_overrides(socket),
-    do: assign(socket, workspace_settings: Settings.describe(socket.assigns.current_scope))
+  # Social links have a form of their own.
+  defp refresh_overrides(socket) do
+    settings =
+      for setting <- Settings.describe(socket.assigns.current_scope),
+          not String.starts_with?(setting.key, "social."),
+          do: setting
+
+    assign(socket, workspace_settings: settings)
+  end
+
+  defp assign_social(socket),
+    do: assign(socket, social: SocialLinks.own(socket.assigns.current_scope.workspace))
 
   defp dom_id(key), do: String.replace(key, ".", "-")
 

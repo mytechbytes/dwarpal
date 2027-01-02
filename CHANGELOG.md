@@ -4,6 +4,22 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- Social media links (X, LinkedIn, Facebook, Instagram, YouTube and GitHub) in
+  the footer of the screens, the sign-in pages and emails. Set them on the
+  General screen or with `config :dwarpal, social: [...]`; a workspace can set
+  its own. Nothing is shown until a link is added. See the
+  [settings guide](guides/settings.md#social-media-links).
+- `Dwarpal.SocialLinks`.
+
+### Upgrade notes
+
+- If you replaced or copied the app shell, the General screen or the workspace
+  settings screen, compare them with the new ones.
+
 ## 4.4.1 (2027-01-02)
 
 ### Added

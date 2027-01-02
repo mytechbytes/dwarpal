@@ -45,8 +45,27 @@ Everything else is config-only. `mix dwarpal.settings` lists them all.
 | `custom_roles.enabled` | boolean | `custom_roles.enabled` | Workspaces may define their own roles. |
 
 The site's details, `site.name`, `site.support_email`, `site.terms_url` and
-`site.privacy_url`, are built in too. The admin area has screens for all of
-these.
+`site.privacy_url`, are built in too, as are the social media links `social.x`,
+`social.linkedin`, `social.facebook`, `social.instagram`, `social.youtube` and
+`social.github`. The admin area has screens for all of these.
+
+## Social media links
+
+No link is shown until one is added. Set the site's on the admin area's General
+screen, or as a default in config:
+
+```elixir
+config :dwarpal,
+  social: [x: "https://x.com/acme", github: "https://github.com/acme"]
+```
+
+Each must be an `http` or `https` address. They appear in the footer of the
+screens, the sign-in pages and the emails' HTML part. An email template that
+returns its own HTML, and `config :dwarpal, email: [html: false]`, carry none.
+
+A workspace sets its own on its settings screen. Once it has added any link, its
+screens and invitation emails show only its links; until then they show the
+site's. `Dwarpal.SocialLinks.get/1` returns what would be shown.
 
 ## Your own settings
 
@@ -131,8 +150,9 @@ read then resolves
     workspace override → global override → config default
 
 so a workspace keeps the global value until it sets its own, and reverts to it
-when the override is cleared. In the first cut only `invitations.max_bulk_rows`
-is workspace-overridable (`Dwarpal.Settings.workspace_keys/0` lists them).
+when the override is cleared. `invitations.max_bulk_rows` and the social media
+links are workspace-overridable (`Dwarpal.Settings.workspace_keys/0` lists
+them).
 
 These are permission-gated user actions, not system writes: each needs
 `settings:edit`, takes a `Dwarpal.Scope`, and writes to a separate,

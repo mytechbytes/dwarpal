@@ -640,6 +640,21 @@ defmodule Dwarpal.Config.Schema do
           privacy_url: [type: :string]
         ]
       ],
+      social: [
+        type: :keyword_list,
+        default: [],
+        doc:
+          "The site's social media links (`Dwarpal.SocialLinks`), none by default. " <>
+            "Each is also a runtime setting, `social.x` and so on.",
+        keys: [
+          x: [type: :string],
+          linkedin: [type: :string],
+          facebook: [type: :string],
+          instagram: [type: :string],
+          youtube: [type: :string],
+          github: [type: :string]
+        ]
+      ],
       previous_encryption_keys: [
         type: {:list, {:custom, __MODULE__, :validate_encryption_key, []}},
         default: [],

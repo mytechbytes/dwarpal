@@ -238,7 +238,7 @@ msgstr ""
 msgid "A webhook was switched off"
 msgstr ""
 
-#: lib/dwarpal/email/html.ex:85
+#: lib/dwarpal/email/html.ex:96
 #, elixir-autogen, elixir-format
 msgid "Open the link"
 msgstr ""

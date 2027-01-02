@@ -4023,3 +4023,15 @@ msgstr "यह पंक्ति किसी दूसरे विभाग �
 msgid "Yes"
 msgstr "हाँ"
 
+#, elixir-autogen, elixir-format
+msgid "Only the links you fill in are shown."
+msgstr "केवल वही लिंक दिखाए जाते हैं जिन्हें आप भरते हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "Shown in this workspace and its invitation emails. Leave them all empty to show the site's links."
+msgstr "इस वर्कस्पेस और इसके आमंत्रण ईमेल में दिखाए जाते हैं। साइट के लिंक दिखाने के लिए सभी खाली छोड़ें।"
+
+#, elixir-autogen, elixir-format
+msgid "Social links"
+msgstr "सोशल लिंक"
+

@@ -5,7 +5,7 @@ defmodule @@WEB_MODULE@@.AdminLive.General do
   """
   use @@WEB_MODULE@@, :live_view
 
-  alias Dwarpal.{Admin, Announcements, Settings, Site}
+  alias Dwarpal.{Admin, Announcements, Settings, Site, SocialLinks}
   alias @@WEB_MODULE@@.AppShell
 
   on_mount({Dwarpal.Auth.LiveHooks, {:require_platform_permission, "platform_settings:manage"}})
@@ -32,6 +32,22 @@ defmodule @@WEB_MODULE@@.AdminLive.General do
           />
           <.button variant="primary">{gettext("Save")}</.button>
         </form>
+      </.card>
+
+      <.card id="social_links" class="max-w-2xl">
+        <:title>{gettext("Social links")}</:title>
+        <form id="social_form" phx-submit="social" class="space-y-3">
+          <.input
+            :for={{network, label} <- SocialLinks.networks()}
+            id={"social_input_#{network}"}
+            name={"social[#{network}]"}
+            value={@social[network]}
+            type="url"
+            label={label}
+          />
+          <.button variant="primary">{gettext("Save")}</.button>
+        </form>
+        <p class="text-xs text-ink-muted">{gettext("Only the links you fill in are shown.")}</p>
       </.card>
 
       <.card id="announcement" class="max-w-2xl">
@@ -84,6 +100,17 @@ defmodule @@WEB_MODULE@@.AdminLive.General do
     results =
       for {key, _label, _type} <- site_fields(), Map.has_key?(params, to_string(key)) do
         save(socket, "site.#{key}", blank(params[to_string(key)]))
+      end
+
+    {:noreply, socket |> saved(Enum.all?(results)) |> load()}
+  end
+
+  def handle_event("social", %{"social" => params}, socket) do
+    results =
+      for {network, _label} <- SocialLinks.networks(),
+          Map.has_key?(params, to_string(network)) do
+        value = params[to_string(network)] |> String.trim() |> blank()
+        save(socket, SocialLinks.key(network), value)
       end
 
     {:noreply, socket |> saved(Enum.all?(results)) |> load()}
@@ -153,7 +180,17 @@ defmodule @@WEB_MODULE@@.AdminLive.General do
         }
       end
 
-    assign(socket, site: Site.get(), announcement: Announcements.get(), own: own)
+    social =
+      Map.new(SocialLinks.networks(), fn {network, _} ->
+        {network, Settings.get(SocialLinks.key(network))}
+      end)
+
+    assign(socket,
+      site: Site.get(),
+      social: social,
+      announcement: Announcements.get(),
+      own: own
+    )
   end
 
   defp input_type(:boolean), do: "checkbox"
