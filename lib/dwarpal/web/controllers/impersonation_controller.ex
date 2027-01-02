@@ -17,7 +17,9 @@ defmodule Dwarpal.Web.ImpersonationController do
   alias Dwarpal.{Accounts, Auth, Impersonation}
 
   import Dwarpal.Reauth, only: [require_recent_auth: 2]
+  import Dwarpal.Workspaces.Plugs, only: [require_platform_two_factor: 2]
 
+  plug(:require_platform_two_factor when action == :create)
   plug(:require_recent_auth, [builtin: true] when action == :create)
 
   def create(conn, %{"user_id" => user_id}) do

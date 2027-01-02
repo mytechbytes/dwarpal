@@ -8,6 +8,10 @@ defmodule @@WEB_MODULE@@.ExportController do
   alias Dwarpal.{Accounts, Admin, Audit}
   alias @@WEB_MODULE@@.{ExportFile, ListParams}
 
+  import Dwarpal.Workspaces.Plugs, only: [require_platform_two_factor: 2]
+
+  plug(:require_platform_two_factor)
+
   def show(conn, %{"list" => "users"} = params) do
     scope = conn.assigns.current_scope
 
