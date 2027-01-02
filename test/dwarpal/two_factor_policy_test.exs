@@ -143,7 +143,12 @@ defmodule Dwarpal.TwoFactorPolicyTest do
       assert Reauth.methods(user) == [:email]
 
       me = self()
-      Reauth.deliver_link(user, fn token -> send(me, {:token, token}) && "http://x/#{token}" end)
+
+      Reauth.deliver_link(user, fn token ->
+        send(me, {:token, token})
+        "http://x/#{token}"
+      end)
+
       assert_receive {:token, token}
 
       assert Reauth.confirm_link(signed_in(confirmed_user_fixture()), token) == {:error, :invalid}
