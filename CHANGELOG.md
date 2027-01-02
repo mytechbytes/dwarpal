@@ -6,6 +6,12 @@ is under **Upgrade notes**.
 
 ## Unreleased
 
+### Added
+
+- Guides for [notifications](guides/notifications.md), [emails](guides/emails.md),
+  [background jobs](guides/background-jobs.md) and
+  [events and telemetry](guides/events.md).
+
 ### Fixed
 
 - A page already open now follows changes to custom roles. A member who loses a

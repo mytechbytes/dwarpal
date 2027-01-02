@@ -109,6 +109,7 @@ client secrets) go in `config/runtime.exs`, never in compiled config.
 - [Getting started](guides/getting-started.md) and [choosing tenancy](guides/tenancy.md)
 - [Feature reference](guides/features.md): every feature, how to turn it on, and its functions
 - [Extending users and workspaces](guides/extending.md): your own fields, via a metadata map or a table of your own
+- [Notifications](guides/notifications.md), [emails](guides/emails.md), [background jobs](guides/background-jobs.md) and [events and telemetry](guides/events.md)
 - [Mix tasks](guides/mix-tasks.md), [upgrading](guides/upgrading.md) and [testing](guides/testing.md)
 
 ## Licence

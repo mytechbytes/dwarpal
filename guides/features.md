@@ -196,7 +196,8 @@ for any of `:sign_in`, `:registration`, `:login_link`, `:password_reset`.
 
 `email: [from: {"My App", "no-reply@example.com"}, templates: MyApp.Emails, async: true]`.
 `mix dwarpal.gen.ui --only emails` copies the templates for you to edit.
-`email: [hook: &MyApp.wrap/1]` changes every message (headers, footers).
+`email: [hook: MyApp.MailHeaders]` changes every message (headers, footers).
+See the [emails guide](emails.html).
 
 ### Audit log
 
@@ -254,6 +255,7 @@ end)
 - Screens: `/users/notifications`, `/users/settings/notifications`. The count
   updates live when `pubsub` is set.
 - Maintenance deletes read notifications after `retention_days`.
+- More in the [notifications guide](notifications.html).
 - One workspace's inbox: `/w/:slug/notifications`.
 - A link kept in `path:` breaks when a workspace changes its address. Give the
   kind a builder, `path: {MyApp.Links, :ticket, []}`, called with the
@@ -685,12 +687,13 @@ logged and does not stop the others. The scheduler takes a database lock, so onl
 one node runs it at a time. `mix dwarpal.install` adds the cron entry to an app
 with Oban and no crontab, and otherwise tells you what to add.
 
-For your own background jobs inside a workspace, see `Dwarpal.Worker`.
+For your own background jobs inside a workspace, see the
+[background jobs guide](background-jobs.html).
 
 ### Telemetry
 
 Dwarpal emits `:telemetry` events for sign-ins, lockouts, rate limits and more,
-with no personal data in the metadata. See [security and audit](security-and-audit.html#telemetry).
+with no personal data in the metadata. See [events and telemetry](events.html).
 
 ### Commands
 
