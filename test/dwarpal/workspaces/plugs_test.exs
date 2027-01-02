@@ -159,4 +159,12 @@ defmodule Dwarpal.Workspaces.PlugsTest do
       assert conn.halted
     end
   end
+
+  describe "require_platform_two_factor/2" do
+    test "lets through anyone whom no rule asks for two-factor", %{owner: owner} do
+      for user <- [owner, nil] do
+        refute Plugs.require_platform_two_factor(conn_for("/w/x", user)).halted
+      end
+    end
+  end
 end

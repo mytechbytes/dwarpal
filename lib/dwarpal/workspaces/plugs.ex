@@ -65,11 +65,25 @@ defmodule Dwarpal.Workspaces.Plugs do
 
   @doc "Like `require_permission/2`, for a platform permission (RP-06)."
   def require_platform_permission(conn, permission) when is_binary(permission) do
+    case require_platform_two_factor(conn) do
+      %{halted: true} = conn -> conn
+      conn -> guard(conn, permission, &Dwarpal.platform_authorize!/2)
+    end
+  end
+
+  @doc """
+  Sends anyone who must set two-factor up first to do so. It checks no
+  permission, so use it where the action checks its own:
+
+      plug :require_platform_two_factor
+  """
+  def require_platform_two_factor(conn, _opts \\ []) do
     scope = conn.assigns[:current_scope] || Scope.new()
 
-    if Dwarpal.TwoFactorPolicy.check(scope) == :enroll,
-      do: enroll(conn),
-      else: guard(conn, permission, &Dwarpal.platform_authorize!/2)
+    case Dwarpal.TwoFactorPolicy.check(scope) do
+      :enroll -> enroll(conn)
+      _ -> conn
+    end
   end
 
   defp guard(conn, permission, check) do

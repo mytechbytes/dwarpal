@@ -4,6 +4,39 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Security
+
+- The platform's downloads (`/admin/export/:list`) now require two-factor where
+  a platform role does. Before, an operator who had not set it up could still
+  download the users, workspaces, platform staff and audit log.
+- Starting to view the app as someone else now requires it too.
+
+### Added
+
+- `Dwarpal.Workspaces.Plugs.require_platform_two_factor/2`, for your own
+  controllers that check platform permissions themselves.
+
+### Upgrade notes
+
+- **Coming from 4.4.0 or earlier with your own `roles` or `platform_roles`?**
+  Since 4.4.1, downloading the audit log needs `audit:export` as well as
+  `audit:read`, and gives a 403 without it. Add it, and the other export and
+  import permissions, to the roles that should have them.
+- If you copied the screens into your app, your controllers do not change with
+  the package. Add these lines to your `ExportController`:
+
+      import Dwarpal.Workspaces.Plugs, only: [require_platform_two_factor: 2]
+
+      plug :require_platform_two_factor
+
+  and these to your `ImpersonationController`, above `plug(:require_recent_auth, ...)`:
+
+      import Dwarpal.Workspaces.Plugs, only: [require_platform_two_factor: 2]
+
+      plug :require_platform_two_factor when action == :create
+
 ## 4.5.0 (2027-01-02)
 
 ### Added
