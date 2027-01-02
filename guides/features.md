@@ -208,7 +208,7 @@ at runtime).
   `:offset`, filters; `count/2`, `count_platform/2`; `export_csv/…` (capped at 10,000 rows).
 - Write your own: `Dwarpal.Audit.log("invoice.sent", workspace: ws, actor: user, metadata: %{...})`.
 - Prune old events from a scheduled job with `Dwarpal.Audit.prune(days)`.
-- Screen: `/w/:slug/audit`, with filters, paging and CSV export.
+- Screen: `/w/:slug/audit`, with filters, paging and export (see the import and export guide).
 
 Events Dwarpal writes: `user.signed_in`, `user.sign_in_failed`, `user.locked`,
 `user.password_changed`, `user.password_reset`, `user.email_changed`,

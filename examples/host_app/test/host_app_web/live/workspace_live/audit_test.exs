@@ -80,7 +80,7 @@ defmodule HostAppWeb.WorkspaceLive.AuditTest do
     lv |> form("#audit_filter_form", %{"action" => "alpha.event"}) |> render_submit()
     assert_patched(lv, ~p"/w/audit-host/audit?action=alpha.event")
 
-    assert lv |> element("#audit_export_link") |> render() =~ "action=alpha.event"
+    assert lv |> element("#export_audit_csv") |> render() =~ "action=alpha.event"
   end
 
   test "downloads the log as CSV", %{conn: conn, workspace: workspace, owner: owner} do

@@ -15,6 +15,8 @@ defmodule Dwarpal.Web.AuditController do
         Dwarpal.Web.WorkspaceLive.Audit.filters(params, Dwarpal.TimeZones.for_scope(scope))
       )
 
+    Dwarpal.DataTransfer.audit(scope, "data.exported", "audit", %{format: "csv"})
+
     conn
     |> put_resp_content_type("text/csv")
     |> put_resp_header(

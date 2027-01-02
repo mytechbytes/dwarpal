@@ -1150,10 +1150,6 @@ msgid "Done."
 msgstr "हो गया।"
 
 #, elixir-autogen, elixir-format
-msgid "Download CSV"
-msgstr "CSV डाउनलोड करें"
-
-#, elixir-autogen, elixir-format
 msgid "Download a JSON file with this workspace's members, roles, settings, domains, apps, invitations and app data."
 msgstr "इस वर्कस्पेस के सदस्यों, भूमिकाओं, सेटिंग, डोमेन, ऐप्स, निमंत्रणों और ऐप डेटा की JSON फ़ाइल डाउनलोड करें।"
 
@@ -3888,4 +3884,142 @@ msgstr "स्टाफ़ खोजें"
 #, elixir-autogen, elixir-format
 msgid "Search webhooks"
 msgstr "वेबहुक खोजें"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} row added."
+msgid_plural "%{count} rows added."
+msgstr[0] "%{count} पंक्ति जोड़ी गई।"
+msgstr[1] "%{count} पंक्तियाँ जोड़ी गईं।"
+
+#, elixir-autogen, elixir-format
+msgid "CSV (.csv)"
+msgstr "CSV (.csv)"
+
+#, elixir-autogen, elixir-format
+msgid "Choose a .csv or .xlsx file."
+msgstr ".csv या .xlsx फ़ाइल चुनें।"
+
+#, elixir-autogen, elixir-format
+msgid "Choose a file first."
+msgstr "पहले कोई फ़ाइल चुनें।"
+
+#, elixir-autogen, elixir-format
+msgid "Choose one file."
+msgstr "एक ही फ़ाइल चुनें।"
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, name, roles, sign_in. A row with an email is invited. A row without one, or with sign_in set to no, is added as someone who does not sign in."
+msgstr "कॉलम: email, name, roles, sign_in। ईमेल वाली पंक्ति को आमंत्रण भेजा जाता है। बिना ईमेल वाली, या sign_in में no वाली पंक्ति को ऐसे व्यक्ति के रूप में जोड़ा जाता है जो साइन इन नहीं करता।"
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, role, primary. The people must already be members, and the roles must exist in this department."
+msgstr "कॉलम: email, role, primary। लोग पहले से सदस्य हों, और भूमिकाएँ इस विभाग में मौजूद हों।"
+
+#, elixir-autogen, elixir-format
+msgid "Columns: email, roles. Each row is invited by email."
+msgstr "कॉलम: email, roles। हर पंक्ति को ईमेल से आमंत्रण भेजा जाता है।"
+
+#, elixir-autogen, elixir-format
+msgid "Columns: name, code, parent. Put a parent above the departments under it."
+msgstr "कॉलम: name, code, parent। मूल विभाग को उसके अधीन विभागों से ऊपर रखें।"
+
+#, elixir-autogen, elixir-format
+msgid "Columns: name, permissions. Separate permissions with a semicolon."
+msgstr "कॉलम: name, permissions। अनुमतियों को सेमीकोलन से अलग करें।"
+
+#, elixir-autogen, elixir-format
+msgid "Excel (.xlsx)"
+msgstr "Excel (.xlsx)"
+
+#, elixir-autogen, elixir-format
+msgid "File to import"
+msgstr "आयात करने की फ़ाइल"
+
+#, elixir-autogen, elixir-format
+msgid "Import"
+msgstr "आयात"
+
+#, elixir-autogen, elixir-format
+msgid "Import file"
+msgstr "फ़ाइल आयात करें"
+
+#, elixir-autogen, elixir-format
+msgid "Importing..."
+msgstr "आयात हो रहा है..."
+
+#, elixir-autogen, elixir-format
+msgid "It grants permissions you do not hold."
+msgstr "यह ऐसी अनुमतियाँ देती है जो आपके पास नहीं हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "It is already there."
+msgstr "यह पहले से मौजूद है।"
+
+#, elixir-autogen, elixir-format
+msgid "Key ID"
+msgstr "कुंजी आईडी"
+
+#, elixir-autogen, elixir-format
+msgid "Line %{line}: %{label}: %{reason}"
+msgstr "पंक्ति %{line}: %{label} — %{reason}"
+
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr "नहीं"
+
+#, elixir-autogen, elixir-format
+msgid "PDF (.pdf)"
+msgstr "PDF (.pdf)"
+
+#, elixir-autogen, elixir-format
+msgid "Start from an empty file:"
+msgstr "खाली फ़ाइल से शुरू करें:"
+
+#, elixir-autogen, elixir-format
+msgid "Text (.txt)"
+msgstr "टेक्स्ट (.txt)"
+
+#, elixir-autogen, elixir-format
+msgid "That file could not be uploaded."
+msgstr "वह फ़ाइल अपलोड नहीं हो सकी।"
+
+#, elixir-autogen, elixir-format
+msgid "That is switched off."
+msgstr "यह बंद है।"
+
+#, elixir-autogen, elixir-format
+msgid "That name belongs to a built-in role."
+msgstr "यह नाम एक अंतर्निहित भूमिका का है।"
+
+#, elixir-autogen, elixir-format
+msgid "The file could not be made."
+msgstr "फ़ाइल नहीं बनाई जा सकी।"
+
+#, elixir-autogen, elixir-format
+msgid "The file could not be read."
+msgstr "फ़ाइल पढ़ी नहीं जा सकी।"
+
+#, elixir-autogen, elixir-format
+msgid "The file has too many rows."
+msgstr "फ़ाइल में बहुत अधिक पंक्तियाँ हैं।"
+
+#, elixir-autogen, elixir-format
+msgid "The file is too large."
+msgstr "फ़ाइल बहुत बड़ी है।"
+
+#, elixir-autogen, elixir-format
+msgid "The file needs these columns: %{columns}."
+msgstr "फ़ाइल में ये कॉलम होने चाहिए: %{columns}।"
+
+#, elixir-autogen, elixir-format
+msgid "The parent department was not found."
+msgstr "मूल विभाग नहीं मिला।"
+
+#, elixir-autogen, elixir-format
+msgid "This row is for another department."
+msgstr "यह पंक्ति किसी दूसरे विभाग की है।"
+
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr "हाँ"
 

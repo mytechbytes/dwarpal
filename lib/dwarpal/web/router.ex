@@ -118,6 +118,9 @@ defmodule Dwarpal.Web.Router do
               live("/audit", unquote(screen.(AdminLive.Audit)), :index)
               unquote(admin_workspace_list)
             end
+
+            # File downloads of the lists above.
+            get("/export/:list", unquote(screen.(ExportController)), :show)
           end
         end
       end
@@ -182,6 +185,7 @@ defmodule Dwarpal.Web.Router do
             post("/role", Dwarpal.Web.RoleSwitchController, :update)
             get("/settings/export", unquote(screen.(WorkspaceController)), :export)
             get("/audit/export.csv", unquote(screen.(AuditController)), :export)
+            get("/export/:list", unquote(screen.(WorkspaceExportController)), :show)
           end
         end
       end
@@ -391,6 +395,7 @@ defmodule Dwarpal.Web.Router do
       AdminLive.Workspaces,
       AuditController,
       AvatarController,
+      ExportController,
       ImpersonationController,
       InvitationController,
       SsoController,
@@ -413,6 +418,7 @@ defmodule Dwarpal.Web.Router do
       UserSessionController,
       UserSettingsController,
       WorkspaceController,
+      WorkspaceExportController,
       WorkspaceLive.ApiKeys,
       WorkspaceLive.Apps,
       WorkspaceLive.Audit,

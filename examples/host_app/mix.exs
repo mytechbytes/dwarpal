@@ -66,7 +66,9 @@ defmodule HostApp.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-      {:dwarpal, path: "../.."}
+      {:dwarpal, path: "../.."},
+      # Makes the PDF downloads of the lists.
+      {:typst, "~> 0.6"}
     ]
   end
 

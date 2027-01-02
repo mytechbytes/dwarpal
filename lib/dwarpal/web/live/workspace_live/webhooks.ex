@@ -14,6 +14,14 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
         <.header>
           {gettext("Webhooks")}
           <:subtitle>{gettext("Send events in this workspace to your own servers.")}</:subtitle>
+          <:actions>
+            <Dwarpal.Web.DataTools.export_menu
+              scope={@current_scope}
+              list="webhooks"
+              path={Workspaces.path(@current_scope.workspace, "/export/webhooks")}
+              query={ListParams.query(@state)}
+            />
+          </:actions>
         </.header>
 
         <.alert :if={!@enabled?} kind="info" id="webhooks_off">
@@ -232,15 +240,7 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
     scope = scope(socket)
     state = socket.assigns.state
     all = Webhooks.list_endpoints(scope)
-    needle = String.downcase(state.q)
-
-    endpoints =
-      all
-      |> Enum.filter(fn endpoint ->
-        text = "#{endpoint.url} #{Enum.join(endpoint.events, " ")}"
-        String.contains?(String.downcase(text), needle)
-      end)
-      |> ListParams.sort_rows(state.sort, %{"url" => & &1.url})
+    endpoints = matching(all, state)
 
     deliveries =
       for endpoint <- endpoints,
@@ -258,6 +258,19 @@ defmodule Dwarpal.Web.WorkspaceLive.Webhooks do
       })
 
     assign(socket, endpoints: endpoints, deliveries: deliveries, total: length(all))
+  end
+
+  @doc false
+  # The endpoints that match the search, in order.
+  def matching(endpoints, state) do
+    needle = String.downcase(state.q)
+
+    endpoints
+    |> Enum.filter(fn endpoint ->
+      text = "#{endpoint.url} #{Enum.join(endpoint.events, " ")}"
+      String.contains?(String.downcase(text), needle)
+    end)
+    |> ListParams.sort_rows(state.sort, %{"url" => & &1.url})
   end
 
   defp hooks_path(scope, query),

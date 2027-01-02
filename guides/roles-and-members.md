@@ -8,7 +8,8 @@ config; there are no permissions inside Dwarpal's code other than the few it
 checks for its own screens (`members:manage`, `apps:manage`, `settings:edit`,
 `audit:read`, and `workspace:delete` for soft-deleting a workspace). Because the
 `owner` role is `:all`, it holds `workspace:delete` without listing it; grant it
-to another role to let non-owners delete a workspace.
+to another role to let non-owners delete a workspace. Exporting and importing
+lists has permissions of its own: see [Import and export](import-export.md).
 
 ```elixir
 config :dwarpal,

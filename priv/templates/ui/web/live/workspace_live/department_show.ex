@@ -37,6 +37,20 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.DepartmentShow do
             </nav>
           </:subtitle>
           <:actions>
+            <@@WEB_MODULE@@.DataTools.export_menu
+              scope={@current_scope}
+              list="department_members"
+              path={Workspaces.path(@current_scope.workspace, "/export/department_members")}
+              query={%{department_id: @department.id, sub: if(@descendants, do: "1"), sort: @sort}}
+            />
+            <.live_component
+              module={@@WEB_MODULE@@.ImportDrawer}
+              id="import_department_members"
+              list="department_members"
+              scope={@current_scope}
+              path={Workspaces.path(@current_scope.workspace, "/export/department_members")}
+              department_id={@department.id}
+            />
             <.link
               :if={@can_manage}
               navigate={
@@ -530,6 +544,9 @@ defmodule @@WEB_MODULE@@.WorkspaceLive.DepartmentShow do
     result = Roles.restore(socket.assigns.current_scope, id)
     {:noreply, socket |> flash(result, gettext("Role restored.")) |> load()}
   end
+
+  def handle_info({:data_imported, _list}, socket), do: {:noreply, load(socket)}
+  def handle_info(_message, socket), do: {:noreply, socket}
 
   defp flash(socket, {:ok, _}, text), do: put_flash(socket, :info, text)
   defp flash(socket, {:error, reason}, _text), do: put_flash(socket, :error, message(reason))

@@ -1083,7 +1083,23 @@ defmodule Dwarpal.Config.Schema do
             "settings:edit",
             "roles:manage",
             "webhooks:manage",
-            "api_keys:manage"
+            "api_keys:manage",
+            "members:export",
+            "members:import",
+            "invitations:export",
+            "invitations:import",
+            "departments:export",
+            "departments:import",
+            "department_members:export",
+            "department_members:import",
+            "roles:export",
+            "roles:import",
+            "domains:export",
+            "custom_domains:export",
+            "apps:export",
+            "api_keys:export",
+            "webhooks:export",
+            "audit:export"
           ],
           manager: [],
           member: [],
@@ -1425,7 +1441,8 @@ defmodule Dwarpal.Config.Schema do
 
   # Permissions Dwarpal itself checks. An app may not own them: switching the
   # app off would then lock people out of switching it back on.
-  @core_permissions ["members:manage", "apps:manage", "roles:manage"]
+  @core_permissions ["members:manage", "apps:manage", "roles:manage"] ++
+                      Dwarpal.DataTransfer.permissions()
 
   defp check_apps(config) do
     apps = Keyword.fetch!(config, :apps)

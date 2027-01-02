@@ -13,14 +13,15 @@ defmodule Dwarpal.Permissions do
   # Permissions Dwarpal itself checks, so they belong in the catalog even if a
   # config role happens not to list them. Kept in step with the schema's
   # `@core_permissions` plus `settings:edit`.
-  @dwarpal_permissions [
-    "api_keys:manage",
-    "members:manage",
-    "apps:manage",
-    "roles:manage",
-    "settings:edit",
-    "webhooks:manage"
-  ]
+  @dwarpal_permissions Dwarpal.DataTransfer.permissions() ++
+                         [
+                           "api_keys:manage",
+                           "members:manage",
+                           "apps:manage",
+                           "roles:manage",
+                           "settings:edit",
+                           "webhooks:manage"
+                         ]
 
   @doc """
   The permissions of a list of workspace role names: `:all` when any role is

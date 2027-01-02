@@ -13,6 +13,14 @@ defmodule @@WEB_MODULE@@.AdminLive.Users do
         <.header>
           {gettext("Users")}
           <:subtitle>{gettext("Search accounts across the platform.")}</:subtitle>
+          <:actions>
+            <@@WEB_MODULE@@.DataTools.export_menu
+              scope={@current_scope}
+              list="platform_users"
+              path={Dwarpal.Admin.path("/export/users")}
+              query={%{q: @q, status: @statuses, sort: @sort}}
+            />
+          </:actions>
         </.header>
 
         <div class="flex flex-wrap items-center gap-3">

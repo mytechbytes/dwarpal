@@ -4,6 +4,32 @@ All notable changes are listed here. Dwarpal follows
 [semantic versioning](https://semver.org). Anything you must do when upgrading
 is under **Upgrade notes**.
 
+## Unreleased
+
+### Added
+
+- Export on the list screens, workspace and platform: Excel, CSV and PDF, and
+  text for the audit logs. Import of members, invitations, departments, the
+  people of a department and custom roles from CSV or Excel, with a report of
+  each row that failed. See the [import and export guide](guides/import-export.md).
+- A permission for each list's export and import, such as `members:export` and
+  `members:import`, held by `owner`, `admin` and `platform_admin` by default.
+- `Dwarpal.DataTransfer`, `Dwarpal.DataImport` and `Dwarpal.Tabular`.
+
+### Changed
+
+- Downloading the audit log, from the screen or with `Dwarpal.Audit.export_csv/2`,
+  needs `audit:export` as well as `audit:read`.
+
+### Upgrade notes
+
+- **If you set your own `roles` or `platform_roles`**, add the export and import
+  permissions to the roles that should have them. Until then only roles set to
+  `:all` can export or import.
+- For PDF downloads add `{:typst, "~> 0.6"}` to your dependencies.
+- If you replaced screens or copied them, compare them with the new ones, and
+  add the two routes `get("/export/:list", ...)` to a copied router.
+
 ## 4.4.0 (2027-01-02)
 
 ### Added
