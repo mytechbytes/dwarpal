@@ -27,7 +27,8 @@ defmodule Dwarpal.Auth.LiveHooks do
       with one that has the workspace, membership and permissions. A workspace
       that does not exist, or that the user does not belong to, gives a 404.
       When `config :dwarpal, pubsub: MyApp.PubSub` is set, an open page also
-      follows role changes: the scope is reloaded, and a user who is removed,
+      follows role changes, including changes to custom roles: the scope is
+      reloaded, and a user who is removed,
       or who no longer passes a `:require_permission` guard, is sent away.
     * `{:require_permission, "invoice:create"}` - the user needs this workspace
       permission, or the page gives a 403. Use it after `:require_workspace`.
@@ -394,6 +395,18 @@ defmodule Dwarpal.Auth.LiveHooks do
 
     if id == workspace.id do
       {:halt, reload_scope(socket, user, workspace, "That app was switched off.")}
+    else
+      {:cont, socket}
+    end
+  end
+
+  # A custom role was changed: reload the scope, as the user may hold it. Kept
+  # from the view, which may have no clause for it.
+  defp handle_membership({:dwarpal, :roles_changed, %{workspace_id: id}}, socket) do
+    %{user: user, workspace: workspace} = socket.assigns.current_scope
+
+    if id == workspace.id do
+      {:halt, reload_scope(socket, user, workspace, "You no longer have access to that page.")}
     else
       {:cont, socket}
     end

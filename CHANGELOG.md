@@ -8,9 +8,13 @@ is under **Upgrade notes**.
 
 ### Fixed
 
+- A page already open now follows changes to custom roles. A member who loses a
+  permission because their custom role was changed or deleted is sent away at
+  once, not at the next page load. A LiveView no longer receives
+  `{:dwarpal, :roles_changed, _}` from a page's own workspace.
 - An operator viewing as someone else stays marked as such when an open page
-  reloads the scope, after a change to the member's roles or the workspace's
-  apps. Before, the page forgot, and stopped refusing what is not
+  reloads the scope, after a change to the member's roles, the workspace's apps
+  or its custom roles. Before, the page forgot, and stopped refusing what is not
   available while viewing as someone else.
 - A page left open no longer goes on viewing as someone else after
   `impersonation.ttl_seconds`. It is reloaded, and the operator is themselves

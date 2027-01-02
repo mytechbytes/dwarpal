@@ -122,6 +122,21 @@ defmodule Dwarpal.Auth.LiveHooksMembershipTest do
     assert {:cont, ^socket} = deliver(socket, other_user, other, :removed)
   end
 
+  test "a custom role change reloads the scope and stops there", %{
+    workspace: workspace,
+    socket: socket
+  } do
+    Events.roles_changed(workspace.id)
+    assert_received {:dwarpal, :roles_changed, _} = message
+
+    assert {:halt, socket} = Lifecycle.handle_info(message, socket)
+    assert Dwarpal.can?(socket.assigns.current_scope, "settings:edit")
+    assert is_nil(socket.redirected)
+
+    other = {:dwarpal, :roles_changed, %{workspace_id: Ecto.UUID.generate()}}
+    assert {:cont, ^socket} = Lifecycle.handle_info(other, socket)
+  end
+
   test "a reload keeps what was set on the scope at mount", %{
     admin: admin,
     workspace: workspace,
@@ -135,7 +150,8 @@ defmodule Dwarpal.Auth.LiveHooksMembershipTest do
     messages = [
       {:dwarpal, :membership_changed,
        %{user_id: admin.id, workspace_id: workspace.id, change: :roles}},
-      {:dwarpal, :apps_changed, %{workspace_id: workspace.id}}
+      {:dwarpal, :apps_changed, %{workspace_id: workspace.id}},
+      {:dwarpal, :roles_changed, %{workspace_id: workspace.id}}
     ]
 
     for message <- messages do
